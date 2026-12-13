@@ -9,7 +9,7 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
-    "types": ["@cloudflare/workers-types"]
+    "types": ["@cloudflare/workers-types", "node"]
   },
-  "include": ["src/client.tsx", "src/cloud-worker.ts", "src/env.d.ts"]
+  "include": ["src/client.tsx", "src/cloud-worker.ts", "src/env.d.ts", "src/**/*.test.ts"]
 }

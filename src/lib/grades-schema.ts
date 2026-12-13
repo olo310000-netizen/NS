@@ -1,0 +1,242 @@
+// Esquemas zod de la sección Notas. Los usa el servidor para validar lo que llega
+// y lo que se lee de D1. Todos los mensajes están en español porque pueden
+// llegar al estudiante.
+import { z } from 'zod';
+import { subjectIds } from './subjects.ts';
+import { percentTotal, percentsAddUp } from './grades-math.ts';
+import type { FirstYear } from './grades-math.ts';
+
+export const CUSTOM_SUBJECT_PREFIX = 'propia-';
+export const MAX_GRADE_ITEMS = 500;
+export const MAX_CUSTOM_SUBJECTS = 30;
+export const MAX_CATEGORIES = 10;
+/** Clave de la tabla settings donde se guarda la media de 1.º. */
+export const FIRST_YEAR_KEY = 'grades_first_year';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const pauSubjects: readonly string[] = subjectIds.filter(id => id !== 'general');
+
+export const isPauSubject = (id: string) => pauSubjects.includes(id);
+export const isCustomSubject = (id: string) =>
+  id.startsWith(CUSTOM_SUBJECT_PREFIX) && UUID.test(id.slice(CUSTOM_SUBJECT_PREFIX.length));
+export const newCustomSubjectId = () => CUSTOM_SUBJECT_PREFIX + crypto.randomUUID();
+
+/** Mensaje propio para cualquier error del propio campo (tipo incorrecto, falta, etc.). */
+const es = (message: string) => ({ errorMap: () => ({ message }) });
+
+const hasTwoDecimals = (value: number) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
+
+const isRealDate = (value: string) => {
+  const date = new Date(value + 'T00:00:00Z');
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
+
+function gradeNumber(label: string) {
+  return z
+    .number(es(`${label}: escribe un número del 0 al 10.`))
+    .min(0, `${label}: el mínimo es 0.`)
+    .max(10, `${label}: el máximo es 10.`)
+    .refine(hasTwoDecimals, `${label}: usa como mucho dos decimales.`);
+}
+
+const subjectIdSchema = z
+  .string(es('Falta la asignatura.'))
+  .refine(id => isPauSubject(id) || isCustomSubject(id), 'Esa asignatura no existe.');
+
+export const categorySchema = z.object(
+  {
+    id: z.string(es('Categoría no válida.')).regex(/^[\w-]{1,40}$/, 'Categoría no válida.'),
+    name: z
+      .string(es('Ponle nombre a cada categoría.'))
+      .trim()
+      .min(1, 'Ponle nombre a cada categoría.')
+      .max(40, 'El nombre de una categoría puede tener como mucho 40 letras.'),
+    percent: z
+      .number(es('Escribe el porcentaje de cada categoría.'))
+      .gt(0, 'Cada categoría tiene que valer más del 0 %.')
+      .max(100, 'Una categoría no puede valer más del 100 %.')
+      .refine(hasTwoDecimals, 'Los porcentajes pueden tener como mucho dos decimales.'),
+  },
+  es('Revisa las categorías.'),
+);
+
+const termWeight = z
+  .number(es('Escribe el peso de cada trimestre.'))
+  .min(0, 'El peso de un trimestre no puede ser negativo.')
+  .max(100, 'El peso de un trimestre puede ser como mucho 100.')
+  .refine(hasTwoDecimals, 'Los pesos pueden tener como mucho dos decimales.');
+
+export const subjectConfigSchema = z
+  .object(
+    {
+      /** Solo en las asignaturas propias; en las de la PAU el nombre sale de subjects.ts. */
+      name: z.string(es('Escribe el nombre de la asignatura.')).trim().max(60, 'El nombre puede tener como mucho 60 letras.').default(''),
+      countsForMean: z.boolean(es('Indica si la asignatura cuenta para la media.')).default(true),
+      categories: z
+        .array(categorySchema, es('Revisa las categorías.'))
+        .min(1, 'Añade al menos una categoría.')
+        .max(MAX_CATEGORIES, `Puedes tener como mucho ${MAX_CATEGORIES} categorías.`),
+      mode: z.enum(['trimestres', 'continua'], es('Elige cómo se calcula la nota final.')).default('trimestres'),
+      termWeights: z
+        .tuple([termWeight, termWeight, termWeight], es('Faltan los pesos de los trimestres.'))
+        .default([1, 1, 1]),
+      retakePolicy: z
+        .enum(['sustituye', 'la_mas_alta', 'maximo_5'], es('Elige cómo cuentan las recuperaciones.'))
+        .default('la_mas_alta'),
+      termTarget: gradeNumber('Objetivo del trimestre').nullable().default(null),
+      courseTarget: gradeNumber('Objetivo del curso').nullable().default(null),
+    },
+    es('Faltan los datos de la asignatura.'),
+  )
+  .superRefine((config, ctx) => {
+    if (!percentsAddUp(config.categories)) {
+      const total = percentTotal(config.categories).toLocaleString('es-ES', { maximumFractionDigits: 2 });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['categories'], message: `Los porcentajes suman ${total} % y tienen que sumar 100 %.` });
+    }
+    const names = config.categories.map(category => category.name.toLocaleLowerCase('es-ES'));
+    if (new Set(names).size !== names.length) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['categories'], message: 'Hay dos categorías con el mismo nombre.' });
+    }
+    const ids = config.categories.map(category => category.id);
+    if (new Set(ids).size !== ids.length) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['categories'], message: 'Categoría repetida.' });
+    }
+    if (!config.termWeights.some(weight => weight > 0)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['termWeights'], message: 'Al menos un trimestre tiene que tener peso.' });
+    }
+  });
+
+export const gradeItemSchema = z
+  .object(
+    {
+      id: z.string(es('Falta el identificador de la nota.')).regex(UUID, 'Identificador de nota no válido.'),
+      subject: subjectIdSchema,
+      kind: z.enum(['nota', 'recuperacion_trimestre', 'recuperacion_final'], es('Tipo de nota no válido.')),
+      term: z.number(es('Elige un trimestre.')).int('Elige un trimestre.').min(0, 'Elige un trimestre.').max(3, 'Elige un trimestre.'),
+      category: z.string(es('Elige una categoría.')).max(40, 'Categoría no válida.').default(''),
+      title: z
+        .string(es('Ponle un título.'))
+        .trim()
+        .min(1, 'Ponle un título.')
+        .max(120, 'El título puede tener como mucho 120 letras.'),
+      date: z
+        .string(es('Escribe la fecha.'))
+        .regex(/^\d{4}-\d{2}-\d{2}$/, 'Escribe una fecha válida.')
+        .refine(isRealDate, 'Escribe una fecha válida.'),
+      mark: gradeNumber('La nota'),
+      weight: z
+        .number(es('El peso tiene que ser un número.'))
+        .gt(0, 'El peso tiene que ser mayor que 0.')
+        .max(100, 'El peso puede ser como mucho 100.')
+        .refine(hasTwoDecimals, 'El peso puede tener como mucho dos decimales.')
+        .default(1),
+    },
+    es('Faltan los datos de la nota.'),
+  )
+  .superRefine((item, ctx) => {
+    if (item.kind === 'recuperacion_final' && item.term !== 0) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['term'], message: 'La recuperación final no va en ningún trimestre.' });
+    }
+    if (item.kind !== 'recuperacion_final' && item.term < 1) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['term'], message: 'Elige un trimestre del 1 al 3.' });
+    }
+    if (item.kind === 'nota' && !item.category) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['category'], message: 'Elige una categoría.' });
+    }
+  })
+  // Las recuperaciones no tienen categoría ni peso.
+  .transform(item => (item.kind === 'nota' ? item : { ...item, category: '', weight: 1 }));
+
+export const firstYearSchema = z.object(
+  {
+    mean: gradeNumber('La media de 1.º').nullable().default(null),
+    subjects: z
+      .number(es('Escribe cuántas asignaturas tuviste en 1.º.'))
+      .int('El número de asignaturas tiene que ser un número entero.')
+      .min(1, 'Pon al menos 1 asignatura en 1.º.')
+      .max(30, 'Como mucho 30 asignaturas en 1.º.')
+      .nullable()
+      .default(null),
+  },
+  es('Faltan los datos de 1.º.'),
+);
+
+export type SubjectConfig = z.output<typeof subjectConfigSchema>;
+export type GradeItem = z.output<typeof gradeItemSchema>;
+export type GradeCategory = z.output<typeof categorySchema>;
+
+export interface GradesData {
+  items: GradeItem[];
+  /** Configuración guardada por asignatura (las de la PAU sin configurar no aparecen). */
+  configs: Record<string, SubjectConfig>;
+  firstYear: FirstYear;
+}
+
+export function defaultSubjectConfig(name = ''): SubjectConfig {
+  return {
+    name,
+    countsForMean: true,
+    categories: [{ id: 'general', name: 'General', percent: 100 }],
+    mode: 'trimestres',
+    termWeights: [1, 1, 1],
+    retakePolicy: 'la_mas_alta',
+    termTarget: null,
+    courseTarget: null,
+  };
+}
+
+function parseJson(text: unknown): unknown {
+  if (typeof text !== 'string') return undefined;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Configuración de una asignatura guardada en D1, o null si tiene datos incorrectos. */
+export function parseStoredConfig(subject: string, text: unknown): SubjectConfig | null {
+  if (!isPauSubject(subject) && !isCustomSubject(subject)) return null;
+  const result = subjectConfigSchema.safeParse(parseJson(text));
+  if (!result.success) return null;
+  if (isCustomSubject(subject) && !result.data.name) return null;
+  return result.data;
+}
+
+/**
+ * Convierte las filas leídas de D1 en datos de Notas. Lo que tenga datos
+ * incorrectos se salta con un aviso, para que una fila mala no rompa la carga.
+ */
+export function parseStoredGrades(
+  rows: { items: unknown[]; configs: { subject: unknown; config: unknown }[]; firstYear: unknown },
+  warn: (message: string) => void = console.warn,
+): GradesData {
+  const items: GradeItem[] = [];
+  for (const row of rows.items) {
+    const result = gradeItemSchema.safeParse(row);
+    if (result.success) items.push(result.data);
+    else warn(`Notas: se ignora una nota con datos incorrectos (${describeRow(row)}).`);
+  }
+
+  const configs: Record<string, SubjectConfig> = {};
+  for (const row of rows.configs) {
+    const subject = typeof row.subject === 'string' ? row.subject : '';
+    const config = parseStoredConfig(subject, row.config);
+    if (config) configs[subject] = config;
+    else warn(`Notas: se ignora la configuración de "${subject}" porque tiene datos incorrectos.`);
+  }
+
+  let firstYear: FirstYear = { mean: null, subjects: null };
+  if (rows.firstYear !== null && rows.firstYear !== undefined) {
+    const result = firstYearSchema.safeParse(parseJson(rows.firstYear));
+    if (result.success) firstYear = result.data;
+    else warn('Notas: se ignora la media de 1.º guardada porque tiene datos incorrectos.');
+  }
+
+  return { items, configs, firstYear };
+}
+
+function describeRow(row: unknown): string {
+  const id = row && typeof row === 'object' && 'id' in row ? String((row as { id: unknown }).id) : '';
+  return id ? 'id ' + id : 'sin id';
+}

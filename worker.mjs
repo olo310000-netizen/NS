@@ -4080,6 +4080,291 @@ var scenarioSchema = external_exports.object({
   target: grade
 });
 
+// src/lib/grades-math.ts
+var PERCENT_TOLERANCE = 1e-6;
+function percentTotal(categories) {
+  return categories.reduce((total, category) => total + category.percent, 0);
+}
+function percentsAddUp(categories) {
+  return Math.abs(percentTotal(categories) - 100) < PERCENT_TOLERANCE;
+}
+
+// src/lib/grades-schema.ts
+var CUSTOM_SUBJECT_PREFIX = "propia-";
+var MAX_GRADE_ITEMS = 500;
+var MAX_CUSTOM_SUBJECTS = 30;
+var MAX_CATEGORIES = 10;
+var FIRST_YEAR_KEY = "grades_first_year";
+var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var pauSubjects = subjectIds.filter((id) => id !== "general");
+var isPauSubject = (id) => pauSubjects.includes(id);
+var isCustomSubject = (id) => id.startsWith(CUSTOM_SUBJECT_PREFIX) && UUID.test(id.slice(CUSTOM_SUBJECT_PREFIX.length));
+var es = (message) => ({ errorMap: () => ({ message }) });
+var hasTwoDecimals = (value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
+var isRealDate = (value) => {
+  const date = /* @__PURE__ */ new Date(value + "T00:00:00Z");
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
+function gradeNumber(label) {
+  return external_exports.number(es(`${label}: escribe un n\xFAmero del 0 al 10.`)).min(0, `${label}: el m\xEDnimo es 0.`).max(10, `${label}: el m\xE1ximo es 10.`).refine(hasTwoDecimals, `${label}: usa como mucho dos decimales.`);
+}
+var subjectIdSchema = external_exports.string(es("Falta la asignatura.")).refine((id) => isPauSubject(id) || isCustomSubject(id), "Esa asignatura no existe.");
+var categorySchema = external_exports.object(
+  {
+    id: external_exports.string(es("Categor\xEDa no v\xE1lida.")).regex(/^[\w-]{1,40}$/, "Categor\xEDa no v\xE1lida."),
+    name: external_exports.string(es("Ponle nombre a cada categor\xEDa.")).trim().min(1, "Ponle nombre a cada categor\xEDa.").max(40, "El nombre de una categor\xEDa puede tener como mucho 40 letras."),
+    percent: external_exports.number(es("Escribe el porcentaje de cada categor\xEDa.")).gt(0, "Cada categor\xEDa tiene que valer m\xE1s del 0 %.").max(100, "Una categor\xEDa no puede valer m\xE1s del 100 %.").refine(hasTwoDecimals, "Los porcentajes pueden tener como mucho dos decimales.")
+  },
+  es("Revisa las categor\xEDas.")
+);
+var termWeight = external_exports.number(es("Escribe el peso de cada trimestre.")).min(0, "El peso de un trimestre no puede ser negativo.").max(100, "El peso de un trimestre puede ser como mucho 100.").refine(hasTwoDecimals, "Los pesos pueden tener como mucho dos decimales.");
+var subjectConfigSchema = external_exports.object(
+  {
+    /** Solo en las asignaturas propias; en las de la PAU el nombre sale de subjects.ts. */
+    name: external_exports.string(es("Escribe el nombre de la asignatura.")).trim().max(60, "El nombre puede tener como mucho 60 letras.").default(""),
+    countsForMean: external_exports.boolean(es("Indica si la asignatura cuenta para la media.")).default(true),
+    categories: external_exports.array(categorySchema, es("Revisa las categor\xEDas.")).min(1, "A\xF1ade al menos una categor\xEDa.").max(MAX_CATEGORIES, `Puedes tener como mucho ${MAX_CATEGORIES} categor\xEDas.`),
+    mode: external_exports.enum(["trimestres", "continua"], es("Elige c\xF3mo se calcula la nota final.")).default("trimestres"),
+    termWeights: external_exports.tuple([termWeight, termWeight, termWeight], es("Faltan los pesos de los trimestres.")).default([1, 1, 1]),
+    retakePolicy: external_exports.enum(["sustituye", "la_mas_alta", "maximo_5"], es("Elige c\xF3mo cuentan las recuperaciones.")).default("la_mas_alta"),
+    termTarget: gradeNumber("Objetivo del trimestre").nullable().default(null),
+    courseTarget: gradeNumber("Objetivo del curso").nullable().default(null)
+  },
+  es("Faltan los datos de la asignatura.")
+).superRefine((config, ctx) => {
+  if (!percentsAddUp(config.categories)) {
+    const total = percentTotal(config.categories).toLocaleString("es-ES", { maximumFractionDigits: 2 });
+    ctx.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["categories"], message: `Los porcentajes suman ${total} % y tienen que sumar 100 %.` });
+  }
+  const names = config.categories.map((category) => category.name.toLocaleLowerCase("es-ES"));
+  if (new Set(names).size !== names.length) {
+    ctx.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["categories"], message: "Hay dos categor\xEDas con el mismo nombre." });
+  }
+  const ids = config.categories.map((category) => category.id);
+  if (new Set(ids).size !== ids.length) {
+    ctx.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["categories"], message: "Categor\xEDa repetida." });
+  }
+  if (!config.termWeights.some((weight2) => weight2 > 0)) {
+    ctx.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["termWeights"], message: "Al menos un trimestre tiene que tener peso." });
+  }
+});
+var gradeItemSchema = external_exports.object(
+  {
+    id: external_exports.string(es("Falta el identificador de la nota.")).regex(UUID, "Identificador de nota no v\xE1lido."),
+    subject: subjectIdSchema,
+    kind: external_exports.enum(["nota", "recuperacion_trimestre", "recuperacion_final"], es("Tipo de nota no v\xE1lido.")),
+    term: external_exports.number(es("Elige un trimestre.")).int("Elige un trimestre.").min(0, "Elige un trimestre.").max(3, "Elige un trimestre."),
+    category: external_exports.string(es("Elige una categor\xEDa.")).max(40, "Categor\xEDa no v\xE1lida.").default(""),
+    title: external_exports.string(es("Ponle un t\xEDtulo.")).trim().min(1, "Ponle un t\xEDtulo.").max(120, "El t\xEDtulo puede tener como mucho 120 letras."),
+    date: external_exports.string(es("Escribe la fecha.")).regex(/^\d{4}-\d{2}-\d{2}$/, "Escribe una fecha v\xE1lida.").refine(isRealDate, "Escribe una fecha v\xE1lida."),
+    mark: gradeNumber("La nota"),
+    weight: external_exports.number(es("El peso tiene que ser un n\xFAmero.")).gt(0, "El peso tiene que ser mayor que 0.").max(100, "El peso puede ser como mucho 100.").refine(hasTwoDecimals, "El peso puede tener como mucho dos decimales.").default(1)
+  },
+  es("Faltan los datos de la nota.")
+).superRefine((item, ctx) => {
+  if (item.kind === "recuperacion_final" && item.term !== 0) {
+    ctx.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["term"], message: "La recuperaci\xF3n final no va en ning\xFAn trimestre." });
+  }
+  if (item.kind !== "recuperacion_final" && item.term < 1) {
+    ctx.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["term"], message: "Elige un trimestre del 1 al 3." });
+  }
+  if (item.kind === "nota" && !item.category) {
+    ctx.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["category"], message: "Elige una categor\xEDa." });
+  }
+}).transform((item) => item.kind === "nota" ? item : { ...item, category: "", weight: 1 });
+var firstYearSchema = external_exports.object(
+  {
+    mean: gradeNumber("La media de 1.\xBA").nullable().default(null),
+    subjects: external_exports.number(es("Escribe cu\xE1ntas asignaturas tuviste en 1.\xBA.")).int("El n\xFAmero de asignaturas tiene que ser un n\xFAmero entero.").min(1, "Pon al menos 1 asignatura en 1.\xBA.").max(30, "Como mucho 30 asignaturas en 1.\xBA.").nullable().default(null)
+  },
+  es("Faltan los datos de 1.\xBA.")
+);
+function defaultSubjectConfig(name = "") {
+  return {
+    name,
+    countsForMean: true,
+    categories: [{ id: "general", name: "General", percent: 100 }],
+    mode: "trimestres",
+    termWeights: [1, 1, 1],
+    retakePolicy: "la_mas_alta",
+    termTarget: null,
+    courseTarget: null
+  };
+}
+function parseJson(text) {
+  if (typeof text !== "string") return void 0;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return void 0;
+  }
+}
+function parseStoredConfig(subject, text) {
+  if (!isPauSubject(subject) && !isCustomSubject(subject)) return null;
+  const result = subjectConfigSchema.safeParse(parseJson(text));
+  if (!result.success) return null;
+  if (isCustomSubject(subject) && !result.data.name) return null;
+  return result.data;
+}
+function parseStoredGrades(rows, warn = console.warn) {
+  const items = [];
+  for (const row of rows.items) {
+    const result = gradeItemSchema.safeParse(row);
+    if (result.success) items.push(result.data);
+    else warn(`Notas: se ignora una nota con datos incorrectos (${describeRow(row)}).`);
+  }
+  const configs = {};
+  for (const row of rows.configs) {
+    const subject = typeof row.subject === "string" ? row.subject : "";
+    const config = parseStoredConfig(subject, row.config);
+    if (config) configs[subject] = config;
+    else warn(`Notas: se ignora la configuraci\xF3n de "${subject}" porque tiene datos incorrectos.`);
+  }
+  let firstYear = { mean: null, subjects: null };
+  if (rows.firstYear !== null && rows.firstYear !== void 0) {
+    const result = firstYearSchema.safeParse(parseJson(rows.firstYear));
+    if (result.success) firstYear = result.data;
+    else warn("Notas: se ignora la media de 1.\xBA guardada porque tiene datos incorrectos.");
+  }
+  return { items, configs, firstYear };
+}
+function describeRow(row) {
+  const id = row && typeof row === "object" && "id" in row ? String(row.id) : "";
+  return id ? "id " + id : "sin id";
+}
+
+// src/lib/grades-store.ts
+var GradesError = class extends Error {
+};
+var GRADES_ACTIONS = [
+  "grades_save_item",
+  "grades_delete_item",
+  "grades_save_subject",
+  "grades_delete_subject",
+  "grades_first_year"
+];
+var isGradesAction = (action) => GRADES_ACTIONS.includes(action);
+var uuidSchema = external_exports.string({ errorMap: () => ({ message: "Nota no v\xE1lida." }) }).uuid("Nota no v\xE1lida.");
+var subjectSchema = external_exports.string({ errorMap: () => ({ message: "Falta la asignatura." }) }).min(1, "Falta la asignatura.").max(60, "Asignatura no v\xE1lida.");
+async function readGrades(db2, userId) {
+  const [items, configs, firstYear] = await Promise.all([
+    db2.prepare("SELECT id, subject, kind, term, category, title, date, mark, weight FROM grade_items WHERE user_id = ? ORDER BY date, updated_at").bind(userId).all(),
+    db2.prepare("SELECT subject, config FROM subject_grading WHERE user_id = ?").bind(userId).all(),
+    db2.prepare("SELECT value FROM settings WHERE user_id = ? AND key = ?").bind(userId, FIRST_YEAR_KEY).first("value")
+  ]);
+  return parseStoredGrades({
+    items: items.results,
+    configs: configs.results,
+    firstYear
+  });
+}
+async function gradesAction(db2, userId, body) {
+  switch (body.action) {
+    case "grades_save_item":
+      return saveItem(db2, userId, body.item);
+    case "grades_delete_item":
+      return deleteItem(db2, userId, body.id);
+    case "grades_save_subject":
+      return saveSubject(db2, userId, body.subject, body.config);
+    case "grades_delete_subject":
+      return deleteSubject(db2, userId, body.subject);
+    case "grades_first_year":
+      return saveFirstYear(db2, userId, body.value);
+    default:
+      throw new GradesError("Acci\xF3n no admitida.");
+  }
+}
+async function loadConfig(db2, userId, subject) {
+  const text = await db2.prepare("SELECT config FROM subject_grading WHERE user_id = ? AND subject = ?").bind(userId, subject).first("config");
+  const stored = text === null ? null : parseStoredConfig(subject, text);
+  if (stored) return stored;
+  return isCustomSubject(subject) ? null : defaultSubjectConfig();
+}
+async function saveItem(db2, userId, input) {
+  const item = gradeItemSchema.parse(input);
+  const config = await loadConfig(db2, userId, item.subject);
+  if (!config) throw new GradesError("Esa asignatura ya no est\xE1 en tus notas.");
+  if (item.kind === "nota" && !config.categories.some((category) => category.id === item.category)) {
+    throw new GradesError("Esa categor\xEDa ya no existe en la asignatura. Elige otra.");
+  }
+  const counts = await db2.prepare(
+    `SELECT
+        (SELECT COUNT(*) FROM grade_items WHERE user_id = ?1) AS total,
+        (SELECT COUNT(*) FROM grade_items WHERE user_id = ?1 AND id = ?2) AS existing,
+        (SELECT COUNT(*) FROM grade_items
+          WHERE user_id = ?1 AND id <> ?2 AND subject = ?3 AND kind = ?4 AND term = ?5) AS twins`
+  ).bind(userId, item.id, item.subject, item.kind, item.term).first();
+  if (!counts?.existing && (counts?.total ?? 0) >= MAX_GRADE_ITEMS) {
+    throw new GradesError(`Has llegado al m\xE1ximo de ${MAX_GRADE_ITEMS} notas. Borra alguna para a\xF1adir m\xE1s.`);
+  }
+  if (item.kind !== "nota" && (counts?.twins ?? 0) > 0) {
+    throw new GradesError("Ya tienes esa recuperaci\xF3n. Ed\xEDtala en vez de a\xF1adir otra.");
+  }
+  await db2.prepare(
+    `INSERT INTO grade_items (user_id, id, subject, kind, term, category, title, date, mark, weight, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(user_id, id) DO UPDATE SET
+         subject = excluded.subject, kind = excluded.kind, term = excluded.term,
+         category = excluded.category, title = excluded.title, date = excluded.date,
+         mark = excluded.mark, weight = excluded.weight, updated_at = excluded.updated_at`
+  ).bind(userId, item.id, item.subject, item.kind, item.term, item.category, item.title, item.date, item.mark, item.weight, (/* @__PURE__ */ new Date()).toISOString()).run();
+  return { saved: true };
+}
+async function deleteItem(db2, userId, input) {
+  const id = uuidSchema.parse(input);
+  await db2.prepare("DELETE FROM grade_items WHERE user_id = ? AND id = ?").bind(userId, id).run();
+  return { deleted: true };
+}
+async function saveSubject(db2, userId, subjectInput, configInput) {
+  const subject = subjectSchema.parse(subjectInput);
+  const custom2 = isCustomSubject(subject);
+  const parsed = subjectConfigSchema.parse(configInput);
+  const config = { ...parsed, name: custom2 ? parsed.name : "" };
+  if (parseStoredConfig(subject, JSON.stringify(config)) === null) {
+    throw new GradesError(custom2 ? "Ponle nombre a la asignatura." : "Esa asignatura no existe.");
+  }
+  if (custom2) {
+    const counts = await db2.prepare(
+      `SELECT
+          (SELECT COUNT(*) FROM subject_grading WHERE user_id = ?1 AND subject LIKE ?3) AS customs,
+          (SELECT COUNT(*) FROM subject_grading WHERE user_id = ?1 AND subject = ?2) AS existing`
+    ).bind(userId, subject, CUSTOM_SUBJECT_PREFIX + "%").first();
+    if (!counts?.existing && (counts?.customs ?? 0) >= MAX_CUSTOM_SUBJECTS) {
+      throw new GradesError(`Puedes tener como mucho ${MAX_CUSTOM_SUBJECTS} asignaturas propias.`);
+    }
+  }
+  const used = await db2.prepare("SELECT DISTINCT category FROM grade_items WHERE user_id = ? AND subject = ? AND kind = 'nota'").bind(userId, subject).all();
+  const kept = new Set(config.categories.map((category) => category.id));
+  if (used.results.some((row) => !kept.has(row.category))) {
+    throw new GradesError("No puedes quitar una categor\xEDa que ya tiene notas. P\xE1salas antes a otra categor\xEDa o b\xF3rralas.");
+  }
+  await db2.prepare(
+    `INSERT INTO subject_grading (user_id, subject, config, updated_at) VALUES (?, ?, ?, ?)
+       ON CONFLICT(user_id, subject) DO UPDATE SET config = excluded.config, updated_at = excluded.updated_at`
+  ).bind(userId, subject, JSON.stringify(config), (/* @__PURE__ */ new Date()).toISOString()).run();
+  return { saved: true };
+}
+async function deleteSubject(db2, userId, input) {
+  const subject = subjectSchema.parse(input);
+  if (!isCustomSubject(subject)) {
+    throw new GradesError("Las asignaturas de la PAU se quitan desde Ajustes.");
+  }
+  await db2.batch([
+    db2.prepare("DELETE FROM grade_items WHERE user_id = ? AND subject = ?").bind(userId, subject),
+    db2.prepare("DELETE FROM subject_grading WHERE user_id = ? AND subject = ?").bind(userId, subject)
+  ]);
+  return { deleted: true };
+}
+async function saveFirstYear(db2, userId, input) {
+  const value = firstYearSchema.parse(input);
+  if (value.mean === null && value.subjects === null) {
+    await db2.prepare("DELETE FROM settings WHERE user_id = ? AND key = ?").bind(userId, FIRST_YEAR_KEY).run();
+  } else {
+    await db2.prepare("INSERT INTO settings (user_id, key, value) VALUES (?, ?, ?) ON CONFLICT(user_id, key) DO UPDATE SET value = excluded.value").bind(userId, FIRST_YEAR_KEY, JSON.stringify(value)).run();
+  }
+  return { saved: true };
+}
+
 // src/lib/planner.ts
 var day = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((s) => !isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s, "Fecha inv\xE1lida");
 var time = external_exports.string().regex(/^(|([01]\d|2[0-3]):[0-5]\d)$/);
@@ -4089,12 +4374,18 @@ function db() {
   return env.DB;
 }
 async function readWorkspace(userId) {
-  const [tasks, records, config] = await Promise.all([
+  const [tasks, records, config, grades] = await Promise.all([
     db().prepare("SELECT id,title,subject,date,start,end,end_date AS endDate,notes,kind,status,source,external_id AS externalId,updated_at AS updatedAt FROM entries WHERE user_id=? ORDER BY date,start").bind(userId).all(),
     db().prepare("SELECT id,status FROM progress WHERE user_id=?").bind(userId).all(),
-    db().prepare("SELECT key,value FROM settings WHERE user_id=?").bind(userId).all()
+    // Las filas antiguas "grade:*" se quedan en settings, pero la app ya no las lee.
+    db().prepare("SELECT key,value FROM settings WHERE user_id=? AND key NOT LIKE 'grade:%'").bind(userId).all(),
+    // Si fallan las notas, el resto del espacio se carga igual y Notas muestra un aviso.
+    readGrades(db(), userId).catch((e) => {
+      console.error("Notas: no se pudieron leer", e);
+      return null;
+    })
   ]);
-  return { entries: tasks.results, progress: Object.fromEntries(records.results.map((r) => [r.id, r.status])), settings: Object.fromEntries(config.results.map((r) => [r.key, r.value])) };
+  return { entries: tasks.results, progress: Object.fromEntries(records.results.map((r) => [r.id, r.status])), settings: Object.fromEntries(config.results.map((r) => [r.key, r.value])), grades };
 }
 function entryStatement(userId, e, id, source = "web", externalId = "") {
   return db().prepare(`INSERT INTO entries (user_id,id,title,subject,date,start,end,end_date,notes,kind,status,source,external_id,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,'pending',?,?,?) ON CONFLICT(user_id,id) DO UPDATE SET title=excluded.title,subject=excluded.subject,date=excluded.date,start=excluded.start,end=excluded.end,end_date=excluded.end_date,notes=excluded.notes,kind=excluded.kind,source=excluded.source,external_id=excluded.external_id,updated_at=excluded.updated_at`).bind(userId, id, e.title, e.subject, e.date, e.start, e.end, e.endDate, e.notes, e.kind, source, externalId, (/* @__PURE__ */ new Date()).toISOString());
@@ -4152,15 +4443,7 @@ async function POST(req, userId) {
       await db().batch([["bach_track", track], ["selected_subjects", JSON.stringify([...new Set(ids)])]].map(([key, value]) => db().prepare(stmt).bind(u.userId, key, value)));
       return reply({ saved: true });
     }
-    if (body.action === "grade" || body.action === "remove_grade") {
-      const id = external_exports.string().uuid().parse(body.id), key = "grade:" + id;
-      if (body.action === "remove_grade") await db().prepare("DELETE FROM settings WHERE user_id=? AND key=?").bind(u.userId, key).run();
-      else {
-        const value = external_exports.object({ subject: external_exports.enum(subjectIds).refine((s) => s !== "general"), term: external_exports.number().int().min(1).max(3), title: external_exports.string().trim().min(1).max(120), mark: external_exports.number().min(0).max(10), weight: external_exports.number().positive().max(100) }).parse(body.value);
-        await db().prepare("INSERT INTO settings(user_id,key,value) VALUES (?,?,?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value").bind(u.userId, key, JSON.stringify(value)).run();
-      }
-      return reply({ saved: true });
-    }
+    if (isGradesAction(body.action)) return reply(await gradesAction(db(), u.userId, body));
     if (body.action === "save") return reply({ id: await saveEntry(u.userId, body.entry) });
     if (body.action === "status") return reply(await statusEntry(u.userId, body));
     if (body.action === "progress") return reply(await setProgress(u.userId, body));
@@ -4173,7 +4456,7 @@ async function POST(req, userId) {
     }
     return reply({ error: "Acci\xF3n no admitida" }, 400);
   } catch (e) {
-    return reply({ error: e instanceof external_exports.ZodError ? e.issues[0]?.message : "No se pudo guardar. Comprueba la conexi\xF3n y vuelve a intentarlo." }, 400);
+    return reply({ error: e instanceof GradesError ? e.message : e instanceof external_exports.ZodError ? e.issues[0]?.message : "No se pudo guardar. Comprueba la conexi\xF3n y vuelve a intentarlo." }, 400);
   }
 }
 

@@ -32,3 +32,31 @@ CREATE TABLE IF NOT EXISTS `settings` (
 );
 CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, account TEXT NOT NULL, expires INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);
+-- Notas: cada nota o recuperación es una fila. kind: nota, recuperacion_trimestre o
+-- recuperacion_final (esta con term = 0). entry_id servirá para enlazar una nota con
+-- un examen de la Agenda.
+CREATE TABLE IF NOT EXISTS grade_items (
+	user_id TEXT NOT NULL,
+	id TEXT NOT NULL,
+	subject TEXT NOT NULL,
+	kind TEXT DEFAULT 'nota' NOT NULL,
+	term INTEGER NOT NULL,
+	category TEXT DEFAULT '' NOT NULL,
+	title TEXT NOT NULL,
+	date TEXT NOT NULL,
+	mark REAL NOT NULL,
+	weight REAL DEFAULT 1 NOT NULL,
+	entry_id TEXT DEFAULT '' NOT NULL,
+	updated_at TEXT NOT NULL,
+	PRIMARY KEY(user_id, id)
+);
+-- Notas: configuración de cada asignatura (categorías, modo, recuperaciones,
+-- objetivos) en JSON validado con zod. Las asignaturas propias (id "propia-<uuid>")
+-- existen porque tienen fila aquí.
+CREATE TABLE IF NOT EXISTS subject_grading (
+	user_id TEXT NOT NULL,
+	subject TEXT NOT NULL,
+	config TEXT NOT NULL,
+	updated_at TEXT NOT NULL,
+	PRIMARY KEY(user_id, subject)
+);

@@ -1,6 +1,7 @@
 import { db,readWorkspace,saveEntry,statusEntry,setProgress,saveBachTrack,savePauScenario } from "../../../lib/planner";
 import {bachTracks} from '../../../lib/bach-track';
 import {subjectIds} from '../../../lib/subjects';
+import {GradesError,gradesAction,isGradesAction} from '../../../lib/grades-store';
 import { z } from "zod";
 export const dynamic="force-dynamic";
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
@@ -14,16 +15,11 @@ export async function POST(req:Request,userId:string){const u=userId ? {userId} 
    await db().batch([['bach_track',track],['selected_subjects',JSON.stringify([...new Set(ids)])]].map(([key,value])=>db().prepare(stmt).bind(u.userId,key,value)));
    return reply({saved:true});
  }
- if(body.action==="grade"||body.action==="remove_grade"){
- const id=z.string().uuid().parse(body.id),key='grade:'+id;
- if(body.action==='remove_grade')await db().prepare('DELETE FROM settings WHERE user_id=? AND key=?').bind(u.userId,key).run();
- else {const value=z.object({subject:z.enum(subjectIds).refine(s=>s!=='general'),term:z.number().int().min(1).max(3),title:z.string().trim().min(1).max(120),mark:z.number().min(0).max(10),weight:z.number().positive().max(100)}).parse(body.value);
- await db().prepare('INSERT INTO settings(user_id,key,value) VALUES (?,?,?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value').bind(u.userId,key,JSON.stringify(value)).run();}
- return reply({saved:true});}
+ if(isGradesAction(body.action))return reply(await gradesAction(db(),u.userId,body));
  if(body.action==="save")return reply({id:await saveEntry(u.userId,body.entry)});
  if(body.action==="status")return reply(await statusEntry(u.userId,body));
  if(body.action==="progress")return reply(await setProgress(u.userId,body));
  if(body.action==="bach_track")return reply(await saveBachTrack(u.userId,body.value));
  if(body.action==="pau_scenario")return reply(await savePauScenario(u.userId,body.value));
  if(body.action==="delete"){const id=z.string().min(1).max(180).parse(body.id);await db().prepare('DELETE FROM entries WHERE user_id=? AND id=?').bind(u.userId,id).run();return reply({deleted:true});}return reply({error:"Acción no admitida"},400);
- }catch(e){return reply({error:e instanceof z.ZodError?e.issues[0]?.message:"No se pudo guardar. Comprueba la conexión y vuelve a intentarlo."},400);}}
+ }catch(e){return reply({error:e instanceof GradesError?e.message:e instanceof z.ZodError?e.issues[0]?.message:"No se pudo guardar. Comprueba la conexión y vuelve a intentarlo."},400);}}

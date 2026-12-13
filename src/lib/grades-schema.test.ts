@@ -1,0 +1,188 @@
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  defaultSubjectConfig,
+  firstYearSchema,
+  gradeItemSchema,
+  isCustomSubject,
+  newCustomSubjectId,
+  parseStoredGrades,
+  subjectConfigSchema,
+} from './grades-schema.ts';
+
+const ENGLISH = /\b(Expected|Invalid|Required|must|received|String|Number|Array|characters?)\b/;
+
+function firstMessage(result: { success: boolean; error?: { issues: { message: string }[] } }): string {
+  assert.equal(result.success, false, 'se esperaba un error de validación');
+  return result.error!.issues[0].message;
+}
+
+const validItem = {
+  id: '3f1c2b9e-8a4d-4c1e-9f2a-1b2c3d4e5f60',
+  subject: 'matematicas',
+  kind: 'nota',
+  term: 1,
+  category: 'general',
+  title: 'Examen tema 1',
+  date: '2026-10-15',
+  mark: 7.25,
+  weight: 1,
+};
+
+describe('subjectConfigSchema', () => {
+  test('rellena los valores por defecto', () => {
+    const config = subjectConfigSchema.parse({ categories: [{ id: 'general', name: 'General', percent: 100 }] });
+    assert.equal(config.mode, 'trimestres');
+    assert.equal(config.retakePolicy, 'la_mas_alta');
+    assert.deepEqual(config.termWeights, [1, 1, 1]);
+    assert.equal(config.countsForMean, true);
+    assert.equal(config.termTarget, null);
+    assert.equal(config.courseTarget, null);
+  });
+
+  test('la plantilla por defecto es "General" al 100 % y es válida', () => {
+    const config = defaultSubjectConfig();
+    assert.deepEqual(config.categories, [{ id: 'general', name: 'General', percent: 100 }]);
+    assert.equal(subjectConfigSchema.safeParse(config).success, true);
+  });
+
+  test('no deja guardar si los porcentajes no suman 100', () => {
+    const message = firstMessage(subjectConfigSchema.safeParse({
+      categories: [{ id: 'ex', name: 'Exámenes', percent: 70 }, { id: 'tr', name: 'Trabajos', percent: 20 }],
+    }));
+    assert.match(message, /suman 90 %/);
+    assert.match(message, /100 %/);
+  });
+
+  test('no admite dos categorías con el mismo nombre', () => {
+    const message = firstMessage(subjectConfigSchema.safeParse({
+      categories: [{ id: 'a', name: 'Exámenes', percent: 50 }, { id: 'b', name: 'exámenes ', percent: 50 }],
+    }));
+    assert.match(message, /mismo nombre/);
+  });
+
+  test('al menos un trimestre tiene que tener peso', () => {
+    const message = firstMessage(subjectConfigSchema.safeParse({
+      ...defaultSubjectConfig(),
+      termWeights: [0, 0, 0],
+    }));
+    assert.match(message, /trimestre/);
+  });
+
+  test('los objetivos van de 0 a 10', () => {
+    assert.match(firstMessage(subjectConfigSchema.safeParse({ ...defaultSubjectConfig(), courseTarget: 11 })), /10/);
+    assert.equal(subjectConfigSchema.safeParse({ ...defaultSubjectConfig(), termTarget: 6.5, courseTarget: null }).success, true);
+  });
+});
+
+describe('gradeItemSchema', () => {
+  test('acepta una nota válida y pone peso 1 si no viene', () => {
+    const { weight, ...withoutWeight } = validItem;
+    assert.equal(weight, 1);
+    assert.equal(gradeItemSchema.parse(withoutWeight).weight, 1);
+  });
+
+  test('la nota va de 0 a 10 con dos decimales como mucho', () => {
+    assert.match(firstMessage(gradeItemSchema.safeParse({ ...validItem, mark: 10.5 })), /10/);
+    assert.match(firstMessage(gradeItemSchema.safeParse({ ...validItem, mark: 7.125 })), /dos decimales/);
+    assert.equal(gradeItemSchema.safeParse({ ...validItem, mark: 0 }).success, true);
+  });
+
+  test('una nota necesita categoría y trimestre del 1 al 3', () => {
+    assert.match(firstMessage(gradeItemSchema.safeParse({ ...validItem, category: '' })), /categoría/);
+    assert.match(firstMessage(gradeItemSchema.safeParse({ ...validItem, term: 0 })), /trimestre/);
+  });
+
+  test('la recuperación final no lleva trimestre y se guarda sin categoría ni peso', () => {
+    const retake = gradeItemSchema.parse({ ...validItem, kind: 'recuperacion_final', term: 0, weight: 3 });
+    assert.equal(retake.category, '');
+    assert.equal(retake.weight, 1);
+    assert.match(firstMessage(gradeItemSchema.safeParse({ ...validItem, kind: 'recuperacion_final', term: 2 })), /final/);
+  });
+
+  test('la recuperación de trimestre necesita un trimestre del 1 al 3', () => {
+    assert.equal(gradeItemSchema.safeParse({ ...validItem, kind: 'recuperacion_trimestre', term: 2 }).success, true);
+    assert.match(firstMessage(gradeItemSchema.safeParse({ ...validItem, kind: 'recuperacion_trimestre', term: 0 })), /trimestre/);
+  });
+
+  test('admite asignaturas propias y rechaza las que no existen', () => {
+    assert.equal(gradeItemSchema.safeParse({ ...validItem, subject: newCustomSubjectId() }).success, true);
+    assert.match(firstMessage(gradeItemSchema.safeParse({ ...validItem, subject: 'general' })), /asignatura/);
+    assert.match(firstMessage(gradeItemSchema.safeParse({ ...validItem, subject: 'propia-x' })), /asignatura/);
+  });
+});
+
+describe('firstYearSchema', () => {
+  test('la media de 1.º y el número de asignaturas son opcionales', () => {
+    assert.deepEqual(firstYearSchema.parse({}), { mean: null, subjects: null });
+    assert.deepEqual(firstYearSchema.parse({ mean: 7.4, subjects: 11 }), { mean: 7.4, subjects: 11 });
+  });
+
+  test('el número de asignaturas es un entero positivo', () => {
+    assert.match(firstMessage(firstYearSchema.safeParse({ mean: 7, subjects: 2.5 })), /entero/);
+    assert.match(firstMessage(firstYearSchema.safeParse({ mean: 7, subjects: 0 })), /al menos 1 asignatura/);
+  });
+});
+
+describe('todos los mensajes de error están en español', () => {
+  const cases: [string, { safeParse(value: unknown): { success: boolean; error?: { issues: { message: string }[] } } }, unknown][] = [
+    ['nota vacía', gradeItemSchema, {}],
+    ['nota que no es un objeto', gradeItemSchema, 'hola'],
+    ['nota con tipos raros', gradeItemSchema, { ...validItem, id: 5, mark: 'siete', date: 'mañana', kind: 'otra', term: 'uno' }],
+    ['título demasiado largo', gradeItemSchema, { ...validItem, title: 'x'.repeat(200) }],
+    ['fecha imposible', gradeItemSchema, { ...validItem, date: '2026-02-30' }],
+    ['peso negativo', gradeItemSchema, { ...validItem, weight: -1 }],
+    ['configuración vacía', subjectConfigSchema, {}],
+    ['configuración con tipos raros', subjectConfigSchema, { categories: 'x', mode: 'otro', termWeights: [1], retakePolicy: 5, countsForMean: 'sí' }],
+    ['categoría mal formada', subjectConfigSchema, { categories: [{ id: '', name: '', percent: 'mucho' }] }],
+    ['demasiadas categorías', subjectConfigSchema, { categories: Array.from({ length: 11 }, (_, i) => ({ id: 'c' + i, name: 'C' + i, percent: 100 / 11 })) }],
+    ['media de 1.º con tipos raros', firstYearSchema, { mean: 'ocho', subjects: 'diez' }],
+  ];
+
+  for (const [name, schema, value] of cases) {
+    test(name, () => {
+      const result = schema.safeParse(value);
+      assert.equal(result.success, false);
+      for (const issue of result.error!.issues) {
+        assert.doesNotMatch(issue.message, ENGLISH, `mensaje en inglés: "${issue.message}"`);
+      }
+    });
+  }
+});
+
+describe('parseStoredGrades', () => {
+  test('se salta lo que tiene datos incorrectos, avisa y no rompe la carga', () => {
+    const warnings: string[] = [];
+    const customId = newCustomSubjectId();
+    const data = parseStoredGrades(
+      {
+        items: [validItem, { ...validItem, id: '00000000-0000-4000-8000-000000000000', mark: 15 }],
+        configs: [
+          { subject: 'fisica', config: JSON.stringify(defaultSubjectConfig()) },
+          { subject: 'quimica', config: '{esto no es json' },
+          { subject: customId, config: JSON.stringify({ ...defaultSubjectConfig(), name: 'Latín II' }) },
+          { subject: newCustomSubjectId(), config: JSON.stringify(defaultSubjectConfig()) },
+          { subject: 'inventada', config: JSON.stringify(defaultSubjectConfig()) },
+        ],
+        firstYear: '{roto',
+      },
+      message => warnings.push(message),
+    );
+    assert.deepEqual(data.items.map(item => item.id), [validItem.id]);
+    assert.deepEqual(Object.keys(data.configs).sort(), [customId, 'fisica'].sort());
+    assert.equal(data.configs[customId].name, 'Latín II');
+    assert.deepEqual(data.firstYear, { mean: null, subjects: null });
+    assert.equal(warnings.length, 5);
+  });
+
+  test('lee la media de 1.º guardada', () => {
+    const data = parseStoredGrades({ items: [], configs: [], firstYear: JSON.stringify({ mean: 7.8, subjects: 10 }) });
+    assert.deepEqual(data.firstYear, { mean: 7.8, subjects: 10 });
+  });
+});
+
+test('isCustomSubject reconoce los ids de asignaturas propias', () => {
+  assert.equal(isCustomSubject(newCustomSubjectId()), true);
+  assert.equal(isCustomSubject('matematicas'), false);
+  assert.equal(isCustomSubject('propia-'), false);
+});

@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers";
 import { bachTracks } from "./bach-track";
 import { scenarioSchema } from "./pau-scenario";
 import {subjectIds} from './subjects';
+import {readGrades} from './grades-store';
 export {subjectIds};
 const day=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>!isNaN(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s,"Fecha inválida");
 const time=z.string().regex(/^(|([01]\d|2[0-3]):[0-5]\d)$/);
@@ -11,10 +12,14 @@ export const entrySchema=z.object({id:z.string().min(1).max(180).optional(),titl
 export type EntryInput=z.infer<typeof entrySchema>;
 export type Entry=EntryInput&{id:string;status:string;source:string;externalId?:string;updatedAt?:string};
 export function db(){if(!env.DB)throw new Error("Almacenamiento no disponible. Inténtalo de nuevo.");return env.DB;}
-export async function readWorkspace(userId:string){const [tasks,records,config]=await Promise.all([
+export async function readWorkspace(userId:string){const [tasks,records,config,grades]=await Promise.all([
  db().prepare('SELECT id,title,subject,date,start,end,end_date AS endDate,notes,kind,status,source,external_id AS externalId,updated_at AS updatedAt FROM entries WHERE user_id=? ORDER BY date,start').bind(userId).all(),
- db().prepare('SELECT id,status FROM progress WHERE user_id=?').bind(userId).all(),db().prepare('SELECT key,value FROM settings WHERE user_id=?').bind(userId).all()]);
- return {entries:tasks.results,progress:Object.fromEntries(records.results.map(r=>[r.id,r.status])),settings:Object.fromEntries(config.results.map(r=>[r.key,r.value]))};}
+ db().prepare('SELECT id,status FROM progress WHERE user_id=?').bind(userId).all(),
+ // Las filas antiguas "grade:*" se quedan en settings, pero la app ya no las lee.
+ db().prepare("SELECT key,value FROM settings WHERE user_id=? AND key NOT LIKE 'grade:%'").bind(userId).all(),
+ // Si fallan las notas, el resto del espacio se carga igual y Notas muestra un aviso.
+ readGrades(db(),userId).catch(e=>{console.error('Notas: no se pudieron leer',e);return null;})]);
+ return {entries:tasks.results,progress:Object.fromEntries(records.results.map(r=>[r.id,r.status])),settings:Object.fromEntries(config.results.map(r=>[r.key,r.value])),grades};}
 export function entryStatement(userId:string,e:EntryInput,id:string,source="web",externalId=""){return db().prepare(`INSERT INTO entries (user_id,id,title,subject,date,start,end,end_date,notes,kind,status,source,external_id,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,'pending',?,?,?) ON CONFLICT(user_id,id) DO UPDATE SET title=excluded.title,subject=excluded.subject,date=excluded.date,start=excluded.start,end=excluded.end,end_date=excluded.end_date,notes=excluded.notes,kind=excluded.kind,source=excluded.source,external_id=excluded.external_id,updated_at=excluded.updated_at`).bind(userId,id,e.title,e.subject,e.date,e.start,e.end,e.endDate,e.notes,e.kind,source,externalId,new Date().toISOString());}
 export async function saveEntry(userId:string,input:unknown){const e=entrySchema.parse(input);const id=e.id||crypto.randomUUID();await entryStatement(userId,e,id).run();return id;}
 export async function savePlan(userId:string,input:unknown){const plan=z.object({planId:z.string().regex(/^[\w-]{1,80}$/),entries:z.array(entrySchema).min(1).max(100)}).parse(input);await db().batch(plan.entries.map((e,i)=>entryStatement(userId,e,e.id||`plan-${plan.planId}-${i}`,"chatgpt")));return {saved:plan.entries.length,planId:plan.planId};}

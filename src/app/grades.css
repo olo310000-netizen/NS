@@ -1,0 +1,407 @@
+/* Sección Notas. Usa los colores y piezas de globals.css (panel, primary, small, subject-card…). */
+
+.grades {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.grades > .text-button {
+  justify-self: start;
+}
+
+/* Formularios */
+.grades label {
+  display: block;
+  font-size: 12px;
+  color: #6c705f;
+  margin: 12px 0;
+}
+.grades input:not([type='checkbox']),
+.grades select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px solid #dfddcf;
+  border-radius: 7px;
+  background: #fcfbf7;
+  color: var(--ink);
+  font-size: 14px;
+}
+.grades fieldset {
+  border: 0;
+  padding: 0;
+  margin: 22px 0 0;
+  min-width: 0;
+}
+.grades legend {
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.grades .form-grid {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.grades-form {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fcfbf7;
+  padding: 4px 16px 16px;
+  margin-top: 12px;
+}
+.grades-form input:not([type='checkbox']),
+.grades-form select {
+  background: white;
+}
+.grades-actions {
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.grades-hint {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 8px 0;
+}
+.grades-error {
+  font-size: 12px;
+  color: #a43626;
+  background: #fff0e9;
+  border-radius: 7px;
+  padding: 9px 12px;
+  margin: 10px 0;
+}
+.grades-notice {
+  font-size: 12px;
+  color: #4a5b35;
+  margin: 10px 0;
+}
+.grades-empty {
+  font-size: 12px;
+  padding: 10px 0;
+}
+.grades-add {
+  margin-top: 14px;
+}
+.small.grades-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.term-weights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 10px;
+}
+.grades .primary.grades-add {
+  width: fit-content;
+}
+.grades-section {
+  padding: 20px 22px;
+  min-width: 0;
+}
+.grades-section h3 {
+  font-size: 16px;
+}
+.grades-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--muted);
+}
+.icon-button:hover {
+  background: #f0eee6;
+}
+
+/* Medias en grande */
+.grades-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.grade-stat {
+  padding: 22px 24px;
+  min-width: 0;
+}
+.grade-stat > p {
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 6px;
+}
+.grade-stat-value {
+  display: flex;
+  align-items: center;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+  margin: 10px 0 4px;
+}
+.grade-stat-value strong {
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: -2px;
+  color: #4a5b35;
+}
+.grade-stat-tags {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Etiquetas */
+.grade-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #edf0df;
+  color: #747c53;
+  vertical-align: middle;
+}
+.grade-tag.provisional {
+  background: #fbe8d3;
+  color: #a25c28;
+}
+.grade-tag.ok {
+  background: #dce9dd;
+  color: #3f6b45;
+}
+.grade-target {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Tarjetas por asignatura */
+.grade-cards .subject-card.grade-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 150px;
+}
+.grade-cards .subject-card.grade-card strong {
+  margin-top: 0;
+}
+.grade-card-mark {
+  margin-top: auto;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: var(--ink);
+}
+.grade-card-mark.no-marks {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #5d6153;
+}
+.grade-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 11px;
+  color: #5d6153;
+}
+.grade-card-meta .grade-target {
+  color: inherit;
+  font-size: 11px;
+}
+
+/* Vista de asignatura */
+.grade-subject-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+  border-top: 6px solid;
+}
+.grade-subject-head h2 {
+  margin-top: 6px;
+}
+.grade-subject-head p {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.grade-subject-head .small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: white;
+}
+.term-tabs button {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  text-align: center;
+  min-width: 0;
+}
+.term-tabs b {
+  font-size: 15px;
+}
+.category-means {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.category-mean {
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.category-mean strong {
+  font-size: 20px;
+  color: var(--ink);
+}
+.grade-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.grade-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.grade-row strong {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.grade-row small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.grade-row-mark {
+  font-size: 18px;
+  font-weight: 700;
+}
+.grade-row-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Configuración */
+.grade-toggle {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  cursor: pointer;
+}
+.grade-toggle input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: #b94c25;
+  flex: none;
+}
+.grade-toggle strong {
+  display: block;
+  color: var(--ink);
+  font-size: 13px;
+}
+.grade-toggle small {
+  display: block;
+  margin-top: 2px;
+}
+.category-editor-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px auto;
+  gap: 8px;
+  align-items: end;
+}
+.category-editor-row label {
+  margin: 8px 0;
+}
+.category-editor-row .small {
+  margin-bottom: 9px;
+}
+.percent-status {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 8px 0;
+}
+.percent-status.ok {
+  color: #4a5b35;
+}
+.percent-status.warn {
+  color: #a43626;
+}
+
+/* Confirmación de borrado dentro de la interfaz */
+.inline-confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 12px;
+  color: #a53d2a;
+}
+.danger-button {
+  background: #a53d2a;
+  color: white;
+  border-radius: 5px;
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Calculadora PAU: botones para usar las medias de Notas */
+.calc-grade-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 4px;
+}
+
+@media (max-width: 760px) {
+  .grades-summary {
+    grid-template-columns: 1fr;
+  }
+  .grade-stat {
+    padding: 18px;
+  }
+  .grade-stat-value strong {
+    font-size: 36px;
+  }
+  .grades-section {
+    padding: 16px;
+  }
+  .grade-card-mark {
+    font-size: 24px;
+  }
+  .term-tabs span {
+    font-size: 10px;
+  }
+}
