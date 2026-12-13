@@ -1,0 +1,28 @@
+const d='Derivadas y aplicaciones', l='Límites y continuidad', i='Integrales y áreas';
+const a=(topics:string[],result:string,...steps:string[])=>({topics,solution:{source:'IA',result,steps,review:'Resolución propia del enunciado oficial andaluz de 2024.'}});
+export const functions2024={
+ 'matematicas-2024-d6b598fa2a-p1-1':a([d],'Crece en todo ℝ. f″>0 fuera de (−2−√3,−2+√3) y f″<0 dentro. Inflexiones: x=−2±√3; ordenadas (8∓4√3)e^(−2±√3).',
+ 'f′=(x+1)²eˣ≥0 y solo se anula en −1: es estrictamente creciente.',
+ 'f″=(x²+4x+1)eˣ. Estudia el signo de la parábola y sustituye sus dos raíces en f.'),
+ 'matematicas-2024-d6b598fa2a-p1-2':a([d,l],'a=0, b=−2. Tangente y=2x; normal y=−x/2.',
+ 'En 0, la continuidad obliga a que el límite izquierdo a sea igual a f(0)=0.',
+ 'La derivada por la izquierda vale −a−b y por la derecha vale 2. Igualarlas da b=−2. Ambas rectas pasan por el origen.'),
+ 'matematicas-2024-e9ee0b8af7-p1-2':a([d,l],'Inflexión en (−π,0). f″>0 para x<−π y f″<0 para x>−π. El límite vale −1.',
+ 'Deriva: f′=1/[1+(x+π)²] y f″=−2(x+π)/[1+(x+π)²]².',
+ 'En el límite se tiene 0/0. Por L’Hôpital sale f′(−π)/cos(−π)=1/(−1).'),
+ 'matematicas-2024-68894c69a8-p1-1':a([d],'Decrece en (0,1), crece en (1,+∞), mínimo relativo y absoluto f(1)=ln 2. No tiene máximo.',
+ 'Escribe f=ln(x²+1)−ln x. f′=(x²−1)/[x(x²+1)], cuyo denominador es positivo.',
+ 'La función tiende a +∞ en 0⁺ y en +∞. El cambio de signo de la derivada identifica el único extremo.'),
+ 'matematicas-2024-68894c69a8-p1-3':a([d,i],'Tangente: y−√2/12=(√2/4)(x−π/4). Normal: y−√2/12=−2√2(x−π/4).',
+ 'Sustituye u=sen t para obtener f(x)=sen³(x)/3. Luego f(π/4)=√2/12.',
+ 'Por el teorema fundamental del cálculo, f′(x)=cos x·sen²x. En π/4 da √2/4; la pendiente normal es su inverso con signo cambiado.'),
+ 'matematicas-2024-6e0fbfcad2-p1-1':a([d],'a) (e−1,ln(e−1)). b) Normal y=1−x.',
+ 'La secante AB tiene pendiente 1/(e−1). Iguala 1/x a esa pendiente para encontrar el punto.',
+ 'En A la derivada vale 1, así que la normal tiene pendiente −1 y pasa por (1,0).'),
+ 'matematicas-2024-de8c9b475a-p1-1':a([d],'a=−1, b=0, c=2.',
+ 'La tangente y=1 en x=π/2 exige f(π/2)=a+c=1 y f′(π/2)=−b=0.',
+ 'El corte con y=x−1 en x=0 exige f(0)=a+b=−1. Sustituye b=0 para obtener a y después c.'),
+ 'matematicas-2024-de8c9b475a-p1-2':a([d],'Decrece en (−∞,−1/2), crece en (−1/2,1), decrece en (1,+∞). Mínimo −e^(−1/4) en −1/2 y máximo 1/(2e) en 1.',
+ 'f′=e^(−x²)(1+x−2x²)=e^(−x²)(1−x)(2x+1). Estudia su signo a ambos lados de las dos raíces.',
+ 'En ambos infinitos la función tiende a 0. Compara con los valores de los puntos críticos para justificar que son absolutos.'),
+};

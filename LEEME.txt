@@ -1,0 +1,6 @@
+NORTE STUDENT · CLOUDFLARE
+Desde tu Mac, instala Node.js 24 si hace falta. Abre Terminal, escribe cd seguido de un espacio, arrastra la carpeta Norte-Cloudflare a Terminal y pulsa Intro.
+1. Ejecuta bash Publicar.command. Se abrirá Cloudflare en el navegador para autorizar tu cuenta. Si se solicita, elige tu subdominio workers.dev. El script crea la base D1, prepara sus tablas y sube la web. Anota el enlace https://...workers.dev que imprime al final. Puedes volver a ejecutar el script para actualizar.
+2. En Google Cloud Console → Google Auth Platform configura el nombre y la audiencia externa. Crea un cliente OAuth de tipo Aplicación web. En URI de redirección autorizados registra el enlace exacto del paso 1 seguido de /auth/callback (sin doble barra). Añade tu correo y el de un amigo como usuarios de prueba.
+3. En la misma Terminal ejecuta bash Activar-Google.command. Pega el ID y el secreto de Google directamente cuando se soliciten. Abre la web en Safari y entra. Las cuentas empiezan vacías. Comprueba con dos cuentas que una tarea guardada en la primera no aparece en la segunda.
+Los PDFs, fichas y respuestas incluidas son los de la edición exportada. El frontend compilado está en web; el código editable en src. El Worker compilado es worker.mjs. El esquema persistente está en schema.sql.

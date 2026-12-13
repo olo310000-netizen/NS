@@ -1,0 +1,39 @@
+import {GET,POST} from './app/api/workspace/route';
+const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
+async function hash(value:string){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,'0')).join('')}
+function cookie(req:Request,key:string){return (req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(key+'='))?.slice(key.length+1)||''}
+function redirect(url:string,cookies:string[]=[]){const h=new Headers({'Location':url,'Cache-Control':'no-store','Referrer-Policy':'no-referrer'});for(const c of cookies)h.append('Set-Cookie',c);return new Response(null,{status:302,headers:h})}
+const settings='; Secure; HttpOnly; SameSite=Lax; Path=/';
+const login='__Host-norte-login',session='__Host-norte-session';
+export default {async fetch(req:Request,env:any){
+ const url=new URL(req.url),path=url.pathname,callback=url.origin+'/auth/callback';
+ if(path==='/auth/start'){
+  if(!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET)return new Response('Norte Student está instalado. Falta configurar el acceso con Google.',{status:503});
+  const state=token(),u=new URL('https://accounts.google.com/o/oauth2/v2/auth');
+  u.search=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:callback,response_type:'code',scope:'openid email',state}).toString();
+  return redirect(u.href,[login+'='+state+settings+'; Max-Age=600'])
+ }
+ if(path==='/auth/callback'){
+  const state=cookie(req,login);if(!state||url.searchParams.get('state')!==state||!url.searchParams.get('code'))return new Response('Acceso cancelado. Vuelve al inicio.',{status:403});
+  const response=await fetch('https://oauth2.googleapis.com/token',{method:'POST',body:new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,code:url.searchParams.get('code')!,grant_type:'authorization_code',redirect_uri:callback})});
+  if(!response.ok)return new Response('Google no ha confirmado el acceso.',{status:403});
+  const grant:any=await response.json();
+  const identity=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+grant.access_token}});
+  if(!identity.ok)return new Response('No se pudo confirmar la cuenta.',{status:403});
+  const user:any=await identity.json();if(typeof user.sub!=='string'||!user.sub||user.email_verified!==true)return new Response('Cuenta sin verificar.',{status:403});
+  const key=token(),now=Date.now();
+  await env.DB.batch([env.DB.prepare('DELETE FROM sessions WHERE expires<=?').bind(now),env.DB.prepare('INSERT INTO sessions VALUES (?,?,?)').bind(await hash(key),user.sub,now+604800000)]);
+  return redirect('/',[session+'='+key+settings+'; Max-Age=604800',login+'='+settings+'; Max-Age=0'])
+ }
+ const raw=cookie(req,session);
+ if(path==='/oauth2/sign_out'){if(raw)await env.DB.prepare('DELETE FROM sessions WHERE digest=?').bind(await hash(raw)).run();return redirect('/',[session+'='+settings+'; Max-Age=0'])}
+ const account=raw&&await env.DB.prepare('SELECT account FROM sessions WHERE digest=? AND expires>?').bind(await hash(raw),Date.now()).first('account');
+ if(path==='/api/workspace'){
+  if(!account)return Response.json({error:'Inicia sesión.'},{status:401,headers:{'Cache-Control':'no-store'}});
+  if(req.method==='GET')return GET(account);
+  if(req.method==='POST')return POST(req,account);
+  return new Response(null,{status:405})
+ }
+ if((path==='/'||path==='/index.html')&&!account)return redirect('/auth/start');
+ return env.ASSETS.fetch(req)
+}};

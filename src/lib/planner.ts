@@ -1,0 +1,32 @@
+import { z } from "zod";
+import { env } from "cloudflare:workers";
+import { bachTracks } from "./bach-track";
+import { scenarioSchema } from "./pau-scenario";
+import {subjectIds} from './subjects';
+export {subjectIds};
+const day=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>!isNaN(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s,"Fecha inválida");
+const time=z.string().regex(/^(|([01]\d|2[0-3]):[0-5]\d)$/);
+export const entrySchema=z.object({id:z.string().min(1).max(180).optional(),title:z.string().trim().min(1).max(180),subject:z.enum(subjectIds).default("general"),date:day,start:time.default(""),end:time.default(""),endDate:z.union([day,z.literal("")]).default(""),notes:z.string().max(4000).default(""),kind:z.enum(["study","exam","task","personal"]).default("study")})
+ .refine(e=>(!e.start&&!e.end)||(!!e.start&&!!e.end&&e.end>e.start),"Indica inicio y final; el final debe ser posterior.").refine(e=>!e.endDate||e.endDate>=e.date,"La fecha final no puede ser anterior.");
+export type EntryInput=z.infer<typeof entrySchema>;
+export type Entry=EntryInput&{id:string;status:string;source:string;externalId?:string;updatedAt?:string};
+export function db(){if(!env.DB)throw new Error("Almacenamiento no disponible. Inténtalo de nuevo.");return env.DB;}
+export async function readWorkspace(userId:string){const [tasks,records,config]=await Promise.all([
+ db().prepare('SELECT id,title,subject,date,start,end,end_date AS endDate,notes,kind,status,source,external_id AS externalId,updated_at AS updatedAt FROM entries WHERE user_id=? ORDER BY date,start').bind(userId).all(),
+ db().prepare('SELECT id,status FROM progress WHERE user_id=?').bind(userId).all(),db().prepare('SELECT key,value FROM settings WHERE user_id=?').bind(userId).all()]);
+ return {entries:tasks.results,progress:Object.fromEntries(records.results.map(r=>[r.id,r.status])),settings:Object.fromEntries(config.results.map(r=>[r.key,r.value]))};}
+export function entryStatement(userId:string,e:EntryInput,id:string,source="web",externalId=""){return db().prepare(`INSERT INTO entries (user_id,id,title,subject,date,start,end,end_date,notes,kind,status,source,external_id,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,'pending',?,?,?) ON CONFLICT(user_id,id) DO UPDATE SET title=excluded.title,subject=excluded.subject,date=excluded.date,start=excluded.start,end=excluded.end,end_date=excluded.end_date,notes=excluded.notes,kind=excluded.kind,source=excluded.source,external_id=excluded.external_id,updated_at=excluded.updated_at`).bind(userId,id,e.title,e.subject,e.date,e.start,e.end,e.endDate,e.notes,e.kind,source,externalId,new Date().toISOString());}
+export async function saveEntry(userId:string,input:unknown){const e=entrySchema.parse(input);const id=e.id||crypto.randomUUID();await entryStatement(userId,e,id).run();return id;}
+export async function savePlan(userId:string,input:unknown){const plan=z.object({planId:z.string().regex(/^[\w-]{1,80}$/),entries:z.array(entrySchema).min(1).max(100)}).parse(input);await db().batch(plan.entries.map((e,i)=>entryStatement(userId,e,e.id||`plan-${plan.planId}-${i}`,"chatgpt")));return {saved:plan.entries.length,planId:plan.planId};}
+export async function statusEntry(userId:string,input:unknown){const a=z.object({id:z.string().max(180),status:z.enum(["pending","done"])}).parse(input);const r=await db().prepare('UPDATE entries SET status=?,updated_at=? WHERE user_id=? AND id=?').bind(a.status,new Date().toISOString(),userId,a.id).run();if(!r.meta.changes)throw new Error("No se encontró la tarea.");return a;}
+export async function setProgress(userId:string,input:unknown){const a=z.object({id:z.string().min(1).max(200),status:z.enum(["pending","done","review","saved"])}).parse(input);await db().prepare('INSERT INTO progress (user_id,id,status,updated_at) VALUES (?,?,?,?) ON CONFLICT(user_id,id) DO UPDATE SET status=excluded.status,updated_at=excluded.updated_at').bind(userId,a.id,a.status,new Date().toISOString()).run();return a;}
+export async function saveBachTrack(userId:string,input:unknown){
+ const value=z.union([z.enum(bachTracks),z.literal("skipped")]).parse(input);
+ await db().prepare("INSERT INTO settings (user_id,key,value) VALUES (?,'bach_track',?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value").bind(userId,value).run();
+ return {bachTrack:value};
+}
+export async function savePauScenario(userId:string,input:unknown){
+ const value=JSON.stringify(scenarioSchema.parse(input));
+ await db().prepare("INSERT INTO settings (user_id,key,value) VALUES (?,'pau_scenario',?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value").bind(userId,value).run();
+ return {saved:true};
+}

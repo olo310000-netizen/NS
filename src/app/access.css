@@ -1,0 +1,10 @@
+.sign-in-page{min-height:100dvh;display:grid;place-items:center;padding:24px}
+.sign-in-page>.panel{width:min(100%,440px);padding:32px}
+.sign-in-page h1{font-size:clamp(2rem,6vw,2.6rem);line-height:1.1;margin:12px 0}
+.sign-in-page p{margin:0 0 22px;line-height:1.5}
+.sign-in-page .primary{display:inline-flex;text-decoration:none}
+.track-picker{margin-bottom:20px;padding:18px 22px}
+.track-picker h2{font-size:1.1rem;margin:0 0 4px}
+.track-picker p{margin:0 0 12px}
+.track-picker-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.track-picker-actions select{min-height:38px}

@@ -1,0 +1,270 @@
+{
+ "fisica-2026-f91449b62e": [
+  {
+   "id": "fisica-2026-f91449b62e-desarrollo-Bloque A",
+   "number": "Bloque A",
+   "topic": "Campo gravitatorio",
+   "prompt": "Trabajo y energía, órbita circular, subida por una rampa y escape desde Marte. Resuelve las dos alternativas de cada apartado.",
+   "solution": {
+    "result": "a1: verdadero, verdadero. a2: falso, verdadero. b1: trabajo neto ≈ 0,05 J. b2: peso ≈ 151 N y velocidad de escape ≈ 5,01 km/s.",
+    "source": "IA",
+    "steps": [
+     "a1. El trabajo total es ΔEc. Si la fuerza es perpendicular al desplazamiento, su trabajo es cero y se conserva el módulo de la velocidad.",
+     "a2. En una órbita circular, Ec = GMm/(2r) disminuye al crecer r. E = −GMm/(2r) aumenta porque se acerca a cero.",
+     "b1. Dibuja el peso (392 N) vertical, la normal (339,5 N) perpendicular al plano, el empuje (230 N) cuesta arriba y el rozamiento (33,95 N) cuesta abajo. La rampa mide 0,45/sen 30° = 0,90 m. Los trabajos respectivos son −176,4 J, 0 J, 207 J y −30,55 J.",
+     "b2. Divide las gravedades superficiales: gM/gT = 0,107/0,532². Multiplica ese cociente por 400 N. Para escapar, iguala la energía inicial a cero: v = √(2gM RM), con RM = 0,532 × 6,37·10⁶ m."
+    ],
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  }
+ ],
+ "tecnologia-2026-a0840bd33a": [
+  {
+   "id": "tecnologia-2026-a0840bd33a-desarrollo-Apartado 2",
+   "number": "Apartado 2",
+   "topic": "Máquinas térmicas",
+   "prompt": "Opción A: motor de cuatro cilindros. Opción B: climatización ideal en verano y al 40 % del rendimiento ideal en invierno.",
+   "solution": {
+    "result": "A: 1995 cm³, compresión 10,50:1, par 171,9 N·m y eficiencia 37,7 %. B: se extraen unos 433 kWh de calor en verano y se aportan unos 128 kWh en invierno por jornada.",
+    "source": "IA",
+    "steps": [
+     "A. Un cilindro desplaza π·8,4²·9/4 = 498,76 cm³. Multiplica por cuatro para la cilindrada. Para la compresión calcula (498,76 + 52,50)/52,50.",
+     "A. Divide 90 000 W por 5000·2π/60 rad/s. Para el rendimiento divide 90 kW entre (25·0,8/3600)·43 000 kW.",
+     "B. El trabajo eléctrico por jornada es 3,4·6 = 20,4 kWh. En verano COP = 297,15/(311,15−297,15). Multiplica por 20,4 para obtener el calor extraído.",
+     "B. En invierno el foco caliente es el aula. COP real = 0,4·297,15/(297,15−278,15). Multiplica por el mismo consumo diario."
+    ],
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  }
+ ],
+ "historia-2026-57255f92f8": [
+  {
+   "id": "historia-2026-57255f92f8-desarrollo-I.1",
+   "number": "I.1",
+   "topic": "Pueblos prerromanos",
+   "prompt": "Caracteriza a los iberos.",
+   "solution": {
+    "result": "Pueblos prerromanos del este y sur peninsular, con rasgos culturales comunes y organización política diversa.",
+    "source": "IA",
+    "steps": [
+     "Vivían en poblados fortificados, a menudo gobernados por élites aristocráticas. Practicaban agricultura, metalurgia y comercio mediterráneo. Conocieron sistemas de escritura y produjeron escultura como la Dama de Elche."
+    ],
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  },
+  {
+   "id": "historia-2026-57255f92f8-desarrollo-I.2",
+   "number": "I.2",
+   "topic": "Edad Media",
+   "prompt": "Fecha y función de la Mesta.",
+   "solution": {
+    "result": "Alfonso X reconoció en 1273 el Honrado Concejo de la Mesta, asociación de ganaderos trashumantes de Castilla.",
+    "source": "IA",
+    "steps": [
+     "La trashumancia estacional necesitaba desplazamientos entre pastos. La Corona protegió las cañadas y concedió privilegios a sus integrantes."
+    ],
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  },
+  {
+   "id": "historia-2026-57255f92f8-desarrollo-I.3",
+   "number": "I.3",
+   "topic": "Reyes Católicos",
+   "prompt": "Sitúa la conquista de Granada y la expansión territorial del reinado.",
+   "solution": {
+    "result": "La conquista nazarí concluyó en 1492 bajo Isabel I y Fernando II.",
+    "source": "IA",
+    "steps": [
+     "La guerra de Granada se prolongó de 1482 a 1492. La expansión continuó en Canarias, América, el norte de África y el Mediterráneo, con la incorporación de Nápoles a la Corona de Aragón. La conquista de Navarra por Fernando en 1512 fue posterior a la muerte de Isabel."
+    ],
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  },
+  {
+   "id": "historia-2026-57255f92f8-desarrollo-I.4",
+   "number": "I.4",
+   "topic": "Borbones y siglo XVIII",
+   "prompt": "Explica las causas y medidas de la Nueva Planta.",
+   "solution": {
+    "result": "Felipe V promulgó los Decretos de Nueva Planta durante y después de la guerra de Sucesión para reforzar la autoridad real.",
+    "source": "IA",
+    "steps": [
+     "Se aplicaron a Aragón y Valencia en 1707, Mallorca en 1715 y Cataluña en 1716. Suprimieron instituciones políticas propias e implantaron estructuras de gobierno de inspiración castellana. El alcance sobre el derecho civil varió según el territorio."
+    ],
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  }
+ ],
+ "filosofia-2026-1cdca986f8": [
+  {
+   "id": "filosofia-2026-1cdca986f8-desarrollo-Parte I",
+   "number": "Parte I",
+   "topic": "Disertación",
+   "prompt": "¿Qué papel tienen los demás en la búsqueda individual de la verdad y en las decisiones morales?",
+   "solution": {
+    "result": "Disertación modelo. Necesitamos el diálogo para poner a prueba nuestros juicios, aunque cada persona siga siendo responsable de las razones que acepta.",
+    "source": "IA",
+    "steps": [
+     "Una alumna descubre que varios compañeros han copiado. Podría aplicar en solitario una regla sencilla: toda infracción debe denunciarse. Al escuchar a otra persona advierte una pregunta que había pasado por alto: ¿es justo atribuir la misma responsabilidad a quien presionó y a quien cedió a la presión? El diálogo ha cambiado aquello que necesita averiguar antes de decidir.",
+     "El examen socrático explica qué ha ocurrido. Quien cree saber qué es la justicia ofrece una definición, pero otra persona puede imaginar un caso que esa definición resuelve mal. La objeción no decide quién tiene razón. Obliga a revisar la regla y a dar mejores razones. Incluso el pensamiento solitario puede reproducir ese intercambio cuando uno se pregunta qué diría un interlocutor exigente.",
+     "Hay, sin embargo, un límite. Una mayoría puede coincidir en una injusticia. Si la alumna aceptase sin más el silencio de toda la clase, habría sustituido su juicio por un recuento de votos. Escuchar a los afectados, contrastar los hechos y preguntarse si aplicaría la misma regla a una amiga le permiten responder de su decisión.",
+     "Los demás hacen visibles errores y perspectivas que solos pasaríamos por alto. La autonomía consiste precisamente en poder examinar lo aprendido de ellos y discrepar dando razones."
+    ],
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  }
+ ],
+ "lengua-2026-extraordinaria": [
+  {
+   "id": "lengua-2026-extraordinaria-desarrollo-4b",
+   "number": "4b",
+   "topic": "Morfología",
+   "prompt": "Explica la formación de «conflictividad» y «enseñantes».",
+   "solution": {
+    "result": "Conflictividad es un sustantivo abstracto derivado de conflictivo. Enseñantes procede de enseñar y lleva marca de plural.",
+    "source": "IA",
+    "steps": [
+     "Conflictivo pierde su vocal final ante el sufijo nominalizador -idad: conflictiv-idad. La palabra designa la cualidad o el grado de conflicto.",
+     "En enseñ-a-nte-s, enseñ- es la raíz, -a- la vocal temática, -nte forma el nombre o adjetivo de agente y -s indica plural."
+    ],
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  }
+ ],
+ "empresa-2026-extraordinaria": [
+  {
+   "id": "empresa-2026-extraordinaria-desarrollo-Problema 1",
+   "number": "Problema 1",
+   "topic": "Productividad",
+   "prompt": "Compara los meses de enero y febrero a precios constantes.",
+   "solution": {
+    "result": "La productividad global baja de 2,206 a 2,180 euros de producto por euro de factores, una caída aproximada del 1,17 %.",
+    "source": "IA",
+    "steps": [
+     "Enero: divide 22 500 entre 450·12 + 480·10. Febrero: divide 20 850 entre 417·12 + 456·10.",
+     "Para el cambio relativo divide el valor de febrero por el de enero, resta uno y multiplica por cien. Conserva los decimales hasta el final."
+    ],
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  },
+  {
+   "id": "empresa-2026-extraordinaria-desarrollo-Problema 2",
+   "number": "Problema 2",
+   "topic": "Selección de inversiones",
+   "prompt": "Evalúa una inversión de 400 000 € con flujos de 100 000, 150 000 y 200 000 € y una tasa del 6 %.",
+   "solution": {
+    "result": "VAN ≈ −4237,05 €. El proyecto se rechaza con ese tipo de descuento. El plazo simple es 2 años y 9 meses si el último flujo se obtiene uniformemente.",
+    "source": "IA",
+    "steps": [
+     "VAN = −400 000 + 100 000/1,06 + 150 000/1,06² + 200 000/1,06³.",
+     "Tras dos años faltan 150 000 €. En el tercero se recuperan en 150 000/200 000 = 0,75 años. Si los flujos se cobran íntegros al cierre de cada año, se recupera al final del tercero."
+    ],
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  }
+ ],
+ "mates-sociales-2026-extraordinaria": [
+  {
+   "id": "mates-sociales-2026-extraordinaria-desarrollo-2B",
+   "number": "2B",
+   "topic": "Optimización",
+   "prompt": "El ingreso por unidad es 150 y el coste total es 0,2x² + 40x + 5000. Estudia el beneficio.",
+   "solution": {
+    "result": "El beneficio máximo es 10 125 con 275 unidades. Hay ganancias para 50 < x < 500. Para obtener 4000 se venden 100 o 450 unidades.",
+    "source": "IA",
+    "steps": [
+     "B = −0,2x² + 110x − 5000. Sin ventas se pierden 5000. La parábola se anula en 50 y 500 y abre hacia abajo.",
+     "B′ = 110 − 0,4x cambia de positivo a negativo en 275. Sustituye en B para el máximo. Para el objetivo, resuelve 0,2x² − 110x + 9000 = 0."
+    ],
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  }
+ ],
+ "biologia-2026-extraordinaria": [
+  {
+   "id": "biologia-2026-extraordinaria-desarrollo-1a–c",
+   "number": "1a–c",
+   "topic": "Metabolismo",
+   "prompt": "Explica la subida de la masa de pan, su acidificación y la influencia del oxígeno en la levadura.",
+   "solution": {
+    "result": "El CO₂ de la fermentación alcohólica expande la masa. Las bacterias lácticas contribuyen a su acidez. La respiración aerobia permite obtener más ATP por glucosa.",
+    "source": "IA",
+    "steps": [
+     "La levadura convierte azúcares en etanol y CO₂. El gas queda atrapado en la estructura de la masa y aumenta su volumen.",
+     "En una masa madre coexisten levaduras y bacterias. La producción de ácidos orgánicos, especialmente láctico, reduce el pH.",
+     "Con oxígeno disponible puede aumentar la respiración. En igualdad de condiciones, la fracción de glucosa que se respira por completo produce menos etanol que la que fermenta."
+    ],
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  }
+ ],
+ "geografia-2026-extraordinaria": [
+  {
+   "id": "geografia-2026-extraordinaria-desarrollo-4.1",
+   "number": "4.1",
+   "topic": "Vocabulario geográfico",
+   "prompt": "Define mapa temático, corriente en chorro, meandro, plataforma continental y PGOU.",
+   "solution": {
+    "result": "Mapa de un fenómeno concreto, flujo de viento muy rápido en altura, curva pronunciada de un río, prolongación submarina somera del continente y Plan General de Ordenación Urbana.",
+    "source": "IA",
+    "steps": [
+     "Un mapa temático representa la distribución de una variable, como la densidad de población. La corriente en chorro es una banda estrecha de vientos intensos en la alta troposfera.",
+     "El meandro se forma por erosión y sedimentación lateral. La plataforma se extiende hasta la ruptura de pendiente del talud. El PGOU define la ordenación general de un municipio."
+    ],
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  }
+ ],
+ "arte-2026-ordinaria": [
+  {
+   "id": "arte-2026-ordinaria-desarrollo-Enunciado 2",
+   "number": "Enunciado 2",
+   "topic": "Renacimiento",
+   "prompt": "Explica la evolución de la escultura de Miguel Ángel.",
+   "solution": {
+    "result": "Pasa del equilibrio y acabado pulido de su primera etapa a figuras de mayor tensión y a una expresividad que llega a prescindir del acabado clásico.",
+    "source": "IA",
+    "steps": [
+     "En la Piedad del Vaticano, la composición piramidal reúne a madre e hijo en una forma estable. El David muestra el instante anterior al combate: contrapposto, mirada y tensión en las manos.",
+     "El Moisés concentra una energía contenida en el giro de la cabeza y la musculatura. En la Piedad Rondanini, la verticalidad y la fusión de los cuerpos convierten la fragilidad en el centro expresivo."
+    ],
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  }
+ ],
+ "quimica-2026-extraordinaria": [
+  {
+   "id": "quimica-2026-extraordinaria-desarrollo-1B",
+   "number": "1B",
+   "topic": "Propiedades periódicas",
+   "prompt": "Compara Cl⁻ y K⁺, la primera energía de ionización en el período 3, Be y Ca y la cuarta ionización del Li.",
+   "solution": {
+    "result": "Cl⁻ tiene mayor radio que K⁺. Na presenta la menor primera energía de ionización del período 3. Es más difícil arrancar el primer electrón a Be que a Ca. El átomo de Li solo tiene tres electrones.",
+    "source": "IA",
+    "steps": [
+     "Cl⁻ y K⁺ son isoelectrónicos con 18 electrones. Los 19 protones del potasio atraen esa misma nube más que los 17 del cloro.",
+     "Na inicia el período con un único electrón 3s. Al descender de Be a Ca aumenta el apantallamiento y la distancia a la capa exterior. Después de tres ionizaciones del Li ya queda el núcleo desnudo."
+    ],
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  }
+ ],
+ "dibujo-2026-ordinaria": [
+  {
+   "id": "dibujo-2026-ordinaria-desarrollo-1A · apartado 2",
+   "number": "1A · apartado 2",
+   "topic": "Tangencias",
+   "prompt": "Construye las circunferencias tangentes a C₂ en T y también tangentes a C₁, usando la lámina original.",
+   "solution": {
+    "result": "Las soluciones se obtienen invirtiendo dos tangentes paralelas. Sus centros quedan alineados con T y el centro de C₂.",
+    "source": "IA",
+    "steps": [
+     "Elige una inversión de centro T. C₂, al pasar por T, se transforma en una recta. Construye la imagen de C₁ mediante tres puntos inversos.",
+     "Traza las tangentes a la imagen de C₁ paralelas a la imagen de C₂. Cada una invierte en una circunferencia por T tangente allí a C₂.",
+     "Invierte el punto de tangencia de cada recta con la imagen de C₁. Halla el centro de cada solución cortando la mediatriz del segmento que une T con ese punto inverso con la recta de centros O₂T."
+    ],
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  }
+ ]
+}
