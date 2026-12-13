@@ -21,18 +21,19 @@ Secciones (barra lateral):
 ```
 src/client.tsx              entrada del frontend → monta src/app/study-v2.tsx
 src/app/study-v2.tsx        pantalla principal: navegación, Agenda, Biblioteca PAU
-src/app/grades.tsx          sección Notas: vista general (grades-subject.tsx asignatura, grades-config.tsx configuración, grades-ui.tsx piezas)
+src/app/grades.tsx          sección Notas: vista general y avisos (grades-subject.tsx asignatura, grades-config.tsx configuración, grades-charts.tsx gráficas SVG, grades-agenda.tsx botón de nota en la Agenda, grades-ui.tsx piezas: ventanas, pestañas, paginador)
 src/app/pau-calculator.tsx  Calculadora PAU
 src/app/subject-settings.tsx, bach-track-picker.tsx   Ajustes
 src/app/practice.ts, exam-answers.tsx, pau-*-solutions.ts, analysis-answers.ts   ejercicios y soluciones
 src/app/api/workspace/route.ts   API: GET y POST /api/workspace (POST con campo "action")
 src/lib/planner.ts          acceso a D1 (readWorkspace, saveEntry…)
-src/lib/grades-math.ts      cálculos de Notas (puro, sin dependencias); grades-schema.ts zod; grades-store.ts D1; grades-model.ts une datos y asignaturas
+src/lib/grades-math.ts      cálculos de Notas (puro, sin dependencias), también «¿qué nota necesito?»; grades-alerts.ts avisos; grades-format.ts formato de notas; grades-schema.ts zod; grades-store.ts D1; grades-model.ts une datos y asignaturas
+src/lib/pau-scenario.ts     escenario guardado de la Calculadora PAU (clave pau_scenario de settings)
 src/lib/subjects.ts         ids, nombres y colores de las asignaturas
 src/lib/bach-track.ts       modalidades y asignaturas por defecto
 src/lib/*.json              índices y claves de respuestas
 src/cloud-worker.ts         Worker: login Google, sesiones, API y archivos estáticos
-src/styles.css              entrada de estilos (importa app/globals.css y app/access.css)
+src/styles.css              entrada de estilos (importa app/globals.css, app/access.css y app/grades.css)
 web/                        lo que se publica (estáticos + compilados)
 schema.sql                  tablas de D1
 ```
@@ -61,7 +62,7 @@ Para publicar, el dueño ejecuta `Publicar.command` desde un Mac (ver `LEEME.txt
 ## Datos de usuario (D1)
 
 - Tablas en `schema.sql`: `entries` (agenda), `progress` (ejercicios hechos), `settings` (clave-valor por usuario) y `sessions`.
-- Notas: `grade_items` (notas y recuperaciones) y `subject_grading` (configuración por asignatura en JSON). La media de 1.º va en `settings` con la clave `grades_first_year`. Las filas antiguas `grade:<uuid>` de `settings` eran de prueba: la app ya no las lee, pero no se han borrado.
+- Notas: `grade_items` (notas y recuperaciones) y `subject_grading` (configuración por asignatura en JSON). La media de 1.º va en `settings` con la clave `grades_first_year` y los avisos descartados con la clave `grades_dismissed`. `grade_items.entry_id` enlaza una nota con un examen de la Agenda (vacío si no lo está); al borrar el examen, la nota se queda y solo se desenlaza. Las filas antiguas `grade:<uuid>` de `settings` eran de prueba: la app ya no las lee, pero no se han borrado.
 - **Nunca se pueden perder datos de usuarios.** Todo cambio de tablas va en `schema.sql` con `CREATE TABLE IF NOT EXISTS` o `ALTER` seguros, con una migración que se pueda repetir sin duplicar ni borrar nada.
 - Toda entrada en el servidor se valida con zod. Límite de 30 KB por petición POST.
 
@@ -72,6 +73,15 @@ Para publicar, el dueño ejecuta `Publicar.command` desde un Mac (ver `LEEME.txt
 - Archivos: PDFs en `web/pau/` (y subcarpetas), recortes en `web/exercises/` e imágenes en `web/pau-practice/`.
 - Todas las rutas a archivos que aparecen en los JSON tienen que existir. Si añades ejercicios, compruébalo.
 - Por ahora todo es de la PAU de Andalucía. Las asignaturas están en `src/lib/subjects.ts`.
+
+## Principio de diseño: la pantalla cabe en la ventana
+
+- En ordenador e iPad, cada pantalla cabe entera en la ventana: **la página no hace scroll vertical**. Todo se navega con clics (pestañas, tarjetas que abren paneles, vistas que se sustituyen, botones atrás/siguiente).
+- Si algo no cabe, no se alarga la página: se divide en pestañas o pasos, o se pagina (por ejemplo, "1 de 3" con flechas).
+- El diseño se adapta al **alto** de la ventana, no solo al ancho. Pruébalo en 1366×768, 1920×1080 e iPad horizontal (1080×810) y vertical (810×1080).
+- En móvil se permite scroll, pero con la misma navegación por clics.
+- Cómo lo hace Notas: `main.fit-screen` ocupa el alto de la ventana con `@media (min-width: 761px) and (min-height: 560px)` (`src/app/grades.css`); la misma consulta está en `FIT_QUERY` de `src/app/grades-ui.tsx` (tienen que coincidir). Las listas miden su hueco con `useElementSize` y reparten en páginas con `usePages` y `Pager`; los formularios van en ventanas (`Modal`).
+- Las secciones que aún no lo cumplen están en `PENDIENTES.md`.
 
 ## Forma de trabajar
 

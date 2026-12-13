@@ -3,10 +3,13 @@
 // los esquemas de grades-schema.ts.
 import {
   CUSTOM_SUBJECT_PREFIX,
+  DISMISSED_KEY,
   FIRST_YEAR_KEY,
   MAX_CUSTOM_SUBJECTS,
   MAX_GRADE_ITEMS,
+  addDismissed,
   defaultSubjectConfig,
+  dismissedKeySchema,
   firstYearSchema,
   gradeItemSchema,
   isCustomSubject,
@@ -26,6 +29,7 @@ const GRADES_ACTIONS = [
   'grades_save_subject',
   'grades_delete_subject',
   'grades_first_year',
+  'grades_dismiss_alert',
 ] as const;
 
 export const isGradesAction = (action: unknown) => (GRADES_ACTIONS as readonly unknown[]).includes(action);
@@ -37,18 +41,26 @@ const subjectSchema = z
   .max(60, 'Asignatura no válida.');
 
 export async function readGrades(db: D1Database, userId: string): Promise<GradesData> {
-  const [items, configs, firstYear] = await Promise.all([
+  const [items, configs, settings] = await Promise.all([
     db
-      .prepare('SELECT id, subject, kind, term, category, title, date, mark, weight FROM grade_items WHERE user_id = ? ORDER BY date, updated_at')
+      .prepare(
+        `SELECT id, subject, kind, term, category, title, date, mark, weight, entry_id AS entryId
+         FROM grade_items WHERE user_id = ? ORDER BY date, updated_at`,
+      )
       .bind(userId)
       .all(),
     db.prepare('SELECT subject, config FROM subject_grading WHERE user_id = ?').bind(userId).all(),
-    db.prepare('SELECT value FROM settings WHERE user_id = ? AND key = ?').bind(userId, FIRST_YEAR_KEY).first('value'),
+    db
+      .prepare('SELECT key, value FROM settings WHERE user_id = ? AND key IN (?, ?)')
+      .bind(userId, FIRST_YEAR_KEY, DISMISSED_KEY)
+      .all<{ key: string; value: string }>(),
   ]);
+  const setting = (key: string) => settings.results.find(row => row.key === key)?.value ?? null;
   return parseStoredGrades({
     items: items.results,
     configs: configs.results as { subject: unknown; config: unknown }[],
-    firstYear,
+    firstYear: setting(FIRST_YEAR_KEY),
+    dismissed: setting(DISMISSED_KEY),
   });
 }
 
@@ -64,6 +76,8 @@ export async function gradesAction(db: D1Database, userId: string, body: Record<
       return deleteSubject(db, userId, body.subject);
     case 'grades_first_year':
       return saveFirstYear(db, userId, body.value);
+    case 'grades_dismiss_alert':
+      return dismissAlert(db, userId, body.key);
     default:
       throw new GradesError('Acción no admitida.');
   }
@@ -98,27 +112,39 @@ async function saveItem(db: D1Database, userId: string, input: unknown) {
         (SELECT COUNT(*) FROM grade_items WHERE user_id = ?1) AS total,
         (SELECT COUNT(*) FROM grade_items WHERE user_id = ?1 AND id = ?2) AS existing,
         (SELECT COUNT(*) FROM grade_items
-          WHERE user_id = ?1 AND id <> ?2 AND subject = ?3 AND kind = ?4 AND term = ?5) AS twins`,
+          WHERE user_id = ?1 AND id <> ?2 AND subject = ?3 AND kind = ?4 AND term = ?5) AS twins,
+        (SELECT COUNT(*) FROM entries WHERE user_id = ?1 AND id = ?6) AS entry,
+        (SELECT COUNT(*) FROM grade_items WHERE user_id = ?1 AND id <> ?2 AND entry_id = ?6) AS entryGraded`,
     )
-    .bind(userId, item.id, item.subject, item.kind, item.term)
-    .first<{ total: number; existing: number; twins: number }>();
+    .bind(userId, item.id, item.subject, item.kind, item.term, item.entryId)
+    .first<{ total: number; existing: number; twins: number; entry: number; entryGraded: number }>();
   if (!counts?.existing && (counts?.total ?? 0) >= MAX_GRADE_ITEMS) {
     throw new GradesError(`Has llegado al máximo de ${MAX_GRADE_ITEMS} notas. Borra alguna para añadir más.`);
   }
   if (item.kind !== 'nota' && (counts?.twins ?? 0) > 0) {
     throw new GradesError('Ya tienes esa recuperación. Edítala en vez de añadir otra.');
   }
+  if (item.entryId && !counts?.entry) {
+    throw new GradesError('Ese examen ya no está en la Agenda.');
+  }
+  if (item.entryId && (counts?.entryGraded ?? 0) > 0) {
+    throw new GradesError('Ese examen ya tiene nota. Edítala en Notas.');
+  }
 
   await db
     .prepare(
-      `INSERT INTO grade_items (user_id, id, subject, kind, term, category, title, date, mark, weight, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO grade_items (user_id, id, subject, kind, term, category, title, date, mark, weight, entry_id, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(user_id, id) DO UPDATE SET
          subject = excluded.subject, kind = excluded.kind, term = excluded.term,
          category = excluded.category, title = excluded.title, date = excluded.date,
-         mark = excluded.mark, weight = excluded.weight, updated_at = excluded.updated_at`,
+         mark = excluded.mark, weight = excluded.weight, entry_id = excluded.entry_id,
+         updated_at = excluded.updated_at`,
     )
-    .bind(userId, item.id, item.subject, item.kind, item.term, item.category, item.title, item.date, item.mark, item.weight, new Date().toISOString())
+    .bind(
+      userId, item.id, item.subject, item.kind, item.term, item.category, item.title,
+      item.date, item.mark, item.weight, item.entryId, new Date().toISOString(),
+    )
     .run();
   return { saved: true };
 }
@@ -195,5 +221,17 @@ async function saveFirstYear(db: D1Database, userId: string, input: unknown) {
       .bind(userId, FIRST_YEAR_KEY, JSON.stringify(value))
       .run();
   }
+  return { saved: true };
+}
+
+/** Descarta un aviso de Notas para que no vuelva a salir. */
+async function dismissAlert(db: D1Database, userId: string, input: unknown) {
+  const key = dismissedKeySchema.parse(input);
+  const stored = await db.prepare('SELECT value FROM settings WHERE user_id = ? AND key = ?').bind(userId, DISMISSED_KEY).first('value');
+  const current = parseStoredGrades({ items: [], configs: [], firstYear: null, dismissed: stored }).dismissed;
+  await db
+    .prepare('INSERT INTO settings (user_id, key, value) VALUES (?, ?, ?) ON CONFLICT(user_id, key) DO UPDATE SET value = excluded.value')
+    .bind(userId, DISMISSED_KEY, JSON.stringify(addDismissed(current, key)))
+    .run();
   return { saved: true };
 }

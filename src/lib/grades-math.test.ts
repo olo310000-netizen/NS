@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {
   applyRetake,
   bachilleratoMean,
+  mainCategory,
+  neededForCourse,
+  neededForTerm,
   percentTotal,
   percentsAddUp,
   secondYearMean,
@@ -354,5 +357,102 @@ describe('bachilleratoMean (media de Bachillerato)', () => {
 
   test('si la media de 2.º es provisional, también lo es la de Bachillerato', () => {
     assert.equal(bachilleratoMean({ mean: 7, subjects: 10 }, { ...second, provisional: true }).provisional, true);
+  });
+});
+
+describe('¿Qué nota necesito? (neededForTerm y neededForCourse)', () => {
+  const next = (term: number, category: string, weight = 1) => ({ term: term as 1 | 2 | 3, category, weight });
+
+  test('una nota con peso 1 en una categoría única', () => {
+    // (6 + x) / 2 = 7 → x = 8
+    assert.deepEqual(neededForTerm(singleCategory(), [nota(1, 'general', 6)], next(1, 'general'), 7), { status: 'needed', mark: 8 });
+  });
+
+  test('con peso 2 hace falta menos', () => {
+    // (6 + 2x) / 3 = 7 → x = 7,5
+    const result = neededForTerm(singleCategory(), [nota(1, 'general', 6)], next(1, 'general', 2), 7);
+    assert.equal(result.status, 'needed');
+    near(result.status === 'needed' ? result.mark : null, 7.5);
+  });
+
+  test('aplica el porcentaje de la categoría', () => {
+    // Exámenes (4 + x) / 2, Trabajos 8: 0,7·(4 + x)/2 + 2,4 = 6 → 3,8 + 0,35x = 6 → x = 6,2857…
+    const result = neededForTerm(seventyThirty(), [nota(1, 'ex', 4), nota(1, 'tr', 8)], next(1, 'ex'), 6);
+    near(result.status === 'needed' ? result.mark : null, 2.2 / 0.35);
+  });
+
+  test('una categoría que aún no tiene notas pasa a contar con su porcentaje', () => {
+    // Solo Exámenes 4. Una nota de Trabajos: 0,7·4 + 0,3x = 6 → x = 10,67 → no alcanzable
+    assert.deepEqual(neededForTerm(seventyThirty(), [nota(1, 'ex', 4)], next(1, 'tr'), 6), { status: 'unreachable' });
+  });
+
+  test('"ya lo tienes" si haría falta un 0 o menos', () => {
+    // (27 + x) / 4 = 6 → x = −3
+    const entries = [nota(1, 'general', 9), nota(1, 'general', 9), nota(1, 'general', 9)];
+    assert.deepEqual(neededForTerm(singleCategory(), entries, next(1, 'general'), 6), { status: 'reached' });
+  });
+
+  test('el límite de "ya lo tienes" es un 0 justo', () => {
+    // (9,5 + x) / 2 = 5 → x = 0,5 todavía hace falta; (10 + x) / 2 = 5 → x = 0 ya lo tienes
+    const result = neededForTerm(singleCategory(), [nota(1, 'general', 9.5)], next(1, 'general'), 5);
+    near(result.status === 'needed' ? result.mark : null, 0.5);
+    assert.deepEqual(neededForTerm(singleCategory(), [nota(1, 'general', 10)], next(1, 'general'), 5), { status: 'reached' });
+  });
+
+  test('"no alcanzable" si haría falta más de un 10', () => {
+    // (2 + x) / 2 = 7 → x = 12
+    assert.deepEqual(neededForTerm(singleCategory(), [nota(1, 'general', 2)], next(1, 'general'), 7), { status: 'unreachable' });
+  });
+
+  test('un 10 justo es alcanzable', () => {
+    // (4 + x) / 2 = 7 → x = 10
+    assert.deepEqual(neededForTerm(singleCategory(), [nota(1, 'general', 4)], next(1, 'general'), 7), { status: 'needed', mark: 10 });
+  });
+
+  test('con recuperación "sustituye", la nota del trimestre ya no depende del examen', () => {
+    const entries = [nota(1, 'general', 4), termRetake(1, 6)];
+    const rules = singleCategory({ retakePolicy: 'sustituye' });
+    assert.deepEqual(neededForTerm(rules, entries, next(1, 'general'), 7), { status: 'unreachable' });
+    assert.deepEqual(neededForTerm(rules, entries, next(1, 'general'), 5), { status: 'reached' });
+  });
+
+  test('con recuperación "la más alta", cuenta el examen solo si supera la recuperación', () => {
+    // max((4 + x) / 2, 6) = 7 → x = 10. Para un 6 ya basta la recuperación.
+    const entries = [nota(1, 'general', 4), termRetake(1, 6)];
+    assert.deepEqual(neededForTerm(singleCategory(), entries, next(1, 'general'), 7), { status: 'needed', mark: 10 });
+    assert.deepEqual(neededForTerm(singleCategory(), entries, next(1, 'general'), 6), { status: 'reached' });
+  });
+
+  test('objetivo del curso en modo "trimestres" con el 3.º vacío', () => {
+    // (8 + 6 + x) / 3 = 7 → x = 7
+    const entries = [nota(1, 'general', 8), nota(2, 'general', 6)];
+    const result = neededForCourse(singleCategory(), entries, next(3, 'general'), 7);
+    near(result.status === 'needed' ? result.mark : null, 7);
+  });
+
+  test('objetivo del curso con pesos de trimestre', () => {
+    // Pesos 1, 1, 2: (8 + 6 + 2x) / 4 = 7,5 → x = 8
+    const entries = [nota(1, 'general', 8), nota(2, 'general', 6)];
+    const result = neededForCourse(singleCategory({ termWeights: [1, 1, 2] }), entries, next(3, 'general'), 7.5);
+    near(result.status === 'needed' ? result.mark : null, 8);
+  });
+
+  test('objetivo del curso en evaluación continua', () => {
+    // (6 + 8 + x) / 3 = 7 → x = 7
+    const entries = [nota(1, 'general', 6), nota(2, 'general', 8)];
+    const result = neededForCourse(singleCategory({ mode: 'continua' }), entries, next(3, 'general'), 7);
+    near(result.status === 'needed' ? result.mark : null, 7);
+  });
+
+  test('con recuperación final "sustituye", el examen ya no cambia la nota final', () => {
+    const entries = [nota(1, 'general', 4), finalRetake(6)];
+    const rules = singleCategory({ retakePolicy: 'sustituye' });
+    assert.deepEqual(neededForCourse(rules, entries, next(2, 'general'), 7), { status: 'unreachable' });
+    assert.deepEqual(neededForCourse(rules, entries, next(2, 'general'), 6), { status: 'reached' });
+  });
+
+  test('la categoría principal es la de más porcentaje', () => {
+    assert.equal(mainCategory(seventyThirty().categories)?.id, 'ex');
+    assert.equal(mainCategory([]), null);
   });
 });

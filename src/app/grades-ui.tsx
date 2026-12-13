@@ -1,11 +1,15 @@
 // Piezas pequeñas compartidas por la sección Notas.
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { RetakePolicy, Term } from '../lib/grades-math';
+import { createPortal } from 'react-dom';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import type { RetakePolicy } from '../lib/grades-math';
+
+import { formatGrade } from '../lib/grades-format';
+
+export { TERM_NAMES, formatGrade, formatNeeded, formatNumber } from '../lib/grades-format';
 
 export type Mutate = (body: Record<string, unknown>) => Promise<boolean>;
-
-export const TERM_NAMES: Record<Term, string> = { 1: '1.er trimestre', 2: '2.º trimestre', 3: '3.er trimestre' };
 
 export const POLICY_NAMES: Record<RetakePolicy, string> = {
   la_mas_alta: 'Se queda la nota más alta',
@@ -20,17 +24,6 @@ export const POLICY_TEXT: Record<RetakePolicy, string> = {
 };
 
 export const SAVE_FAILED = 'No se ha guardado. Mira el aviso de arriba.';
-
-/** Nota con 2 decimales y formato es-ES: 7,50. Sin nota: —. */
-export function formatGrade(value: number | null): string {
-  if (value === null) return '—';
-  return value.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-/** Número sin ceros de relleno: 70, 33,5. */
-export function formatNumber(value: number): string {
-  return value.toLocaleString('es-ES', { maximumFractionDigits: 2 });
-}
 
 export function formatDate(iso: string): string {
   return new Date(iso + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
@@ -54,8 +47,22 @@ export function decimalText(value: number | null): string {
 
 export const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
-export function Tag({ tone = 'neutral', children }: { tone?: 'neutral' | 'provisional' | 'ok'; children: ReactNode }) {
-  return <span className={'grade-tag ' + tone}>{children}</span>;
+export function Tag({ tone = 'neutral', title, children }: { tone?: 'neutral' | 'provisional' | 'ok'; title?: string; children: ReactNode }) {
+  return (
+    <span className={'grade-tag ' + tone} title={title}>
+      {children}
+    </span>
+  );
+}
+
+export const PROVISIONAL_HELP = 'Provisional: aún faltan notas de algún trimestre o categoría.';
+
+export function ProvisionalTag() {
+  return (
+    <Tag tone="provisional" title={PROVISIONAL_HELP}>
+      Provisional
+    </Tag>
+  );
 }
 
 /** Botón de borrar con confirmación dentro de la interfaz (sin confirm()). */
@@ -108,5 +115,131 @@ export function TargetText({ value, target }: { value: number | null; target: nu
       Objetivo {formatGrade(target)}
       {reached && <Tag tone="ok">Conseguido</Tag>}
     </span>
+  );
+}
+
+/*
+ * Principio de diseño: en ordenador e iPad la pantalla no hace scroll. Lo que no
+ * cabe se reparte en pestañas o páginas. Esta consulta tiene que coincidir con la
+ * de grades.css (main.fit-screen). En móvil, o en ventanas muy bajas, se usa scroll.
+ */
+export const FIT_QUERY = '(min-width: 761px) and (min-height: 560px)';
+
+/** true si la pantalla se reparte sin scroll (ordenador e iPad). */
+export function useFitScreen(): boolean {
+  const [fit, setFit] = useState(() => typeof window !== 'undefined' && window.matchMedia(FIT_QUERY).matches);
+  useEffect(() => {
+    const query = window.matchMedia(FIT_QUERY);
+    const update = () => setFit(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return fit;
+}
+
+/** Tamaño de un elemento, actualizado al cambiar la ventana. Se usa como ref={...}. */
+export function useElementSize<T extends HTMLElement>() {
+  const [node, setNode] = useState<T | null>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useLayoutEffect(() => {
+    if (!node) return;
+    const update = () => {
+      const width = Math.floor(node.clientWidth);
+      const height = Math.floor(node.clientHeight);
+      setSize(old => (old.width === width && old.height === height ? old : { width, height }));
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [node]);
+  return [setNode, size] as const;
+}
+
+/** Cuántos elementos de un tamaño mínimo caben en un espacio, como mínimo 1. */
+export function fitCount(space: number, itemSize: number, gap: number): number {
+  return Math.max(1, Math.floor((space + gap) / (itemSize + gap)));
+}
+
+/** Página actual de una lista paginada. Si cambia el tamaño, se queda en una página que existe. */
+export function usePages(total: number, perPage: number) {
+  const [wanted, setPage] = useState(0);
+  const size = Math.max(1, perPage);
+  const pages = Math.max(1, Math.ceil(total / size));
+  const page = Math.min(wanted, pages - 1);
+  return { page, pages, setPage, start: page * size, end: page * size + size };
+}
+
+/** "‹ 1 de 3 ›". No se ve si todo cabe en una página. */
+export function Pager({ page, pages, onChange, label }: { page: number; pages: number; onChange: (page: number) => void; label: string }) {
+  if (pages <= 1) return null;
+  return (
+    <div className="grades-pager" role="group" aria-label={label}>
+      <button type="button" className="icon-button" aria-label="Página anterior" disabled={page === 0} onClick={() => onChange(page - 1)}>
+        <ChevronLeft size={17} />
+      </button>
+      <span aria-live="polite">
+        {page + 1} de {pages}
+      </span>
+      <button type="button" className="icon-button" aria-label="Página siguiente" disabled={page >= pages - 1} onClick={() => onChange(page + 1)}>
+        <ChevronRight size={17} />
+      </button>
+    </div>
+  );
+}
+
+/**
+ * Ventana encima de la pantalla para formularios. Se cierra con la X o con Escape.
+ * Se pinta en <body> para que no herede estilos del sitio desde el que se abre (p. ej. la Agenda).
+ */
+export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return createPortal(
+    <div className="overlay">
+      <section className="modal grades-modal" role="dialog" aria-modal="true" aria-label={title}>
+        <button type="button" className="close icon" aria-label="Cerrar" onClick={onClose}>
+          <X size={18} />
+        </button>
+        <h2>{title}</h2>
+        {children}
+      </section>
+    </div>,
+    document.body,
+  );
+}
+
+export function Tabs<T extends string>({
+  tabs,
+  value,
+  onChange,
+  label,
+}: {
+  tabs: readonly { id: T; label: string }[];
+  value: T;
+  onChange: (id: T) => void;
+  label: string;
+}) {
+  return (
+    <div className="segmented grades-tabs" role="tablist" aria-label={label}>
+      {tabs.map(tab => (
+        <button
+          key={tab.id}
+          type="button"
+          role="tab"
+          aria-selected={tab.id === value}
+          className={tab.id === value ? 'selected' : ''}
+          onClick={() => onChange(tab.id)}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
   );
 }

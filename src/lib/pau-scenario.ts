@@ -9,3 +9,11 @@ export const scenarioSchema=z.object({
  degree:z.string().max(120),university:z.string().max(120),target:grade,
 });
 export const emptyScenario={mathName:'Matemáticas II',first:'',second:'',official:'',mode:'courses',grades:['','','',''],modality:'0.2',extra:[{name:'',grade:'',weight:'0.2'}],degree:'',university:'',target:''};
+export type Scenario=z.output<typeof scenarioSchema>;
+
+/** Escenario guardado (o uno vacío si no hay o está roto) con la media de Bachillerato como media oficial. */
+export function scenarioWithOfficialMean(saved:string|null,mean:number):Scenario{
+ let base:Scenario=scenarioSchema.parse(emptyScenario);
+ try{const parsed=scenarioSchema.safeParse(JSON.parse(saved||'null'));if(parsed.success)base=parsed.data;}catch{}
+ return {...base,official:mean.toFixed(2),mode:'official'};
+}

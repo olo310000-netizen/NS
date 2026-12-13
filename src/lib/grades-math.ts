@@ -252,3 +252,60 @@ export function bachilleratoMean(firstYear: FirstYear, second: SecondYearMean): 
   }
   return { value: (firstYear.mean + second.value) / 2, provisional: second.provisional, approximate: true };
 }
+
+// --- ¿Qué nota necesito? ---
+
+export type NeededMark =
+  | { status: 'needed'; mark: number }
+  /** Haría falta un 0 o menos: ya lo tienes. */
+  | { status: 'reached' }
+  /** Haría falta más de un 10. */
+  | { status: 'unreachable' };
+
+/** El próximo examen: en qué trimestre, de qué categoría y con qué peso dentro de ella. */
+export interface NextNote {
+  term: Term;
+  category: string;
+  weight: number;
+}
+
+const NEEDED_TOLERANCE = 1e-9;
+
+/** Categoría con más porcentaje: la que se usa para "el próximo examen" si no se elige otra. */
+export function mainCategory(categories: readonly Category[]): Category | null {
+  let best: Category | null = null;
+  for (const category of categories) if (!best || category.percent > best.percent) best = category;
+  return best;
+}
+
+function withNextNote(entries: readonly MarkEntry[], next: NextNote, mark: number): MarkEntry[] {
+  return [...entries, { kind: 'nota', term: next.term, category: next.category, mark, weight: next.weight, date: '9999-12-31' }];
+}
+
+/**
+ * Resuelve qué nota hace falta. La nota (del trimestre o final) en función de la
+ * nota del próximo examen es max(recta creciente, mínimo fijo) o una constante
+ * (recuperación que sustituye), así que basta con evaluarla: con un 0 se ve si ya
+ * se tiene; con un 10 si se puede llegar; y con 10 y 20 (en la parte recta) sale
+ * la pendiente para despejar la nota exacta.
+ */
+function solveNeeded(valueWith: (mark: number) => number | null, target: number): NeededMark {
+  const at = (mark: number) => valueWith(mark) ?? -Infinity;
+  if (at(0) >= target - NEEDED_TOLERANCE) return { status: 'reached' };
+  const withTen = at(10);
+  if (withTen < target - NEEDED_TOLERANCE) return { status: 'unreachable' };
+  const slope = (at(20) - withTen) / 10;
+  if (!(slope > 0)) return { status: 'needed', mark: 10 };
+  const mark = 10 - (withTen - target) / slope;
+  return { status: 'needed', mark: Math.min(10, Math.max(0, mark)) };
+}
+
+/** Nota del próximo examen para llegar al objetivo del trimestre de ese examen. */
+export function neededForTerm(rules: GradingRules, entries: readonly MarkEntry[], next: NextNote, target: number): NeededMark {
+  return solveNeeded(mark => termScore(rules, withNextNote(entries, next, mark), next.term).value, target);
+}
+
+/** Nota del próximo examen para llegar al objetivo del curso (nota final). */
+export function neededForCourse(rules: GradingRules, entries: readonly MarkEntry[], next: NextNote, target: number): NeededMark {
+  return solveNeeded(mark => subjectScore(rules, withNextNote(entries, next, mark)).final.value, target);
+}

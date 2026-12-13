@@ -4095,6 +4095,8 @@ var MAX_GRADE_ITEMS = 500;
 var MAX_CUSTOM_SUBJECTS = 30;
 var MAX_CATEGORIES = 10;
 var FIRST_YEAR_KEY = "grades_first_year";
+var DISMISSED_KEY = "grades_dismissed";
+var MAX_DISMISSED = 300;
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 var pauSubjects = subjectIds.filter((id) => id !== "general");
 var isPauSubject = (id) => pauSubjects.includes(id);
@@ -4158,7 +4160,9 @@ var gradeItemSchema = external_exports.object(
     title: external_exports.string(es("Ponle un t\xEDtulo.")).trim().min(1, "Ponle un t\xEDtulo.").max(120, "El t\xEDtulo puede tener como mucho 120 letras."),
     date: external_exports.string(es("Escribe la fecha.")).regex(/^\d{4}-\d{2}-\d{2}$/, "Escribe una fecha v\xE1lida.").refine(isRealDate, "Escribe una fecha v\xE1lida."),
     mark: gradeNumber("La nota"),
-    weight: external_exports.number(es("El peso tiene que ser un n\xFAmero.")).gt(0, "El peso tiene que ser mayor que 0.").max(100, "El peso puede ser como mucho 100.").refine(hasTwoDecimals, "El peso puede tener como mucho dos decimales.").default(1)
+    weight: external_exports.number(es("El peso tiene que ser un n\xFAmero.")).gt(0, "El peso tiene que ser mayor que 0.").max(100, "El peso puede ser como mucho 100.").refine(hasTwoDecimals, "El peso puede tener como mucho dos decimales.").default(1),
+    /** Examen de la Agenda al que pertenece la nota. Vacío: no está enlazada. */
+    entryId: external_exports.string(es("Examen de la Agenda no v\xE1lido.")).max(180, "Examen de la Agenda no v\xE1lido.").nullable().default("").transform((value) => value ?? "")
   },
   es("Faltan los datos de la nota.")
 ).superRefine((item, ctx) => {
@@ -4179,6 +4183,11 @@ var firstYearSchema = external_exports.object(
   },
   es("Faltan los datos de 1.\xBA.")
 );
+var dismissedKeySchema = external_exports.string(es("Aviso no v\xE1lido.")).min(1, "Aviso no v\xE1lido.").max(200, "Aviso no v\xE1lido.");
+var dismissedSchema = external_exports.array(dismissedKeySchema).max(MAX_DISMISSED);
+function addDismissed(list, key) {
+  return [...list.filter((item) => item !== key), key].slice(-MAX_DISMISSED);
+}
 function defaultSubjectConfig(name = "") {
   return {
     name,
@@ -4226,7 +4235,13 @@ function parseStoredGrades(rows, warn = console.warn) {
     if (result.success) firstYear = result.data;
     else warn("Notas: se ignora la media de 1.\xBA guardada porque tiene datos incorrectos.");
   }
-  return { items, configs, firstYear };
+  let dismissed = [];
+  if (rows.dismissed !== null && rows.dismissed !== void 0) {
+    const result = dismissedSchema.safeParse(parseJson(rows.dismissed));
+    if (result.success) dismissed = result.data;
+    else warn("Notas: se ignoran los avisos descartados guardados porque tienen datos incorrectos.");
+  }
+  return { items, configs, firstYear, dismissed };
 }
 function describeRow(row) {
   const id = row && typeof row === "object" && "id" in row ? String(row.id) : "";
@@ -4241,21 +4256,27 @@ var GRADES_ACTIONS = [
   "grades_delete_item",
   "grades_save_subject",
   "grades_delete_subject",
-  "grades_first_year"
+  "grades_first_year",
+  "grades_dismiss_alert"
 ];
 var isGradesAction = (action) => GRADES_ACTIONS.includes(action);
 var uuidSchema = external_exports.string({ errorMap: () => ({ message: "Nota no v\xE1lida." }) }).uuid("Nota no v\xE1lida.");
 var subjectSchema = external_exports.string({ errorMap: () => ({ message: "Falta la asignatura." }) }).min(1, "Falta la asignatura.").max(60, "Asignatura no v\xE1lida.");
 async function readGrades(db2, userId) {
-  const [items, configs, firstYear] = await Promise.all([
-    db2.prepare("SELECT id, subject, kind, term, category, title, date, mark, weight FROM grade_items WHERE user_id = ? ORDER BY date, updated_at").bind(userId).all(),
+  const [items, configs, settings2] = await Promise.all([
+    db2.prepare(
+      `SELECT id, subject, kind, term, category, title, date, mark, weight, entry_id AS entryId
+         FROM grade_items WHERE user_id = ? ORDER BY date, updated_at`
+    ).bind(userId).all(),
     db2.prepare("SELECT subject, config FROM subject_grading WHERE user_id = ?").bind(userId).all(),
-    db2.prepare("SELECT value FROM settings WHERE user_id = ? AND key = ?").bind(userId, FIRST_YEAR_KEY).first("value")
+    db2.prepare("SELECT key, value FROM settings WHERE user_id = ? AND key IN (?, ?)").bind(userId, FIRST_YEAR_KEY, DISMISSED_KEY).all()
   ]);
+  const setting = (key) => settings2.results.find((row) => row.key === key)?.value ?? null;
   return parseStoredGrades({
     items: items.results,
     configs: configs.results,
-    firstYear
+    firstYear: setting(FIRST_YEAR_KEY),
+    dismissed: setting(DISMISSED_KEY)
   });
 }
 async function gradesAction(db2, userId, body) {
@@ -4270,6 +4291,8 @@ async function gradesAction(db2, userId, body) {
       return deleteSubject(db2, userId, body.subject);
     case "grades_first_year":
       return saveFirstYear(db2, userId, body.value);
+    case "grades_dismiss_alert":
+      return dismissAlert(db2, userId, body.key);
     default:
       throw new GradesError("Acci\xF3n no admitida.");
   }
@@ -4292,22 +4315,44 @@ async function saveItem(db2, userId, input) {
         (SELECT COUNT(*) FROM grade_items WHERE user_id = ?1) AS total,
         (SELECT COUNT(*) FROM grade_items WHERE user_id = ?1 AND id = ?2) AS existing,
         (SELECT COUNT(*) FROM grade_items
-          WHERE user_id = ?1 AND id <> ?2 AND subject = ?3 AND kind = ?4 AND term = ?5) AS twins`
-  ).bind(userId, item.id, item.subject, item.kind, item.term).first();
+          WHERE user_id = ?1 AND id <> ?2 AND subject = ?3 AND kind = ?4 AND term = ?5) AS twins,
+        (SELECT COUNT(*) FROM entries WHERE user_id = ?1 AND id = ?6) AS entry,
+        (SELECT COUNT(*) FROM grade_items WHERE user_id = ?1 AND id <> ?2 AND entry_id = ?6) AS entryGraded`
+  ).bind(userId, item.id, item.subject, item.kind, item.term, item.entryId).first();
   if (!counts?.existing && (counts?.total ?? 0) >= MAX_GRADE_ITEMS) {
     throw new GradesError(`Has llegado al m\xE1ximo de ${MAX_GRADE_ITEMS} notas. Borra alguna para a\xF1adir m\xE1s.`);
   }
   if (item.kind !== "nota" && (counts?.twins ?? 0) > 0) {
     throw new GradesError("Ya tienes esa recuperaci\xF3n. Ed\xEDtala en vez de a\xF1adir otra.");
   }
+  if (item.entryId && !counts?.entry) {
+    throw new GradesError("Ese examen ya no est\xE1 en la Agenda.");
+  }
+  if (item.entryId && (counts?.entryGraded ?? 0) > 0) {
+    throw new GradesError("Ese examen ya tiene nota. Ed\xEDtala en Notas.");
+  }
   await db2.prepare(
-    `INSERT INTO grade_items (user_id, id, subject, kind, term, category, title, date, mark, weight, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO grade_items (user_id, id, subject, kind, term, category, title, date, mark, weight, entry_id, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(user_id, id) DO UPDATE SET
          subject = excluded.subject, kind = excluded.kind, term = excluded.term,
          category = excluded.category, title = excluded.title, date = excluded.date,
-         mark = excluded.mark, weight = excluded.weight, updated_at = excluded.updated_at`
-  ).bind(userId, item.id, item.subject, item.kind, item.term, item.category, item.title, item.date, item.mark, item.weight, (/* @__PURE__ */ new Date()).toISOString()).run();
+         mark = excluded.mark, weight = excluded.weight, entry_id = excluded.entry_id,
+         updated_at = excluded.updated_at`
+  ).bind(
+    userId,
+    item.id,
+    item.subject,
+    item.kind,
+    item.term,
+    item.category,
+    item.title,
+    item.date,
+    item.mark,
+    item.weight,
+    item.entryId,
+    (/* @__PURE__ */ new Date()).toISOString()
+  ).run();
   return { saved: true };
 }
 async function deleteItem(db2, userId, input) {
@@ -4362,6 +4407,13 @@ async function saveFirstYear(db2, userId, input) {
   } else {
     await db2.prepare("INSERT INTO settings (user_id, key, value) VALUES (?, ?, ?) ON CONFLICT(user_id, key) DO UPDATE SET value = excluded.value").bind(userId, FIRST_YEAR_KEY, JSON.stringify(value)).run();
   }
+  return { saved: true };
+}
+async function dismissAlert(db2, userId, input) {
+  const key = dismissedKeySchema.parse(input);
+  const stored = await db2.prepare("SELECT value FROM settings WHERE user_id = ? AND key = ?").bind(userId, DISMISSED_KEY).first("value");
+  const current = parseStoredGrades({ items: [], configs: [], firstYear: null, dismissed: stored }).dismissed;
+  await db2.prepare("INSERT INTO settings (user_id, key, value) VALUES (?, ?, ?) ON CONFLICT(user_id, key) DO UPDATE SET value = excluded.value").bind(userId, DISMISSED_KEY, JSON.stringify(addDismissed(current, key))).run();
   return { saved: true };
 }
 
@@ -4451,7 +4503,7 @@ async function POST(req, userId) {
     if (body.action === "pau_scenario") return reply(await savePauScenario(u.userId, body.value));
     if (body.action === "delete") {
       const id = external_exports.string().min(1).max(180).parse(body.id);
-      await db().prepare("DELETE FROM entries WHERE user_id=? AND id=?").bind(u.userId, id).run();
+      await db().batch([db().prepare("DELETE FROM entries WHERE user_id=? AND id=?").bind(u.userId, id), db().prepare("UPDATE grade_items SET entry_id='' WHERE user_id=? AND entry_id=?").bind(u.userId, id)]);
       return reply({ deleted: true });
     }
     return reply({ error: "Acci\xF3n no admitida" }, 400);

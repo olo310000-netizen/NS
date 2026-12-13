@@ -33,8 +33,9 @@ CREATE TABLE IF NOT EXISTS `settings` (
 CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, account TEXT NOT NULL, expires INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);
 -- Notas: cada nota o recuperación es una fila. kind: nota, recuperacion_trimestre o
--- recuperacion_final (esta con term = 0). entry_id servirá para enlazar una nota con
--- un examen de la Agenda.
+-- recuperacion_final (esta con term = 0). entry_id enlaza la nota con un examen de la
+-- Agenda (id de entries); vacío si no está enlazada. Al borrar el examen, la nota se
+-- queda y solo se vacía entry_id.
 CREATE TABLE IF NOT EXISTS grade_items (
 	user_id TEXT NOT NULL,
 	id TEXT NOT NULL,

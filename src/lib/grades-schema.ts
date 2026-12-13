@@ -12,6 +12,9 @@ export const MAX_CUSTOM_SUBJECTS = 30;
 export const MAX_CATEGORIES = 10;
 /** Clave de la tabla settings donde se guarda la media de 1.º. */
 export const FIRST_YEAR_KEY = 'grades_first_year';
+/** Clave de la tabla settings con los avisos de Notas que el alumno ha descartado. */
+export const DISMISSED_KEY = 'grades_dismissed';
+export const MAX_DISMISSED = 300;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const pauSubjects: readonly string[] = subjectIds.filter(id => id !== 'general');
@@ -130,6 +133,13 @@ export const gradeItemSchema = z
         .max(100, 'El peso puede ser como mucho 100.')
         .refine(hasTwoDecimals, 'El peso puede tener como mucho dos decimales.')
         .default(1),
+      /** Examen de la Agenda al que pertenece la nota. Vacío: no está enlazada. */
+      entryId: z
+        .string(es('Examen de la Agenda no válido.'))
+        .max(180, 'Examen de la Agenda no válido.')
+        .nullable()
+        .default('')
+        .transform(value => value ?? ''),
     },
     es('Faltan los datos de la nota.'),
   )
@@ -161,6 +171,18 @@ export const firstYearSchema = z.object(
   es('Faltan los datos de 1.º.'),
 );
 
+export const dismissedKeySchema = z
+  .string(es('Aviso no válido.'))
+  .min(1, 'Aviso no válido.')
+  .max(200, 'Aviso no válido.');
+
+const dismissedSchema = z.array(dismissedKeySchema).max(MAX_DISMISSED);
+
+/** Lista de avisos descartados con uno más. Si hay demasiados, se olvidan los más antiguos. */
+export function addDismissed(list: readonly string[], key: string): string[] {
+  return [...list.filter(item => item !== key), key].slice(-MAX_DISMISSED);
+}
+
 export type SubjectConfig = z.output<typeof subjectConfigSchema>;
 export type GradeItem = z.output<typeof gradeItemSchema>;
 export type GradeCategory = z.output<typeof categorySchema>;
@@ -170,6 +192,8 @@ export interface GradesData {
   /** Configuración guardada por asignatura (las de la PAU sin configurar no aparecen). */
   configs: Record<string, SubjectConfig>;
   firstYear: FirstYear;
+  /** Claves de los avisos que el alumno ha descartado. */
+  dismissed: string[];
 }
 
 export function defaultSubjectConfig(name = ''): SubjectConfig {
@@ -208,7 +232,7 @@ export function parseStoredConfig(subject: string, text: unknown): SubjectConfig
  * incorrectos se salta con un aviso, para que una fila mala no rompa la carga.
  */
 export function parseStoredGrades(
-  rows: { items: unknown[]; configs: { subject: unknown; config: unknown }[]; firstYear: unknown },
+  rows: { items: unknown[]; configs: { subject: unknown; config: unknown }[]; firstYear: unknown; dismissed?: unknown },
   warn: (message: string) => void = console.warn,
 ): GradesData {
   const items: GradeItem[] = [];
@@ -233,7 +257,14 @@ export function parseStoredGrades(
     else warn('Notas: se ignora la media de 1.º guardada porque tiene datos incorrectos.');
   }
 
-  return { items, configs, firstYear };
+  let dismissed: string[] = [];
+  if (rows.dismissed !== null && rows.dismissed !== undefined) {
+    const result = dismissedSchema.safeParse(parseJson(rows.dismissed));
+    if (result.success) dismissed = result.data;
+    else warn('Notas: se ignoran los avisos descartados guardados porque tienen datos incorrectos.');
+  }
+
+  return { items, configs, firstYear, dismissed };
 }
 
 function describeRow(row: unknown): string {

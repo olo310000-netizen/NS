@@ -21,5 +21,7 @@ export async function POST(req:Request,userId:string){const u=userId ? {userId} 
  if(body.action==="progress")return reply(await setProgress(u.userId,body));
  if(body.action==="bach_track")return reply(await saveBachTrack(u.userId,body.value));
  if(body.action==="pau_scenario")return reply(await savePauScenario(u.userId,body.value));
- if(body.action==="delete"){const id=z.string().min(1).max(180).parse(body.id);await db().prepare('DELETE FROM entries WHERE user_id=? AND id=?').bind(u.userId,id).run();return reply({deleted:true});}return reply({error:"Acción no admitida"},400);
+ if(body.action==="delete"){const id=z.string().min(1).max(180).parse(body.id);
+   // La nota de un examen borrado se queda en Notas: solo se desenlaza.
+   await db().batch([db().prepare('DELETE FROM entries WHERE user_id=? AND id=?').bind(u.userId,id),db().prepare("UPDATE grade_items SET entry_id='' WHERE user_id=? AND entry_id=?").bind(u.userId,id)]);return reply({deleted:true});}return reply({error:"Acción no admitida"},400);
  }catch(e){return reply({error:e instanceof GradesError?e.message:e instanceof z.ZodError?e.issues[0]?.message:"No se pudo guardar. Comprueba la conexión y vuelve a intentarlo."},400);}}

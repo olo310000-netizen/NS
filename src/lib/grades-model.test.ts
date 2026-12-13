@@ -10,7 +10,7 @@ const religion = 'propia-22222222-2222-4222-8222-222222222222';
 let counter = 0;
 const nota = (subject: string, term: number, mark: number): GradeItem => ({
   id: `00000000-0000-4000-8000-${String(++counter).padStart(12, '0')}`,
-  subject, kind: 'nota', term, category: 'general', title: 'Examen', date: '2026-10-01', mark, weight: 1,
+  subject, kind: 'nota', term, category: 'general', title: 'Examen', date: '2026-10-01', mark, weight: 1, entryId: '',
 });
 
 const data: GradesData = {
@@ -20,6 +20,7 @@ const data: GradesData = {
     [religion]: { ...defaultSubjectConfig('Religión'), countsForMean: false },
   },
   firstYear: { mean: 7, subjects: 10 },
+  dismissed: [],
 };
 
 test('muestra las asignaturas de la PAU elegidas y después las propias por orden alfabético', () => {

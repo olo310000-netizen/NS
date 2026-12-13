@@ -1,54 +1,91 @@
-/* Sección Notas. Usa los colores y piezas de globals.css (panel, primary, small, subject-card…). */
+/* Sección Notas. Usa los colores y piezas de globals.css (panel, primary, small, subject-card…).
+ *
+ * Principio de diseño: en ordenador e iPad la pantalla cabe entera en la ventana y la
+ * página no hace scroll. main.fit-screen ocupa el alto de la ventana y .grades-screen.fit
+ * se reparte ese alto; lo que no cabe se pagina (ver useFitScreen en grades-ui.tsx, que
+ * usa la misma consulta). En móvil y en ventanas muy bajas se usa scroll normal. */
+
+@media (min-width: 761px) and (min-height: 560px) {
+  .v2 main.fit-screen {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: 18px;
+  }
+  .v2 main.fit-screen > * {
+    flex: none;
+  }
+  .v2 main.fit-screen > .grades-screen {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+}
 
 .grades {
   display: grid;
-  gap: 18px;
+  gap: 14px;
   min-width: 0;
 }
-.grades > .text-button {
-  justify-self: start;
+
+.grades-screen.fit {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+.grades-screen.fit > * {
+  flex: none;
+  min-width: 0;
+}
+.grades-screen.fit > .grades-fill,
+.grades-screen.fit > .grade-config {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.grades-fill {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.grades-screen.fit .grades-fill {
+  overflow: hidden;
+}
+.grades-screen.fit .grades-fill > * {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.grades-fill-panel {
+  padding: 14px 16px;
 }
 
 /* Formularios */
-.grades label {
+.grades label,
+.grades-modal label {
   display: block;
   font-size: 12px;
   color: #6c705f;
-  margin: 12px 0;
+  margin: 10px 0;
 }
 .grades input:not([type='checkbox']),
-.grades select {
+.grades select,
+.grades-modal input:not([type='checkbox']),
+.grades-modal select {
   display: block;
   width: 100%;
   min-width: 0;
   margin-top: 6px;
-  padding: 10px;
+  padding: 9px 10px;
   border: 1px solid #dfddcf;
   border-radius: 7px;
   background: #fcfbf7;
   color: var(--ink);
   font-size: 14px;
 }
-.grades fieldset {
-  border: 0;
-  padding: 0;
-  margin: 22px 0 0;
-  min-width: 0;
-}
-.grades legend {
-  font-weight: 700;
-  font-size: 14px;
-  margin-bottom: 4px;
-}
-.grades .form-grid {
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-}
-.grades-form {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #fcfbf7;
-  padding: 4px 16px 16px;
-  margin-top: 12px;
+.grades .form-grid,
+.grades-modal .form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .grades-form input:not([type='checkbox']),
 .grades-form select {
@@ -56,42 +93,39 @@
 }
 .grades-actions {
   flex-wrap: wrap;
-  margin-top: 14px;
+  align-items: center;
+  margin-top: 12px;
 }
 .grades-hint {
   font-size: 12px;
   line-height: 1.5;
-  margin: 8px 0;
+  margin: 4px 0;
+  color: var(--muted);
 }
 .grades-error {
   font-size: 12px;
+  line-height: 1.5;
   color: #a43626;
   background: #fff0e9;
   border-radius: 7px;
-  padding: 9px 12px;
-  margin: 10px 0;
+  padding: 8px 12px;
+  margin: 8px 0;
 }
 .grades-notice {
   font-size: 12px;
+  line-height: 1.5;
   color: #4a5b35;
-  margin: 10px 0;
+  margin: 6px 0 0;
 }
 .grades-empty {
   font-size: 12px;
+  line-height: 1.5;
   padding: 10px 0;
 }
 .grades-add {
-  margin-top: 14px;
-}
-.small.grades-add {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-.term-weights {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 10px;
 }
 .grades .primary.grades-add {
   width: fit-content;
@@ -100,17 +134,6 @@
   padding: 20px 22px;
   min-width: 0;
 }
-.grades-section h3 {
-  font-size: 16px;
-}
-.grades-section-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-}
 .icon-button {
   display: grid;
   place-items: center;
@@ -118,44 +141,130 @@
   height: 34px;
   border-radius: 50%;
   color: var(--muted);
+  flex: none;
 }
-.icon-button:hover {
+.icon-button:hover:not(:disabled) {
   background: #f0eee6;
+}
+.grades-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Ventanas (formularios) */
+.grades-modal {
+  width: min(560px, 100%);
+}
+.grades-modal h2 {
+  margin: 0 0 14px;
+  padding-right: 44px;
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+.grades-modal .grades-actions {
+  justify-content: flex-end;
+}
+/* Con una ventana abierta, el aviso de error de arriba quedaría detrás del
+   fondo difuminado: se pone fijo encima para que se pueda leer. */
+body:has(.overlay) .banner.error {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  width: max-content;
+  max-width: min(560px, calc(100% - 32px));
+  margin: 0;
+  box-shadow: 0 8px 24px #26291f33;
+}
+
+/* Pestañas, paginador y barra de herramientas */
+.grades-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+.segmented.grades-tabs {
+  width: auto;
+  flex-wrap: wrap;
+}
+.grades-tabs button {
+  padding: 8px 14px;
+  font-weight: 600;
+  color: #6c705f;
+}
+.grades-tabs button.selected {
+  color: var(--ink);
+}
+.grades-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.grades-pager span {
+  min-width: 46px;
+  text-align: center;
+}
+.grades-pager .icon-button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
 }
 
 /* Medias en grande */
-.grades-summary {
+.grades-top {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: minmax(180px, 220px) minmax(210px, 260px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
 }
 .grade-stat {
-  padding: 22px 24px;
+  padding: 14px 18px;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .grade-stat > p {
   font-size: 12px;
-  line-height: 1.5;
-  margin-top: 6px;
+  line-height: 1.45;
 }
 .grade-stat-value {
   display: flex;
   align-items: center;
-  gap: 8px 10px;
+  gap: 6px 8px;
   flex-wrap: wrap;
-  margin: 10px 0 4px;
+  margin: 6px 0 2px;
 }
 .grade-stat-value strong {
-  font-size: 44px;
+  font-size: 40px;
   line-height: 1;
   letter-spacing: -2px;
   color: #4a5b35;
 }
-.grade-stat-tags {
+.grade-stat-links {
   display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+.grade-stat-links .text-button {
+  text-align: left;
 }
 
 /* Etiquetas */
@@ -164,11 +273,12 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.3px;
-  padding: 4px 8px;
+  padding: 3px 7px;
   border-radius: 4px;
   background: #edf0df;
   color: #747c53;
   vertical-align: middle;
+  white-space: nowrap;
 }
 .grade-tag.provisional {
   background: #fbe8d3;
@@ -186,23 +296,170 @@
   color: var(--muted);
 }
 
+/* Avisos */
+.grade-alerts {
+  padding: 10px 12px 12px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.grade-alerts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 30px;
+}
+.grade-alerts-head h3 {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.grade-alerts-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--orange);
+  color: white;
+  font-size: 11px;
+}
+.grade-alerts-list {
+  display: grid;
+  gap: 10px;
+  flex: 1;
+  align-content: stretch;
+}
+.grade-alert {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  padding: 10px 6px 10px 10px;
+  border-radius: 10px;
+  border-left: 4px solid #8a8b7b;
+  background: #f7f5ef;
+  min-width: 0;
+}
+.grade-alert-icon {
+  margin-top: 2px;
+  color: #6c705f;
+}
+.grade-alert.examen_cerca {
+  border-left-color: var(--orange);
+  background: #fff4ea;
+}
+.grade-alert.examen_cerca .grade-alert-icon {
+  color: #b9532e;
+}
+.grade-alert.suspenso {
+  border-left-color: #a43626;
+  background: #fff1ec;
+}
+.grade-alert.suspenso .grade-alert-icon {
+  color: #a43626;
+}
+.grade-alert.objetivo {
+  border-left-color: #b8892f;
+  background: #fbf6e8;
+}
+.grade-alert.objetivo .grade-alert-icon {
+  color: #8f6a1f;
+}
+.grade-alert.sin_nota {
+  border-left-color: #6b7a52;
+  background: #f2f3ea;
+}
+.grade-alert.sin_nota .grade-alert-icon {
+  color: #56633f;
+}
+.grade-alert-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.grade-alert-text {
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--ink);
+}
+.grade-alert-detail {
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 2px;
+}
+.grade-alert-actions {
+  margin-top: auto;
+  padding-top: 6px;
+}
+.grade-alert-action {
+  background: white;
+  font-weight: 600;
+  color: #b9532e;
+  border-color: #ecc9b3;
+}
+.grade-alert-dismiss {
+  width: 28px;
+  height: 28px;
+  margin-top: -4px;
+}
+
 /* Tarjetas por asignatura */
-.grade-cards .subject-card.grade-card {
+.grade-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.grades-screen.fit .grade-grid-area {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.grade-cards {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+.grades-screen.fit .grade-cards {
+  height: 100%;
+}
+.grade-grid-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+.subject-card.grade-card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
-  min-height: 150px;
+  min-height: 140px;
+  padding: 16px;
+  min-width: 0;
+  overflow: hidden;
 }
-.grade-cards .subject-card.grade-card strong {
+.grades-screen.fit .subject-card.grade-card {
+  min-height: 0;
+  height: 100%;
+}
+.subject-card.grade-card strong {
   margin-top: 0;
+  font-size: 14px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 .grade-card-mark {
   margin-top: auto;
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 700;
   letter-spacing: -1px;
   color: var(--ink);
+  line-height: 1.1;
 }
 .grade-card-mark.no-marks {
   font-size: 13px;
@@ -214,7 +471,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
+  gap: 4px 10px;
   font-size: 11px;
   color: #5d6153;
 }
@@ -225,25 +482,80 @@
 
 /* Vista de asignatura */
 .grade-subject-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 14px;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-areas: 'back title final config';
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px 18px;
+  padding: 12px 18px;
   border-top: 6px solid;
 }
-.grade-subject-head h2 {
-  margin-top: 6px;
+.grade-back {
+  grid-area: back;
 }
-.grade-subject-head p {
+.grade-subject-title {
+  grid-area: title;
+  min-width: 0;
+}
+.grade-subject-title h2 {
+  font-size: 22px;
+  line-height: 1.2;
+}
+.grade-subject-title p {
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 1.45;
 }
-.grade-subject-head .small {
+.grade-subject-final {
+  grid-area: final;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.grade-subject-final .grade-stat-value {
+  margin: 0;
+  justify-content: flex-end;
+}
+.grade-subject-final .grade-stat-value strong {
+  font-size: 32px;
+}
+.grade-config-button {
+  grid-area: config;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   background: white;
+  justify-self: end;
+}
+.grades-subject .grades-fill {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.grade-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.grades-screen.fit .grade-tab {
+  min-height: 0;
+}
+.grade-tab > * {
+  flex: none;
+}
+.grades-screen.fit .grade-list-area {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.grade-tab-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 .term-tabs button {
   flex: 1;
@@ -251,49 +563,94 @@
   gap: 2px;
   text-align: center;
   min-width: 0;
+  padding: 6px;
+}
+.term-tabs span {
+  font-size: 11px;
 }
 .term-tabs b {
   font-size: 15px;
 }
+.term-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.term-summary .grades-hint {
+  margin: 0;
+}
 .category-means {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
-  margin: 12px 0;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.category-means-label {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  font-weight: 700;
+  color: #6c705f;
+  margin-bottom: -4px;
 }
 .category-mean {
   display: grid;
-  gap: 2px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 8px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 12px;
-  font-size: 12px;
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 11px;
   color: var(--muted);
 }
+.category-mean span {
+  grid-column: 1 / -1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .category-mean strong {
-  font-size: 20px;
+  font-size: 17px;
   color: var(--ink);
+}
+.category-mean small {
+  text-align: right;
 }
 .grade-list {
   list-style: none;
-  margin: 10px 0 0;
+  margin: 0;
   padding: 0;
+  display: grid;
+  gap: 6px;
 }
 .grade-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px 12px;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
+  gap: 4px 14px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  min-width: 0;
 }
-.grade-row strong {
+.grades-screen.fit .grade-row {
+  height: 54px;
+}
+.grade-row-text {
+  min-width: 0;
+}
+.grade-row-text strong,
+.grade-row-text small {
   display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.grade-row-text strong {
   font-size: 14px;
-  overflow-wrap: anywhere;
 }
-.grade-row small {
-  display: block;
+.grade-row-text small {
   font-size: 11px;
   color: var(--muted);
   margin-top: 2px;
@@ -303,13 +660,274 @@
   font-weight: 700;
 }
 .grade-row-actions {
-  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ¿Qué nota necesito? */
+.simulator-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(90px, 130px);
+  gap: 12px;
+  align-items: end;
+}
+.simulator-inputs label {
+  margin: 0;
+}
+.simulator-label {
+  display: block;
+  font-size: 12px;
+  color: #6c705f;
+  margin-bottom: 6px;
+}
+.simulator-inputs .segmented {
+  width: 100%;
+}
+.simulator-inputs .segmented button {
+  flex: 1;
+}
+.simulator-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.needed-card {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  background: #fcfbf7;
+}
+.needed-card strong {
+  font-size: 28px;
+  letter-spacing: -1px;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.needed-card p {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.needed-card.reached {
+  background: #eef5ec;
+  border-color: #cfe3cf;
+}
+.needed-card.reached strong {
+  color: #3f6b45;
+}
+.needed-card.unreachable {
+  background: #fff4ef;
+  border-color: #f1d3c6;
+}
+.needed-card.unreachable strong {
+  color: #a43626;
+}
+
+/* Gráficas */
+.grade-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.grades-screen.fit .grade-chart {
+  min-height: 0;
+}
+.chart-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 16px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.key-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.key-line {
+  display: inline-block;
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+}
+.key-dash {
+  display: inline-block;
+  width: 18px;
+  border-top: 1.5px dashed #77796f;
+}
+.key-bar {
+  display: inline-block;
+  width: 12px;
+  height: 9px;
+  border-radius: 0 2px 2px 0;
+}
+.chart-area {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+.grades-screen.fit .chart-area {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.chart-area svg {
+  display: block;
+  touch-action: pan-y;
+}
+.chart-area:focus-visible {
+  outline: 2px solid #ba542d;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.chart-tip {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 2px;
+  max-width: 230px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 4px 14px #25281c1a;
+  font-size: 12px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.chart-tip small {
+  font-size: 11px;
+}
+.chart-tip b {
+  color: var(--ink);
+  font-size: 13px;
+  margin-right: 4px;
+}
+.chart-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.chart-foot .grades-hint {
+  margin: 0;
+}
+.chart-empty {
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 24px 12px;
+  text-align: center;
 }
 
 /* Configuración */
+.grade-config {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.grade-config > * {
+  flex: none;
+}
+.grades-screen.fit .grade-config > .grades-fill {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.grade-config-body {
+  padding: 14px 18px;
+}
+.grade-config-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.grades-screen.fit .grade-config-step {
+  min-height: 0;
+}
+.grade-config-step > * {
+  flex: none;
+}
+.grade-config-step h3 {
+  font-size: 15px;
+}
+.grade-config-step label {
+  margin: 4px 0;
+}
+.grade-config-step .segmented {
+  width: fit-content;
+}
+.grade-config-foot .grades-actions {
+  justify-content: flex-end;
+  margin-top: 0;
+}
+.grade-config-foot .grades-error {
+  margin-top: 0;
+}
+.term-weights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 10px;
+}
+.category-editor-head,
+.category-editor-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px 70px;
+  gap: 8px;
+  align-items: center;
+}
+.category-editor-head {
+  font-size: 11px;
+  font-weight: 700;
+  color: #6c705f;
+}
+.category-editor-list {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.grades-screen.fit .category-editor-list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.grades-screen.fit .category-editor-row {
+  height: 46px;
+}
+.grades .category-editor-row input:not([type='checkbox']) {
+  margin-top: 0;
+}
+.categories-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.categories-step .text-button {
+  width: fit-content;
+}
+.percent-status {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0;
+}
+.percent-status.ok {
+  color: #4a5b35;
+}
+.percent-status.warn {
+  color: #a43626;
+}
 .grade-toggle {
   display: flex !important;
   align-items: flex-start;
@@ -335,29 +953,6 @@
   display: block;
   margin-top: 2px;
 }
-.category-editor-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 80px auto;
-  gap: 8px;
-  align-items: end;
-}
-.category-editor-row label {
-  margin: 8px 0;
-}
-.category-editor-row .small {
-  margin-bottom: 9px;
-}
-.percent-status {
-  font-size: 12px;
-  font-weight: 600;
-  margin: 8px 0;
-}
-.percent-status.ok {
-  color: #4a5b35;
-}
-.percent-status.warn {
-  color: #a43626;
-}
 
 /* Confirmación de borrado dentro de la interfaz */
 .inline-confirm {
@@ -377,31 +972,134 @@
   font-weight: 600;
 }
 
-/* Calculadora PAU: botones para usar las medias de Notas */
+/* Agenda: nota de un examen que ya ha pasado */
+.task-actions .exam-grade {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fff2e5;
+  color: #b54b27;
+  font-weight: 700;
+}
+.task-actions .exam-grade.graded {
+  background: #dce9dd;
+  color: #3f6b45;
+}
+.task-actions .exam-grade b {
+  margin-left: 3px;
+}
+
+/* Calculadora PAU: traer la media de Notas */
 .calc-grade-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
+  align-items: baseline;
+  gap: 4px 14px;
   margin-top: 4px;
 }
+.pau-simple .calc-notes-msg {
+  font-size: 11px;
+  margin: 4px 0 0;
+  color: #4a5b35;
+  flex-basis: 100%;
+}
+.pau-simple .calc-notes-msg.warn {
+  color: #a25c28;
+}
 
-@media (max-width: 760px) {
-  .grades-summary {
-    grid-template-columns: 1fr;
+/* Ventanas bajas (portátiles de 768 px): más compacto */
+@media (min-width: 761px) and (max-height: 820px) {
+  .grades-screen.fit {
+    gap: 10px;
   }
+  .grades-screen.fit .grade-stat-value strong {
+    font-size: 34px;
+  }
+  .grades-screen.fit .grade-subject-title h2 {
+    font-size: 20px;
+  }
+  .grades-screen.fit .grade-subject-final .grade-stat-value strong {
+    font-size: 28px;
+  }
+}
+
+/* iPad en vertical y ventanas estrechas: las medias arriba y los avisos debajo */
+@media (max-width: 1000px) {
+  .grades-top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grades-top .grade-alerts {
+    grid-column: 1 / -1;
+  }
+  .grade-subject-head {
+    grid-template-areas: 'back config' 'title final';
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .simulator-inputs {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .simulator-inputs > div {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Móvil: se permite scroll, con la misma navegación por clics */
+@media (max-width: 760px) {
   .grade-stat {
-    padding: 18px;
+    padding: 14px;
   }
   .grade-stat-value strong {
-    font-size: 36px;
+    font-size: 30px;
   }
-  .grades-section {
-    padding: 16px;
+  .grade-alerts-list {
+    grid-template-columns: 1fr;
+  }
+  .grade-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .subject-card.grade-card {
+    min-height: 120px;
+    padding: 14px;
   }
   .grade-card-mark {
     font-size: 24px;
   }
+  .grades-tabs {
+    width: 100%;
+  }
+  .grades-tabs button {
+    flex: 1;
+    padding: 8px 6px;
+  }
+  .grade-subject-head {
+    padding: 12px 14px;
+  }
+  .grades-subject .grades-fill,
+  .grade-config-body {
+    padding: 12px;
+  }
+  .grade-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .grade-row-text strong,
+  .grade-row-text small {
+    white-space: normal;
+  }
+  .grade-row-actions {
+    grid-column: 1 / -1;
+  }
   .term-tabs span {
     font-size: 10px;
+  }
+  .simulator-inputs,
+  .simulator-results {
+    grid-template-columns: 1fr;
+  }
+  .grades .form-grid,
+  .grades-modal .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .category-editor-head,
+  .category-editor-row {
+    grid-template-columns: minmax(0, 1fr) 70px 64px;
   }
 }

@@ -1,7 +1,10 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  MAX_DISMISSED,
+  addDismissed,
   defaultSubjectConfig,
+  dismissedKeySchema,
   firstYearSchema,
   gradeItemSchema,
   isCustomSubject,
@@ -178,6 +181,53 @@ describe('parseStoredGrades', () => {
   test('lee la media de 1.º guardada', () => {
     const data = parseStoredGrades({ items: [], configs: [], firstYear: JSON.stringify({ mean: 7.8, subjects: 10 }) });
     assert.deepEqual(data.firstYear, { mean: 7.8, subjects: 10 });
+  });
+
+  test('lee los avisos descartados y, si están rotos, empieza sin ninguno', () => {
+    const ok = parseStoredGrades({ items: [], configs: [], firstYear: null, dismissed: JSON.stringify(['examen:abc']) });
+    assert.deepEqual(ok.dismissed, ['examen:abc']);
+    const warnings: string[] = [];
+    const broken = parseStoredGrades({ items: [], configs: [], firstYear: null, dismissed: '{roto' }, message => warnings.push(message));
+    assert.deepEqual(broken.dismissed, []);
+    assert.equal(warnings.length, 1);
+    assert.deepEqual(parseStoredGrades({ items: [], configs: [], firstYear: null }).dismissed, []);
+  });
+
+  test('las notas antiguas sin examen enlazado se leen con entryId vacío', () => {
+    const data = parseStoredGrades({ items: [{ ...validItem, entryId: null }], configs: [], firstYear: null });
+    assert.equal(data.items[0].entryId, '');
+  });
+});
+
+describe('enlace con la Agenda', () => {
+  test('una nota puede llevar el id del examen de la Agenda', () => {
+    assert.equal(gradeItemSchema.parse({ ...validItem, entryId: 'plan-abc-1' }).entryId, 'plan-abc-1');
+    assert.equal(gradeItemSchema.parse(validItem).entryId, '');
+  });
+
+  test('el id del examen tiene un tamaño máximo', () => {
+    assert.equal(gradeItemSchema.safeParse({ ...validItem, entryId: 'x'.repeat(181) }).success, false);
+  });
+});
+
+describe('avisos descartados', () => {
+  test('añade la clave al final y no la repite', () => {
+    assert.deepEqual(addDismissed(['a', 'b'], 'c'), ['a', 'b', 'c']);
+    assert.deepEqual(addDismissed(['a', 'b'], 'a'), ['b', 'a']);
+  });
+
+  test(`guarda como mucho ${MAX_DISMISSED}: se olvidan los más antiguos`, () => {
+    const many = Array.from({ length: MAX_DISMISSED }, (_, index) => 'k' + index);
+    const result = addDismissed(many, 'nuevo');
+    assert.equal(result.length, MAX_DISMISSED);
+    assert.equal(result[0], 'k1');
+    assert.equal(result.at(-1), 'nuevo');
+  });
+
+  test('la clave no puede estar vacía ni ser enorme', () => {
+    assert.equal(dismissedKeySchema.safeParse('').success, false);
+    assert.equal(dismissedKeySchema.safeParse('x'.repeat(201)).success, false);
+    assert.doesNotMatch(firstMessage(dismissedKeySchema.safeParse(3)), ENGLISH);
   });
 });
 
