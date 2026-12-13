@@ -4,3 +4,6 @@ Desde tu Mac, instala Node.js 24 si hace falta. Abre Terminal, escribe cd seguid
 2. En Google Cloud Console → Google Auth Platform configura el nombre y la audiencia externa. Crea un cliente OAuth de tipo Aplicación web. En URI de redirección autorizados registra el enlace exacto del paso 1 seguido de /auth/callback (sin doble barra). Añade tu correo y el de un amigo como usuarios de prueba.
 3. En la misma Terminal ejecuta bash Activar-Google.command. Pega el ID y el secreto de Google directamente cuando se soliciten. Abre la web en Safari y entra. Las cuentas empiezan vacías. Comprueba con dos cuentas que una tarea guardada en la primera no aparece en la segunda.
 Los PDFs, fichas y respuestas incluidas son los de la edición exportada. El frontend compilado está en web; el código editable en src. El Worker compilado es worker.mjs. El esquema persistente está en schema.sql.
+
+COMPILAR
+El código se edita en src y se compila con npm run build (genera web/client.js, web/estudio.css y worker.mjs). Publicar.command ya compila antes de publicar. Más detalles en CLAUDE.md.

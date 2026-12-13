@@ -1,0 +1,30 @@
+{
+  "name": "norte-student",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:client": "esbuild src/client.tsx --bundle --minify --format=esm --jsx=automatic --loader:.json=json --define:process.env.NODE_ENV=\\\"production\\\" --outfile=web/client.js",
+    "build:css": "tailwindcss -i src/styles.css -o web/estudio.css --minify",
+    "build:worker": "esbuild src/cloud-worker.ts --bundle --format=esm --platform=neutral --main-fields=module,main --external:cloudflare:workers --loader:.json=json --outfile=worker.mjs",
+    "build": "npm run build:client && npm run build:css && npm run build:worker",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types \"src/**/*.test.ts\"",
+    "dev": "npm run build && wrangler dev --local"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260401.0",
+    "@tailwindcss/cli": "^4.2.1",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "esbuild": "^0.25.0",
+    "tailwindcss": "^4.2.1",
+    "typescript": "^5.9.0",
+    "wrangler": "4.92.0"
+  }
+}

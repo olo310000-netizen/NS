@@ -1,0 +1,3 @@
+/* Punto de entrada de los estilos: se compila a web/estudio.css */
+@import "./app/globals.css";
+@import "./app/access.css";
