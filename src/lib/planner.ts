@@ -1,14 +1,14 @@
-import { z } from "./zod-es.ts";
+import * as z from "./zod-es.ts";
 import { env } from "cloudflare:workers";
 import { bachTracks } from "./bach-track";
 import { scenarioSchema } from "./pau-scenario";
 import { themes } from "./theme";
-import {subjectIds} from './subjects';
+import {agendaSubjectIds,subjectIds} from './subjects';
 import {readGrades} from './grades-store';
 export {subjectIds};
 const day=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>!isNaN(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s,"Fecha inválida");
 const time=z.string().regex(/^(|([01]\d|2[0-3]):[0-5]\d)$/);
-export const entrySchema=z.object({id:z.string().min(1).max(180).optional(),title:z.string().trim().min(1).max(180),subject:z.enum(subjectIds).default("general"),date:day,start:time.default(""),end:time.default(""),endDate:z.union([day,z.literal("")]).default(""),notes:z.string().max(4000).default(""),kind:z.enum(["study","exam","task","personal"]).default("study")})
+export const entrySchema=z.object({id:z.string().min(1).max(180).optional(),title:z.string().trim().min(1).max(180),subject:z.enum(agendaSubjectIds).default("general"),date:day,start:time.default(""),end:time.default(""),endDate:z.union([day,z.literal("")]).default(""),notes:z.string().max(4000).default(""),kind:z.enum(["study","exam","task","personal"]).default("study")})
  .refine(e=>(!e.start&&!e.end)||(!!e.start&&!!e.end&&e.end>e.start),"Indica inicio y final; el final debe ser posterior.").refine(e=>!e.endDate||e.endDate>=e.date,"La fecha final no puede ser anterior.");
 export type EntryInput=z.infer<typeof entrySchema>;
 export type Entry=EntryInput&{id:string;status:string;source:string;externalId?:string;updatedAt?:string};

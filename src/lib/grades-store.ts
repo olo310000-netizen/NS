@@ -18,7 +18,7 @@ import {
   subjectConfigSchema,
 } from './grades-schema.ts';
 import type { GradesData, SubjectConfig } from './grades-schema.ts';
-import { z } from './zod-es.ts';
+import * as z from './zod-es.ts';
 
 /** Error con un mensaje pensado para enseñárselo al estudiante. */
 export class GradesError extends Error {}

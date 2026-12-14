@@ -9,6 +9,7 @@ import {
   gradeItemSchema,
   isCustomSubject,
   newCustomSubjectId,
+  parseStoredConfig,
   parseStoredGrades,
   subjectConfigSchema,
 } from './grades-schema.ts';
@@ -235,4 +236,20 @@ test('isCustomSubject reconoce los ids de asignaturas propias', () => {
   assert.equal(isCustomSubject(newCustomSubjectId()), true);
   assert.equal(isCustomSubject('matematicas'), false);
   assert.equal(isCustomSubject('propia-'), false);
+});
+
+test('1.º: se pueden poner notas y configurar las asignaturas de 1.º', () => {
+  const item = gradeItemSchema.safeParse({ id: '00000000-0000-4000-8000-000000000101', subject: 'fisica-quimica-1', kind: 'nota', term: 1, category: 'general', title: 'Examen', date: '2026-10-01', mark: 7 });
+  assert.equal(item.success, true);
+  assert.ok(parseStoredConfig('matematicas-1', JSON.stringify(defaultSubjectConfig())));
+  assert.equal(gradeItemSchema.safeParse({ id: '00000000-0000-4000-8000-000000000102', subject: 'inventada-1', kind: 'nota', term: 1, category: 'general', title: 'x', date: '2026-10-01', mark: 7 }).success, false);
+});
+
+test('las asignaturas propias guardan su curso; las de antes son de 2.º', () => {
+  const old = { ...defaultSubjectConfig('Latín II') } as Record<string, unknown>;
+  delete old.course;
+  assert.equal(subjectConfigSchema.parse(old).course, 2);
+  assert.equal(subjectConfigSchema.parse({ ...defaultSubjectConfig('Cultura Clásica'), course: 1 }).course, 1);
+  assert.equal(subjectConfigSchema.safeParse({ ...defaultSubjectConfig('x'), course: 3 }).success, false);
+  assert.equal(defaultSubjectConfig('Psicología', 1).course, 1);
 });

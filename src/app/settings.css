@@ -1,0 +1,168 @@
+/*
+ * Ajustes: pestañas a la izquierda (arriba en móvil) y un apartado cada vez.
+ * En ordenador e iPad cabe en la ventana sin scroll de página.
+ */
+.settings-screen {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.settings-nav {
+  display: grid;
+  gap: 4px;
+}
+.settings-nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 9px;
+  text-align: left;
+  font-size: 13px;
+  color: var(--muted);
+}
+.settings-nav button.active {
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.settings-content {
+  min-width: 0;
+  max-width: 860px;
+}
+.settings-content > .panel {
+  padding: 24px 26px;
+}
+.settings-content h2 {
+  font-size: 18px;
+  letter-spacing: -0.3px;
+  margin-bottom: 6px;
+}
+.settings-content p {
+  font-size: 12px;
+}
+.settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  align-items: flex-start;
+}
+.settings-field {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.settings-field select,
+.settings-field input {
+  padding: 9px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--field);
+  min-width: 220px;
+}
+.subject-settings fieldset {
+  margin: 22px 0 18px;
+}
+.settings-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.settings-legend legend {
+  float: left;
+  font-size: 15px;
+  font-weight: 700;
+}
+.subject-settings fieldset > p {
+  margin: 6px 0 0;
+}
+.subject-settings .subject-options {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+.subject-settings .subject-options label {
+  padding: 8px 11px;
+  font-size: 12px;
+}
+.subject-settings .actions span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.settings-block + .settings-block {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.settings-block h3 {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.settings-status {
+  font-size: 12px;
+  color: var(--muted);
+}
+.settings-status.error {
+  color: var(--danger-ink);
+}
+.settings-link {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.settings-link input {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11px;
+  padding: 9px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--ink-2);
+}
+.settings-hint {
+  font-size: 11px !important;
+  color: var(--faint) !important;
+  margin-top: 8px;
+}
+@media (max-width: 760px) {
+  .settings-screen {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .settings-nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 4px;
+  }
+  .settings-nav button {
+    white-space: nowrap;
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+  .settings-content > .panel {
+    padding: 18px;
+  }
+  .settings-field select,
+  .settings-field input {
+    min-width: 0;
+    width: 100%;
+  }
+  .settings-row > * {
+    flex: 1 1 100%;
+  }
+}

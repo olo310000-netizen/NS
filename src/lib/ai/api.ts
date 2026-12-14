@@ -13,7 +13,7 @@
  * exercise y chat responden en streaming: una línea JSON por evento (StreamEvent).
  * Sin dependencias de React ni de cloudflare:workers: se prueba con node:test.
  */
-import { z } from '../zod-es.ts';
+import * as z from '../zod-es.ts';
 import { readBody } from '../http.ts';
 import { bachTrackLabels, selectedSubjects, type BachTrack } from '../bach-track.ts';
 import { subjects } from '../subjects.ts';

@@ -55,3 +55,36 @@ test('cada asignatura propia tiene siempre el mismo color', () => {
   assert.match(first!.color, /^#[0-9a-f]{6}$/);
   assert.equal(first!.color, again!.color);
 });
+
+// ---------- 1.º de Bachillerato ----------
+const filo = 'propia-33333333-3333-4333-8333-333333333333';
+const withFirst: GradesData = {
+  ...data,
+  items: [...data.items, nota('matematicas-1', 1, 9), nota('lengua-1', 1, 7), nota(filo, 1, 8)],
+  configs: { ...data.configs, [filo]: { ...defaultSubjectConfig('Cultura Clásica'), course: 1 } },
+};
+
+test('en 1.º se ven las asignaturas de 1.º y las propias de 1.º', () => {
+  const summary = summarizeGrades(withFirst, ['matematicas', 'fisica'], { course: 1, firstAllowed: ['matematicas-1', 'lengua-1'] });
+  assert.equal(summary.course, 1);
+  assert.deepEqual(summary.subjects.map(subject => subject.name), ['Matemáticas I', 'Lengua Castellana y Literatura I', 'Cultura Clásica']);
+});
+
+test('en 2.º no salen las de 1.º (las notas van separadas por curso)', () => {
+  const summary = summarizeGrades(withFirst, ['matematicas', 'fisica'], { course: 2, firstAllowed: ['matematicas-1', 'lengua-1'] });
+  assert.deepEqual(summary.subjects.map(subject => subject.name), ['Matemáticas II', 'Física', 'Latín II', 'Religión']);
+  assert.equal(summary.second.count, 3);
+});
+
+test('con notas de 1.º, la media de 1.º y su número de asignaturas salen solos', () => {
+  const summary = summarizeGrades(withFirst, ['matematicas', 'fisica'], { course: 2, firstAllowed: ['matematicas-1', 'lengua-1'] });
+  // 1.º: (9 + 7 + 8) / 3 = 8 con 3 asignaturas; 2.º: 23 con 3. Bachillerato: (24 + 23) / 6.
+  assert.deepEqual(summary.firstYear, { mean: 8, subjects: 3, auto: true, provisional: true });
+  assert.ok(Math.abs((summary.bach.value ?? 0) - 47 / 6) < 1e-9);
+  assert.equal(summary.bach.approximate, false);
+});
+
+test('sin notas de 1.º, se usa la media escrita a mano', () => {
+  const summary = summarizeGrades(data, ['matematicas', 'fisica'], { course: 2, firstAllowed: ['matematicas-1'] });
+  assert.deepEqual(summary.firstYear, { mean: 7, subjects: 10, auto: false, provisional: false });
+});

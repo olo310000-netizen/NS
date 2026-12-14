@@ -9,7 +9,7 @@
  *
  * Sin dependencias de React: lo usan la Biblioteca, los scripts y los tests.
  */
-import { z } from 'zod';
+import * as z from 'zod';
 
 export const PAU_DATA_VERSION = 1;
 /** Carpeta pública de los datos (dentro de web/). */

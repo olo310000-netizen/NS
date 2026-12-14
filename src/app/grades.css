@@ -193,6 +193,16 @@ body:has(.overlay) .banner.error {
   gap: 8px 12px;
   flex-wrap: wrap;
 }
+.grades-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+/* En 1.º no hay media de Bachillerato: la media de 1.º y los avisos. */
+.grades-top.first-year {
+  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+}
 .segmented.grades-tabs {
   width: auto;
   flex-wrap: wrap;

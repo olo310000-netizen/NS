@@ -8,7 +8,7 @@ import type { BachilleratoMean, FirstYear, SecondYearMean, Term } from '../lib/g
 import { MAX_CUSTOM_SUBJECTS, defaultSubjectConfig, firstYearSchema, newCustomSubjectId } from '../lib/grades-schema';
 import type { GradesData } from '../lib/grades-schema';
 import { summarizeGrades } from '../lib/grades-model';
-import type { GradeSubject } from '../lib/grades-model';
+import type { GradeSubject, GradesSummary } from '../lib/grades-model';
 import { MAX_ALERTS, buildAlerts } from '../lib/grades-alerts';
 import type { AgendaEntry, AlertKind, GradeAlert } from '../lib/grades-alerts';
 import { scenarioWithOfficialMean } from '../lib/pau-scenario';
@@ -36,6 +36,10 @@ import {
 import type { Mutate } from './grades-ui';
 
 type View = 'asignaturas' | 'evolucion';
+const COURSES = [
+  { id: '1', label: '1.º' },
+  { id: '2', label: '2.º' },
+] as const;
 const VIEWS: { id: View; label: string }[] = [
   { id: 'asignaturas', label: 'Asignaturas' },
   { id: 'evolucion', label: 'Trimestres' },
@@ -49,6 +53,8 @@ const ALERT_WIDTH = 220;
 
 export default function Grades({
   allowed,
+  firstAllowed,
+  course,
   data,
   busy,
   mutate,
@@ -56,6 +62,10 @@ export default function Grades({
   pauScenario,
 }: {
   allowed: string[];
+  /** Asignaturas de 1.º elegidas en Ajustes. */
+  firstAllowed: string[];
+  /** Curso del alumno (Ajustes): es el que se ve al entrar. */
+  course: 1 | 2;
   /** undefined: cargando. null: no se han podido leer. */
   data: GradesData | null | undefined;
   busy: boolean;
@@ -70,8 +80,14 @@ export default function Grades({
   const [view, setView] = useState<View>('asignaturas');
   const [adding, setAdding] = useState(false);
   const [noteFor, setNoteFor] = useState<GradeAlert | null>(null);
+  // Las notas de 1.º y de 2.º van separadas: se ve un curso cada vez.
+  const [shown, setShown] = useState<1 | 2>(course);
   const allowedKey = allowed.join(',');
-  const summary = useMemo(() => (data ? summarizeGrades(data, allowedKey.split(',')) : null), [data, allowedKey]);
+  const firstKey = firstAllowed.join(',');
+  const summary = useMemo(
+    () => (data ? summarizeGrades(data, allowedKey.split(','), { course: shown, firstAllowed: firstKey.split(',') }) : null),
+    [data, allowedKey, firstKey, shown],
+  );
   const today = todayIso();
   const alerts = useMemo(
     () => (summary && data ? buildAlerts({ subjects: summary.subjects, agenda, today, dismissed: data.dismissed }) : []),
@@ -114,9 +130,15 @@ export default function Grades({
 
   return (
     <section className={'grades grades-screen grades-overview' + (fit ? ' fit' : '')}>
-      <div className="grades-top">
-        <SecondYearCard second={summary.second} />
-        <BachilleratoCard bach={summary.bach} second={summary.second} firstYear={data.firstYear} busy={busy} mutate={mutate} pauScenario={pauScenario} />
+      <div className={'grades-top' + (shown === 1 ? ' first-year' : '')}>
+        {shown === 1 ? (
+          <FirstYearCard mean={summary.firstMean} />
+        ) : (
+          <>
+            <SecondYearCard second={summary.second} />
+            <BachilleratoCard summary={summary} manual={data.firstYear} busy={busy} mutate={mutate} pauScenario={pauScenario} onShowFirst={() => setShown(1)} />
+          </>
+        )}
         <AlertsPanel
           alerts={alerts}
           busy={busy}
@@ -128,7 +150,10 @@ export default function Grades({
       </div>
 
       <div className="grades-toolbar">
-        <Tabs tabs={VIEWS} value={view} onChange={setView} label="Vista de Notas" />
+        <div className="grades-toolbar-left">
+          <Tabs tabs={COURSES} value={String(shown) as '1' | '2'} onChange={value => setShown(value === '1' ? 1 : 2)} label="Curso" />
+          <Tabs tabs={VIEWS} value={view} onChange={setView} label="Vista de Notas" />
+        </div>
         {customCount < MAX_CUSTOM_SUBJECTS ? (
           <button className="text-button" onClick={() => setAdding(true)}>
             <Plus size={15} /> Añadir asignatura propia
@@ -162,6 +187,7 @@ export default function Grades({
       {adding && (
         <Modal title="Añadir asignatura propia" onClose={() => setAdding(false)}>
           <AddCustomSubjectForm
+            course={shown}
             busy={busy}
             mutate={mutate}
             onCancel={() => setAdding(false)}
@@ -173,6 +199,19 @@ export default function Grades({
         </Modal>
       )}
     </section>
+  );
+}
+
+function FirstYearCard({ mean }: { mean: SecondYearMean }) {
+  return (
+    <article className="panel grade-stat">
+      <span className="eyebrow">MEDIA DE 1.º</span>
+      <div className="grade-stat-value">
+        <strong>{formatGrade(mean.value)}</strong>
+        {mean.value !== null && mean.provisional && <ProvisionalTag />}
+      </div>
+      <p>{mean.value === null ? 'Añade notas en tus asignaturas de 1.º para ver tu media.' : `Media de ${plural(mean.count, 'asignatura', 'asignaturas')} con notas. En 2.º entra sola en la de Bachillerato.`}</p>
+    </article>
   );
 }
 
@@ -190,25 +229,27 @@ function SecondYearCard({ second }: { second: SecondYearMean }) {
 }
 
 function BachilleratoCard({
-  bach,
-  second,
-  firstYear,
+  summary,
+  manual,
   busy,
   mutate,
   pauScenario,
+  onShowFirst,
 }: {
-  bach: BachilleratoMean;
-  second: SecondYearMean;
-  firstYear: FirstYear;
+  summary: GradesSummary;
+  /** Media de 1.º escrita a mano (se usa si no hay notas de 1.º). */
+  manual: FirstYear;
   busy: boolean;
   mutate: Mutate;
   pauScenario: string | null;
+  onShowFirst: () => void;
 }) {
+  const { bach, second, firstYear } = summary;
   const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState('');
 
   let explanation: string;
-  if (firstYear.mean === null) explanation = 'Añade tu media de 1.º para calcularla.';
+  if (firstYear.mean === null) explanation = 'Añade tu media de 1.º (o tus notas de 1.º) para calcularla.';
   else if (second.value === null) explanation = 'Te falta la media de 2.º: añade notas.';
   else if (bach.approximate) explanation = '(1.º + 2.º) / 2. Para la oficial, di cuántas asignaturas tuviste en 1.º.';
   else explanation = `Media de las ${firstYear.subjects! + second.count} asignaturas de los dos cursos.`;
@@ -234,9 +275,15 @@ function BachilleratoCard({
       </div>
       <p>{explanation}</p>
       <div className="grade-stat-links">
-        <button className="text-button" onClick={() => setEditing(true)}>
-          {firstYear.mean === null ? 'Añadir media de 1.º' : `1.º: ${formatGrade(firstYear.mean)} · Cambiar`}
-        </button>
+        {firstYear.auto ? (
+          <button className="text-button" onClick={onShowFirst} title="Calculada con tus notas de 1.º">
+            1.º: {formatGrade(firstYear.mean)} · Ver notas
+          </button>
+        ) : (
+          <button className="text-button" onClick={() => setEditing(true)}>
+            {firstYear.mean === null ? 'Añadir media de 1.º' : `1.º: ${formatGrade(firstYear.mean)} · Cambiar`}
+          </button>
+        )}
         {bach.value !== null && (
           <button className="text-button" disabled={busy} onClick={() => void sendToCalculator()}>
             Usar en la Calculadora PAU
@@ -250,7 +297,7 @@ function BachilleratoCard({
       )}
       {editing && (
         <Modal title="Media de 1.º de Bachillerato" onClose={() => setEditing(false)}>
-          <FirstYearForm firstYear={firstYear} busy={busy} mutate={mutate} onClose={() => setEditing(false)} />
+          <FirstYearForm firstYear={manual} busy={busy} mutate={mutate} onClose={() => setEditing(false)} />
         </Modal>
       )}
     </article>
@@ -436,11 +483,13 @@ function SubjectCard({ subject, onOpen }: { subject: GradeSubject; onOpen: () =>
 }
 
 function AddCustomSubjectForm({
+  course,
   busy,
   mutate,
   onCancel,
   onCreated,
 }: {
+  course: 1 | 2;
   busy: boolean;
   mutate: Mutate;
   onCancel: () => void;
@@ -453,7 +502,7 @@ function AddCustomSubjectForm({
     event.preventDefault();
     if (!name.trim()) return setError('Escribe el nombre de la asignatura.');
     const id = newCustomSubjectId();
-    if (await mutate({ action: 'grades_save_subject', subject: id, config: defaultSubjectConfig(name.trim()) })) onCreated(id);
+    if (await mutate({ action: 'grades_save_subject', subject: id, config: defaultSubjectConfig(name.trim(), course) })) onCreated(id);
     else setError(SAVE_FAILED);
   }
 
@@ -461,9 +510,9 @@ function AddCustomSubjectForm({
     <form className="grades-form" onSubmit={submit}>
       <label>
         Nombre de la asignatura
-        <input value={name} maxLength={60} autoFocus placeholder="Ej.: Latín II, Religión, Psicología…" onChange={event => setName(event.target.value)} />
+        <input value={name} maxLength={60} autoFocus placeholder={course === 1 ? 'Ej.: Anatomía Aplicada, Religión…' : 'Ej.: Latín II, Religión, Psicología…'} onChange={event => setName(event.target.value)} />
       </label>
-      <p className="grades-hint">Para optativas y asignaturas que no son de la PAU (esas se eligen en Ajustes). Luego podrás configurar cómo te evalúan.</p>
+      <p className="grades-hint">Para optativas de {course}.º que no están en Ajustes. Luego podrás configurar cómo te evalúan.</p>
       {error && (
         <p className="grades-error" role="alert">
           {error}

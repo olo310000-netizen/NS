@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { z } from './zod-es.ts';
+import * as z from './zod-es.ts';
 
 const first = (schema: z.ZodType, value: unknown) => {
   const result = schema.safeParse(value);

@@ -11,9 +11,8 @@
 .signin-brand,.settings-link{display:flex;align-items:center;gap:.65rem;font-weight:650}
 .settings-link{margin-top:auto;align-self:stretch;background:transparent;border:0;border-radius:12px;padding:12px 14px;cursor:pointer;color:inherit;text-align:left}
 .settings-link:hover,.settings-link.active{background:var(--soft-2)}
-.subject-settings{max-width:800px;padding:clamp(18px,3vw,32px)}.theme-settings{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted)}
-.subject-settings fieldset{border:0;padding:0;margin:26px 0}
-.subject-settings legend{font-size:1.2rem;font-weight:700}
+.subject-settings{max-width:860px}.theme-settings{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted)}
+.subject-settings fieldset{border:0;padding:0}
 .subject-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:14px}
 .subject-options label{display:flex;flex-direction:row;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer}
 .subject-options input{width:18px;height:18px;margin:0;accent-color:var(--accent-ink);flex:none}
@@ -25,3 +24,5 @@
 .exercise-card .exercise-content img{width:auto;max-width:100%;height:auto}
 
 .sheet-view{width:100%;height:min(75vh,840px);border:0}.steps-toggle[hidden]{display:none}
+/* Cuenta atrás de la PAU, junto al título de la Agenda: discreta. */
+.v2-heading{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}.pau-countdown{font-size:11px;color:var(--ink-2);background:var(--soft);border:1px solid var(--line);padding:5px 10px;border-radius:20px;white-space:nowrap}

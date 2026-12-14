@@ -1,8 +1,8 @@
 import { db,readWorkspace,saveEntry,statusEntry,setProgress,saveBachTrack,savePauScenario,saveTheme } from "../../../lib/planner";
 import {bachTracks} from '../../../lib/bach-track';
-import {subjectIds} from '../../../lib/subjects';
+import {firstYearSubjectIds,subjectIds} from '../../../lib/subjects';
 import {GradesError,gradesAction,isGradesAction} from '../../../lib/grades-store';
-import { z } from "../../../lib/zod-es.ts";
+import * as z from "../../../lib/zod-es.ts";
 import {readBody} from "../../../lib/http.ts";
 export const dynamic="force-dynamic";
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
@@ -12,9 +12,15 @@ export async function POST(req:Request,userId:string){const u=userId ? {userId} 
  const raw=await readBody(req,30000);if(raw===null)return reply({error:"Demasiados datos de una vez."},413);let body:any;try{body=JSON.parse(raw);}catch{return reply({error:"Los datos no son válidos. Recarga la página y vuelve a intentarlo."},400);}
  if(body.action==="subject_preferences"){
    const track=z.union([z.enum(bachTracks),z.literal('skipped')]).parse(body.track);
-   const ids=z.array(z.enum(subjectIds).refine(id=>id!=='general')).min(1).max(subjectIds.length-1).parse(body.ids);
+   const ids=z.array(z.enum(subjectIds).refine(id=>id!=='general'),{error:'Elige al menos una asignatura de 2.º.'}).min(1,'Elige al menos una asignatura de 2.º.').max(subjectIds.length-1).parse(body.ids);
+   // Curso y asignaturas de 1.º: opcionales (las versiones de antes no los mandan).
+   const firstIds=z.array(z.enum(firstYearSubjectIds)).max(firstYearSubjectIds.length).optional().parse(body.firstIds);
+   const course=z.enum(['1','2']).optional().parse(body.course);
    const stmt="INSERT INTO settings(user_id,key,value) VALUES (?,?,?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value";
-   await db().batch([['bach_track',track],['selected_subjects',JSON.stringify([...new Set(ids)])]].map(([key,value])=>db().prepare(stmt).bind(u.userId,key,value)));
+   const rows:[string,string][]=[['bach_track',track],['selected_subjects',JSON.stringify([...new Set(ids)])]];
+   if(firstIds)rows.push(['first_year_subjects',JSON.stringify([...new Set(firstIds)])]);
+   if(course)rows.push(['course',course]);
+   await db().batch(rows.map(([key,value])=>db().prepare(stmt).bind(u.userId,key,value)));
    return reply({saved:true});
  }
  if(isGradesAction(body.action))return reply(await gradesAction(db(),u.userId,body));

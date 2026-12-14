@@ -86,6 +86,8 @@ export default function SubjectConfigForm({
     }
     const result = subjectConfigSchema.safeParse({
       name: subject.custom ? name : '',
+      // El curso de una asignatura propia no se cambia aquí.
+      course: initial.course,
       countsForMean,
       categories: categories.map(category => ({ ...category, percent: parseDecimal(category.percent) })),
       mode,

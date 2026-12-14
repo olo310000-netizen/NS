@@ -7,7 +7,7 @@
  * para el alumno (como mucho MAX_CARDS) y las imágenes del enunciado (abrir_ejercicio).
  * Sin dependencias de React ni de cloudflare:workers: se prueba con node:test.
  */
-import { z } from '../zod-es.ts';
+import * as z from '../zod-es.ts';
 import { subjectScore } from '../grades-math.ts';
 import { defaultSubjectConfig } from '../grades-schema.ts';
 import { readGrades } from '../grades-store.ts';

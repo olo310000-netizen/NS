@@ -1,8 +1,8 @@
 // Esquemas zod de la sección Notas. Los usa el servidor para validar lo que llega
 // y lo que se lee de D1. Todos los mensajes están en español porque pueden
 // llegar al estudiante.
-import { z } from './zod-es.ts';
-import { subjectIds } from './subjects.ts';
+import * as z from './zod-es.ts';
+import { firstYearSubjectIds, subjectIds } from './subjects.ts';
 import { percentTotal, percentsAddUp } from './grades-math.ts';
 import type { FirstYear } from './grades-math.ts';
 
@@ -20,6 +20,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const pauSubjects: readonly string[] = subjectIds.filter(id => id !== 'general');
 
 export const isPauSubject = (id: string) => pauSubjects.includes(id);
+/** Asignatura de 1.º de Bachillerato (src/lib/subjects.ts). */
+export const isFirstYearSubject = (id: string) => (firstYearSubjectIds as readonly string[]).includes(id);
 export const isCustomSubject = (id: string) =>
   id.startsWith(CUSTOM_SUBJECT_PREFIX) && UUID.test(id.slice(CUSTOM_SUBJECT_PREFIX.length));
 export const newCustomSubjectId = () => CUSTOM_SUBJECT_PREFIX + crypto.randomUUID();
@@ -44,7 +46,7 @@ function gradeNumber(label: string) {
 
 const subjectIdSchema = z
   .string(es('Falta la asignatura.'))
-  .refine(id => isPauSubject(id) || isCustomSubject(id), 'Esa asignatura no existe.');
+  .refine(id => isPauSubject(id) || isFirstYearSubject(id) || isCustomSubject(id), 'Esa asignatura no existe.');
 
 export const categorySchema = z.object(
   {
@@ -86,6 +88,8 @@ export const subjectConfigSchema = z
       retakePolicy: z
         .enum(['sustituye', 'la_mas_alta', 'maximo_5'], es('Elige cómo cuentan las recuperaciones.'))
         .default('la_mas_alta'),
+      /** Solo en las asignaturas propias: de qué curso son (las de antes, de 2.º). */
+      course: z.union([z.literal(1), z.literal(2)], es('Elige el curso de la asignatura.')).default(2),
       termTarget: gradeNumber('Objetivo del trimestre').nullable().default(null),
       courseTarget: gradeNumber('Objetivo del curso').nullable().default(null),
     },
@@ -196,9 +200,10 @@ export interface GradesData {
   dismissed: string[];
 }
 
-export function defaultSubjectConfig(name = ''): SubjectConfig {
+export function defaultSubjectConfig(name = '', course: 1 | 2 = 2): SubjectConfig {
   return {
     name,
+    course,
     countsForMean: true,
     categories: [{ id: 'general', name: 'General', percent: 100 }],
     mode: 'trimestres',
@@ -220,7 +225,7 @@ function parseJson(text: unknown): unknown {
 
 /** Configuración de una asignatura guardada en D1, o null si tiene datos incorrectos. */
 export function parseStoredConfig(subject: string, text: unknown): SubjectConfig | null {
-  if (!isPauSubject(subject) && !isCustomSubject(subject)) return null;
+  if (!isPauSubject(subject) && !isFirstYearSubject(subject) && !isCustomSubject(subject)) return null;
   const result = subjectConfigSchema.safeParse(parseJson(text));
   if (!result.success) return null;
   if (isCustomSubject(subject) && !result.data.name) return null;

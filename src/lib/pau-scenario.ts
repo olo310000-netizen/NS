@@ -1,4 +1,4 @@
-import {z} from './zod-es.ts';
+import * as z from './zod-es.ts';
 import {bachilleratoMean} from './grades-math.ts';
 
 const grade=z.string().max(12);

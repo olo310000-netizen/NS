@@ -1,10 +1,12 @@
 /**
  * zod con los mensajes de error en español, para todo lo que puede llegar al estudiante.
- * Importa `z` de aquí (no de 'zod') en los esquemas de la app: así siempre está configurado.
+ * Importa `* as z` de aquí (no de 'zod') en los esquemas de la app: así siempre está configurado.
  * Los mensajes propios de cada esquema (`.min(1, 'Ponle un título.')`, `{ error: … }`) mandan
  * sobre estos, que son el último recurso.
  */
-import { z } from 'zod';
+// `import * as z` (y no `import { z }`): así el empaquetador deja fuera lo que no se usa,
+// como los idiomas de zod (cientos de KB en el navegador).
+import * as z from 'zod';
 
 type Field = { label: string; female?: boolean; plural?: boolean };
 
@@ -87,4 +89,4 @@ export function spanishError(issue: RawIssue): string {
 
 z.config({ customError: issue => spanishError(issue as RawIssue) });
 
-export { z };
+export * from 'zod';
