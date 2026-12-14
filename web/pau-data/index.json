@@ -1,0 +1,292 @@
+{
+ "version": 1,
+ "subjects": [
+  {
+   "subject": "matematicas",
+   "file": "/pau-data/matematicas.json",
+   "exams": 54,
+   "exercises": 366,
+   "years": [
+    2019,
+    2026
+   ],
+   "topics": [
+    "Derivadas y aplicaciones",
+    "Funciones y derivadas",
+    "Geometría",
+    "Geometría del espacio",
+    "Geometría espacial",
+    "Integrales",
+    "Integrales y áreas",
+    "Límites",
+    "Límites y continuidad",
+    "Matrices y determinantes",
+    "Matrices y sistemas",
+    "Optimización",
+    "Probabilidad",
+    "Probabilidad y estadística",
+    "Problemas de examen",
+    "Sistemas de ecuaciones",
+    "Áreas entre curvas"
+   ]
+  },
+  {
+   "subject": "fisica",
+   "file": "/pau-data/fisica.json",
+   "exams": 51,
+   "exercises": 174,
+   "years": [
+    2019,
+    2026
+   ],
+   "topics": [
+    "Campo eléctrico",
+    "Campo gravitatorio",
+    "Campo magnético e inducción",
+    "Física cuántica",
+    "Física nuclear y relatividad",
+    "Ondas y vibraciones",
+    "Óptica"
+   ]
+  },
+  {
+   "subject": "tecnologia",
+   "file": "/pau-data/tecnologia.json",
+   "exams": 17,
+   "exercises": 93,
+   "years": [
+    2024,
+    2026
+   ],
+   "topics": [
+    "Circuitos eléctricos",
+    "Control y automatización",
+    "Electricidad y electrónica",
+    "Estructuras y mecanismos",
+    "Funciones y derivadas",
+    "Geometría",
+    "Integrales",
+    "Lógica digital",
+    "Materiales",
+    "Materiales y ensayos",
+    "Máquinas térmicas",
+    "Máquinas y energía",
+    "Neumática e hidráulica",
+    "Problemas de examen"
+   ]
+  },
+  {
+   "subject": "ingles",
+   "file": "/pau-data/ingles.json",
+   "exams": 71,
+   "exercises": 213,
+   "years": [
+    2019,
+    2026
+   ],
+   "topics": [
+    "comprension-lectora",
+    "gramatica",
+    "writing"
+   ]
+  },
+  {
+   "subject": "filosofia",
+   "file": "/pau-data/filosofia.json",
+   "exams": 48,
+   "exercises": 290,
+   "years": [
+    2019,
+    2026
+   ],
+   "topics": [
+    "Aristóteles",
+    "Descartes",
+    "Disertación",
+    "Hannah Arendt",
+    "Kant",
+    "Locke",
+    "Nietzsche",
+    "Ortega y Gasset",
+    "Platón",
+    "Tomás de Aquino"
+   ]
+  },
+  {
+   "subject": "historia",
+   "file": "/pau-data/historia.json",
+   "exams": 46,
+   "exercises": 354,
+   "years": [
+    2019,
+    2026
+   ],
+   "topics": [
+    "Al-Ándalus",
+    "Borbones y siglo XVIII",
+    "Construcción del Estado liberal",
+    "Crisis del Antiguo Régimen",
+    "Cuestiones breves",
+    "Edad Media",
+    "Franquismo",
+    "Monarquía Hispánica",
+    "Pueblos prerromanos",
+    "Restauración",
+    "Reyes Católicos",
+    "Romanización",
+    "Segunda República y Guerra Civil",
+    "Transición y democracia"
+   ]
+  },
+  {
+   "subject": "lengua",
+   "file": "/pau-data/lengua.json",
+   "exams": 24,
+   "exercises": 282,
+   "years": [
+    2023,
+    2027
+   ],
+   "topics": [
+    "Argumentación",
+    "Comentario de texto",
+    "Lengua y discurso",
+    "Literatura",
+    "Morfología y léxico",
+    "Sintaxis"
+   ]
+  },
+  {
+   "subject": "biologia",
+   "file": "/pau-data/biologia.json",
+   "exams": 27,
+   "exercises": 274,
+   "years": [
+    2023,
+    2027
+   ],
+   "topics": [
+    "Biología celular",
+    "Biología celular y molecular",
+    "Biomoléculas",
+    "Cuestiones de examen",
+    "Genética",
+    "Inmunología",
+    "Metabolismo",
+    "Organización celular",
+    "Teoría celular"
+   ]
+  },
+  {
+   "subject": "quimica",
+   "file": "/pau-data/quimica.json",
+   "exams": 27,
+   "exercises": 275,
+   "years": [
+    2023,
+    2027
+   ],
+   "topics": [
+    "Cuestiones de química",
+    "Electroquímica",
+    "Enlace químico",
+    "Equilibrio químico",
+    "Estructura atómica",
+    "Formulación",
+    "Química orgánica",
+    "Termoquímica y cinética",
+    "Ácidos y bases"
+   ]
+  },
+  {
+   "subject": "mates-sociales",
+   "file": "/pau-data/mates-sociales.json",
+   "exams": 27,
+   "exercises": 177,
+   "years": [
+    2023,
+    2027
+   ],
+   "topics": [
+    "Estadística",
+    "Funciones y derivadas",
+    "Matrices y sistemas",
+    "Optimización",
+    "Probabilidad",
+    "Problemas",
+    "Programación lineal",
+    "Sistemas de ecuaciones"
+   ]
+  },
+  {
+   "subject": "empresa",
+   "file": "/pau-data/empresa.json",
+   "exams": 27,
+   "exercises": 522,
+   "years": [
+    2023,
+    2027
+   ],
+   "topics": [
+    "Cuestiones de empresa",
+    "Finanzas e inversión",
+    "Marketing",
+    "Organización empresarial",
+    "Producción y costes"
+   ]
+  },
+  {
+   "subject": "geografia",
+   "file": "/pau-data/geografia.json",
+   "exams": 26,
+   "exercises": 131,
+   "years": [
+    2023,
+    2027
+   ],
+   "topics": [
+    "Cuestiones de examen",
+    "Desarrollo de temas",
+    "Geografía económica",
+    "Geografía física",
+    "Población y ciudades",
+    "Vocabulario geográfico"
+   ]
+  },
+  {
+   "subject": "arte",
+   "file": "/pau-data/arte.json",
+   "exams": 23,
+   "exercises": 150,
+   "years": [
+    2023,
+    2027
+   ],
+   "topics": [
+    "Arte clásico",
+    "Arte contemporáneo",
+    "Arte medieval",
+    "Barroco",
+    "Comentario de obras",
+    "Historia del Arte",
+    "Renacimiento",
+    "Siglos XVIII y XIX"
+   ]
+  },
+  {
+   "subject": "dibujo",
+   "file": "/pau-data/dibujo.json",
+   "exams": 31,
+   "exercises": 174,
+   "years": [
+    2021,
+    2027
+   ],
+   "topics": [
+    "Eje radical",
+    "Láminas de examen",
+    "Tangencias"
+   ]
+  }
+ ]
+}

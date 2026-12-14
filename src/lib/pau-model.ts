@@ -1,0 +1,176 @@
+/**
+ * Modelo único de los exámenes y ejercicios de la PAU de Andalucía.
+ *
+ * Los datos se generan con `npm run build:pau` (scripts/build-pau-data.ts) a partir de las
+ * fuentes antiguas y se guardan en web/pau-data/:
+ *   - index.json: resumen ligero de cada asignatura.
+ *   - <asignatura>.json: sus exámenes y sus ejercicios.
+ * `npm run check:pau` comprueba que cumplen este esquema y que están al día.
+ *
+ * Sin dependencias de React: lo usan la Biblioteca, los scripts y los tests.
+ */
+import { z } from 'zod';
+
+export const PAU_DATA_VERSION = 1;
+/** Carpeta pública de los datos (dentro de web/). */
+export const PAU_DATA_PATH = '/pau-data';
+export const pauSubjectFile = (subject: string) => `${PAU_DATA_PATH}/${subject}.json`;
+
+/** Convocatoria, si el nombre del examen lo dice. */
+export const PAU_CALLS = ['ordinaria', 'extraordinaria'] as const;
+/** Tipo de examen dentro de la convocatoria. */
+export const PAU_VARIANTS = ['titular', 'suplente', 'reserva', 'incidencias', 'incompatibilidad', 'modelo'] as const;
+/** Inglés: examen de la fase de acceso o de la de admisión. */
+export const PAU_PHASES = ['acceso', 'admision'] as const;
+/** Qué contiene el recorte: un ejercicio suelto, un bloque con varias preguntas o una página entera. */
+export const PAU_CUTS = ['ejercicio', 'bloque', 'pagina'] as const;
+/**
+ * De dónde sale el enunciado en texto:
+ * literal (copiado del examen), resumen (redactado a partir del examen)
+ * o automatica (extraído del PDF sin revisar: fórmulas y figuras pueden faltar).
+ */
+export const PAU_STATEMENT_ORIGINS = ['literal', 'resumen', 'automatica'] as const;
+export const PAU_KEYS = ['reading', 'grammar'] as const;
+
+const text = z.string().min(1);
+/** Archivo de web/ (empieza por /) o enlace externo. */
+const fileRef = z.string().regex(/^(\/|https:\/\/)\S+$/, 'Ruta o enlace no válido');
+const localFile = z.string().regex(/^\/\S+$/, 'Ruta local no válida');
+const link = z.string().regex(/^https:\/\/\S+$/, 'Enlace no válido');
+const id = z.string().regex(/^[^\s].{0,198}[^\s]$/, 'Id no válido'); // como la tabla progress: hasta 200
+
+/** Claves oficiales de inglés (Reading o Use of English): número de pregunta → respuesta. */
+export const pauAnswerKeySchema = z
+  .object({
+    answers: z.record(z.string(), text),
+    url: fileRef,
+  })
+  .strict();
+
+export const pauExamSchema = z
+  .object({
+    id,
+    subject: text,
+    year: z.number().int().min(2000).max(2100),
+    /** Convocatoria tal como se publicó (es lo que ve el alumno). */
+    session: text,
+    call: z.enum(PAU_CALLS).optional(),
+    variant: z.enum(PAU_VARIANTS).optional(),
+    phase: z.enum(PAU_PHASES).optional(),
+    /** PDF del examen completo. */
+    pdf: fileRef,
+    /** PDF de los criterios oficiales de corrección. */
+    criteria: fileRef.optional(),
+    /** Procedencia: página donde se publica y, si se sabe, el archivo concreto. */
+    source: z
+      .object({
+        page: link,
+        file: link.optional(),
+        member: text.optional(),
+        verifiedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+      })
+      .strict(),
+    /** Temas del examen según el archivo oficial. */
+    topics: z.array(text).optional(),
+    keys: z
+      .object({ reading: pauAnswerKeySchema.optional(), grammar: pauAnswerKeySchema.optional() })
+      .strict()
+      .optional(),
+    /** Solucionario externo de la convocatoria. */
+    solvedLink: link.optional(),
+    /** Soluciones por ejercicio en EducaIA. */
+    educaiaLink: link.optional(),
+  })
+  .strict();
+
+export const pauSolutionSchema = z
+  .object({
+    /** Resultado. Puede estar vacío si solo hay pasos. */
+    text: z.string(),
+    steps: z.array(text),
+    images: z.array(z.object({ src: localFile, alt: text }).strict()).optional(),
+    /** PDF con la figura resuelta (Dibujo). */
+    pdf: fileRef.optional(),
+    /** Quién la ha hecho: «IA», «Clave oficial de Andalucía», una academia… */
+    source: text,
+    review: z.string(),
+    /** Solución original completa. */
+    link: fileRef.optional(),
+  })
+  .strict();
+
+export const pauExerciseSchema = z
+  .object({
+    /** Id estable: la tabla progress guarda el avance con él. */
+    id,
+    examId: id,
+    subject: text,
+    year: z.number().int().min(2000).max(2100),
+    session: text,
+    /** Número tal como sale en el examen: «Ejercicio 3», «A.1», «Bloque B», «Página 2»… */
+    number: text,
+    /** Bloque u opción, si el número lo indica («A», «B», «I»…). */
+    block: text.optional(),
+    topics: z.array(text),
+    /** Los temas se pusieron buscando palabras del enunciado: conviene revisarlos. */
+    topicsAuto: z.literal(true).optional(),
+    cut: z.enum(PAU_CUTS),
+    page: z.number().int().positive().optional(),
+    /** Enlace al original (PDF, normalmente con #page=N). */
+    original: fileRef,
+    /** Recortes del enunciado. */
+    images: z.array(localFile),
+    /** Enunciado en PDF (láminas de Dibujo). */
+    pdf: fileRef.optional(),
+    /** Aviso para consultar un texto o mapa que está en el original. */
+    context: text.optional(),
+    statement: z.object({ text, origin: z.enum(PAU_STATEMENT_ORIGINS) }).strict().optional(),
+    /** Puntuación máxima, si se sabe. */
+    points: z.number().positive().max(10).optional(),
+    solution: pauSolutionSchema.optional(),
+    /** Recortes de los criterios oficiales de corrección de este ejercicio. */
+    criteriaImages: z.array(localFile).optional(),
+    /** Este ejercicio se corrige con la clave oficial de inglés de su examen. */
+    officialKey: z.enum(PAU_KEYS).optional(),
+    /** Solución externa de este ejercicio. */
+    solvedLink: link.optional(),
+    /** Solución revisada para la app: sale primero en las listas por tema. */
+    featured: z.literal(true).optional(),
+  })
+  .strict();
+
+export const pauSubjectDataSchema = z
+  .object({
+    version: z.literal(PAU_DATA_VERSION),
+    subject: text,
+    exams: z.array(pauExamSchema),
+    exercises: z.array(pauExerciseSchema),
+  })
+  .strict();
+
+export const pauSubjectSummarySchema = z
+  .object({
+    subject: text,
+    file: z.string().regex(/^\/pau-data\/[\w-]+\.json$/),
+    exams: z.number().int().nonnegative(),
+    exercises: z.number().int().nonnegative(),
+    years: z.tuple([z.number().int(), z.number().int()]),
+    topics: z.array(text),
+  })
+  .strict();
+
+export const pauIndexSchema = z
+  .object({
+    version: z.literal(PAU_DATA_VERSION),
+    subjects: z.array(pauSubjectSummarySchema),
+  })
+  .strict();
+
+export type PauAnswerKey = z.infer<typeof pauAnswerKeySchema>;
+export type PauExam = z.infer<typeof pauExamSchema>;
+export type PauSolution = z.infer<typeof pauSolutionSchema>;
+export type PauExercise = z.infer<typeof pauExerciseSchema>;
+export type PauSubjectData = z.infer<typeof pauSubjectDataSchema>;
+export type PauSubjectSummary = z.infer<typeof pauSubjectSummarySchema>;
+export type PauIndex = z.infer<typeof pauIndexSchema>;
+export type PauCut = (typeof PAU_CUTS)[number];

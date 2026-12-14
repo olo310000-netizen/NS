@@ -24,17 +24,22 @@ src/app/study-v2.tsx        pantalla principal: navegación, Agenda, Biblioteca 
 src/app/grades.tsx          sección Notas: vista general y avisos (grades-subject.tsx asignatura, grades-config.tsx configuración, grades-charts.tsx gráficas SVG, grades-agenda.tsx botón de nota en la Agenda, grades-ui.tsx piezas: ventanas, pestañas, paginador)
 src/app/pau-calculator.tsx  Calculadora PAU
 src/app/subject-settings.tsx, bach-track-picker.tsx   Ajustes
-src/app/practice.ts, exam-answers.tsx, pau-*-solutions.ts, analysis-answers.ts   ejercicios y soluciones
+src/app/pau-library.ts      carga los datos de la Biblioteca (índice al abrir, asignatura al entrar)
+src/app/exam-answers.tsx    respuestas de la Biblioteca (claves oficiales, enlaces a soluciones)
 src/app/api/workspace/route.ts   API: GET y POST /api/workspace (POST con campo "action")
 src/lib/planner.ts          acceso a D1 (readWorkspace, saveEntry…)
 src/lib/grades-math.ts      cálculos de Notas (puro, sin dependencias), también «¿qué nota necesito?»; grades-alerts.ts avisos; grades-format.ts formato de notas; grades-schema.ts zod; grades-store.ts D1; grades-model.ts une datos y asignaturas
 src/lib/pau-scenario.ts     escenario guardado de la Calculadora PAU (clave pau_scenario de settings)
+src/lib/pau-model.ts        modelo único de exámenes y ejercicios PAU (tipos + zod)
 src/lib/subjects.ts         ids, nombres y colores de las asignaturas
 src/lib/bach-track.ts       modalidades y asignaturas por defecto
-src/lib/*.json              índices y claves de respuestas
+src/lib/*.json              fuentes de los datos PAU (índices, claves, enlaces)
+scripts/                    datos PAU: build-pau-data.ts (genera), check-pau.ts (valida), report-pau.ts (informe) y sus tests
+docs/PAU-DATOS.md           informe de los datos PAU (generado con npm run report:pau)
 src/cloud-worker.ts         Worker: login Google, sesiones, API y archivos estáticos
 src/styles.css              entrada de estilos (importa app/globals.css, app/access.css y app/grades.css)
 web/                        lo que se publica (estáticos + compilados)
+web/pau-data/               datos PAU unificados que lee la Biblioteca (generados)
 schema.sql                  tablas de D1
 ```
 
@@ -42,18 +47,21 @@ schema.sql                  tablas de D1
 
 ## Archivos compilados: no editar a mano
 
-`web/client.js`, `web/estudio.css` y `worker.mjs` se generan con `npm run build`. Todos los cambios se hacen en `src/` y después se compila. Los compilados se suben al repositorio porque `Publicar.command` y Cloudflare los usan tal cual.
+`web/client.js`, `web/estudio.css`, `worker.mjs` y `web/pau-data/` se generan con `npm run build`. Todos los cambios se hacen en `src/` (o en las fuentes de los datos PAU) y después se compila. Los compilados se suben al repositorio porque `Publicar.command` y Cloudflare los usan tal cual.
 
 ## Comandos
 
 ```
 npm install          dependencias
-npm run build        compila frontend, CSS y Worker
+npm run build        genera web/pau-data y compila frontend, CSS y Worker
 npm run typecheck    comprobación de tipos (tiene que quedar sin errores)
-npm test             tests (node:test, archivos src/**/*.test.ts)
+npm test             tests (node:test, archivos src/**/*.test.ts y scripts/**/*.test.ts)
+npm run build:pau    solo genera web/pau-data a partir de las fuentes
+npm run check:pau    valida web/pau-data (esquema, ids, rutas, duplicados y que esté al día)
+npm run report:pau   vuelve a escribir docs/PAU-DATOS.md
 ```
 
-Los tests se ejecutan sin compilar: los módulos que se prueban (`src/lib/grades-*.ts`) importan con extensión `.ts`, usan `import type` para los tipos y no dependen de React ni de `cloudflare:workers`.
+Los tests y los scripts se ejecutan sin compilar (`node --experimental-strip-types`): los módulos que usan (`src/lib/grades-*.ts`, `src/lib/pau-model.ts`, `scripts/*.ts`) importan con extensión `.ts`, usan `import type` para los tipos y no dependen de React ni de `cloudflare:workers`.
 
 Para probar en local con D1 hace falta un `wrangler.json` con el binding `DB`. El `wrangler.json` del repo no lo tiene: `Publicar.command` lo añade al desplegar. Usa un config temporal fuera del repo con `d1_databases`, ejecuta `schema.sql` con `wrangler d1 execute DB --local` y crea una sesión de prueba en la tabla `sessions` (el campo digest es el SHA-256 de la cookie `__Host-norte-session`). No subas ese config al repo.
 
@@ -68,11 +76,22 @@ Para publicar, el dueño ejecuta `Publicar.command` desde un Mac (ver `LEEME.txt
 
 ## Ejercicios PAU (Andalucía)
 
-- `web/pau-catalog.json`: lista de 287 exámenes (`kind: "exam"`), cada uno con su asignatura, año, convocatoria, PDF, criterios, temas y lista de `exercises` (con imágenes, tema y solución).
-- `web/pau-exercises-extra.json`: objeto con claves `asignatura-año-convocatoria`, con **otro formato** de ejercicio. Unificar los dos formatos es una tarea pendiente.
+- **Modelo único** en `src/lib/pau-model.ts`: examen (asignatura, año, convocatoria, PDF, criterios, fuente) y ejercicio (examen, número, bloque, temas, tipo de recorte `ejercicio`/`bloque`/`pagina`, imágenes, enunciado en texto con su origen, puntuación y solución).
+- La Biblioteca lee **`web/pau-data/`**: `index.json` (resumen por asignatura, se carga al abrir la app) y un archivo por asignatura (se carga al entrar en ella). Se genera con `npm run build:pau`: **no lo edites a mano**.
+- Las **fuentes** siguen con sus formatos antiguos y son las que se editan: `web/pau-catalog.json`, `web/pau-exercises-extra.json`, `src/lib/exam-index.json`, `src/app/practice.ts`, `src/app/pau-*-solutions.ts` y el resto de la lista `PAU_SOURCES` de `scripts/pau-sources.ts`. `scripts/pau-convert.ts` las pasa al modelo único.
+- **Los ids de los ejercicios no se cambian nunca**: la tabla `progress` guarda el progreso de los alumnos con ellos. Si un ejercicio nuevo choca con otro, se le da un id nuevo (por ejemplo, con `-bis`).
+- Después de tocar datos: `npm run build:pau` y `npm run check:pau` (tiene que decir «todo correcto»). Comprueba que todo cumple el esquema, que los ids no se repiten, que todas las rutas a archivos existen, que no hay ejercicios duplicados y que cada ejercicio es de un examen.
 - Archivos: PDFs en `web/pau/` (y subcarpetas), recortes en `web/exercises/` e imágenes en `web/pau-practice/`.
-- Todas las rutas a archivos que aparecen en los JSON tienen que existir. Si añades ejercicios, compruébalo.
+- Qué datos hay y qué falta (simulacros, enunciados en texto, enlaces externos): `docs/PAU-DATOS.md`.
 - Por ahora todo es de la PAU de Andalucía. Las asignaturas están en `src/lib/subjects.ts`.
+
+## Principios de diseño
+
+- **Sencillez ante todo**: cada pantalla muestra solo lo esencial; lo secundario aparece al hacer clic.
+- **Pocos botones a la vista**: una acción principal clara por pantalla.
+- **Nada de texto de relleno** en la interfaz.
+- **Estética cuidada y coherente** en toda la app; mucho aire, nada amontonado.
+- Antes de añadir un botón o apartado, **plantéate si se resuelve con lo que ya hay**.
 
 ## Principio de diseño: la pantalla cabe en la ventana
 

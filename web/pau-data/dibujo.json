@@ -1,0 +1,3600 @@
+{
+ "version": 1,
+ "subject": "dibujo",
+ "exams": [
+  {
+   "id": "dibujo-2023-extraordinaria",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-extraordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2023-ordinaria",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-ordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2023-reserva1",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 1",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva1-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2023-reserva2",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 2",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva2-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2023-reserva3",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 3",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva3-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2023-reserva4",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 4",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva4-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2024-extraordinaria",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-extraordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2024-ordinaria",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-ordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2024-reserva1",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 1",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva1-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2024-reserva2",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 2",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva2-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2024-reserva3",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 3",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva3-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2024-reserva4",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 4",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva4-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2025-extraordinaria",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-extraordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2025-modelo",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Modelo",
+   "variant": "modelo",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-modelo-examen-criterios-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2025-ordinaria",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-ordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2025-reserva1",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 1",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva1-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2025-reserva2",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 2",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva2-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2025-reserva3",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 3",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva3-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2025-reserva4",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 4",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva4-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2026-extraordinaria",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-extraordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2026-modelo",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Modelo",
+   "variant": "modelo",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-modelo-examen-criterios-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2026-ordinaria",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-ordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2026-reserva1",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 1",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva1-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2026-reserva2",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 2",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva2-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2026-reserva3",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 3",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva3-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2026-reserva4",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 4",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva4-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2027-modelo",
+   "subject": "dibujo",
+   "year": 2027,
+   "session": "Modelo",
+   "variant": "modelo",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2027-modelo-examen-criterios-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/"
+   }
+  },
+  {
+   "id": "dibujo-2021-extraordinaria",
+   "subject": "dibujo",
+   "year": 2021,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media",
+   "source": {
+    "page": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media"
+   }
+  },
+  {
+   "id": "dibujo-2021-ordinaria",
+   "subject": "dibujo",
+   "year": 2021,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media",
+   "source": {
+    "page": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media"
+   }
+  },
+  {
+   "id": "dibujo-2022-extraordinaria",
+   "subject": "dibujo",
+   "year": 2022,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media",
+   "source": {
+    "page": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media"
+   }
+  },
+  {
+   "id": "dibujo-2022-ordinaria",
+   "subject": "dibujo",
+   "year": 2022,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media",
+   "source": {
+    "page": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media"
+   }
+  }
+ ],
+ "exercises": [
+  {
+   "id": "dibujo-2023-extraordinaria-original-1",
+   "examId": "dibujo-2023-extraordinaria",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2023-extraordinaria/1-1.webp"
+   ],
+   "solution": {
+    "text": "Trazado resuelto de la lámina 1.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_extraordinario_1.pdf?alt=media#page=3",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_extraordinario_1.pdf?alt=media#page=3"
+   }
+  },
+  {
+   "id": "dibujo-2023-extraordinaria-original-2",
+   "examId": "dibujo-2023-extraordinaria",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2023-extraordinaria/2-1.webp"
+   ],
+   "solution": {
+    "text": "Trazado resuelto de la lámina 2.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_extraordinario_1.pdf?alt=media#page=7",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_extraordinario_1.pdf?alt=media#page=7"
+   }
+  },
+  {
+   "id": "dibujo-2023-extraordinaria-original-3",
+   "examId": "dibujo-2023-extraordinaria",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-extraordinaria-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2023-extraordinaria/3-1.webp"
+   ],
+   "solution": {
+    "text": "Trazado resuelto de la lámina 3.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_extraordinario_1.pdf?alt=media#page=11",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_extraordinario_1.pdf?alt=media#page=11"
+   }
+  },
+  {
+   "id": "dibujo-2023-extraordinaria-original-4",
+   "examId": "dibujo-2023-extraordinaria",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-extraordinaria-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2023-extraordinaria/4-1.webp"
+   ],
+   "solution": {
+    "text": "Trazado resuelto de la lámina 4.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_extraordinario_1.pdf?alt=media#page=14",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_extraordinario_1.pdf?alt=media#page=14"
+   }
+  },
+  {
+   "id": "dibujo-2023-extraordinaria-original-5",
+   "examId": "dibujo-2023-extraordinaria",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-extraordinaria-examen-es.pdf#page=6",
+   "images": [
+    "/pau-practice/dibujo-2023-extraordinaria/5-1.webp"
+   ],
+   "solution": {
+    "text": "Trazado resuelto de la lámina 5.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_extraordinario_1.pdf?alt=media#page=18",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_extraordinario_1.pdf?alt=media#page=18"
+   }
+  },
+  {
+   "id": "dibujo-2023-extraordinaria-original-6",
+   "examId": "dibujo-2023-extraordinaria",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-extraordinaria-examen-es.pdf#page=7",
+   "images": [
+    "/pau-practice/dibujo-2023-extraordinaria/6-1.webp"
+   ],
+   "solution": {
+    "text": "Trazado resuelto de la lámina 6.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_extraordinario_1.pdf?alt=media#page=21",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_extraordinario_1.pdf?alt=media#page=21"
+   }
+  },
+  {
+   "id": "dibujo-2023-ordinaria-original-1",
+   "examId": "dibujo-2023-ordinaria",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2023-ordinaria/1-1.webp"
+   ],
+   "solution": {
+    "text": "Trazado resuelto de la lámina 1.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_ordinario.pdf?alt=media#page=3",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_ordinario.pdf?alt=media#page=3"
+   }
+  },
+  {
+   "id": "dibujo-2023-ordinaria-original-2",
+   "examId": "dibujo-2023-ordinaria",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2023-ordinaria/2-1.webp"
+   ],
+   "solution": {
+    "text": "Trazado resuelto de la lámina 2.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_ordinario.pdf?alt=media#page=6",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_ordinario.pdf?alt=media#page=6"
+   }
+  },
+  {
+   "id": "dibujo-2023-ordinaria-original-3",
+   "examId": "dibujo-2023-ordinaria",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-ordinaria-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2023-ordinaria/3-1.webp"
+   ],
+   "solution": {
+    "text": "Trazado resuelto de la lámina 3.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_ordinario.pdf?alt=media#page=9",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_ordinario.pdf?alt=media#page=9"
+   }
+  },
+  {
+   "id": "dibujo-2023-ordinaria-original-4",
+   "examId": "dibujo-2023-ordinaria",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-ordinaria-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2023-ordinaria/4-1.webp"
+   ],
+   "solution": {
+    "text": "Trazado resuelto de la lámina 4.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_ordinario.pdf?alt=media#page=12",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_ordinario.pdf?alt=media#page=12"
+   }
+  },
+  {
+   "id": "dibujo-2023-ordinaria-original-5",
+   "examId": "dibujo-2023-ordinaria",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-ordinaria-examen-es.pdf#page=6",
+   "images": [
+    "/pau-practice/dibujo-2023-ordinaria/5-1.webp"
+   ],
+   "solution": {
+    "text": "Trazado resuelto de la lámina 5.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_ordinario.pdf?alt=media#page=15",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_ordinario.pdf?alt=media#page=15"
+   }
+  },
+  {
+   "id": "dibujo-2023-ordinaria-original-6",
+   "examId": "dibujo-2023-ordinaria",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-ordinaria-examen-es.pdf#page=7",
+   "images": [
+    "/pau-practice/dibujo-2023-ordinaria/6-1.webp"
+   ],
+   "solution": {
+    "text": "Trazado resuelto de la lámina 6.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_ordinario.pdf?alt=media#page=18",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2023_ordinario.pdf?alt=media#page=18"
+   }
+  },
+  {
+   "id": "dibujo-2023-reserva1-original-1",
+   "examId": "dibujo-2023-reserva1",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva1/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva1-original-2",
+   "examId": "dibujo-2023-reserva1",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva1-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva1/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva1-original-3",
+   "examId": "dibujo-2023-reserva1",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva1-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva1/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva1-original-4",
+   "examId": "dibujo-2023-reserva1",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva1-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva1/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva1-original-5",
+   "examId": "dibujo-2023-reserva1",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva1-examen-es.pdf#page=6",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva1/5-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva1-original-6",
+   "examId": "dibujo-2023-reserva1",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva1-examen-es.pdf#page=7",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva1/6-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva2-original-1",
+   "examId": "dibujo-2023-reserva2",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva2/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva2-original-2",
+   "examId": "dibujo-2023-reserva2",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva2/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva2-original-3",
+   "examId": "dibujo-2023-reserva2",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva2-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva2/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva2-original-4",
+   "examId": "dibujo-2023-reserva2",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva2-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva2/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva2-original-5",
+   "examId": "dibujo-2023-reserva2",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva2-examen-es.pdf#page=6",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva2/5-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva2-original-6",
+   "examId": "dibujo-2023-reserva2",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva2-examen-es.pdf#page=7",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva2/6-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva3-original-1",
+   "examId": "dibujo-2023-reserva3",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva3/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva3-original-2",
+   "examId": "dibujo-2023-reserva3",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva3-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva3/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva3-original-3",
+   "examId": "dibujo-2023-reserva3",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva3-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva3/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva3-original-4",
+   "examId": "dibujo-2023-reserva3",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva3-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva3/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva3-original-5",
+   "examId": "dibujo-2023-reserva3",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva3-examen-es.pdf#page=6",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva3/5-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva3-original-6",
+   "examId": "dibujo-2023-reserva3",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva3-examen-es.pdf#page=7",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva3/6-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva4-original-1",
+   "examId": "dibujo-2023-reserva4",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva4/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva4-original-2",
+   "examId": "dibujo-2023-reserva4",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva4/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva4-original-3",
+   "examId": "dibujo-2023-reserva4",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva4-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva4/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva4-original-4",
+   "examId": "dibujo-2023-reserva4",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva4-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva4/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva4-original-5",
+   "examId": "dibujo-2023-reserva4",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva4-examen-es.pdf#page=6",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva4/5-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2023-reserva4-original-6",
+   "examId": "dibujo-2023-reserva4",
+   "subject": "dibujo",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2023-reserva4-examen-es.pdf#page=7",
+   "images": [
+    "/pau-practice/dibujo-2023-reserva4/6-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-extraordinaria-original-1",
+   "examId": "dibujo-2024-extraordinaria",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2024-extraordinaria/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-extraordinaria-original-2",
+   "examId": "dibujo-2024-extraordinaria",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2024-extraordinaria/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-extraordinaria-original-3",
+   "examId": "dibujo-2024-extraordinaria",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-extraordinaria-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2024-extraordinaria/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-extraordinaria-original-4",
+   "examId": "dibujo-2024-extraordinaria",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-extraordinaria-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2024-extraordinaria/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-extraordinaria-original-5",
+   "examId": "dibujo-2024-extraordinaria",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-extraordinaria-examen-es.pdf#page=6",
+   "images": [
+    "/pau-practice/dibujo-2024-extraordinaria/5-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-extraordinaria-original-6",
+   "examId": "dibujo-2024-extraordinaria",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-extraordinaria-examen-es.pdf#page=7",
+   "images": [
+    "/pau-practice/dibujo-2024-extraordinaria/6-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-ordinaria-original-1",
+   "examId": "dibujo-2024-ordinaria",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2024-ordinaria/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-ordinaria-original-2",
+   "examId": "dibujo-2024-ordinaria",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2024-ordinaria/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-ordinaria-original-3",
+   "examId": "dibujo-2024-ordinaria",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-ordinaria-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2024-ordinaria/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-ordinaria-original-4",
+   "examId": "dibujo-2024-ordinaria",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-ordinaria-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2024-ordinaria/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-ordinaria-original-5",
+   "examId": "dibujo-2024-ordinaria",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-ordinaria-examen-es.pdf#page=6",
+   "images": [
+    "/pau-practice/dibujo-2024-ordinaria/5-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-ordinaria-original-6",
+   "examId": "dibujo-2024-ordinaria",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-ordinaria-examen-es.pdf#page=7",
+   "images": [
+    "/pau-practice/dibujo-2024-ordinaria/6-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva1-original-1",
+   "examId": "dibujo-2024-reserva1",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 1",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva1/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva1-original-2",
+   "examId": "dibujo-2024-reserva1",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 1",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva1-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva1/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva1-original-3",
+   "examId": "dibujo-2024-reserva1",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 1",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva1-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva1/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva1-original-4",
+   "examId": "dibujo-2024-reserva1",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 1",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva1-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva1/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva1-original-5",
+   "examId": "dibujo-2024-reserva1",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 1",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva1-examen-es.pdf#page=6",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva1/5-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva1-original-6",
+   "examId": "dibujo-2024-reserva1",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 1",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva1-examen-es.pdf#page=7",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva1/6-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva2-original-1",
+   "examId": "dibujo-2024-reserva2",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva2/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva2-original-2",
+   "examId": "dibujo-2024-reserva2",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva2/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva2-original-3",
+   "examId": "dibujo-2024-reserva2",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva2-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva2/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva2-original-4",
+   "examId": "dibujo-2024-reserva2",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva2-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva2/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva2-original-5",
+   "examId": "dibujo-2024-reserva2",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva2-examen-es.pdf#page=6",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva2/5-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva2-original-6",
+   "examId": "dibujo-2024-reserva2",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva2-examen-es.pdf#page=7",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva2/6-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva3-original-1",
+   "examId": "dibujo-2024-reserva3",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva3/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva3-original-2",
+   "examId": "dibujo-2024-reserva3",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva3-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva3/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva3-original-3",
+   "examId": "dibujo-2024-reserva3",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva3-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva3/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva3-original-4",
+   "examId": "dibujo-2024-reserva3",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva3-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva3/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva3-original-5",
+   "examId": "dibujo-2024-reserva3",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva3-examen-es.pdf#page=6",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva3/5-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva3-original-6",
+   "examId": "dibujo-2024-reserva3",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva3-examen-es.pdf#page=7",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva3/6-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva4-original-1",
+   "examId": "dibujo-2024-reserva4",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva4/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva4-original-2",
+   "examId": "dibujo-2024-reserva4",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva4/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva4-original-3",
+   "examId": "dibujo-2024-reserva4",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva4-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva4/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva4-original-4",
+   "examId": "dibujo-2024-reserva4",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva4-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva4/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva4-original-5",
+   "examId": "dibujo-2024-reserva4",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva4-examen-es.pdf#page=6",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva4/5-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2024-reserva4-original-6",
+   "examId": "dibujo-2024-reserva4",
+   "subject": "dibujo",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2024-reserva4-examen-es.pdf#page=7",
+   "images": [
+    "/pau-practice/dibujo-2024-reserva4/6-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-extraordinaria-original-1",
+   "examId": "dibujo-2025-extraordinaria",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2025-extraordinaria/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-extraordinaria-original-2",
+   "examId": "dibujo-2025-extraordinaria",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2025-extraordinaria/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-extraordinaria-original-3",
+   "examId": "dibujo-2025-extraordinaria",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-extraordinaria-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2025-extraordinaria/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-extraordinaria-original-4",
+   "examId": "dibujo-2025-extraordinaria",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-extraordinaria-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2025-extraordinaria/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-modelo-original-1",
+   "examId": "dibujo-2025-modelo",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/dibujo-2025-modelo/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-modelo-original-2",
+   "examId": "dibujo-2025-modelo",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 9,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-modelo-examen-criterios-es.pdf#page=9",
+   "images": [
+    "/pau-practice/dibujo-2025-modelo/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-modelo-original-3",
+   "examId": "dibujo-2025-modelo",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 10,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-modelo-examen-criterios-es.pdf#page=10",
+   "images": [
+    "/pau-practice/dibujo-2025-modelo/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-modelo-original-4",
+   "examId": "dibujo-2025-modelo",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 11,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-modelo-examen-criterios-es.pdf#page=11",
+   "images": [
+    "/pau-practice/dibujo-2025-modelo/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-ordinaria-original-1",
+   "examId": "dibujo-2025-ordinaria",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2025-ordinaria/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-ordinaria-original-2",
+   "examId": "dibujo-2025-ordinaria",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2025-ordinaria/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-ordinaria-original-3",
+   "examId": "dibujo-2025-ordinaria",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-ordinaria-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2025-ordinaria/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-ordinaria-original-4",
+   "examId": "dibujo-2025-ordinaria",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-ordinaria-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2025-ordinaria/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-reserva1-original-1",
+   "examId": "dibujo-2025-reserva1",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2025-reserva1/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-reserva1-original-2",
+   "examId": "dibujo-2025-reserva1",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva1-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2025-reserva1/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-reserva1-original-3",
+   "examId": "dibujo-2025-reserva1",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva1-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2025-reserva1/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-reserva1-original-4",
+   "examId": "dibujo-2025-reserva1",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva1-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2025-reserva1/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-reserva2-original-1",
+   "examId": "dibujo-2025-reserva2",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2025-reserva2/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-reserva2-original-2",
+   "examId": "dibujo-2025-reserva2",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2025-reserva2/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-reserva2-original-3",
+   "examId": "dibujo-2025-reserva2",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva2-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2025-reserva2/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-reserva2-original-4",
+   "examId": "dibujo-2025-reserva2",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva2-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2025-reserva2/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-reserva3-original-1",
+   "examId": "dibujo-2025-reserva3",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2025-reserva3/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-reserva3-original-2",
+   "examId": "dibujo-2025-reserva3",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva3-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2025-reserva3/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-reserva3-original-3",
+   "examId": "dibujo-2025-reserva3",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva3-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2025-reserva3/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-reserva3-original-4",
+   "examId": "dibujo-2025-reserva3",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva3-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2025-reserva3/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-reserva4-original-1",
+   "examId": "dibujo-2025-reserva4",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2025-reserva4/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-reserva4-original-2",
+   "examId": "dibujo-2025-reserva4",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2025-reserva4/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-reserva4-original-3",
+   "examId": "dibujo-2025-reserva4",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva4-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2025-reserva4/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2025-reserva4-original-4",
+   "examId": "dibujo-2025-reserva4",
+   "subject": "dibujo",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2025-reserva4-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2025-reserva4/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-extraordinaria-original-1",
+   "examId": "dibujo-2026-extraordinaria",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2026-extraordinaria/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-extraordinaria-original-2",
+   "examId": "dibujo-2026-extraordinaria",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2026-extraordinaria/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-extraordinaria-original-3",
+   "examId": "dibujo-2026-extraordinaria",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-extraordinaria-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2026-extraordinaria/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-extraordinaria-original-4",
+   "examId": "dibujo-2026-extraordinaria",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-extraordinaria-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2026-extraordinaria/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-extraordinaria-original-5",
+   "examId": "dibujo-2026-extraordinaria",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-extraordinaria-examen-es.pdf#page=6",
+   "images": [
+    "/pau-practice/dibujo-2026-extraordinaria/5-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-extraordinaria-original-6",
+   "examId": "dibujo-2026-extraordinaria",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-extraordinaria-examen-es.pdf#page=7",
+   "images": [
+    "/pau-practice/dibujo-2026-extraordinaria/6-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-modelo-original-1",
+   "examId": "dibujo-2026-modelo",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/dibujo-2026-modelo/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-modelo-original-2",
+   "examId": "dibujo-2026-modelo",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 9,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-modelo-examen-criterios-es.pdf#page=9",
+   "images": [
+    "/pau-practice/dibujo-2026-modelo/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-modelo-original-3",
+   "examId": "dibujo-2026-modelo",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 10,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-modelo-examen-criterios-es.pdf#page=10",
+   "images": [
+    "/pau-practice/dibujo-2026-modelo/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-modelo-original-4",
+   "examId": "dibujo-2026-modelo",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 11,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-modelo-examen-criterios-es.pdf#page=11",
+   "images": [
+    "/pau-practice/dibujo-2026-modelo/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-modelo-original-5",
+   "examId": "dibujo-2026-modelo",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 12,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-modelo-examen-criterios-es.pdf#page=12",
+   "images": [
+    "/pau-practice/dibujo-2026-modelo/5-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-modelo-original-6",
+   "examId": "dibujo-2026-modelo",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 13,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-modelo-examen-criterios-es.pdf#page=13",
+   "images": [
+    "/pau-practice/dibujo-2026-modelo/6-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-ordinaria-1A · apartado 1",
+   "examId": "dibujo-2026-ordinaria",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "1A · apartado 1",
+   "block": "A",
+   "topics": [
+    "Eje radical"
+   ],
+   "cut": "ejercicio",
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-ordinaria-examen-es.pdf",
+   "images": [],
+   "statement": {
+    "text": "Construye el eje radical de dos circunferencias exteriores dadas, aunque no tengan puntos comunes. Usa la disposición del PDF original, lámina 1.",
+    "origin": "resumen"
+   },
+   "solution": {
+    "text": "Una recta perpendicular a la línea de centros, cuyos puntos tienen la misma potencia respecto de ambas circunferencias.",
+    "steps": [
+     "Traza una circunferencia auxiliar que corte las dos dadas. Dibuja las dos cuerdas comunes y prolóngalas hasta que se corten en P; evita una auxiliar centrada en la recta de centros.",
+     "P tiene igual potencia respecto de las tres circunferencias. Por P traza la perpendicular a O₁O₂. Esa recta es el eje buscado; no es en general la mediatriz."
+    ],
+    "images": [
+     {
+      "src": "/eje-radical.svg",
+      "alt": "Resultado esquemático del eje radical girado, no a escala"
+     }
+    ],
+    "source": "IA",
+    "review": "Desarrollo propio sobre el original; no es una corrección oficial."
+   }
+  },
+  {
+   "id": "dibujo-2026-ordinaria-original-1",
+   "examId": "dibujo-2026-ordinaria",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2026-ordinaria/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-ordinaria-original-2",
+   "examId": "dibujo-2026-ordinaria",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2026-ordinaria/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-ordinaria-original-3",
+   "examId": "dibujo-2026-ordinaria",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-ordinaria-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2026-ordinaria/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-ordinaria-original-4",
+   "examId": "dibujo-2026-ordinaria",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-ordinaria-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2026-ordinaria/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-ordinaria-original-5",
+   "examId": "dibujo-2026-ordinaria",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-ordinaria-examen-es.pdf#page=6",
+   "images": [
+    "/pau-practice/dibujo-2026-ordinaria/5-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-ordinaria-original-6",
+   "examId": "dibujo-2026-ordinaria",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-ordinaria-examen-es.pdf#page=7",
+   "images": [
+    "/pau-practice/dibujo-2026-ordinaria/6-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-ordinaria-desarrollo-1A · apartado 2",
+   "examId": "dibujo-2026-ordinaria",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "1A · apartado 2",
+   "block": "A",
+   "topics": [
+    "Tangencias"
+   ],
+   "cut": "ejercicio",
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-ordinaria-examen-es.pdf",
+   "images": [],
+   "statement": {
+    "text": "Construye las circunferencias tangentes a C₂ en T y también tangentes a C₁, usando la lámina original.",
+    "origin": "resumen"
+   },
+   "solution": {
+    "text": "Las soluciones se obtienen invirtiendo dos tangentes paralelas. Sus centros quedan alineados con T y el centro de C₂.",
+    "steps": [
+     "Elige una inversión de centro T. C₂, al pasar por T, se transforma en una recta. Construye la imagen de C₁ mediante tres puntos inversos.",
+     "Traza las tangentes a la imagen de C₁ paralelas a la imagen de C₂. Cada una invierte en una circunferencia por T tangente allí a C₂.",
+     "Invierte el punto de tangencia de cada recta con la imagen de C₁. Halla el centro de cada solución cortando la mediatriz del segmento que une T con ese punto inverso con la recta de centros O₂T."
+    ],
+    "source": "IA",
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  },
+  {
+   "id": "dibujo-2026-reserva1-original-1",
+   "examId": "dibujo-2026-reserva1",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 1",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva1/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva1-original-2",
+   "examId": "dibujo-2026-reserva1",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 1",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva1-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva1/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva1-original-3",
+   "examId": "dibujo-2026-reserva1",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 1",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva1-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva1/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva1-original-4",
+   "examId": "dibujo-2026-reserva1",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 1",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva1-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva1/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva1-original-5",
+   "examId": "dibujo-2026-reserva1",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 1",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva1-examen-es.pdf#page=6",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva1/5-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva1-original-6",
+   "examId": "dibujo-2026-reserva1",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 1",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva1-examen-es.pdf#page=7",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva1/6-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva2-original-1",
+   "examId": "dibujo-2026-reserva2",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva2/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva2-original-2",
+   "examId": "dibujo-2026-reserva2",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva2/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva2-original-3",
+   "examId": "dibujo-2026-reserva2",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva2-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva2/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva2-original-4",
+   "examId": "dibujo-2026-reserva2",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva2-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva2/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva2-original-5",
+   "examId": "dibujo-2026-reserva2",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva2-examen-es.pdf#page=6",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva2/5-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva2-original-6",
+   "examId": "dibujo-2026-reserva2",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva2-examen-es.pdf#page=7",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva2/6-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva3-original-1",
+   "examId": "dibujo-2026-reserva3",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 3",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva3/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva3-original-2",
+   "examId": "dibujo-2026-reserva3",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 3",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva3-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva3/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva3-original-3",
+   "examId": "dibujo-2026-reserva3",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 3",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva3-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva3/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva3-original-4",
+   "examId": "dibujo-2026-reserva3",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 3",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva3-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva3/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva3-original-5",
+   "examId": "dibujo-2026-reserva3",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 3",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva3-examen-es.pdf#page=6",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva3/5-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva3-original-6",
+   "examId": "dibujo-2026-reserva3",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 3",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva3-examen-es.pdf#page=7",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva3/6-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva4-original-1",
+   "examId": "dibujo-2026-reserva4",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva4/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva4-original-2",
+   "examId": "dibujo-2026-reserva4",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva4/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva4-original-3",
+   "examId": "dibujo-2026-reserva4",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva4-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva4/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva4-original-4",
+   "examId": "dibujo-2026-reserva4",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva4-examen-es.pdf#page=5",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva4/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva4-original-5",
+   "examId": "dibujo-2026-reserva4",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva4-examen-es.pdf#page=6",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva4/5-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2026-reserva4-original-6",
+   "examId": "dibujo-2026-reserva4",
+   "subject": "dibujo",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2026-reserva4-examen-es.pdf#page=7",
+   "images": [
+    "/pau-practice/dibujo-2026-reserva4/6-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2027-modelo-original-1",
+   "examId": "dibujo-2027-modelo",
+   "subject": "dibujo",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2027-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/dibujo-2027-modelo/1-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2027-modelo-original-2",
+   "examId": "dibujo-2027-modelo",
+   "subject": "dibujo",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 9,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2027-modelo-examen-criterios-es.pdf#page=9",
+   "images": [
+    "/pau-practice/dibujo-2027-modelo/2-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2027-modelo-original-3",
+   "examId": "dibujo-2027-modelo",
+   "subject": "dibujo",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 10,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2027-modelo-examen-criterios-es.pdf#page=10",
+   "images": [
+    "/pau-practice/dibujo-2027-modelo/3-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2027-modelo-original-4",
+   "examId": "dibujo-2027-modelo",
+   "subject": "dibujo",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 11,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2027-modelo-examen-criterios-es.pdf#page=11",
+   "images": [
+    "/pau-practice/dibujo-2027-modelo/4-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2027-modelo-original-5",
+   "examId": "dibujo-2027-modelo",
+   "subject": "dibujo",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 12,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2027-modelo-examen-criterios-es.pdf#page=12",
+   "images": [
+    "/pau-practice/dibujo-2027-modelo/5-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2027-modelo-original-6",
+   "examId": "dibujo-2027-modelo",
+   "subject": "dibujo",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 13,
+   "original": "https://farmeandopau.com/examenes/andalucia/dibujo-tecnico/dibujo-tecnico-2027-modelo-examen-criterios-es.pdf#page=13",
+   "images": [
+    "/pau-practice/dibujo-2027-modelo/6-1.webp"
+   ]
+  },
+  {
+   "id": "dibujo-2021-extraordinaria-original-1",
+   "examId": "dibujo-2021-extraordinaria",
+   "subject": "dibujo",
+   "year": 2021,
+   "session": "Extraordinaria",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=2",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=2",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 1.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=3",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=3"
+   }
+  },
+  {
+   "id": "dibujo-2021-extraordinaria-original-2",
+   "examId": "dibujo-2021-extraordinaria",
+   "subject": "dibujo",
+   "year": 2021,
+   "session": "Extraordinaria",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=5",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=5",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 2.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=6",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=6"
+   }
+  },
+  {
+   "id": "dibujo-2021-extraordinaria-original-3",
+   "examId": "dibujo-2021-extraordinaria",
+   "subject": "dibujo",
+   "year": 2021,
+   "session": "Extraordinaria",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=8",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=8",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 3.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=9",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=9"
+   }
+  },
+  {
+   "id": "dibujo-2021-extraordinaria-original-4",
+   "examId": "dibujo-2021-extraordinaria",
+   "subject": "dibujo",
+   "year": 2021,
+   "session": "Extraordinaria",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 11,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=11",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=11",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 4.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=12",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=12"
+   }
+  },
+  {
+   "id": "dibujo-2021-extraordinaria-original-5",
+   "examId": "dibujo-2021-extraordinaria",
+   "subject": "dibujo",
+   "year": 2021,
+   "session": "Extraordinaria",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 14,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=14",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=14",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 5.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=15",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=15"
+   }
+  },
+  {
+   "id": "dibujo-2021-extraordinaria-original-6",
+   "examId": "dibujo-2021-extraordinaria",
+   "subject": "dibujo",
+   "year": 2021,
+   "session": "Extraordinaria",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 16,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=16",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=16",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 6.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=17",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_extraordinario_1.pdf?alt=media#page=17"
+   }
+  },
+  {
+   "id": "dibujo-2021-ordinaria-original-1",
+   "examId": "dibujo-2021-ordinaria",
+   "subject": "dibujo",
+   "year": 2021,
+   "session": "Ordinaria",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=2",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=2",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 1.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=3",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=3"
+   }
+  },
+  {
+   "id": "dibujo-2021-ordinaria-original-2",
+   "examId": "dibujo-2021-ordinaria",
+   "subject": "dibujo",
+   "year": 2021,
+   "session": "Ordinaria",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=6",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=6",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 2.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=7",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=7"
+   }
+  },
+  {
+   "id": "dibujo-2021-ordinaria-original-3",
+   "examId": "dibujo-2021-ordinaria",
+   "subject": "dibujo",
+   "year": 2021,
+   "session": "Ordinaria",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 9,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=9",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=9",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 3.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=10",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=10"
+   }
+  },
+  {
+   "id": "dibujo-2021-ordinaria-original-4",
+   "examId": "dibujo-2021-ordinaria",
+   "subject": "dibujo",
+   "year": 2021,
+   "session": "Ordinaria",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 12,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=12",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=12",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 4.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=13",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=13"
+   }
+  },
+  {
+   "id": "dibujo-2021-ordinaria-original-5",
+   "examId": "dibujo-2021-ordinaria",
+   "subject": "dibujo",
+   "year": 2021,
+   "session": "Ordinaria",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 15,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=15",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=15",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 5.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=16",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=16"
+   }
+  },
+  {
+   "id": "dibujo-2021-ordinaria-original-6",
+   "examId": "dibujo-2021-ordinaria",
+   "subject": "dibujo",
+   "year": 2021,
+   "session": "Ordinaria",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 17,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=17",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=17",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 6.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=18",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2021_ordinario_1.pdf?alt=media#page=18"
+   }
+  },
+  {
+   "id": "dibujo-2022-extraordinaria-original-1",
+   "examId": "dibujo-2022-extraordinaria",
+   "subject": "dibujo",
+   "year": 2022,
+   "session": "Extraordinaria",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=2",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=2",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 1.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=3",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=3"
+   }
+  },
+  {
+   "id": "dibujo-2022-extraordinaria-original-2",
+   "examId": "dibujo-2022-extraordinaria",
+   "subject": "dibujo",
+   "year": 2022,
+   "session": "Extraordinaria",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=5",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=5",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 2.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=6",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=6"
+   }
+  },
+  {
+   "id": "dibujo-2022-extraordinaria-original-3",
+   "examId": "dibujo-2022-extraordinaria",
+   "subject": "dibujo",
+   "year": 2022,
+   "session": "Extraordinaria",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=8",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=8",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 3.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=9",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=9"
+   }
+  },
+  {
+   "id": "dibujo-2022-extraordinaria-original-4",
+   "examId": "dibujo-2022-extraordinaria",
+   "subject": "dibujo",
+   "year": 2022,
+   "session": "Extraordinaria",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 11,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=11",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=11",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 4.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=12",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=12"
+   }
+  },
+  {
+   "id": "dibujo-2022-extraordinaria-original-5",
+   "examId": "dibujo-2022-extraordinaria",
+   "subject": "dibujo",
+   "year": 2022,
+   "session": "Extraordinaria",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 14,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=14",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=14",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 5.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=15",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=15"
+   }
+  },
+  {
+   "id": "dibujo-2022-extraordinaria-original-6",
+   "examId": "dibujo-2022-extraordinaria",
+   "subject": "dibujo",
+   "year": 2022,
+   "session": "Extraordinaria",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 17,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=17",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=17",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 6.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=18",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_extraordinario_1.pdf?alt=media#page=18"
+   }
+  },
+  {
+   "id": "dibujo-2022-ordinaria-original-1",
+   "examId": "dibujo-2022-ordinaria",
+   "subject": "dibujo",
+   "year": 2022,
+   "session": "Ordinaria",
+   "number": "Lámina 1",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=2",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=2",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 1.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=3",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=3"
+   }
+  },
+  {
+   "id": "dibujo-2022-ordinaria-original-2",
+   "examId": "dibujo-2022-ordinaria",
+   "subject": "dibujo",
+   "year": 2022,
+   "session": "Ordinaria",
+   "number": "Lámina 2",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=5",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=5",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 2.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=6",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=6"
+   }
+  },
+  {
+   "id": "dibujo-2022-ordinaria-original-3",
+   "examId": "dibujo-2022-ordinaria",
+   "subject": "dibujo",
+   "year": 2022,
+   "session": "Ordinaria",
+   "number": "Lámina 3",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=8",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=8",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 3.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=9",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=9"
+   }
+  },
+  {
+   "id": "dibujo-2022-ordinaria-original-4",
+   "examId": "dibujo-2022-ordinaria",
+   "subject": "dibujo",
+   "year": 2022,
+   "session": "Ordinaria",
+   "number": "Lámina 4",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 12,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=12",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=12",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 4.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=13",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=13"
+   }
+  },
+  {
+   "id": "dibujo-2022-ordinaria-original-5",
+   "examId": "dibujo-2022-ordinaria",
+   "subject": "dibujo",
+   "year": 2022,
+   "session": "Ordinaria",
+   "number": "Lámina 5",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 15,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=15",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=15",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 5.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=16",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=16"
+   }
+  },
+  {
+   "id": "dibujo-2022-ordinaria-original-6",
+   "examId": "dibujo-2022-ordinaria",
+   "subject": "dibujo",
+   "year": 2022,
+   "session": "Ordinaria",
+   "number": "Lámina 6",
+   "topics": [
+    "Láminas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 18,
+   "original": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=18",
+   "images": [],
+   "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=18",
+   "solution": {
+    "text": "Trazado resuelto de la lámina 6.",
+    "steps": [],
+    "pdf": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=19",
+    "source": "MENTOOR",
+    "review": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=19"
+   }
+  }
+ ]
+}

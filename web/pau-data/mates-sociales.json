@@ -1,0 +1,3472 @@
+{
+ "version": 1,
+ "subject": "mates-sociales",
+ "exams": [
+  {
+   "id": "mates-sociales-2023-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-extraordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   },
+   "solvedLink": "https://paracambiarelmundo.com/examenes-resueltos/selectividad-andalucia-matematicas-ccss-ii-2023-extraordinaria.html"
+  },
+  {
+   "id": "mates-sociales-2023-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-ordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   },
+   "solvedLink": "https://paracambiarelmundo.com/examenes-resueltos/selectividad-andalucia-matematicas-ccss-ii-2023-ordinaria.html"
+  },
+  {
+   "id": "mates-sociales-2023-reserva1",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 1",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva1-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   },
+   "solvedLink": "https://paracambiarelmundo.com/examenes-resueltos/selectividad-andalucia-matematicas-ccss-ii-2023-reserva-matccss-2023-reserva3.html"
+  },
+  {
+   "id": "mates-sociales-2023-reserva2",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 2",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva2-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   },
+   "solvedLink": "https://paracambiarelmundo.com/examenes-resueltos/selectividad-andalucia-matematicas-ccss-ii-2023-reserva.html"
+  },
+  {
+   "id": "mates-sociales-2023-reserva3",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 3",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva3-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   },
+   "solvedLink": "https://paracambiarelmundo.com/examenes-resueltos/selectividad-andalucia-matematicas-ccss-ii-2023-reserva-matccss-2023-reserva4.html"
+  },
+  {
+   "id": "mates-sociales-2023-reserva4",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 4",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva4-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   },
+   "solvedLink": "https://paracambiarelmundo.com/examenes-resueltos/selectividad-andalucia-matematicas-ccss-ii-2023-reserva-matccss-2023-reserva2.html"
+  },
+  {
+   "id": "mates-sociales-2024-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-extraordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   },
+   "solvedLink": "https://paracambiarelmundo.com/examenes-resueltos/selectividad-andalucia-matematicas-ccss-ii-2024-extraordinaria.html"
+  },
+  {
+   "id": "mates-sociales-2024-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-ordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   },
+   "solvedLink": "https://paracambiarelmundo.com/examenes-resueltos/selectividad-andalucia-matematicas-ccss-ii-2024-ordinaria.html"
+  },
+  {
+   "id": "mates-sociales-2024-reserva1",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 1",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva1-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   },
+   "solvedLink": "https://paracambiarelmundo.com/examenes-resueltos/selectividad-andalucia-matematicas-ccss-ii-2024-reserva.html"
+  },
+  {
+   "id": "mates-sociales-2024-reserva2",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 2",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva2-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   },
+   "solvedLink": "https://paracambiarelmundo.com/examenes-resueltos/selectividad-andalucia-matematicas-ccss-ii-2024-reserva-matccss-2024-reserva3.html"
+  },
+  {
+   "id": "mates-sociales-2024-reserva3",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 3",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva3-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   },
+   "solvedLink": "https://paracambiarelmundo.com/examenes-resueltos/selectividad-andalucia-matematicas-ccss-ii-2024-reserva-matccss-2024-reserva2.html"
+  },
+  {
+   "id": "mates-sociales-2024-reserva4",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 4",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva4-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   },
+   "solvedLink": "https://paracambiarelmundo.com/examenes-resueltos/selectividad-andalucia-matematicas-ccss-ii-2024-reserva-matccss-2024-reserva4.html"
+  },
+  {
+   "id": "mates-sociales-2025-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-extraordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   },
+   "solvedLink": "https://paracambiarelmundo.com/examenes-resueltos/selectividad-andalucia-matematicas-ccss-ii-2025-extraordinaria.html"
+  },
+  {
+   "id": "mates-sociales-2025-modelo",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Modelo",
+   "variant": "modelo",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-modelo-examen-criterios-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   }
+  },
+  {
+   "id": "mates-sociales-2025-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-ordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   },
+   "solvedLink": "https://paracambiarelmundo.com/examenes-resueltos/selectividad-andalucia-matematicas-ccss-ii-2025-ordinaria.html"
+  },
+  {
+   "id": "mates-sociales-2025-reserva1",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 1",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva1-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   },
+   "solvedLink": "https://paracambiarelmundo.com/examenes-resueltos/selectividad-andalucia-matematicas-ccss-ii-2025-reserva.html"
+  },
+  {
+   "id": "mates-sociales-2025-reserva2",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 2",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva2-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   },
+   "solvedLink": "https://paracambiarelmundo.com/examenes-resueltos/selectividad-andalucia-matematicas-ccss-ii-2025-reserva-matccss-2025-reserva2.html"
+  },
+  {
+   "id": "mates-sociales-2025-reserva3",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 3",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva3-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   },
+   "solvedLink": "https://paracambiarelmundo.com/examenes-resueltos/selectividad-andalucia-matematicas-ccss-ii-2025-reserva-matccss-2025-reserva3.html"
+  },
+  {
+   "id": "mates-sociales-2025-reserva4",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 4",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva4-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   },
+   "solvedLink": "https://paracambiarelmundo.com/examenes-resueltos/selectividad-andalucia-matematicas-ccss-ii-2025-reserva-matccss-2025-reserva4.html"
+  },
+  {
+   "id": "mates-sociales-2026-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-extraordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   }
+  },
+  {
+   "id": "mates-sociales-2026-modelo",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Modelo",
+   "variant": "modelo",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-modelo-examen-criterios-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   }
+  },
+  {
+   "id": "mates-sociales-2026-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-ordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   },
+   "solvedLink": "https://paracambiarelmundo.com/examenes-resueltos/selectividad-andalucia-matematicas-ccss-ii-2026-ordinaria.html"
+  },
+  {
+   "id": "mates-sociales-2026-reserva1",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 1",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva1-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   }
+  },
+  {
+   "id": "mates-sociales-2026-reserva2",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 2",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva2-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   }
+  },
+  {
+   "id": "mates-sociales-2026-reserva3",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 3",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva3-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   }
+  },
+  {
+   "id": "mates-sociales-2026-reserva4",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 4",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva4-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   }
+  },
+  {
+   "id": "mates-sociales-2027-modelo",
+   "subject": "mates-sociales",
+   "year": 2027,
+   "session": "Modelo",
+   "variant": "modelo",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2027-modelo-examen-criterios-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/"
+   }
+  }
+ ],
+ "exercises": [
+  {
+   "id": "mates-sociales-2023-extraordinaria-original-1",
+   "examId": "mates-sociales-2023-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-extraordinaria/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-extraordinaria-original-2",
+   "examId": "mates-sociales-2023-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-extraordinaria/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-extraordinaria-original-3",
+   "examId": "mates-sociales-2023-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-extraordinaria/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-extraordinaria-original-4",
+   "examId": "mates-sociales-2023-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-extraordinaria/4-1.webp",
+    "/pau-practice/mates-sociales-2023-extraordinaria/4-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-extraordinaria-original-5",
+   "examId": "mates-sociales-2023-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-extraordinaria/5-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-extraordinaria-original-6",
+   "examId": "mates-sociales-2023-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-extraordinaria/6-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-extraordinaria-original-7",
+   "examId": "mates-sociales-2023-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-extraordinaria/7-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-extraordinaria-original-8",
+   "examId": "mates-sociales-2023-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 8",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-extraordinaria/8-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-ordinaria-original-1",
+   "examId": "mates-sociales-2023-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Programación lineal"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-ordinaria/1-1.webp"
+   ],
+   "solution": {
+    "text": "Vértices en orden: (0,0), (1/2,0), (2,1), (4/3,11/3), (1/2,9/2). A está fuera y B dentro. Máximo 7 en (2,1) y mínimo −11 en (1/2,9/2).",
+    "steps": [
+     "Dibuja las cinco rectas frontera. La zona común queda encima de y=0 e y=(2x−1)/3 y debajo de y=9−4x, y=5−x e y=9x. Une los vértices en el orden indicado para dibujar el polígono.",
+     "En A se incumple 4x+y≤9, pues 10>9. En B, 2x−3y=−8,5, 4x+y=7,5, x+y=4,5, 9x−y=5,5 e y=3,5 satisfacen las cinco condiciones.",
+     "Al evaluar 5x−3y en los vértices se obtiene, en ese orden, 0, 5/2, 7, −13/3 y −11."
+    ],
+    "source": "IA",
+    "review": "Resolución propia del ejercicio del examen andaluz."
+   }
+  },
+  {
+   "id": "mates-sociales-2023-ordinaria-original-2",
+   "examId": "mates-sociales-2023-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-ordinaria/2-1.webp"
+   ],
+   "solution": {
+    "text": "Ambas matrices son invertibles para a distinto de 0 y de 2. Con a=1, las filas de X son (−3,5), (4,−5), (−2,3).",
+    "steps": [
+     "Por la primera columna, det A=a(a−2). Por la regla de la matriz 2×2, det B=a−2. Ambos deben ser distintos de cero.",
+     "Con a=1, B⁻¹ tiene filas (1,−1) y (1,−2). Multiplica la ecuación por B⁻¹ por la derecha: AX=CB⁻¹, cuyas filas son (1,0), (0,1) y (2,−2).",
+     "Si las filas de X son U,V,W, entonces U+V=(1,0), V+2W=(0,1) y V+W=(2,−2). Restando se obtiene W=(−2,3). Después V=(4,−5) y U=(−3,5)."
+    ],
+    "source": "IA",
+    "review": "Resolución propia del ejercicio del examen andaluz."
+   }
+  },
+  {
+   "id": "mates-sociales-2023-ordinaria-original-3",
+   "examId": "mates-sociales-2023-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-ordinaria/3-1.webp"
+   ],
+   "solution": {
+    "text": "Cortes con OX en x=0,1,2 y con OY en (0,0). Máximo relativo en (1−1/√3, 2/(3√3)) y mínimo en (1+1/√3, −2/(3√3)). Inflexión en (1,0). Área total 1/2 u².",
+    "steps": [
+     "Factoriza f=x(x−1)(x−2). La derivada 3(x−1)²−1 es positiva antes de 1−1/√3 y después de 1+1/√3, y negativa entre ambos puntos. Esos intervalos dan el crecimiento y el decrecimiento.",
+     "f″=6(x−1): cóncava hacia abajo para x<1 y hacia arriba para x>1. Para el dibujo, parte abajo a la izquierda, cruza el origen, sube al máximo, baja por (1,0) al mínimo, vuelve a subir, cruza (2,0) y sigue hacia arriba.",
+     "La primitiva F=x⁴/4−x³+x² vale 0, 1/4 y 0 en 0,1 y 2. La primera región queda por encima del eje y la segunda por debajo. Sus áreas se suman: 1/4+1/4=1/2."
+    ],
+    "source": "IA",
+    "review": "Resolución propia del ejercicio del examen andaluz."
+   }
+  },
+  {
+   "id": "mates-sociales-2023-ordinaria-original-4",
+   "examId": "mates-sociales-2023-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-ordinaria/4-1.webp",
+    "/pau-practice/mates-sociales-2023-extraordinaria/4-2.webp"
+   ],
+   "solution": {
+    "text": "Crece entre 0 y 2 y entre 3 y 6. Decrece entre 2 y 3. v(t)=t³/3−5t²/2+6t+10. La operación indicada gana 2.000 €. El máximo se consigue comprando en t=0 y vendiendo en t=6.",
+    "steps": [
+     "Factoriza v′=(t−2)(t−3) y estudia el signo en los tres intervalos. Integra v′ y usa v(0)=10 para fijar la constante.",
+     "v(2)=44/3 y v(4)=46/3. La diferencia multiplicada por 3000 da 2000 €.",
+     "Compara los extremos: v(0)=10, v(2)=44/3, v(3)=14,5 y v(6)=28. El mínimo absoluto precede al máximo absoluto, por lo que la operación óptima da 3000·(28−10)=54.000 €."
+    ],
+    "source": "IA",
+    "review": "Resolución propia del ejercicio del examen andaluz."
+   }
+  },
+  {
+   "id": "mates-sociales-2023-ordinaria-original-5",
+   "examId": "mates-sociales-2023-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-ordinaria/5-1.webp"
+   ],
+   "solution": {
+    "text": "a) 2/3. b) 4/9. c) 8/9. d) 1/2.",
+    "steps": [
+     "Con P(cruz)=q se tiene 2q+q=1, así que P(cara)=2/3.",
+     "Cara-cruz y cruz-cara son disjuntos: 2·(2/3)·(1/3)=4/9. Al menos una cara tiene probabilidad 1−(1/3)²=8/9.",
+     "Dos caras ya implican al menos una: la probabilidad condicionada es (4/9)/(8/9)=1/2."
+    ],
+    "source": "IA",
+    "review": "Resolución propia del ejercicio del examen andaluz."
+   }
+  },
+  {
+   "id": "mates-sociales-2023-ordinaria-original-6",
+   "examId": "mates-sociales-2023-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-ordinaria/6-1.webp"
+   ],
+   "solution": {
+    "text": "a) 50/53 ≈ 94,34 %. b) 497/572 ≈ 86,89 %. c) 12,48 %.",
+    "steps": [
+     "Sea L la presencia de lottery. P(L)=0,2·0,4+0,8·0,006=0,0848. Por Bayes, P(spam|L)=0,08/0,0848.",
+     "P(no spam|no L)=0,8·0,994/(1−0,0848)=0,7952/0,9152.",
+     "Los errores son spam sin la palabra y correos válidos con la palabra. Suma 0,2·0,6+0,8·0,006=0,1248."
+    ],
+    "source": "IA",
+    "review": "Resolución propia del ejercicio del examen andaluz."
+   }
+  },
+  {
+   "id": "mates-sociales-2023-ordinaria-original-7",
+   "examId": "mates-sociales-2023-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-ordinaria/7-1.webp"
+   ],
+   "solution": {
+    "text": "a) Población 1300, muestra 104. En los restantes estratos corresponden 24, 32 y 28 individuos. b1) Media muestral aproximadamente normal, con media 6,4 y desviación típica 0,1. b2) Probabilidad ≈ 0,8413.",
+    "steps": [
+     "La fracción de muestreo es 20/250=0,08. Multiplica por ella cada tamaño de estrato, incluido el total 1300.",
+     "Por el teorema central del límite, la desviación típica de la media es 0,7/√49=0,1. Si la población es normal, la normalidad de la media es exacta.",
+     "Tipifica ambos extremos: (6,3−6,4)/0,1=−1 y (6,8−6,4)/0,1=4. La diferencia Φ(4)−Φ(−1)≈0,8413."
+    ],
+    "source": "IA",
+    "review": "Resolución propia del ejercicio del examen andaluz."
+   }
+  },
+  {
+   "id": "mates-sociales-2023-ordinaria-original-8",
+   "examId": "mates-sociales-2023-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "Ejercicio 8",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-ordinaria/8-1.webp"
+   ],
+   "solution": {
+    "text": "a) IC al 98 % ≈ (0,1174, 0,2026). b) Error al 95 % ≈ 0,0359, es decir, 3,59 puntos porcentuales. Baja al disminuir la confianza.",
+    "steps": [
+     "La proporción observada es 64/400=0,16 y su error estándar estimado es √(0,16·0,84/400)≈0,01833.",
+     "Para el 98 % usa z₀,₉₉≈2,326. Los extremos son 0,16±0,04264.",
+     "Para el 95 % el valor crítico baja a 1,96. A igual muestra, el menor multiplicador reduce el margen de error a 1,96·0,01833≈0,03593."
+    ],
+    "source": "IA",
+    "review": "Resolución propia del ejercicio del examen andaluz."
+   }
+  },
+  {
+   "id": "mates-sociales-2023-reserva1-original-1",
+   "examId": "mates-sociales-2023-reserva1",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Problemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva1/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva1-original-2",
+   "examId": "mates-sociales-2023-reserva1",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva1/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva1-original-3",
+   "examId": "mates-sociales-2023-reserva1",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva1/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva1-original-4",
+   "examId": "mates-sociales-2023-reserva1",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva1/4-1.webp",
+    "/pau-practice/mates-sociales-2023-extraordinaria/4-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva1-original-5",
+   "examId": "mates-sociales-2023-reserva1",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva1/5-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva1-original-6",
+   "examId": "mates-sociales-2023-reserva1",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva1/6-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva1-original-7",
+   "examId": "mates-sociales-2023-reserva1",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva1/7-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva1-original-8",
+   "examId": "mates-sociales-2023-reserva1",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "Ejercicio 8",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva1/8-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva2-original-1",
+   "examId": "mates-sociales-2023-reserva2",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva2/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva2-original-2",
+   "examId": "mates-sociales-2023-reserva2",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Problemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva2/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva2-original-3",
+   "examId": "mates-sociales-2023-reserva2",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva2/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva2-original-4",
+   "examId": "mates-sociales-2023-reserva2",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva2/4-1.webp",
+    "/pau-practice/mates-sociales-2023-extraordinaria/4-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva2-original-5",
+   "examId": "mates-sociales-2023-reserva2",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva2/5-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva2-original-6",
+   "examId": "mates-sociales-2023-reserva2",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva2/6-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva2-original-7",
+   "examId": "mates-sociales-2023-reserva2",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva2/7-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva2-original-8",
+   "examId": "mates-sociales-2023-reserva2",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "Ejercicio 8",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva2/8-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva3-original-1",
+   "examId": "mates-sociales-2023-reserva3",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva3/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva3-original-2",
+   "examId": "mates-sociales-2023-reserva3",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva3/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva3-original-3",
+   "examId": "mates-sociales-2023-reserva3",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva3/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva3-original-4",
+   "examId": "mates-sociales-2023-reserva3",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva3/4-1.webp",
+    "/pau-practice/mates-sociales-2023-extraordinaria/4-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva3-original-5",
+   "examId": "mates-sociales-2023-reserva3",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva3/5-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva3-original-6",
+   "examId": "mates-sociales-2023-reserva3",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva3/6-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva3-original-7",
+   "examId": "mates-sociales-2023-reserva3",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva3/7-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva3-original-8",
+   "examId": "mates-sociales-2023-reserva3",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "Ejercicio 8",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva3/8-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva4-original-1",
+   "examId": "mates-sociales-2023-reserva4",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva4/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva4-original-2",
+   "examId": "mates-sociales-2023-reserva4",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva4/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva4-original-3",
+   "examId": "mates-sociales-2023-reserva4",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva4/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva4-original-4",
+   "examId": "mates-sociales-2023-reserva4",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva4/4-1.webp",
+    "/pau-practice/mates-sociales-2023-extraordinaria/4-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva4-original-5",
+   "examId": "mates-sociales-2023-reserva4",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva4/5-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva4-original-6",
+   "examId": "mates-sociales-2023-reserva4",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva4/6-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva4-original-7",
+   "examId": "mates-sociales-2023-reserva4",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva4/7-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2023-reserva4-original-8",
+   "examId": "mates-sociales-2023-reserva4",
+   "subject": "mates-sociales",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "Ejercicio 8",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2023-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2023-reserva4/8-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-extraordinaria-original-1",
+   "examId": "mates-sociales-2024-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-extraordinaria/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-extraordinaria-original-2",
+   "examId": "mates-sociales-2024-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Problemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-extraordinaria/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-extraordinaria-original-3",
+   "examId": "mates-sociales-2024-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-extraordinaria/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-extraordinaria-original-4",
+   "examId": "mates-sociales-2024-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-extraordinaria/4-1.webp",
+    "/pau-practice/mates-sociales-2024-extraordinaria/4-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-extraordinaria-original-5",
+   "examId": "mates-sociales-2024-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-extraordinaria/5-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-extraordinaria-original-6",
+   "examId": "mates-sociales-2024-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-extraordinaria/6-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-extraordinaria-original-7",
+   "examId": "mates-sociales-2024-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-extraordinaria/7-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-extraordinaria-original-8",
+   "examId": "mates-sociales-2024-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 8",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-extraordinaria/8-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-ordinaria-original-1",
+   "examId": "mates-sociales-2024-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-ordinaria/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-ordinaria-original-2",
+   "examId": "mates-sociales-2024-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-ordinaria/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-ordinaria-original-3",
+   "examId": "mates-sociales-2024-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-ordinaria/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-ordinaria-original-4",
+   "examId": "mates-sociales-2024-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-ordinaria/4-1.webp",
+    "/pau-practice/mates-sociales-2024-ordinaria/4-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-ordinaria-original-5",
+   "examId": "mates-sociales-2024-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-ordinaria/5-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-ordinaria-original-6",
+   "examId": "mates-sociales-2024-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-ordinaria/6-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-ordinaria-original-7",
+   "examId": "mates-sociales-2024-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-ordinaria/7-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-ordinaria-original-8",
+   "examId": "mates-sociales-2024-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Ejercicio 8",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-ordinaria/8-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva1-original-1",
+   "examId": "mates-sociales-2024-reserva1",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 1",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva1/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva1-original-2",
+   "examId": "mates-sociales-2024-reserva1",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 1",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva1/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva1-original-3",
+   "examId": "mates-sociales-2024-reserva1",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 1",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva1/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva1-original-4",
+   "examId": "mates-sociales-2024-reserva1",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 1",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva1/4-1.webp",
+    "/pau-practice/mates-sociales-2024-extraordinaria/4-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva1-original-5",
+   "examId": "mates-sociales-2024-reserva1",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 1",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva1/5-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva1-original-6",
+   "examId": "mates-sociales-2024-reserva1",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 1",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva1/6-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva1-original-7",
+   "examId": "mates-sociales-2024-reserva1",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 1",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva1/7-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva1-original-8",
+   "examId": "mates-sociales-2024-reserva1",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 1",
+   "number": "Ejercicio 8",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva1/8-1.webp",
+    "/pau-practice/mates-sociales-2024-reserva1/8-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva2-original-1",
+   "examId": "mates-sociales-2024-reserva2",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva2/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva2-original-2",
+   "examId": "mates-sociales-2024-reserva2",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Problemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva2/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva2-original-3",
+   "examId": "mates-sociales-2024-reserva2",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva2/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva2-original-4",
+   "examId": "mates-sociales-2024-reserva2",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva2/4-1.webp",
+    "/pau-practice/mates-sociales-2024-extraordinaria/4-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva2-original-5",
+   "examId": "mates-sociales-2024-reserva2",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Problemas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva2/5-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva2-original-6",
+   "examId": "mates-sociales-2024-reserva2",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva2/6-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva2-original-7",
+   "examId": "mates-sociales-2024-reserva2",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva2/7-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva2-original-8",
+   "examId": "mates-sociales-2024-reserva2",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Ejercicio 8",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva2/8-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva3-original-1",
+   "examId": "mates-sociales-2024-reserva3",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva3/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva3-original-2",
+   "examId": "mates-sociales-2024-reserva3",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Problemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva3/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva3-original-3",
+   "examId": "mates-sociales-2024-reserva3",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva3/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva3-original-4",
+   "examId": "mates-sociales-2024-reserva3",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva3/4-1.webp",
+    "/pau-practice/mates-sociales-2024-extraordinaria/4-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva3-original-5",
+   "examId": "mates-sociales-2024-reserva3",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva3/5-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva3-original-6",
+   "examId": "mates-sociales-2024-reserva3",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva3/6-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva3-original-7",
+   "examId": "mates-sociales-2024-reserva3",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva3/7-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva3-original-8",
+   "examId": "mates-sociales-2024-reserva3",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Ejercicio 8",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva3/8-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva4-original-1",
+   "examId": "mates-sociales-2024-reserva4",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva4/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva4-original-2",
+   "examId": "mates-sociales-2024-reserva4",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva4/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva4-original-3",
+   "examId": "mates-sociales-2024-reserva4",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva4/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva4-original-4",
+   "examId": "mates-sociales-2024-reserva4",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva4/4-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva4-original-5",
+   "examId": "mates-sociales-2024-reserva4",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva4/5-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva4-original-6",
+   "examId": "mates-sociales-2024-reserva4",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva4/6-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva4-original-7",
+   "examId": "mates-sociales-2024-reserva4",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva4/7-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2024-reserva4-original-8",
+   "examId": "mates-sociales-2024-reserva4",
+   "subject": "mates-sociales",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Ejercicio 8",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2024-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2024-reserva4/8-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-extraordinaria-original-1",
+   "examId": "mates-sociales-2025-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-extraordinaria/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-extraordinaria-original-2",
+   "examId": "mates-sociales-2025-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-extraordinaria/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-extraordinaria-original-3",
+   "examId": "mates-sociales-2025-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-extraordinaria/3-1.webp",
+    "/pau-practice/mates-sociales-2025-extraordinaria/3-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-extraordinaria-original-4",
+   "examId": "mates-sociales-2025-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-extraordinaria/4-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-extraordinaria-original-5",
+   "examId": "mates-sociales-2025-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-extraordinaria/5-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-extraordinaria-original-6",
+   "examId": "mates-sociales-2025-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-extraordinaria/6-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-extraordinaria-original-7",
+   "examId": "mates-sociales-2025-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-extraordinaria/7-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-modelo-original-1",
+   "examId": "mates-sociales-2025-modelo",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-modelo-examen-criterios-es.pdf#page=6",
+   "images": [
+    "/pau-practice/mates-sociales-2025-modelo/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-modelo-original-2",
+   "examId": "mates-sociales-2025-modelo",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 6,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-modelo-examen-criterios-es.pdf#page=6",
+   "images": [
+    "/pau-practice/mates-sociales-2025-modelo/2-1.webp",
+    "/pau-practice/mates-sociales-2025-modelo/2-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-modelo-original-3",
+   "examId": "mates-sociales-2025-modelo",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-modelo-examen-criterios-es.pdf#page=7",
+   "images": [
+    "/pau-practice/mates-sociales-2025-modelo/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-modelo-original-4",
+   "examId": "mates-sociales-2025-modelo",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-modelo-examen-criterios-es.pdf#page=7",
+   "images": [
+    "/pau-practice/mates-sociales-2025-modelo/4-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-ordinaria-original-1",
+   "examId": "mates-sociales-2025-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-ordinaria/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-ordinaria-original-2",
+   "examId": "mates-sociales-2025-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-ordinaria/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-ordinaria-original-3",
+   "examId": "mates-sociales-2025-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-ordinaria/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-ordinaria-original-4",
+   "examId": "mates-sociales-2025-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-ordinaria/4-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-ordinaria-original-5",
+   "examId": "mates-sociales-2025-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-ordinaria/5-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-ordinaria-original-6",
+   "examId": "mates-sociales-2025-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-ordinaria/6-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-ordinaria-original-7",
+   "examId": "mates-sociales-2025-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-ordinaria/7-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva1-original-1",
+   "examId": "mates-sociales-2025-reserva1",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva1/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva1-original-2",
+   "examId": "mates-sociales-2025-reserva1",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva1/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva1-original-3",
+   "examId": "mates-sociales-2025-reserva1",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva1/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva1-original-4",
+   "examId": "mates-sociales-2025-reserva1",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva1/4-1.webp",
+    "/pau-practice/mates-sociales-2025-extraordinaria/3-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva1-original-5",
+   "examId": "mates-sociales-2025-reserva1",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva1/5-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva1-original-6",
+   "examId": "mates-sociales-2025-reserva1",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva1/6-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva1-original-7",
+   "examId": "mates-sociales-2025-reserva1",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva1/7-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva2-original-1",
+   "examId": "mates-sociales-2025-reserva2",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva2/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva2-original-2",
+   "examId": "mates-sociales-2025-reserva2",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva2/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva2-original-3",
+   "examId": "mates-sociales-2025-reserva2",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva2/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva2-original-4",
+   "examId": "mates-sociales-2025-reserva2",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva2/4-1.webp",
+    "/pau-practice/mates-sociales-2025-extraordinaria/3-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva2-original-5",
+   "examId": "mates-sociales-2025-reserva2",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva2/5-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva2-original-6",
+   "examId": "mates-sociales-2025-reserva2",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva2/6-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva2-original-7",
+   "examId": "mates-sociales-2025-reserva2",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva2/7-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva3-original-1",
+   "examId": "mates-sociales-2025-reserva3",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Problemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva3/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva3-original-2",
+   "examId": "mates-sociales-2025-reserva3",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Problemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva3/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva3-original-3",
+   "examId": "mates-sociales-2025-reserva3",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva3/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva3-original-4",
+   "examId": "mates-sociales-2025-reserva3",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva3/4-1.webp",
+    "/pau-practice/mates-sociales-2025-extraordinaria/3-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva3-original-5",
+   "examId": "mates-sociales-2025-reserva3",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva3/5-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva3-original-6",
+   "examId": "mates-sociales-2025-reserva3",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva3/6-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva3-original-7",
+   "examId": "mates-sociales-2025-reserva3",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva3/7-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva4-original-1",
+   "examId": "mates-sociales-2025-reserva4",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva4/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva4-original-2",
+   "examId": "mates-sociales-2025-reserva4",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva4/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva4-original-3",
+   "examId": "mates-sociales-2025-reserva4",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva4/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva4-original-4",
+   "examId": "mates-sociales-2025-reserva4",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva4/4-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva4-original-5",
+   "examId": "mates-sociales-2025-reserva4",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva4/5-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva4-original-6",
+   "examId": "mates-sociales-2025-reserva4",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva4/6-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2025-reserva4-original-7",
+   "examId": "mates-sociales-2025-reserva4",
+   "subject": "mates-sociales",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2025-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2025-reserva4/7-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-extraordinaria-original-1",
+   "examId": "mates-sociales-2026-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Matrices y sistemas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2026-extraordinaria/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-extraordinaria-original-2",
+   "examId": "mates-sociales-2026-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2026-extraordinaria/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-extraordinaria-original-3",
+   "examId": "mates-sociales-2026-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2026-extraordinaria/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-extraordinaria-original-4",
+   "examId": "mates-sociales-2026-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2026-extraordinaria/4-1.webp",
+    "/pau-practice/mates-sociales-2026-extraordinaria/4-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-extraordinaria-desarrollo-2B",
+   "examId": "mates-sociales-2026-extraordinaria",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "2B",
+   "block": "B",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-extraordinaria-examen-es.pdf",
+   "images": [],
+   "statement": {
+    "text": "El ingreso por unidad es 150 y el coste total es 0,2x² + 40x + 5000. Estudia el beneficio.",
+    "origin": "resumen"
+   },
+   "solution": {
+    "text": "El beneficio máximo es 10 125 con 275 unidades. Hay ganancias para 50 < x < 500. Para obtener 4000 se venden 100 o 450 unidades.",
+    "steps": [
+     "B = −0,2x² + 110x − 5000. Sin ventas se pierden 5000. La parábola se anula en 50 y 500 y abre hacia abajo.",
+     "B′ = 110 − 0,4x cambia de positivo a negativo en 275. Sustituye en B para el máximo. Para el objetivo, resuelve 0,2x² − 110x + 9000 = 0."
+    ],
+    "source": "IA",
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  },
+  {
+   "id": "mates-sociales-2026-modelo-original-1",
+   "examId": "mates-sociales-2026-modelo",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 9,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-modelo-examen-criterios-es.pdf#page=9",
+   "images": [
+    "/pau-practice/mates-sociales-2026-modelo/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-modelo-original-2",
+   "examId": "mates-sociales-2026-modelo",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 9,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-modelo-examen-criterios-es.pdf#page=9",
+   "images": [
+    "/pau-practice/mates-sociales-2026-modelo/2-1.webp",
+    "/pau-practice/mates-sociales-2026-modelo/2-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-modelo-original-3",
+   "examId": "mates-sociales-2026-modelo",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 10,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-modelo-examen-criterios-es.pdf#page=10",
+   "images": [
+    "/pau-practice/mates-sociales-2026-modelo/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-modelo-original-4",
+   "examId": "mates-sociales-2026-modelo",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 10,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-modelo-examen-criterios-es.pdf#page=10",
+   "images": [
+    "/pau-practice/mates-sociales-2026-modelo/4-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-ordinaria-1A",
+   "examId": "mates-sociales-2026-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "1A",
+   "block": "A",
+   "topics": [
+    "Sistemas de ecuaciones"
+   ],
+   "cut": "ejercicio",
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-ordinaria-examen-es.pdf",
+   "images": [],
+   "statement": {
+    "text": "Entradas estándar, premium y VIP vendidas por sesión: (20,5,20), (10,5,10) y (4,20,12). Ingresos: 1800, 1000 y 1560 €. Halla los precios, la caja total y la categoría más rentable.",
+    "origin": "resumen"
+   },
+   "solution": {
+    "text": "25 €, 40 € y 55 €. Total: 4360 €. Las VIP aportan 2310 €.",
+    "steps": [
+     "Restar las dos primeras ecuaciones da E+V=80. La segunda da 5P=200.",
+     "Sustituir P=40 en la tercera: 4E+12V=760. Con E=80−V resulta V=55 y E=25.",
+     "Ingresos por categoría: 34·25=850, 30·40=1200 y 42·55=2310."
+    ],
+    "source": "IA",
+    "review": "Desarrollo propio sobre el original; no es una corrección oficial."
+   }
+  },
+  {
+   "id": "mates-sociales-2026-ordinaria-1B",
+   "examId": "mates-sociales-2026-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "1B",
+   "block": "B",
+   "topics": [
+    "Programación lineal"
+   ],
+   "cut": "ejercicio",
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-ordinaria-examen-es.pdf",
+   "images": [],
+   "statement": {
+    "text": "Produce x m² de DM e y m² de aglomerado: x≤12, y≤18, x+y≤26, 10x+30y≤600, cantidades no negativas. Los beneficios por m² son 10 y 20 €. Maximiza el beneficio.",
+    "origin": "resumen"
+   },
+   "solution": {
+    "text": "9 m² de DM y 17 m² de aglomerado: 430 €.",
+    "steps": [
+     "Divide la restricción de madera por diez: x+3y≤60.",
+     "Sumar x+y≤26 y x+3y≤60 da 2x+4y≤86. Por tanto, 10x+20y≤430.",
+     "La cota se alcanza al satisfacer ambas con igualdad: y=17 y x=9, que cumplen los límites individuales."
+    ],
+    "source": "IA",
+    "review": "Desarrollo propio sobre el original; no es una corrección oficial."
+   }
+  },
+  {
+   "id": "mates-sociales-2026-ordinaria-original-1",
+   "examId": "mates-sociales-2026-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2026-ordinaria/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-ordinaria-original-2",
+   "examId": "mates-sociales-2026-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2026-ordinaria/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-ordinaria-original-3",
+   "examId": "mates-sociales-2026-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2026-ordinaria/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-ordinaria-original-4",
+   "examId": "mates-sociales-2026-ordinaria",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2026-ordinaria/4-1.webp",
+    "/pau-practice/mates-sociales-2026-ordinaria/4-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-reserva1-original-1",
+   "examId": "mates-sociales-2026-reserva1",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 1",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2026-reserva1/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-reserva1-original-2",
+   "examId": "mates-sociales-2026-reserva1",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 1",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2026-reserva1/2-1.webp",
+    "/pau-practice/mates-sociales-2025-extraordinaria/3-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-reserva1-original-3",
+   "examId": "mates-sociales-2026-reserva1",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 1",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2026-reserva1/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-reserva1-original-4",
+   "examId": "mates-sociales-2026-reserva1",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 1",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2026-reserva1/4-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-reserva2-original-1",
+   "examId": "mates-sociales-2026-reserva2",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Programación lineal"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2026-reserva2/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-reserva2-original-2",
+   "examId": "mates-sociales-2026-reserva2",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2026-reserva2/2-1.webp",
+    "/pau-practice/mates-sociales-2025-extraordinaria/3-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-reserva2-original-3",
+   "examId": "mates-sociales-2026-reserva2",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2026-reserva2/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-reserva2-original-4",
+   "examId": "mates-sociales-2026-reserva2",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2026-reserva2/4-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-reserva3-original-1",
+   "examId": "mates-sociales-2026-reserva3",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 3",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2026-reserva3/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-reserva3-original-2",
+   "examId": "mates-sociales-2026-reserva3",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 3",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2026-reserva3/2-1.webp",
+    "/pau-practice/mates-sociales-2025-extraordinaria/3-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-reserva3-original-3",
+   "examId": "mates-sociales-2026-reserva3",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 3",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2026-reserva3/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-reserva3-original-4",
+   "examId": "mates-sociales-2026-reserva3",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 3",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2026-reserva3/4-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-reserva4-original-1",
+   "examId": "mates-sociales-2026-reserva4",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Programación lineal"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2026-reserva4/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-reserva4-original-2",
+   "examId": "mates-sociales-2026-reserva4",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/mates-sociales-2026-reserva4/2-1.webp",
+    "/pau-practice/mates-sociales-2025-extraordinaria/3-2.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-reserva4-original-3",
+   "examId": "mates-sociales-2026-reserva4",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2026-reserva4/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2026-reserva4-original-4",
+   "examId": "mates-sociales-2026-reserva4",
+   "subject": "mates-sociales",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2026-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/mates-sociales-2026-reserva4/4-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2027-modelo-original-1",
+   "examId": "mates-sociales-2027-modelo",
+   "subject": "mates-sociales",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Optimización"
+   ],
+   "cut": "ejercicio",
+   "page": 10,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2027-modelo-examen-criterios-es.pdf#page=10",
+   "images": [
+    "/pau-practice/mates-sociales-2027-modelo/1-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2027-modelo-original-2",
+   "examId": "mates-sociales-2027-modelo",
+   "subject": "mates-sociales",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 10,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2027-modelo-examen-criterios-es.pdf#page=10",
+   "images": [
+    "/pau-practice/mates-sociales-2027-modelo/2-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2027-modelo-original-3",
+   "examId": "mates-sociales-2027-modelo",
+   "subject": "mates-sociales",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Probabilidad"
+   ],
+   "cut": "ejercicio",
+   "page": 11,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2027-modelo-examen-criterios-es.pdf#page=11",
+   "images": [
+    "/pau-practice/mates-sociales-2027-modelo/3-1.webp"
+   ]
+  },
+  {
+   "id": "mates-sociales-2027-modelo-original-4",
+   "examId": "mates-sociales-2027-modelo",
+   "subject": "mates-sociales",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Estadística"
+   ],
+   "cut": "ejercicio",
+   "page": 11,
+   "original": "https://farmeandopau.com/examenes/andalucia/matematicas-ccss/matematicas-ccss-2027-modelo-examen-criterios-es.pdf#page=11",
+   "images": [
+    "/pau-practice/mates-sociales-2027-modelo/4-1.webp"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,5590 @@
+{
+ "version": 1,
+ "subject": "lengua",
+ "exams": [
+  {
+   "id": "lengua-2023-extraordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-extraordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   },
+   "educaiaLink": "https://educaia.app/examenes-pau/andalucia/lengua-castellana/examen-2023-extraordinaria"
+  },
+  {
+   "id": "lengua-2023-ordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-ordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   },
+   "educaiaLink": "https://educaia.app/examenes-pau/andalucia/lengua-castellana/examen-2023-ordinaria"
+  },
+  {
+   "id": "lengua-2023-reserva1",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 1",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva1-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   }
+  },
+  {
+   "id": "lengua-2023-reserva2",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 2",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva2-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   }
+  },
+  {
+   "id": "lengua-2023-reserva3",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 3",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva3-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   }
+  },
+  {
+   "id": "lengua-2023-reserva4",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 4",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva4-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   }
+  },
+  {
+   "id": "lengua-2024-extraordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-extraordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   },
+   "educaiaLink": "https://educaia.app/examenes-pau/andalucia/lengua-castellana/examen-2024-extraordinaria"
+  },
+  {
+   "id": "lengua-2024-ordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-ordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   },
+   "educaiaLink": "https://educaia.app/examenes-pau/andalucia/lengua-castellana/examen-2024-ordinaria"
+  },
+  {
+   "id": "lengua-2024-reserva2",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 2",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva2-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   }
+  },
+  {
+   "id": "lengua-2024-reserva3",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 3",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva3-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   }
+  },
+  {
+   "id": "lengua-2024-reserva4",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 4",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva4-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   }
+  },
+  {
+   "id": "lengua-2025-extraordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-extraordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   },
+   "educaiaLink": "https://educaia.app/examenes-pau/andalucia/lengua-castellana/examen-2025-extraordinaria"
+  },
+  {
+   "id": "lengua-2025-modelo",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Modelo",
+   "variant": "modelo",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-modelo-examen-criterios-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   }
+  },
+  {
+   "id": "lengua-2025-ordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-ordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   },
+   "educaiaLink": "https://educaia.app/examenes-pau/andalucia/lengua-castellana/examen-2025-ordinaria"
+  },
+  {
+   "id": "lengua-2025-reserva1",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 1",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva1-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   }
+  },
+  {
+   "id": "lengua-2025-reserva2",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 2",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva2-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   }
+  },
+  {
+   "id": "lengua-2025-reserva3",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 3",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva3-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   }
+  },
+  {
+   "id": "lengua-2025-reserva4",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 4",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva4-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   }
+  },
+  {
+   "id": "lengua-2026-extraordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-extraordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   },
+   "educaiaLink": "https://educaia.app/examenes-pau/andalucia/lengua-castellana/examen-2026-extraordinaria"
+  },
+  {
+   "id": "lengua-2026-modelo",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Modelo",
+   "variant": "modelo",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-modelo-examen-criterios-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   }
+  },
+  {
+   "id": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   },
+   "educaiaLink": "https://educaia.app/examenes-pau/andalucia/lengua-castellana/examen-2026-ordinaria"
+  },
+  {
+   "id": "lengua-2026-reserva2",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 2",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva2-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   }
+  },
+  {
+   "id": "lengua-2026-reserva4",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 4",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva4-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   }
+  },
+  {
+   "id": "lengua-2027-modelo",
+   "subject": "lengua",
+   "year": 2027,
+   "session": "Modelo",
+   "variant": "modelo",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2027-modelo-examen-criterios-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/lengua/"
+   }
+  }
+ ],
+ "exercises": [
+  {
+   "id": "lengua-2023-extraordinaria-original-1",
+   "examId": "lengua-2023-extraordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-extraordinaria/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2023-extraordinaria-original-2",
+   "examId": "lengua-2023-extraordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-extraordinaria/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2023-extraordinaria-original-3",
+   "examId": "lengua-2023-extraordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "1 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-extraordinaria/3.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-extraordinaria-original-4",
+   "examId": "lengua-2023-extraordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "2 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-extraordinaria/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-extraordinaria-original-5",
+   "examId": "lengua-2023-extraordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "3 (texto A)",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-extraordinaria/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-extraordinaria-original-6",
+   "examId": "lengua-2023-extraordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "1 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-extraordinaria/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-extraordinaria-original-7",
+   "examId": "lengua-2023-extraordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "2 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-extraordinaria/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-extraordinaria-original-8",
+   "examId": "lengua-2023-extraordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "3 (texto B)",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-extraordinaria/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-extraordinaria-original-9",
+   "examId": "lengua-2023-extraordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "5a",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-extraordinaria/9.webp"
+   ]
+  },
+  {
+   "id": "lengua-2023-extraordinaria-original-10",
+   "examId": "lengua-2023-extraordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "5b",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-extraordinaria/10.webp"
+   ]
+  },
+  {
+   "id": "lengua-2023-ordinaria-original-1",
+   "examId": "lengua-2023-ordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-ordinaria/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2023-ordinaria-original-2",
+   "examId": "lengua-2023-ordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-ordinaria/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2023-ordinaria-original-3",
+   "examId": "lengua-2023-ordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "1 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2023-ordinaria/3.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-ordinaria-original-4",
+   "examId": "lengua-2023-ordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "2 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2023-ordinaria/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-ordinaria-original-5",
+   "examId": "lengua-2023-ordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "3 (texto A)",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2023-ordinaria/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-ordinaria-original-6",
+   "examId": "lengua-2023-ordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "1 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-ordinaria/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-ordinaria-original-7",
+   "examId": "lengua-2023-ordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "2 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-ordinaria/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-ordinaria-original-8",
+   "examId": "lengua-2023-ordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "3 (texto B)",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-ordinaria/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-ordinaria-original-9",
+   "examId": "lengua-2023-ordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "5a",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-ordinaria/9.webp"
+   ]
+  },
+  {
+   "id": "lengua-2023-ordinaria-original-10",
+   "examId": "lengua-2023-ordinaria",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "5b",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-ordinaria/10.webp"
+   ]
+  },
+  {
+   "id": "lengua-2023-reserva1-original-1",
+   "examId": "lengua-2023-reserva1",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva1-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-reserva1/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva1-original-2",
+   "examId": "lengua-2023-reserva1",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva1-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-reserva1/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva1-original-3",
+   "examId": "lengua-2023-reserva1",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "1 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2023-reserva1/3.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva1-original-4",
+   "examId": "lengua-2023-reserva1",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "2 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2023-reserva1/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva1-original-5",
+   "examId": "lengua-2023-reserva1",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "3 (texto A)",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2023-reserva1/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva1-original-6",
+   "examId": "lengua-2023-reserva1",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "1 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-reserva1/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva1-original-7",
+   "examId": "lengua-2023-reserva1",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "2 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-reserva1/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva1-original-8",
+   "examId": "lengua-2023-reserva1",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "3 (texto B)",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-reserva1/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva1-original-9",
+   "examId": "lengua-2023-reserva1",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "5a",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva1-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-reserva1/9.webp"
+   ]
+  },
+  {
+   "id": "lengua-2023-reserva1-original-10",
+   "examId": "lengua-2023-reserva1",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "5b",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva1-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-reserva1/10.webp"
+   ]
+  },
+  {
+   "id": "lengua-2023-reserva2-original-1",
+   "examId": "lengua-2023-reserva2",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-reserva2/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva2-original-2",
+   "examId": "lengua-2023-reserva2",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-reserva2/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva2-original-3",
+   "examId": "lengua-2023-reserva2",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "1 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2023-reserva2/3.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva2-original-4",
+   "examId": "lengua-2023-reserva2",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "2 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2023-reserva2/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva2-original-5",
+   "examId": "lengua-2023-reserva2",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "3 (texto A)",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2023-reserva2/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva2-original-6",
+   "examId": "lengua-2023-reserva2",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "1 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-reserva2/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva2-original-7",
+   "examId": "lengua-2023-reserva2",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "2 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-reserva2/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva2-original-8",
+   "examId": "lengua-2023-reserva2",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "3 (texto B)",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-reserva2/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva2-original-9",
+   "examId": "lengua-2023-reserva2",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "5a",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-reserva2/9.webp"
+   ]
+  },
+  {
+   "id": "lengua-2023-reserva2-original-10",
+   "examId": "lengua-2023-reserva2",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "5b",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-reserva2/10.webp"
+   ]
+  },
+  {
+   "id": "lengua-2023-reserva3-original-1",
+   "examId": "lengua-2023-reserva3",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva3-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-reserva3/1.webp"
+   ]
+  },
+  {
+   "id": "lengua-2023-reserva3-original-2",
+   "examId": "lengua-2023-reserva3",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva3-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-reserva3/2.webp"
+   ]
+  },
+  {
+   "id": "lengua-2023-reserva3-original-3",
+   "examId": "lengua-2023-reserva3",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "1 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2023-reserva3/3.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva3-original-4",
+   "examId": "lengua-2023-reserva3",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "2 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2023-reserva3/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva3-original-5",
+   "examId": "lengua-2023-reserva3",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "3 (texto A)",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2023-reserva3/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva3-original-6",
+   "examId": "lengua-2023-reserva3",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "1 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-reserva3/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva3-original-7",
+   "examId": "lengua-2023-reserva3",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "2 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-reserva3/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva3-original-8",
+   "examId": "lengua-2023-reserva3",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "3 (texto B)",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-reserva3/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva3-original-9",
+   "examId": "lengua-2023-reserva3",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "5a",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva3-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-reserva3/9.webp"
+   ]
+  },
+  {
+   "id": "lengua-2023-reserva3-original-10",
+   "examId": "lengua-2023-reserva3",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "5b",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva3-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-reserva3/10.webp"
+   ]
+  },
+  {
+   "id": "lengua-2023-reserva4-original-1",
+   "examId": "lengua-2023-reserva4",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-reserva4/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva4-original-2",
+   "examId": "lengua-2023-reserva4",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-reserva4/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva4-original-3",
+   "examId": "lengua-2023-reserva4",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "1 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2023-reserva4/3.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva4-original-4",
+   "examId": "lengua-2023-reserva4",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "2 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2023-reserva4/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva4-original-5",
+   "examId": "lengua-2023-reserva4",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "3 (texto A)",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2023-reserva4/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva4-original-6",
+   "examId": "lengua-2023-reserva4",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "1 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-reserva4/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva4-original-7",
+   "examId": "lengua-2023-reserva4",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "2 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-reserva4/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva4-original-8",
+   "examId": "lengua-2023-reserva4",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "3 (texto B)",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2023-reserva4/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2023-reserva4-original-9",
+   "examId": "lengua-2023-reserva4",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "5a",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-reserva4/9.webp"
+   ]
+  },
+  {
+   "id": "lengua-2023-reserva4-original-10",
+   "examId": "lengua-2023-reserva4",
+   "subject": "lengua",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "5b",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2023-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2023-reserva4/10.webp"
+   ]
+  },
+  {
+   "id": "lengua-2024-extraordinaria-original-1",
+   "examId": "lengua-2024-extraordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2024-extraordinaria/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2024-extraordinaria-original-2",
+   "examId": "lengua-2024-extraordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2024-extraordinaria/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2024-extraordinaria-original-3",
+   "examId": "lengua-2024-extraordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "1 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2024-extraordinaria/3.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-extraordinaria-original-4",
+   "examId": "lengua-2024-extraordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "2 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2024-extraordinaria/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-extraordinaria-original-5",
+   "examId": "lengua-2024-extraordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "3 (texto A)",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2024-extraordinaria/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-extraordinaria-original-6",
+   "examId": "lengua-2024-extraordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "1 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2024-extraordinaria/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-extraordinaria-original-7",
+   "examId": "lengua-2024-extraordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "2 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2024-extraordinaria/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-extraordinaria-original-8",
+   "examId": "lengua-2024-extraordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "3 (texto B)",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2024-extraordinaria/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-extraordinaria-original-9",
+   "examId": "lengua-2024-extraordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "5a",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2024-extraordinaria/9.webp"
+   ]
+  },
+  {
+   "id": "lengua-2024-extraordinaria-original-10",
+   "examId": "lengua-2024-extraordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "5b",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2024-extraordinaria/10.webp"
+   ]
+  },
+  {
+   "id": "lengua-2024-ordinaria-original-1",
+   "examId": "lengua-2024-ordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2024-ordinaria/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2024-ordinaria-original-2",
+   "examId": "lengua-2024-ordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2024-ordinaria/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2024-ordinaria-original-3",
+   "examId": "lengua-2024-ordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "1 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2024-ordinaria/3.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-ordinaria-original-4",
+   "examId": "lengua-2024-ordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "2 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2024-ordinaria/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-ordinaria-original-5",
+   "examId": "lengua-2024-ordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "3 (texto A)",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2024-ordinaria/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-ordinaria-original-6",
+   "examId": "lengua-2024-ordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "1 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2024-ordinaria/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-ordinaria-original-7",
+   "examId": "lengua-2024-ordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "2 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2024-ordinaria/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-ordinaria-original-8",
+   "examId": "lengua-2024-ordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "5a",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2024-ordinaria/8.webp"
+   ]
+  },
+  {
+   "id": "lengua-2024-ordinaria-original-9",
+   "examId": "lengua-2024-ordinaria",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "5b",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2024-ordinaria/9.webp"
+   ]
+  },
+  {
+   "id": "lengua-2024-reserva2-original-1",
+   "examId": "lengua-2024-reserva2",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2024-reserva2/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva2-original-2",
+   "examId": "lengua-2024-reserva2",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2024-reserva2/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva2-original-3",
+   "examId": "lengua-2024-reserva2",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "1 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2024-reserva2/3.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva2-original-4",
+   "examId": "lengua-2024-reserva2",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "2 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2024-reserva2/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva2-original-5",
+   "examId": "lengua-2024-reserva2",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "1 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2024-reserva2/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva2-original-6",
+   "examId": "lengua-2024-reserva2",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "2 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2024-reserva2/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva2-original-7",
+   "examId": "lengua-2024-reserva2",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "3 (texto B)",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2024-reserva2/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva2-original-8",
+   "examId": "lengua-2024-reserva2",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "5a",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2024-reserva2/8.webp"
+   ]
+  },
+  {
+   "id": "lengua-2024-reserva2-original-9",
+   "examId": "lengua-2024-reserva2",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "5b",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2024-reserva2/9.webp"
+   ]
+  },
+  {
+   "id": "lengua-2024-reserva3-original-1",
+   "examId": "lengua-2024-reserva3",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2024-reserva3/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva3-original-2",
+   "examId": "lengua-2024-reserva3",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva3-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2024-reserva3/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva3-original-3",
+   "examId": "lengua-2024-reserva3",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "1 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2024-reserva3/3.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva3-original-4",
+   "examId": "lengua-2024-reserva3",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "2 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2024-reserva3/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva3-original-5",
+   "examId": "lengua-2024-reserva3",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "3 (texto A)",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2024-reserva3/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva3-original-6",
+   "examId": "lengua-2024-reserva3",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "1 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2024-reserva3/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva3-original-7",
+   "examId": "lengua-2024-reserva3",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "2 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2024-reserva3/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva3-original-8",
+   "examId": "lengua-2024-reserva3",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "5a",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva3-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2024-reserva3/8.webp"
+   ]
+  },
+  {
+   "id": "lengua-2024-reserva3-original-9",
+   "examId": "lengua-2024-reserva3",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "5b",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva3-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2024-reserva3/9.webp"
+   ]
+  },
+  {
+   "id": "lengua-2024-reserva4-original-1",
+   "examId": "lengua-2024-reserva4",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2024-reserva4/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva4-original-2",
+   "examId": "lengua-2024-reserva4",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2024-reserva4/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva4-original-3",
+   "examId": "lengua-2024-reserva4",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "1 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2024-reserva4/3.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva4-original-4",
+   "examId": "lengua-2024-reserva4",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "2 (texto A)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2024-reserva4/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva4-original-5",
+   "examId": "lengua-2024-reserva4",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "1 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2024-reserva4/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva4-original-6",
+   "examId": "lengua-2024-reserva4",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "2 (texto B)",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2024-reserva4/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva4-original-7",
+   "examId": "lengua-2024-reserva4",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "3 (texto B)",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2024-reserva4/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2024-reserva4-original-8",
+   "examId": "lengua-2024-reserva4",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "5a",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2024-reserva4/8.webp"
+   ]
+  },
+  {
+   "id": "lengua-2024-reserva4-original-9",
+   "examId": "lengua-2024-reserva4",
+   "subject": "lengua",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "5b",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2024-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2024-reserva4/9.webp"
+   ]
+  },
+  {
+   "id": "lengua-2025-extraordinaria-original-1",
+   "examId": "lengua-2025-extraordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2025-extraordinaria/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2025-extraordinaria-original-2",
+   "examId": "lengua-2025-extraordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2025-extraordinaria/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2025-extraordinaria-original-3",
+   "examId": "lengua-2025-extraordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "1",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2025-extraordinaria/3.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-extraordinaria-original-4",
+   "examId": "lengua-2025-extraordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "2",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2025-extraordinaria/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-extraordinaria-original-5",
+   "examId": "lengua-2025-extraordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "3",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2025-extraordinaria/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-extraordinaria-original-6",
+   "examId": "lengua-2025-extraordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "5a · opción 1 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-extraordinaria/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-extraordinaria-original-7",
+   "examId": "lengua-2025-extraordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "5a · opción 1 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-extraordinaria/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-extraordinaria-original-8",
+   "examId": "lengua-2025-extraordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "5a · opción 1 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-extraordinaria/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-extraordinaria-original-9",
+   "examId": "lengua-2025-extraordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "5a · opción 2 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-extraordinaria/9.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-extraordinaria-original-10",
+   "examId": "lengua-2025-extraordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "5a · opción 2 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-extraordinaria/10.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-extraordinaria-original-11",
+   "examId": "lengua-2025-extraordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "5a · opción 2 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-extraordinaria/11.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-modelo-original-1",
+   "examId": "lengua-2025-modelo",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-modelo-examen-criterios-es.pdf#page=7",
+   "images": [
+    "/pau-practice/lengua-2025-modelo/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2025-modelo-original-2",
+   "examId": "lengua-2025-modelo",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-modelo-examen-criterios-es.pdf#page=7",
+   "images": [
+    "/pau-practice/lengua-2025-modelo/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2025-modelo-original-3",
+   "examId": "lengua-2025-modelo",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "1",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-modelo-examen-criterios-es.pdf#page=7",
+   "images": [
+    "/pau-practice/lengua-2025-modelo/3.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-modelo-original-4",
+   "examId": "lengua-2025-modelo",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "2",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-modelo-examen-criterios-es.pdf#page=7",
+   "images": [
+    "/pau-practice/lengua-2025-modelo/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-modelo-original-5",
+   "examId": "lengua-2025-modelo",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "3",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-modelo-examen-criterios-es.pdf#page=7",
+   "images": [
+    "/pau-practice/lengua-2025-modelo/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-modelo-original-6",
+   "examId": "lengua-2025-modelo",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "5a · opción 1 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2025-modelo/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-modelo-original-7",
+   "examId": "lengua-2025-modelo",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "5a · opción 1 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2025-modelo/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-modelo-original-8",
+   "examId": "lengua-2025-modelo",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "5a · opción 1 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2025-modelo/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-modelo-original-9",
+   "examId": "lengua-2025-modelo",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "5a · opción 2 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2025-modelo/9.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-modelo-original-10",
+   "examId": "lengua-2025-modelo",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "5a · opción 2 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2025-modelo/10.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-modelo-original-11",
+   "examId": "lengua-2025-modelo",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "5a · opción 2 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2025-modelo/11.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-ordinaria-original-1",
+   "examId": "lengua-2025-ordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2025-ordinaria/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2025-ordinaria-original-2",
+   "examId": "lengua-2025-ordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2025-ordinaria/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2025-ordinaria-original-3",
+   "examId": "lengua-2025-ordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "1",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2025-ordinaria/3.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-ordinaria-original-4",
+   "examId": "lengua-2025-ordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "2",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2025-ordinaria/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-ordinaria-original-5",
+   "examId": "lengua-2025-ordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "3",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2025-ordinaria/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-ordinaria-original-6",
+   "examId": "lengua-2025-ordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "5a · opción 1 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-ordinaria/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-ordinaria-original-7",
+   "examId": "lengua-2025-ordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "5a · opción 1 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-ordinaria/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-ordinaria-original-8",
+   "examId": "lengua-2025-ordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "5a · opción 1 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-ordinaria/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-ordinaria-original-9",
+   "examId": "lengua-2025-ordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "5a · opción 2 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-ordinaria/9.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-ordinaria-original-10",
+   "examId": "lengua-2025-ordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "5a · opción 2 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-ordinaria/10.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-ordinaria-original-11",
+   "examId": "lengua-2025-ordinaria",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "5a · opción 2 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-ordinaria/11.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva1-original-1",
+   "examId": "lengua-2025-reserva1",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2025-reserva1/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva1-original-2",
+   "examId": "lengua-2025-reserva1",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2025-reserva1/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva1-original-3",
+   "examId": "lengua-2025-reserva1",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "1",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2025-reserva1/3.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva1-original-4",
+   "examId": "lengua-2025-reserva1",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "2",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2025-reserva1/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva1-original-5",
+   "examId": "lengua-2025-reserva1",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "5a · opción 1 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva1-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva1/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva1-original-6",
+   "examId": "lengua-2025-reserva1",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "5a · opción 1 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva1-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva1/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva1-original-7",
+   "examId": "lengua-2025-reserva1",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "5a · opción 1 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva1-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva1/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva1-original-8",
+   "examId": "lengua-2025-reserva1",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "5a · opción 2 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva1-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva1/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva1-original-9",
+   "examId": "lengua-2025-reserva1",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "5a · opción 2 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva1-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva1/9.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva1-original-10",
+   "examId": "lengua-2025-reserva1",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "5a · opción 2 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva1-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva1/10.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva2-original-1",
+   "examId": "lengua-2025-reserva2",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2025-reserva2/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva2-original-2",
+   "examId": "lengua-2025-reserva2",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2025-reserva2/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva2-original-3",
+   "examId": "lengua-2025-reserva2",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "1",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2025-reserva2/3.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva2-original-4",
+   "examId": "lengua-2025-reserva2",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "2",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2025-reserva2/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva2-original-5",
+   "examId": "lengua-2025-reserva2",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "3",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2025-reserva2/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva2-original-6",
+   "examId": "lengua-2025-reserva2",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "5a · opción 1 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva2/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva2-original-7",
+   "examId": "lengua-2025-reserva2",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "5a · opción 1 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva2/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva2-original-8",
+   "examId": "lengua-2025-reserva2",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "5a · opción 1 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva2/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva2-original-9",
+   "examId": "lengua-2025-reserva2",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "5a · opción 2 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva2/9.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva2-original-10",
+   "examId": "lengua-2025-reserva2",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "5a · opción 2 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva2/10.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva2-original-11",
+   "examId": "lengua-2025-reserva2",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "5a · opción 2 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva2/11.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva3-original-1",
+   "examId": "lengua-2025-reserva3",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2025-reserva3/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva3-original-2",
+   "examId": "lengua-2025-reserva3",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2025-reserva3/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva3-original-3",
+   "examId": "lengua-2025-reserva3",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "1",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2025-reserva3/3.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva3-original-4",
+   "examId": "lengua-2025-reserva3",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "2",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2025-reserva3/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva3-original-5",
+   "examId": "lengua-2025-reserva3",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "3",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2025-reserva3/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva3-original-6",
+   "examId": "lengua-2025-reserva3",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "5a · opción 1 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva3-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva3/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva3-original-7",
+   "examId": "lengua-2025-reserva3",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "5a · opción 1 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva3-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva3/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva3-original-8",
+   "examId": "lengua-2025-reserva3",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "5a · opción 1 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva3-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva3/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva3-original-9",
+   "examId": "lengua-2025-reserva3",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "5a · opción 2 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva3-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva3/9.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva3-original-10",
+   "examId": "lengua-2025-reserva3",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "5a · opción 2 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva3-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva3/10.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva3-original-11",
+   "examId": "lengua-2025-reserva3",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "5a · opción 2 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva3-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva3/11.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva4-original-1",
+   "examId": "lengua-2025-reserva4",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2025-reserva4/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva4-original-2",
+   "examId": "lengua-2025-reserva4",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2025-reserva4/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva4-original-3",
+   "examId": "lengua-2025-reserva4",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "1",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2025-reserva4/3.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva4-original-4",
+   "examId": "lengua-2025-reserva4",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "2",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2025-reserva4/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva4-original-5",
+   "examId": "lengua-2025-reserva4",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "3",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2025-reserva4/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva4-original-6",
+   "examId": "lengua-2025-reserva4",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "5a · opción 1 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva4/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva4-original-7",
+   "examId": "lengua-2025-reserva4",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "5a · opción 1 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva4/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva4-original-8",
+   "examId": "lengua-2025-reserva4",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "5a · opción 1 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva4/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva4-original-9",
+   "examId": "lengua-2025-reserva4",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "5a · opción 2 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva4/9.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva4-original-10",
+   "examId": "lengua-2025-reserva4",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "5a · opción 2 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva4/10.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2025-reserva4-original-11",
+   "examId": "lengua-2025-reserva4",
+   "subject": "lengua",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "5a · opción 2 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2025-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2025-reserva4/11.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-extraordinaria-original-1",
+   "examId": "lengua-2026-extraordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2026-extraordinaria/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2026-extraordinaria-original-2",
+   "examId": "lengua-2026-extraordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-extraordinaria/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria.",
+   "solution": {
+    "text": "Conflictividad es un sustantivo abstracto derivado de conflictivo. Enseñantes procede de enseñar y lleva marca de plural.",
+    "steps": [
+     "Conflictivo pierde su vocal final ante el sufijo nominalizador -idad: conflictiv-idad. La palabra designa la cualidad o el grado de conflicto.",
+     "En enseñ-a-nte-s, enseñ- es la raíz, -a- la vocal temática, -nte forma el nombre o adjetivo de agente y -s indica plural."
+    ],
+    "source": "IA",
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  },
+  {
+   "id": "lengua-2026-extraordinaria-original-3",
+   "examId": "lengua-2026-extraordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "4c",
+   "topics": [
+    "Lengua y discurso"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-extraordinaria/3-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2026-extraordinaria-original-4",
+   "examId": "lengua-2026-extraordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "1",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2026-extraordinaria/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-extraordinaria-original-5",
+   "examId": "lengua-2026-extraordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "2",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2026-extraordinaria/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-extraordinaria-original-6",
+   "examId": "lengua-2026-extraordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "3",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2026-extraordinaria/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-extraordinaria-original-7",
+   "examId": "lengua-2026-extraordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "5a · opción 1 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-extraordinaria/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "La comedia burguesa tiene como representante a Jacinto Benavente; el teatro cómico de costumbres, a Carlos Arniches.",
+    "steps": [
+     "La primera examina conflictos privados de las clases acomodadas y el segundo aprovecha tipos populares y habla coloquial."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-extraordinaria-original-8",
+   "examId": "lengua-2026-extraordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "5a · opción 1 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-extraordinaria/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "Ramón María del Valle-Inclán con Luces de bohemia y Federico García Lorca con Bodas de sangre.",
+    "steps": [
+     "El primero experimenta con la deformación grotesca y el segundo combina conflicto trágico, lenguaje poético y símbolos."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-extraordinaria-original-9",
+   "examId": "lengua-2026-extraordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "5a · opción 1 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-extraordinaria/9.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "En Luces de bohemia, la deformación grotesca degrada personajes e instituciones. La estructura itinerante permite recorrer ambientes sociales distintos del Madrid nocturno.",
+    "steps": [
+     "La conversación sobre los espejos cóncavos y el recorrido de Max Estrella con don Latino ejemplifican estos dos rasgos."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-extraordinaria-original-10",
+   "examId": "lengua-2026-extraordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "5a · opción 2 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-extraordinaria/10.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "Carmen Laforet, Nada (1945), y Rafael Sánchez Ferlosio, El Jarama (1955).",
+    "steps": [
+     "La primera muestra la posguerra desde la mirada de Andrea; la segunda retrata a un grupo de jóvenes durante una excursión."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-extraordinaria-original-11",
+   "examId": "lengua-2026-extraordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "5a · opción 2 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-extraordinaria/11.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "La narrativa existencial de los cuarenta explora soledad y desorientación. El realismo social de los cincuenta representa conflictos colectivos, como la pobreza o la falta de oportunidades.",
+    "steps": [
+     "Nada ejemplifica la primera tendencia y El Jarama, la segunda."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-extraordinaria-original-12",
+   "examId": "lengua-2026-extraordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "5a · opción 2 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-extraordinaria/12.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "La novela social suele elegir un protagonista colectivo y conceder mucho espacio al diálogo coloquial, que revela el medio social de los personajes.",
+    "steps": [
+     "En El Jarama, las conversaciones del grupo permiten observar su forma de vida sin largas explicaciones del narrador."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-extraordinaria-original-13",
+   "examId": "lengua-2026-extraordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "5b · opción 1 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-extraordinaria/13.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-extraordinaria-original-14",
+   "examId": "lengua-2026-extraordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "5b · opción 1 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-extraordinaria/14.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-extraordinaria-original-15",
+   "examId": "lengua-2026-extraordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "5b · opción 1 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-extraordinaria/15.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-extraordinaria-original-16",
+   "examId": "lengua-2026-extraordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "5b · opción 2 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-extraordinaria/16.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-extraordinaria-original-17",
+   "examId": "lengua-2026-extraordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "5b · opción 2 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-extraordinaria/17.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-extraordinaria-original-18",
+   "examId": "lengua-2026-extraordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "5b · opción 2 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-extraordinaria/18.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-modelo-original-1",
+   "examId": "lengua-2026-modelo",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-modelo-examen-criterios-es.pdf#page=7",
+   "images": [
+    "/pau-practice/lengua-2026-modelo/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2026-modelo-original-2",
+   "examId": "lengua-2026-modelo",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-modelo-examen-criterios-es.pdf#page=7",
+   "images": [
+    "/pau-practice/lengua-2026-modelo/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2026-modelo-original-3",
+   "examId": "lengua-2026-modelo",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "4c",
+   "topics": [
+    "Lengua y discurso"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2026-modelo/3-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2026-modelo-original-4",
+   "examId": "lengua-2026-modelo",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "1",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-modelo-examen-criterios-es.pdf#page=7",
+   "images": [
+    "/pau-practice/lengua-2026-modelo/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-modelo-original-5",
+   "examId": "lengua-2026-modelo",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "2",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-modelo-examen-criterios-es.pdf#page=7",
+   "images": [
+    "/pau-practice/lengua-2026-modelo/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-modelo-original-6",
+   "examId": "lengua-2026-modelo",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "3",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-modelo-examen-criterios-es.pdf#page=7",
+   "images": [
+    "/pau-practice/lengua-2026-modelo/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-modelo-original-7",
+   "examId": "lengua-2026-modelo",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "5a · opción 1 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2026-modelo/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-modelo-original-8",
+   "examId": "lengua-2026-modelo",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "5a · opción 1 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2026-modelo/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-modelo-original-9",
+   "examId": "lengua-2026-modelo",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "5a · opción 1 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2026-modelo/9.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-modelo-original-10",
+   "examId": "lengua-2026-modelo",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "5a · opción 2 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2026-modelo/10.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-modelo-original-11",
+   "examId": "lengua-2026-modelo",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "5a · opción 2 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2026-modelo/11.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-modelo-original-12",
+   "examId": "lengua-2026-modelo",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "5a · opción 2 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2026-modelo/12.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-modelo-original-13",
+   "examId": "lengua-2026-modelo",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "5b · opción 1 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2026-modelo/13.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-modelo-original-14",
+   "examId": "lengua-2026-modelo",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "5b · opción 1 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2026-modelo/14.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-modelo-original-15",
+   "examId": "lengua-2026-modelo",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "5b · opción 1 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2026-modelo/15.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-ordinaria-4a · opción de análisis",
+   "examId": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "4a · opción de análisis",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf",
+   "images": [],
+   "statement": {
+    "text": "Analiza: «Me gustaría saber dónde ha quedado aquel niño».",
+    "origin": "resumen"
+   },
+   "solution": {
+    "text": "Sujeto de gustaría: la subordinada de infinitivo «saber dónde ha quedado aquel niño». Dentro, la interrogativa indirecta parcial «dónde ha quedado aquel niño» es CD de saber.",
+    "steps": [
+     "Me es CI de gustaría: la subordinada es lo que gustaría, no su CD.",
+     "Dentro de la interrogativa, «aquel niño» es el sujeto y «ha quedado» el núcleo verbal. «Dónde» introduce la interrogativa y aporta la localización."
+    ],
+    "source": "IA",
+    "review": "Desarrollo propio sobre el original; no es una corrección oficial."
+   }
+  },
+  {
+   "id": "lengua-2026-ordinaria-original-1",
+   "examId": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2026-ordinaria/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2026-ordinaria-original-2",
+   "examId": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-ordinaria/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2026-ordinaria-original-3",
+   "examId": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "4c",
+   "topics": [
+    "Lengua y discurso"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-ordinaria/3-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2026-ordinaria-original-4",
+   "examId": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "1",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2026-ordinaria/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-ordinaria-original-5",
+   "examId": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "2",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2026-ordinaria/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-ordinaria-original-6",
+   "examId": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "3",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2026-ordinaria/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-ordinaria-original-7",
+   "examId": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "5a · opción 1 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-ordinaria/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "El esperpento. La primera obra que Valle-Inclán designó así fue Luces de bohemia.",
+    "steps": [
+     "Max Estrella explica esta estética mediante la imagen de los héroes clásicos reflejados en espejos cóncavos."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-ordinaria-original-8",
+   "examId": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "5a · opción 1 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-ordinaria/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "La comedia burguesa de Jacinto Benavente representa conflictos privados y convenciones sociales mediante un diálogo ingenioso. Un ejemplo es Rosas de otoño.",
+    "steps": [
+     "La acción presenta la crisis de un matrimonio acomodado y cuestiona con moderación la doble moral."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-ordinaria-original-9",
+   "examId": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "5a · opción 1 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-ordinaria/9.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "Yerma y Doña Rosita la soltera.",
+    "steps": [
+     "Yerma desea tener un hijo; Rosita espera durante años el regreso de su prometido."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-ordinaria-original-10",
+   "examId": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "5a · opción 2 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-ordinaria/10.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "Historia de una escalera y El tragaluz.",
+    "steps": [
+     "En la primera, varias generaciones repiten frustraciones bajo el mismo techo; la segunda examina las consecuencias familiares de la Guerra Civil."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-ordinaria-original-11",
+   "examId": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "5a · opción 2 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-ordinaria/11.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "Alfonso Sastre, autor de Escuadra hacia la muerte.",
+    "steps": [
+     "El debate enfrentó el posibilismo de Buero con la exigencia de Sastre de escribir con independencia de los límites previsibles de la censura."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-ordinaria-original-12",
+   "examId": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "5a · opción 2 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-ordinaria/12.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "Fernando Arrabal, El cementerio de automóviles, es un ejemplo de teatro de vanguardia.",
+    "steps": [
+     "La escenografía de coches abandonados y las situaciones grotescas construyen un mundo alejado de la reproducción realista."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-ordinaria-original-13",
+   "examId": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "5b · opción 1 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-ordinaria/13.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "Pertenece a Los placeres prohibidos, etapa surrealista anterior al exilio. El deseo amoroso impulsa la búsqueda del otro y deja al sujeto sin una certeza definitiva.",
+    "steps": [
+     "El poema convierte el deseo en «una pregunta» y le basta «una mirada fugaz» para despertar la esperanza de correspondencia."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-ordinaria-original-14",
+   "examId": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "5b · opción 1 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-ordinaria/14.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "Para Cernuda, amar permite al individuo reconocer y expresar su deseo más íntimo. Ese ideal tropieza con los límites de la realidad, el tiempo y las convenciones que reprimen el amor homosexual.",
+    "steps": [
+     "Aquí el acercamiento de dos cuerpos promete igualdad y plenitud, pero la pregunta final mantiene abierta la posibilidad de frustración."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-ordinaria-original-15",
+   "examId": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "5b · opción 1 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-ordinaria/15.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "Se combinan la influencia surrealista y la libertad métrica. La imagen «surtidores de sueño» materializa una experiencia interior y el verso libre adapta el ritmo al movimiento del deseo.",
+    "steps": [
+     "La repetición de construcciones paralelas crea ritmo incluso sin una estrofa regular."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-ordinaria-original-16",
+   "examId": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "5b · opción 2 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-ordinaria/16.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "El pasaje pertenece al capítulo III, «Ven pronto a Cúnigan», durante la pausa en la cocina para preparar el té. Cúnigan es un lugar imaginado a partir de una canción, asociado a la evasión y la libertad.",
+    "steps": [
+     "La narradora adulta recupera el poder de invención con que la niña transformaba su entorno."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-ordinaria-original-17",
+   "examId": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "5b · opción 2 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-ordinaria/17.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "La visita es el hombre vestido de negro. Su conversación lleva a Carmen a recuperar recuerdos y a convertirlos en materia del relato.",
+    "steps": [
+     "Su presencia oscila entre realidad e imaginación y encarna al interlocutor que escucha, pregunta y hace posible la narración."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-ordinaria-original-18",
+   "examId": "lengua-2026-ordinaria",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "5b · opción 2 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-ordinaria/18.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "Carmen adulta conversa imaginariamente con su yo más joven. El desdoblamiento pone en contacto a dos edades de la misma persona.",
+    "steps": [
+     "El cambio de interlocutora rompe el orden cronológico y permite a la mujer adulta valorar su presente desde la mirada de la niña."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-reserva2-original-1",
+   "examId": "lengua-2026-reserva2",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-reserva2/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva2-original-2",
+   "examId": "lengua-2026-reserva2",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-reserva2/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva2-original-3",
+   "examId": "lengua-2026-reserva2",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "4c",
+   "topics": [
+    "Lengua y discurso"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-reserva2/3-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva2-original-4",
+   "examId": "lengua-2026-reserva2",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "1",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2026-reserva2/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva2-original-5",
+   "examId": "lengua-2026-reserva2",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "2",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2026-reserva2/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva2-original-6",
+   "examId": "lengua-2026-reserva2",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "3",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2026-reserva2/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva2-original-7",
+   "examId": "lengua-2026-reserva2",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "5a · opción 1 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-reserva2/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "Luis Cernuda, Desolación de la Quimera.",
+    "steps": [
+     "El libro, publicado en México en 1962, comprende reflexiones sobre el destierro, el pasado y la relación del poeta con España."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-reserva2-original-8",
+   "examId": "lengua-2026-reserva2",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "5a · opción 1 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-reserva2/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "Preferencia por formas métricas clásicas, especialmente el soneto, y visión ordenada de la existencia, con presencia de la fe y del ámbito familiar.",
+    "steps": [
+     "El equilibrio formal refuerza esa imagen de armonía."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-reserva2-original-9",
+   "examId": "lengua-2026-reserva2",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "5a · opción 1 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-reserva2/9.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "Pere Gimferrer, Arde el mar.",
+    "steps": [
+     "Su imaginería culturalista y las referencias a otras artes anticipan la sensibilidad novísima."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-reserva2-original-10",
+   "examId": "lengua-2026-reserva2",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "5a · opción 2 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-reserva2/10.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "Enrique Jardiel Poncela y Miguel Mihura.",
+    "steps": [
+     "Eloísa está debajo de un almendro y Ni pobre ni rico, sino todo lo contrario son ejemplos de ese humor escénico."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-reserva2-original-11",
+   "examId": "lengua-2026-reserva2",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "5a · opción 2 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-reserva2/11.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "Buero plantea conflictos éticos que implican al espectador y utiliza efectos de inmersión que limitan lo que el público puede percibir.",
+    "steps": [
+     "En El concierto de San Ovidio, la ceguera y el conflicto entre dignidad y explotación implican al público en el drama."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-reserva2-original-12",
+   "examId": "lengua-2026-reserva2",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "5a · opción 2 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-reserva2/12.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "José Ruibal, El hombre y la mosca.",
+    "steps": [
+     "Representa la renovación escénica de los setenta mediante el símbolo y la alegoría política."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-reserva2-original-13",
+   "examId": "lengua-2026-reserva2",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "5b · opción 1 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-reserva2/13.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva2-original-14",
+   "examId": "lengua-2026-reserva2",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "5b · opción 1 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-reserva2/14.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva2-original-15",
+   "examId": "lengua-2026-reserva2",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "5b · opción 1 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-reserva2/15.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva2-original-16",
+   "examId": "lengua-2026-reserva2",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "5b · opción 2 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-reserva2/16.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva2-original-17",
+   "examId": "lengua-2026-reserva2",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "5b · opción 2 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-reserva2/17.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva2-original-18",
+   "examId": "lengua-2026-reserva2",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "5b · opción 2 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-reserva2/18.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva4-original-1",
+   "examId": "lengua-2026-reserva4",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-reserva4/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva4-original-2",
+   "examId": "lengua-2026-reserva4",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-reserva4/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva4-original-3",
+   "examId": "lengua-2026-reserva4",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "4c",
+   "topics": [
+    "Lengua y discurso"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-reserva4/3-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva4-original-4",
+   "examId": "lengua-2026-reserva4",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "1",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2026-reserva4/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva4-original-5",
+   "examId": "lengua-2026-reserva4",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "2",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2026-reserva4/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva4-original-6",
+   "examId": "lengua-2026-reserva4",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "3",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/lengua-2026-reserva4/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva4-original-7",
+   "examId": "lengua-2026-reserva4",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "5a · opción 1 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-reserva4/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "Concha Espina combina observación de ambientes y denuncia de la explotación en El metal de los muertos. Rosa Chacel incorpora introspección y experimentación formal en Estación. Ida y vuelta.",
+    "steps": [
+     "Ambas obras se publicaron antes de la Guerra Civil."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-reserva4-original-8",
+   "examId": "lengua-2026-reserva4",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "5a · opción 1 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-reserva4/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "La crisis de España se refleja en la crítica de Baroja a la enseñanza, la medicina y el caciquismo en El árbol de la ciencia. El conflicto entre fe y razón aparece en San Manuel Bueno, mártir, de Unamuno.",
+    "steps": [
+     "El sacerdote de la novela de Unamuno sostiene la fe de su pueblo mientras vive una profunda duda personal."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-reserva4-original-9",
+   "examId": "lengua-2026-reserva4",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "5a · opción 1 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-reserva4/9.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "Pío Baroja, El árbol de la ciencia, y Miguel de Unamuno, Niebla.",
+    "steps": [
+     "La primera sigue la formación de Andrés Hurtado; la segunda enfrenta a Augusto Pérez con su propio autor."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-reserva4-original-10",
+   "examId": "lengua-2026-reserva4",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "5a · opción 2 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-reserva4/10.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "El amor como descubrimiento del otro recorre La voz a ti debida, de Pedro Salinas. La deshumanización de la ciudad moderna domina Poeta en Nueva York, de Federico García Lorca.",
+    "steps": [
+     "Salinas organiza el libro como diálogo con la amada y Lorca contrapone cuerpos vulnerables y maquinaria urbana."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-reserva4-original-11",
+   "examId": "lengua-2026-reserva4",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "5a · opción 2 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-reserva4/11.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "Se suelen distinguir tres etapas. Hasta 1927 conviven poesía pura, vanguardias y tradición. De 1927 a 1936 se intensifican la rehumanización y el surrealismo. A partir de 1936, la guerra y el exilio dispersan al grupo.",
+    "steps": [
+     "Las fechas son hitos orientativos; las trayectorias individuales no cambian todas a la vez."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-reserva4-original-12",
+   "examId": "lengua-2026-reserva4",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "5a · opción 2 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/lengua-2026-reserva4/12.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria.",
+   "solution": {
+    "text": "Federico García Lorca reelabora metros populares con una simbología personal. Jorge Guillén se caracteriza por una expresión precisa, concentrada y con abundancia de sustantivos.",
+    "steps": [
+     "El primer rasgo se aprecia en Romancero gitano y el segundo en Cántico."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo al apartado indicado del examen andaluz."
+   }
+  },
+  {
+   "id": "lengua-2026-reserva4-original-13",
+   "examId": "lengua-2026-reserva4",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "5b · opción 1 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-reserva4/13.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva4-original-14",
+   "examId": "lengua-2026-reserva4",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "5b · opción 1 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-reserva4/14.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva4-original-15",
+   "examId": "lengua-2026-reserva4",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "5b · opción 1 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-reserva4/15.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva4-original-16",
+   "examId": "lengua-2026-reserva4",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "5b · opción 2 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-reserva4/16.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva4-original-17",
+   "examId": "lengua-2026-reserva4",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "5b · opción 2 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-reserva4/17.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2026-reserva4-original-18",
+   "examId": "lengua-2026-reserva4",
+   "subject": "lengua",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "5b · opción 2 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2026-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/lengua-2026-reserva4/18.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2027-modelo-original-1",
+   "examId": "lengua-2027-modelo",
+   "subject": "lengua",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "4a",
+   "topics": [
+    "Sintaxis"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2027-modelo-examen-criterios-es.pdf#page=7",
+   "images": [
+    "/pau-practice/lengua-2027-modelo/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2027-modelo-original-2",
+   "examId": "lengua-2027-modelo",
+   "subject": "lengua",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "4b",
+   "topics": [
+    "Morfología y léxico"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2027-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2027-modelo/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2027-modelo-original-3",
+   "examId": "lengua-2027-modelo",
+   "subject": "lengua",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "4c",
+   "topics": [
+    "Lengua y discurso"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2027-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2027-modelo/3-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "lengua-2027-modelo-original-4",
+   "examId": "lengua-2027-modelo",
+   "subject": "lengua",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "1",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2027-modelo-examen-criterios-es.pdf#page=7",
+   "images": [
+    "/pau-practice/lengua-2027-modelo/4.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2027-modelo-original-5",
+   "examId": "lengua-2027-modelo",
+   "subject": "lengua",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "2",
+   "topics": [
+    "Comentario de texto"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2027-modelo-examen-criterios-es.pdf#page=7",
+   "images": [
+    "/pau-practice/lengua-2027-modelo/5.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2027-modelo-original-6",
+   "examId": "lengua-2027-modelo",
+   "subject": "lengua",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "3",
+   "topics": [
+    "Argumentación"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2027-modelo-examen-criterios-es.pdf#page=7",
+   "images": [
+    "/pau-practice/lengua-2027-modelo/6.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2027-modelo-original-7",
+   "examId": "lengua-2027-modelo",
+   "subject": "lengua",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "5a · opción 1 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2027-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2027-modelo/7.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2027-modelo-original-8",
+   "examId": "lengua-2027-modelo",
+   "subject": "lengua",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "5a · opción 1 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2027-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2027-modelo/8.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2027-modelo-original-9",
+   "examId": "lengua-2027-modelo",
+   "subject": "lengua",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "5a · opción 1 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2027-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2027-modelo/9.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2027-modelo-original-10",
+   "examId": "lengua-2027-modelo",
+   "subject": "lengua",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "5a · opción 2 · 1",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2027-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2027-modelo/10.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2027-modelo-original-11",
+   "examId": "lengua-2027-modelo",
+   "subject": "lengua",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "5a · opción 2 · 2",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2027-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2027-modelo/11.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  },
+  {
+   "id": "lengua-2027-modelo-original-12",
+   "examId": "lengua-2027-modelo",
+   "subject": "lengua",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "5a · opción 2 · 3",
+   "topics": [
+    "Literatura"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/lengua/lengua-2027-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/lengua-2027-modelo/12.webp"
+   ],
+   "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
+  }
+ ]
+}

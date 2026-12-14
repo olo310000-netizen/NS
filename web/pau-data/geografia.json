@@ -1,0 +1,2719 @@
+{
+ "version": 1,
+ "subject": "geografia",
+ "exams": [
+  {
+   "id": "geografia-2023-extraordinaria",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-extraordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2023-ordinaria",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-ordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2023-reserva1",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 1",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva1-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2023-reserva2",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 2",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva2-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2023-reserva3",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 3",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva3-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2023-reserva4",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 4",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva4-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2024-extraordinaria",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-extraordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2024-ordinaria",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-ordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2024-reserva1",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 1",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva1-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2024-reserva2",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 2",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva2-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2024-reserva3",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 3",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva3-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2024-reserva4",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 4",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva4-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2025-extraordinaria",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-extraordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2025-modelo",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Modelo",
+   "variant": "modelo",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-modelo-examen-criterios-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2025-ordinaria",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-ordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2025-reserva1",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 1",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva1-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2025-reserva2",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 2",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva2-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2025-reserva3",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 3",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva3-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2025-reserva4",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 4",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva4-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2026-extraordinaria",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-extraordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2026-modelo",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Modelo",
+   "variant": "modelo",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-modelo-examen-criterios-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2026-ordinaria",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-ordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2026-reserva1",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 1",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva1-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2026-reserva2",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 2",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva2-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2026-reserva4",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 4",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva4-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  },
+  {
+   "id": "geografia-2027-modelo",
+   "subject": "geografia",
+   "year": 2027,
+   "session": "Modelo",
+   "variant": "modelo",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2027-modelo-examen-criterios-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/geografia/"
+   }
+  }
+ ],
+ "exercises": [
+  {
+   "id": "geografia-2023-extraordinaria-original-1",
+   "examId": "geografia-2023-extraordinaria",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2023-extraordinaria/1-1.webp",
+    "/pau-practice/geografia-2023-extraordinaria/mapa-1.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-extraordinaria-original-2",
+   "examId": "geografia-2023-extraordinaria",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2023-extraordinaria/2-1.webp",
+    "/pau-practice/geografia-2023-extraordinaria/mapa-2.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-extraordinaria-original-3",
+   "examId": "geografia-2023-extraordinaria",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "Bloque A",
+   "block": "A",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2023-extraordinaria/3.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-extraordinaria-original-4",
+   "examId": "geografia-2023-extraordinaria",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "Bloque B",
+   "block": "B",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2023-extraordinaria/4.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-extraordinaria-original-5",
+   "examId": "geografia-2023-extraordinaria",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Extraordinaria",
+   "number": "Bloque D",
+   "block": "D",
+   "topics": [
+    "Desarrollo de temas"
+   ],
+   "cut": "bloque",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2023-extraordinaria/5.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-ordinaria-original-1",
+   "examId": "geografia-2023-ordinaria",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2023-ordinaria/1-1.webp",
+    "/pau-practice/geografia-2023-ordinaria/mapa-1.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-ordinaria-original-2",
+   "examId": "geografia-2023-ordinaria",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Cuestiones de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2023-ordinaria/2-1.webp",
+    "/pau-practice/geografia-2023-ordinaria/mapa-2.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-ordinaria-original-3",
+   "examId": "geografia-2023-ordinaria",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "Bloque A",
+   "block": "A",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2023-ordinaria/3.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-ordinaria-original-4",
+   "examId": "geografia-2023-ordinaria",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "Bloque B",
+   "block": "B",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2023-ordinaria/4.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-ordinaria-original-5",
+   "examId": "geografia-2023-ordinaria",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Ordinaria",
+   "number": "Bloque D",
+   "block": "D",
+   "topics": [
+    "Desarrollo de temas"
+   ],
+   "cut": "bloque",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2023-ordinaria/5.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-reserva1-original-1",
+   "examId": "geografia-2023-reserva1",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2023-reserva1/1-1.webp",
+    "/pau-practice/geografia-2023-reserva1/mapa-1.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-reserva1-original-2",
+   "examId": "geografia-2023-reserva1",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2023-reserva1/2-1.webp",
+    "/pau-practice/geografia-2023-reserva1/mapa-2.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-reserva1-original-3",
+   "examId": "geografia-2023-reserva1",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "Bloque A",
+   "block": "A",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2023-reserva1/3.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-reserva1-original-4",
+   "examId": "geografia-2023-reserva1",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "Bloque B",
+   "block": "B",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2023-reserva1/4.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-reserva1-original-5",
+   "examId": "geografia-2023-reserva1",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 1",
+   "number": "Bloque D",
+   "block": "D",
+   "topics": [
+    "Desarrollo de temas"
+   ],
+   "cut": "bloque",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2023-reserva1/5.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-reserva2-original-1",
+   "examId": "geografia-2023-reserva2",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Cuestiones de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2023-reserva2/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2023-reserva2-original-2",
+   "examId": "geografia-2023-reserva2",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Geografía económica"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2023-reserva2/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2023-reserva2-original-3",
+   "examId": "geografia-2023-reserva2",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "Bloque A",
+   "block": "A",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2023-reserva2/3.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-reserva2-original-4",
+   "examId": "geografia-2023-reserva2",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "Bloque B",
+   "block": "B",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2023-reserva2/4.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-reserva2-original-5",
+   "examId": "geografia-2023-reserva2",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 2",
+   "number": "Bloque D",
+   "block": "D",
+   "topics": [
+    "Desarrollo de temas"
+   ],
+   "cut": "bloque",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2023-reserva2/5.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-reserva3-original-1",
+   "examId": "geografia-2023-reserva3",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Población y ciudades"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2023-reserva3/1-1.webp",
+    "/pau-practice/geografia-2023-reserva3/mapa-1.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-reserva3-original-2",
+   "examId": "geografia-2023-reserva3",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Población y ciudades"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2023-reserva3/2-1.webp",
+    "/pau-practice/geografia-2023-reserva3/mapa-2.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-reserva3-original-3",
+   "examId": "geografia-2023-reserva3",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "Bloque A",
+   "block": "A",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2023-reserva3/3.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-reserva3-original-4",
+   "examId": "geografia-2023-reserva3",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "Bloque B",
+   "block": "B",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2023-reserva3/4.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-reserva3-original-5",
+   "examId": "geografia-2023-reserva3",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 3",
+   "number": "Bloque D",
+   "block": "D",
+   "topics": [
+    "Desarrollo de temas"
+   ],
+   "cut": "bloque",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2023-reserva3/5.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-reserva4-original-1",
+   "examId": "geografia-2023-reserva4",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Población y ciudades"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2023-reserva4/1-1.webp",
+    "/pau-practice/geografia-2023-reserva4/mapa-1.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-reserva4-original-2",
+   "examId": "geografia-2023-reserva4",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Población y ciudades"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2023-reserva4/2-1.webp",
+    "/pau-practice/geografia-2023-reserva4/mapa-2.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-reserva4-original-3",
+   "examId": "geografia-2023-reserva4",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "Bloque A",
+   "block": "A",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2023-reserva4/3.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-reserva4-original-4",
+   "examId": "geografia-2023-reserva4",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "Bloque B",
+   "block": "B",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2023-reserva4/4.webp"
+   ]
+  },
+  {
+   "id": "geografia-2023-reserva4-original-5",
+   "examId": "geografia-2023-reserva4",
+   "subject": "geografia",
+   "year": 2023,
+   "session": "Reserva 4",
+   "number": "Bloque D",
+   "block": "D",
+   "topics": [
+    "Desarrollo de temas"
+   ],
+   "cut": "bloque",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2023-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2023-reserva4/5.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-extraordinaria-original-1",
+   "examId": "geografia-2024-extraordinaria",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2024-extraordinaria/1-1.webp",
+    "/pau-practice/geografia-2024-extraordinaria/mapa-1.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-extraordinaria-original-2",
+   "examId": "geografia-2024-extraordinaria",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2024-extraordinaria/2-1.webp",
+    "/pau-practice/geografia-2024-extraordinaria/mapa-2.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-extraordinaria-original-3",
+   "examId": "geografia-2024-extraordinaria",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Bloque A",
+   "block": "A",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2024-extraordinaria/3.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-extraordinaria-original-4",
+   "examId": "geografia-2024-extraordinaria",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Bloque B",
+   "block": "B",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2024-extraordinaria/4.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-extraordinaria-original-5",
+   "examId": "geografia-2024-extraordinaria",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Bloque D",
+   "block": "D",
+   "topics": [
+    "Desarrollo de temas"
+   ],
+   "cut": "bloque",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2024-extraordinaria/5.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-ordinaria-original-1",
+   "examId": "geografia-2024-ordinaria",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Población y ciudades"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2024-ordinaria/1-1.webp",
+    "/pau-practice/geografia-2024-ordinaria/mapa-1.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-ordinaria-original-2",
+   "examId": "geografia-2024-ordinaria",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Geografía económica"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2024-ordinaria/2-1.webp",
+    "/pau-practice/geografia-2024-ordinaria/mapa-2.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-ordinaria-original-3",
+   "examId": "geografia-2024-ordinaria",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Bloque A",
+   "block": "A",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2024-ordinaria/3.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-ordinaria-original-4",
+   "examId": "geografia-2024-ordinaria",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Bloque B",
+   "block": "B",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2024-ordinaria/4.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-ordinaria-original-5",
+   "examId": "geografia-2024-ordinaria",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Bloque D",
+   "block": "D",
+   "topics": [
+    "Desarrollo de temas"
+   ],
+   "cut": "bloque",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2024-ordinaria/5.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva1-original-1",
+   "examId": "geografia-2024-reserva1",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 1",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2024-reserva1/1-1.webp",
+    "/pau-practice/geografia-2024-reserva1/mapa-1.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva1-original-2",
+   "examId": "geografia-2024-reserva1",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 1",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Cuestiones de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2024-reserva1/2-1.webp",
+    "/pau-practice/geografia-2024-reserva1/mapa-2.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva1-original-3",
+   "examId": "geografia-2024-reserva1",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 1",
+   "number": "Bloque A",
+   "block": "A",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2024-reserva1/3.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva1-original-4",
+   "examId": "geografia-2024-reserva1",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 1",
+   "number": "Bloque B",
+   "block": "B",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2024-reserva1/4.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva1-original-5",
+   "examId": "geografia-2024-reserva1",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 1",
+   "number": "Bloque D",
+   "block": "D",
+   "topics": [
+    "Desarrollo de temas"
+   ],
+   "cut": "bloque",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2024-reserva1/5.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva2-original-1",
+   "examId": "geografia-2024-reserva2",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Cuestiones de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2024-reserva2/1-1.webp",
+    "/pau-practice/geografia-2024-reserva2/mapa-1.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva2-original-2",
+   "examId": "geografia-2024-reserva2",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Cuestiones de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2024-reserva2/2-1.webp",
+    "/pau-practice/geografia-2024-reserva2/mapa-2.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva2-original-3",
+   "examId": "geografia-2024-reserva2",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Bloque A",
+   "block": "A",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2024-reserva2/3.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva2-original-4",
+   "examId": "geografia-2024-reserva2",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Bloque B",
+   "block": "B",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2024-reserva2/4.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva2-original-5",
+   "examId": "geografia-2024-reserva2",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Bloque D",
+   "block": "D",
+   "topics": [
+    "Desarrollo de temas"
+   ],
+   "cut": "bloque",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2024-reserva2/5.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva3-original-1",
+   "examId": "geografia-2024-reserva3",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Población y ciudades"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2024-reserva3/1-1.webp",
+    "/pau-practice/geografia-2024-reserva3/mapa-1.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva3-original-2",
+   "examId": "geografia-2024-reserva3",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Geografía económica"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2024-reserva3/2-1.webp",
+    "/pau-practice/geografia-2024-reserva3/mapa-2.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva3-original-3",
+   "examId": "geografia-2024-reserva3",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Bloque A",
+   "block": "A",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2024-reserva3/3.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva3-original-4",
+   "examId": "geografia-2024-reserva3",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Bloque B",
+   "block": "B",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2024-reserva3/4.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva3-original-5",
+   "examId": "geografia-2024-reserva3",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Bloque D",
+   "block": "D",
+   "topics": [
+    "Desarrollo de temas"
+   ],
+   "cut": "bloque",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva3-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2024-reserva3/5.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva4-original-1",
+   "examId": "geografia-2024-reserva4",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2024-reserva4/1-1.webp",
+    "/pau-practice/geografia-2024-reserva4/mapa-1.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva4-original-2",
+   "examId": "geografia-2024-reserva4",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2024-reserva4/2-1.webp",
+    "/pau-practice/geografia-2024-reserva4/mapa-2.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva4-original-3",
+   "examId": "geografia-2024-reserva4",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Bloque A",
+   "block": "A",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2024-reserva4/3.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva4-original-4",
+   "examId": "geografia-2024-reserva4",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Bloque B",
+   "block": "B",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2024-reserva4/4.webp"
+   ]
+  },
+  {
+   "id": "geografia-2024-reserva4-original-5",
+   "examId": "geografia-2024-reserva4",
+   "subject": "geografia",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Bloque D",
+   "block": "D",
+   "topics": [
+    "Desarrollo de temas"
+   ],
+   "cut": "bloque",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2024-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2024-reserva4/5.webp"
+   ]
+  },
+  {
+   "id": "geografia-2025-extraordinaria-original-1",
+   "examId": "geografia-2025-extraordinaria",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-extraordinaria/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2025-extraordinaria-original-2",
+   "examId": "geografia-2025-extraordinaria",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Cuestiones de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-extraordinaria/2-1.webp",
+    "/pau-practice/geografia-2025-extraordinaria/2-2.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2025-extraordinaria-original-3",
+   "examId": "geografia-2025-extraordinaria",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Bloque A",
+   "block": "A",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-extraordinaria/3.webp"
+   ]
+  },
+  {
+   "id": "geografia-2025-extraordinaria-original-4",
+   "examId": "geografia-2025-extraordinaria",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Bloque B",
+   "block": "B",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-extraordinaria/4.webp"
+   ]
+  },
+  {
+   "id": "geografia-2025-modelo-original-1",
+   "examId": "geografia-2025-modelo",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-modelo-examen-criterios-es.pdf#page=5",
+   "images": [
+    "/pau-practice/geografia-2025-modelo/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2025-modelo-original-2",
+   "examId": "geografia-2025-modelo",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-modelo-examen-criterios-es.pdf#page=5",
+   "images": [
+    "/pau-practice/geografia-2025-modelo/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2025-modelo-original-3",
+   "examId": "geografia-2025-modelo",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "Bloque B",
+   "block": "B",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 5,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-modelo-examen-criterios-es.pdf#page=5",
+   "images": [
+    "/pau-practice/geografia-2025-modelo/3.webp"
+   ]
+  },
+  {
+   "id": "geografia-2025-ordinaria-original-1",
+   "examId": "geografia-2025-ordinaria",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2025-ordinaria/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2025-ordinaria-original-2",
+   "examId": "geografia-2025-ordinaria",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2025-ordinaria/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2025-ordinaria-original-3",
+   "examId": "geografia-2025-ordinaria",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Bloque A",
+   "block": "A",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-ordinaria/3.webp"
+   ]
+  },
+  {
+   "id": "geografia-2025-ordinaria-original-4",
+   "examId": "geografia-2025-ordinaria",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Bloque B",
+   "block": "B",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2025-ordinaria/4.webp"
+   ]
+  },
+  {
+   "id": "geografia-2025-reserva1-original-1",
+   "examId": "geografia-2025-reserva1",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-reserva1/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2025-reserva1-original-2",
+   "examId": "geografia-2025-reserva1",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-reserva1/2-1.webp",
+    "/pau-practice/geografia-2025-reserva1/2-2.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2025-reserva1-original-3",
+   "examId": "geografia-2025-reserva1",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Bloque A",
+   "block": "A",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-reserva1/3.webp"
+   ]
+  },
+  {
+   "id": "geografia-2025-reserva1-original-4",
+   "examId": "geografia-2025-reserva1",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Bloque B",
+   "block": "B",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-reserva1/4.webp"
+   ]
+  },
+  {
+   "id": "geografia-2025-reserva2-original-1",
+   "examId": "geografia-2025-reserva2",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-reserva2/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2025-reserva2-original-2",
+   "examId": "geografia-2025-reserva2",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-reserva2/2-1.webp",
+    "/pau-practice/geografia-2025-reserva2/2-2.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2025-reserva2-original-3",
+   "examId": "geografia-2025-reserva2",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Bloque A",
+   "block": "A",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-reserva2/3.webp"
+   ]
+  },
+  {
+   "id": "geografia-2025-reserva2-original-4",
+   "examId": "geografia-2025-reserva2",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Bloque B",
+   "block": "B",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-reserva2/4.webp"
+   ]
+  },
+  {
+   "id": "geografia-2025-reserva3-original-1",
+   "examId": "geografia-2025-reserva3",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-reserva3/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2025-reserva3-original-2",
+   "examId": "geografia-2025-reserva3",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Cuestiones de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-reserva3/2-1.webp",
+    "/pau-practice/geografia-2025-reserva1/2-2.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2025-reserva3-original-3",
+   "examId": "geografia-2025-reserva3",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Bloque A",
+   "block": "A",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-reserva3/3.webp"
+   ]
+  },
+  {
+   "id": "geografia-2025-reserva3-original-4",
+   "examId": "geografia-2025-reserva3",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Bloque B",
+   "block": "B",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-reserva3/4.webp"
+   ]
+  },
+  {
+   "id": "geografia-2025-reserva4-original-1",
+   "examId": "geografia-2025-reserva4",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-reserva4/1-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2025-reserva4-original-2",
+   "examId": "geografia-2025-reserva4",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-reserva4/2-1.webp",
+    "/pau-practice/geografia-2025-reserva1/2-2.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2025-reserva4-original-3",
+   "examId": "geografia-2025-reserva4",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Bloque A",
+   "block": "A",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-reserva4/3.webp"
+   ]
+  },
+  {
+   "id": "geografia-2025-reserva4-original-4",
+   "examId": "geografia-2025-reserva4",
+   "subject": "geografia",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Bloque B",
+   "block": "B",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "bloque",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2025-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2025-reserva4/4.webp"
+   ]
+  },
+  {
+   "id": "geografia-2026-extraordinaria-original-1",
+   "examId": "geografia-2026-extraordinaria",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2026-extraordinaria/1-1.webp",
+    "/pau-practice/geografia-2026-extraordinaria/1-2.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-extraordinaria-original-2",
+   "examId": "geografia-2026-extraordinaria",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Población y ciudades"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-extraordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2026-extraordinaria/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-extraordinaria-original-3",
+   "examId": "geografia-2026-extraordinaria",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 3.1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/geografia-2026-extraordinaria/3-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-extraordinaria-original-4",
+   "examId": "geografia-2026-extraordinaria",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 3.2",
+   "topics": [
+    "Población y ciudades"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-extraordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/geografia-2026-extraordinaria/4-1.webp",
+    "/pau-practice/geografia-2026-extraordinaria/4-2.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-extraordinaria-original-5",
+   "examId": "geografia-2026-extraordinaria",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 4.1",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-extraordinaria-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/geografia-2026-extraordinaria/5.webp"
+   ]
+  },
+  {
+   "id": "geografia-2026-extraordinaria-original-6",
+   "examId": "geografia-2026-extraordinaria",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Ejercicio 4.2",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-extraordinaria-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/geografia-2026-extraordinaria/6.webp"
+   ]
+  },
+  {
+   "id": "geografia-2026-extraordinaria-desarrollo-4.1",
+   "examId": "geografia-2026-extraordinaria",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "4.1",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "ejercicio",
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-extraordinaria-examen-es.pdf",
+   "images": [],
+   "statement": {
+    "text": "Define mapa temático, corriente en chorro, meandro, plataforma continental y PGOU.",
+    "origin": "resumen"
+   },
+   "solution": {
+    "text": "Mapa de un fenómeno concreto, flujo de viento muy rápido en altura, curva pronunciada de un río, prolongación submarina somera del continente y Plan General de Ordenación Urbana.",
+    "steps": [
+     "Un mapa temático representa la distribución de una variable, como la densidad de población. La corriente en chorro es una banda estrecha de vientos intensos en la alta troposfera.",
+     "El meandro se forma por erosión y sedimentación lateral. La plataforma se extiende hasta la ruptura de pendiente del talud. El PGOU define la ordenación general de un municipio."
+    ],
+    "source": "IA",
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  },
+  {
+   "id": "geografia-2026-modelo-original-1",
+   "examId": "geografia-2026-modelo",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Población y ciudades"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-modelo-examen-criterios-es.pdf#page=7",
+   "images": [
+    "/pau-practice/geografia-2026-modelo/1-1.webp",
+    "/pau-practice/geografia-2026-modelo/1-2.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-modelo-original-2",
+   "examId": "geografia-2026-modelo",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Población y ciudades"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/geografia-2026-modelo/2-1.webp",
+    "/pau-practice/geografia-2026-modelo/2-2.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-modelo-original-3",
+   "examId": "geografia-2026-modelo",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Ejercicio 3.1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 9,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-modelo-examen-criterios-es.pdf#page=9",
+   "images": [
+    "/pau-practice/geografia-2026-modelo/3-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-modelo-original-4",
+   "examId": "geografia-2026-modelo",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Ejercicio 3.2",
+   "topics": [
+    "Población y ciudades"
+   ],
+   "cut": "ejercicio",
+   "page": 10,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-modelo-examen-criterios-es.pdf#page=10",
+   "images": [
+    "/pau-practice/geografia-2026-modelo/4-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-modelo-original-5",
+   "examId": "geografia-2026-modelo",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Ejercicio 4.1",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "ejercicio",
+   "page": 10,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-modelo-examen-criterios-es.pdf#page=10",
+   "images": [
+    "/pau-practice/geografia-2026-modelo/5.webp"
+   ]
+  },
+  {
+   "id": "geografia-2026-modelo-original-6",
+   "examId": "geografia-2026-modelo",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Ejercicio 4.2",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "ejercicio",
+   "page": 10,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-modelo-examen-criterios-es.pdf#page=10",
+   "images": [
+    "/pau-practice/geografia-2026-modelo/6.webp"
+   ]
+  },
+  {
+   "id": "geografia-2026-ordinaria-4.1",
+   "examId": "geografia-2026-ordinaria",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "4.1",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "ejercicio",
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-ordinaria-examen-es.pdf",
+   "images": [],
+   "statement": {
+    "text": "Identifica estos conceptos: alteración persistente del clima; humedal bajo sujeto a mareas o crecidas; paso solar por el ecuador celeste; emigración del campo a las ciudades; unión física de periferias urbanas.",
+    "origin": "resumen"
+   },
+   "solution": {
+    "text": "Cambio climático; marisma; equinoccio; éxodo rural; conurbación.",
+    "steps": [
+     "Marisma nombra el espacio, no la inundación. Equinoccio es el momento, no una estación.",
+     "Éxodo rural describe un flujo de población; conurbación, un continuo espacial entre ciudades inicialmente independientes."
+    ],
+    "source": "IA",
+    "review": "Desarrollo propio sobre el original; no es una corrección oficial."
+   }
+  },
+  {
+   "id": "geografia-2026-ordinaria-original-1",
+   "examId": "geografia-2026-ordinaria",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2026-ordinaria/1-1.webp",
+    "/pau-practice/geografia-2026-ordinaria/1-2.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria.",
+   "solution": {
+    "text": "Cinco ríos atlánticos son Miño, Duero, Tajo, Guadiana y Guadalquivir. Hay ocho demarcaciones hidrográficas insulares.",
+    "steps": [
+     "La insularidad limita la longitud de las cuencas y la alimentación de los cauces; la irregularidad de las precipitaciones y, donde el sustrato es permeable, la infiltración favorecen torrentes y barrancos de circulación discontinua.",
+     "Existe una demarcación balear y siete canarias: El Hierro, La Palma, La Gomera, Tenerife, Gran Canaria, Fuerteventura y Lanzarote.",
+     "El relieve y la inclinación de la Meseta explican el predominio atlántico. Clima, pendiente, litología, vegetación y obras humanas modifican caudal, erosión, infiltración y régimen fluvial."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "geografia-2026-ordinaria-original-2",
+   "examId": "geografia-2026-ordinaria",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Cuestiones de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-ordinaria-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2026-ordinaria/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-ordinaria-original-3",
+   "examId": "geografia-2026-ordinaria",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Ejercicio 3.1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/geografia-2026-ordinaria/3-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria.",
+   "solution": {
+    "text": "Clima mediterráneo de interior o continentalizado, en torno a 40° 4′ N.",
+    "steps": [
+     "La estación está a 949 m. La media anual es 13,1 °C y la amplitud térmica alcanza 19 °C. Hay inviernos fríos y veranos cálidos. Los 502 mm anuales muestran máximos en primavera y otoño y una caída pronunciada en verano.",
+     "La amplitud refleja distancia al mar y altitud. La estabilidad anticiclónica estival provoca sequía y el paso de frentes en otras estaciones aporta lluvias. Este régimen es característico del interior peninsular, incluida la Meseta."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "geografia-2026-ordinaria-original-4",
+   "examId": "geografia-2026-ordinaria",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Ejercicio 3.2",
+   "topics": [
+    "Población y ciudades"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-ordinaria-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/geografia-2026-ordinaria/4-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria.",
+   "solution": {
+    "text": "Zamora presenta una pirámide regresiva o de urna, propia de una población envejecida.",
+    "steps": [
+     "La base de 0–14 años es estrecha, los grupos maduros son anchos y los mayores tienen gran peso. En la cúspide predominan las mujeres por su mayor esperanza de vida.",
+     "La baja fecundidad y el descenso de la mortalidad estrechan la base y ensanchan las edades altas. La emigración de jóvenes en edad laboral y reproductiva desde áreas rurales reduce también los nacimientos futuros."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "geografia-2026-ordinaria-original-5",
+   "examId": "geografia-2026-ordinaria",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Ejercicio 4.1",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-ordinaria-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/geografia-2026-ordinaria/5.webp"
+   ],
+   "solution": {
+    "text": "a) Cambio climático. b) Marisma. c) Equinoccio. d) Éxodo rural. e) Conurbación.",
+    "steps": [
+     "La escala de décadas distingue el cambio climático de una anomalía meteorológica. La marisma es un humedal bajo de sedimentación fina sometido a inundación.",
+     "El equinoccio corresponde al paso aparente del Sol por el ecuador celeste. El éxodo rural traslada población del campo a la ciudad; la conurbación une físicamente núcleos urbanos antes separados."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "geografia-2026-ordinaria-original-6",
+   "examId": "geografia-2026-ordinaria",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Ejercicio 4.2",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-ordinaria-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/geografia-2026-ordinaria/6.webp"
+   ],
+   "solution": {
+    "text": "a) Escala cartográfica. b) Endémico o endemismo. c) Meseta. d) Dehesa. e) Turoperadores.",
+    "steps": [
+     "La escala relaciona distancia representada con distancia real. Un endemismo es exclusivo de un área; una meseta es una superficie elevada y extensa.",
+     "La dehesa combina arbolado mediterráneo aclarado, pasto y otros usos agrarios y forestales. Los turoperadores reúnen servicios en paquetes y actúan como mayoristas."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "geografia-2026-reserva1-original-1",
+   "examId": "geografia-2026-reserva1",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 1",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2026-reserva1/1-1.webp",
+    "/pau-practice/geografia-2026-reserva1/1-2.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-reserva1-original-2",
+   "examId": "geografia-2026-reserva1",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 1",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Población y ciudades"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva1-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2026-reserva1/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-reserva1-original-3",
+   "examId": "geografia-2026-reserva1",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 1",
+   "number": "Ejercicio 3.1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva1-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/geografia-2026-reserva1/3-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-reserva1-original-4",
+   "examId": "geografia-2026-reserva1",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 1",
+   "number": "Ejercicio 3.2",
+   "topics": [
+    "Población y ciudades"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva1-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/geografia-2026-reserva1/4-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-reserva1-original-5",
+   "examId": "geografia-2026-reserva1",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 1",
+   "number": "Ejercicio 4.1",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva1-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/geografia-2026-reserva1/5.webp"
+   ]
+  },
+  {
+   "id": "geografia-2026-reserva1-original-6",
+   "examId": "geografia-2026-reserva1",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 1",
+   "number": "Ejercicio 4.2",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva1-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/geografia-2026-reserva1/6.webp"
+   ]
+  },
+  {
+   "id": "geografia-2026-reserva2-original-1",
+   "examId": "geografia-2026-reserva2",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2026-reserva2/1-1.webp",
+    "/pau-practice/geografia-2026-reserva2/1-2.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-reserva2-original-2",
+   "examId": "geografia-2026-reserva2",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Geografía económica"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva2-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2026-reserva2/2-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-reserva2-original-3",
+   "examId": "geografia-2026-reserva2",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Ejercicio 3.1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/geografia-2026-reserva2/3-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-reserva2-original-4",
+   "examId": "geografia-2026-reserva2",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Ejercicio 3.2",
+   "topics": [
+    "Cuestiones de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva2-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/geografia-2026-reserva2/4-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-reserva2-original-5",
+   "examId": "geografia-2026-reserva2",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Ejercicio 4.1",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva2-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/geografia-2026-reserva2/5.webp"
+   ]
+  },
+  {
+   "id": "geografia-2026-reserva2-original-6",
+   "examId": "geografia-2026-reserva2",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Ejercicio 4.2",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva2-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/geografia-2026-reserva2/6.webp"
+   ]
+  },
+  {
+   "id": "geografia-2026-reserva4-original-1",
+   "examId": "geografia-2026-reserva4",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/geografia-2026-reserva4/1-1.webp",
+    "/pau-practice/geografia-2026-reserva4/1-2.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-reserva4-original-2",
+   "examId": "geografia-2026-reserva4",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Geografía económica"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva4-examen-es.pdf#page=2",
+   "images": [
+    "/pau-practice/geografia-2026-reserva4/2-1.webp",
+    "/pau-practice/geografia-2026-reserva4/2-2.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-reserva4-original-3",
+   "examId": "geografia-2026-reserva4",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "Ejercicio 3.1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/geografia-2026-reserva4/3-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-reserva4-original-4",
+   "examId": "geografia-2026-reserva4",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "Ejercicio 3.2",
+   "topics": [
+    "Población y ciudades"
+   ],
+   "cut": "ejercicio",
+   "page": 3,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva4-examen-es.pdf#page=3",
+   "images": [
+    "/pau-practice/geografia-2026-reserva4/4-1.webp",
+    "/pau-practice/geografia-2026-reserva4/2-2.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2026-reserva4-original-5",
+   "examId": "geografia-2026-reserva4",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "Ejercicio 4.1",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva4-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/geografia-2026-reserva4/5.webp"
+   ]
+  },
+  {
+   "id": "geografia-2026-reserva4-original-6",
+   "examId": "geografia-2026-reserva4",
+   "subject": "geografia",
+   "year": 2026,
+   "session": "Reserva 4",
+   "number": "Ejercicio 4.2",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "ejercicio",
+   "page": 4,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2026-reserva4-examen-es.pdf#page=4",
+   "images": [
+    "/pau-practice/geografia-2026-reserva4/6.webp"
+   ]
+  },
+  {
+   "id": "geografia-2027-modelo-original-1",
+   "examId": "geografia-2027-modelo",
+   "subject": "geografia",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 7,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2027-modelo-examen-criterios-es.pdf#page=7",
+   "images": [
+    "/pau-practice/geografia-2027-modelo/1-1.webp",
+    "/pau-practice/geografia-2027-modelo/1-2.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2027-modelo-original-2",
+   "examId": "geografia-2027-modelo",
+   "subject": "geografia",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Población y ciudades"
+   ],
+   "cut": "ejercicio",
+   "page": 8,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2027-modelo-examen-criterios-es.pdf#page=8",
+   "images": [
+    "/pau-practice/geografia-2027-modelo/2-1.webp",
+    "/pau-practice/geografia-2027-modelo/2-2.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2027-modelo-original-3",
+   "examId": "geografia-2027-modelo",
+   "subject": "geografia",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Ejercicio 3.1",
+   "topics": [
+    "Geografía física"
+   ],
+   "cut": "ejercicio",
+   "page": 9,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2027-modelo-examen-criterios-es.pdf#page=9",
+   "images": [
+    "/pau-practice/geografia-2027-modelo/3-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2027-modelo-original-4",
+   "examId": "geografia-2027-modelo",
+   "subject": "geografia",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Ejercicio 3.2",
+   "topics": [
+    "Población y ciudades"
+   ],
+   "cut": "ejercicio",
+   "page": 10,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2027-modelo-examen-criterios-es.pdf#page=10",
+   "images": [
+    "/pau-practice/geografia-2027-modelo/4-1.webp"
+   ],
+   "context": "Consulta el texto o mapa de referencia en el original de esta convocatoria."
+  },
+  {
+   "id": "geografia-2027-modelo-original-5",
+   "examId": "geografia-2027-modelo",
+   "subject": "geografia",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Ejercicio 4.1",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "ejercicio",
+   "page": 10,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2027-modelo-examen-criterios-es.pdf#page=10",
+   "images": [
+    "/pau-practice/geografia-2027-modelo/5.webp"
+   ]
+  },
+  {
+   "id": "geografia-2027-modelo-original-6",
+   "examId": "geografia-2027-modelo",
+   "subject": "geografia",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Ejercicio 4.2",
+   "topics": [
+    "Vocabulario geográfico"
+   ],
+   "cut": "ejercicio",
+   "page": 10,
+   "original": "https://farmeandopau.com/examenes/andalucia/geografia/geografia-2027-modelo-examen-criterios-es.pdf#page=10",
+   "images": [
+    "/pau-practice/geografia-2027-modelo/6.webp"
+   ]
+  }
+ ]
+}

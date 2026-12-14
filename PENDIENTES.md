@@ -32,6 +32,20 @@ Medido con datos de ejemplo: lo que sobra de la página por debajo de la ventana
 - **Exámenes de varios días** en la Agenda: para los avisos y para "Poner nota" cuenta el día en que empiezan.
 - **Fechas en los formularios**: el `<input type="date">` sale con el formato del idioma del navegador (en un navegador en inglés, mes/día/año).
 
+## Datos PAU
+
+El detalle, con números, está en `docs/PAU-DATOS.md`.
+
+- **Fuentes publicadas sin uso**: `web/pau-catalog.json` y `web/pau-exercises-extra.json` siguen en `web/` y se publican, pero la app ya lee `web/pau-data/`. Moverlas fuera de `web/` (por ejemplo, a `src/data/`) y cambiar `PAU_SOURCES` en `scripts/pau-sources.ts`.
+- **Fuentes en formatos antiguos**: los datos se siguen editando en los archivos de antes y `build:pau` los convierte. Cuando haya que editar mucho, pasar a editar directamente un formato propio y retirar las fuentes viejas.
+- **Criterios de Inglés 2025 como exámenes**: 8 entradas «Criterios …» salen como exámenes. Deberían ser el campo `criteria` de su examen (y entonces sobran como exámenes; comprobar antes si hay progreso guardado con sus ids).
+- **Exámenes «Modelo oficial» sin nombre** (Matemáticas II y Física 2020–2021) y nombres de convocatoria sin formato común: poner la convocatoria correcta en las fuentes.
+- **Temas**: 36 ejercicios de Tecnología con temas de Matemáticas (vienen de `web/pau-exercises-extra.json`), temas con nombre de id en Inglés, nombres que se solapan y cajones genéricos. Hace falta una lista fija de temas por asignatura.
+- **Recortes de criterios**: 228 ejercicios tienen `criteriaImages` (trozos de los criterios oficiales), pero la Biblioteca no los muestra.
+- **Archivos sin usar**: 217 archivos de `web/pau/` y `web/exercises/` que ningún dato usa (los `.txt` de Filosofía e Historia sirven para transcribir enunciados).
+- **Puntuación**: ningún ejercicio tiene `points`; saldrá al transcribir los enunciados.
+- **Enlaces externos**: los PDF de 208 exámenes están solo en farmeandopau.com (alojarlos en el repo, descargados de la Junta). Las soluciones de Dibujo (MENTOOR) se ven dentro de un marco desde firebasestorage.googleapis.com.
+
 ## Notas: decisiones para revisar e ideas
 
 - En **evaluación continua**, la recuperación de un trimestre solo cambia la nota de ese trimestre, no la final (la final sale de todas las notas juntas). La recuperación final sí cambia la nota final.

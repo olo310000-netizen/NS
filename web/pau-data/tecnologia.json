@@ -1,0 +1,2362 @@
+{
+ "version": 1,
+ "subject": "tecnologia",
+ "exams": [
+  {
+   "id": "tecnologia-2026-49d41f3198",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Extraordinaria · Suplente",
+   "call": "extraordinaria",
+   "variant": "suplente",
+   "pdf": "/pau/tecnologia-2026-49d41f3198.pdf",
+   "criteria": "/pau/tecnologia-2026-a8261a49ca.pdf",
+   "source": {
+    "page": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/?d=g_b_examenes_anteriores.php",
+    "file": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2026_tecnnologia_ingenieria.zip",
+    "member": "Tecnologia/Extraordinaria_Incompatibilidad/Examen Suplente 1 Tecnología e Ingeniería II_Ex.pdf",
+    "verifiedAt": "2026-10-29"
+   },
+   "topics": [
+    "Máquinas térmicas",
+    "Electricidad y electrónica",
+    "Materiales y ensayos",
+    "Estructuras y mecanismos",
+    "Neumática e hidráulica",
+    "Control y automatización",
+    "Lógica digital"
+   ]
+  },
+  {
+   "id": "tecnologia-2026-a0840bd33a",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Extraordinaria · Titular",
+   "call": "extraordinaria",
+   "variant": "titular",
+   "pdf": "/pau/tecnologia-2026-a0840bd33a.pdf",
+   "criteria": "/pau/tecnologia-2026-36a6c37f2d.pdf",
+   "source": {
+    "page": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/?d=g_b_examenes_anteriores.php",
+    "file": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2026_tecnnologia_ingenieria.zip",
+    "member": "Tecnologia/Extraordinaria_Titular/Examen Titular Tecnología e Ingeniería II_Ex.pdf",
+    "verifiedAt": "2026-10-29"
+   },
+   "topics": [
+    "Materiales y ensayos",
+    "Máquinas térmicas",
+    "Control y automatización",
+    "Estructuras y mecanismos",
+    "Electricidad y electrónica",
+    "Lógica digital"
+   ],
+   "educaiaLink": "https://educaia.app/examenes-pau/andalucia/tecnologia/examen-2026-extraordinaria"
+  },
+  {
+   "id": "tecnologia-2026-0204ff4e73",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Ordinaria · Suplente",
+   "call": "ordinaria",
+   "variant": "suplente",
+   "pdf": "/pau/tecnologia-2026-0204ff4e73.pdf",
+   "criteria": "/pau/tecnologia-2026-caedebb0ea.pdf",
+   "source": {
+    "page": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/?d=g_b_examenes_anteriores.php",
+    "file": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2026_tecnnologia_ingenieria.zip",
+    "member": "Tecnologia/Ordinaria_Incidencias/Examen Suplente 2 Tecnología e Ingeniería II.pdf",
+    "verifiedAt": "2026-10-29"
+   },
+   "topics": [
+    "Materiales y ensayos",
+    "Máquinas térmicas",
+    "Control y automatización",
+    "Estructuras y mecanismos",
+    "Electricidad y electrónica",
+    "Lógica digital"
+   ]
+  },
+  {
+   "id": "tecnologia-2026-91df762a26",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Ordinaria · Suplente",
+   "call": "ordinaria",
+   "variant": "suplente",
+   "pdf": "/pau/tecnologia-2026-91df762a26.pdf",
+   "source": {
+    "page": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/?d=g_b_examenes_anteriores.php",
+    "file": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2026_tecnnologia_ingenieria.zip",
+    "member": "Tecnologia/Ordinaria_Incompatibilidad/Examen Suplente 1 Tecnología e Ingeniería II.pdf",
+    "verifiedAt": "2026-10-29"
+   },
+   "topics": [
+    "Materiales y ensayos",
+    "Máquinas térmicas",
+    "Neumática e hidráulica",
+    "Control y automatización",
+    "Estructuras y mecanismos",
+    "Electricidad y electrónica",
+    "Lógica digital"
+   ]
+  },
+  {
+   "id": "tecnologia-2026-d7e3ad2069",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Ordinaria · Titular",
+   "call": "ordinaria",
+   "variant": "titular",
+   "pdf": "/pau/tecnologia-2026-d7e3ad2069.pdf",
+   "criteria": "/pau/tecnologia-2026-808adf0eec.pdf",
+   "source": {
+    "page": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/?d=g_b_examenes_anteriores.php",
+    "file": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2026_tecnnologia_ingenieria.zip",
+    "member": "Tecnologia/Ordinaria_Titular/Examen Titular Tecnología e Ingeniería II.pdf",
+    "verifiedAt": "2026-10-29"
+   },
+   "topics": [
+    "Máquinas térmicas",
+    "Materiales y ensayos",
+    "Estructuras y mecanismos",
+    "Neumática e hidráulica",
+    "Control y automatización",
+    "Electricidad y electrónica",
+    "Lógica digital"
+   ],
+   "educaiaLink": "https://educaia.app/examenes-pau/andalucia/tecnologia/examen-2026-ordinaria"
+  },
+  {
+   "id": "tecnologia-2025-1ab45cc350",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 1 A",
+   "variant": "suplente",
+   "pdf": "/pau/tecnologia-2025-1ab45cc350.pdf",
+   "criteria": "/pau/tecnologia-2025-1b156e00d9.pdf",
+   "source": {
+    "page": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/?d=g_b_examenes_anteriores.php",
+    "file": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2025_tecnnologia_ingenieria.zip",
+    "member": "TecnologiaIngenieriaII/Examen_Suplente1-A_TecnologiaIngenieriaII.pdf",
+    "verifiedAt": "2026-10-29"
+   }
+  },
+  {
+   "id": "tecnologia-2025-652d776558",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 1 B",
+   "variant": "suplente",
+   "pdf": "/pau/tecnologia-2025-652d776558.pdf",
+   "criteria": "/pau/tecnologia-2025-e90885a7f7.pdf",
+   "source": {
+    "page": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/?d=g_b_examenes_anteriores.php",
+    "file": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2025_tecnnologia_ingenieria.zip",
+    "member": "TecnologiaIngenieriaII/Examen_Suplente1-B_TecnologiaIngenieriaII.pdf",
+    "verifiedAt": "2026-10-29"
+   }
+  },
+  {
+   "id": "tecnologia-2025-c3c5bed37f",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 2 A",
+   "variant": "suplente",
+   "pdf": "/pau/tecnologia-2025-c3c5bed37f.pdf",
+   "criteria": "/pau/tecnologia-2025-55dc184b36.pdf",
+   "source": {
+    "page": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/?d=g_b_examenes_anteriores.php",
+    "file": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2025_tecnnologia_ingenieria.zip",
+    "member": "TecnologiaIngenieriaII/Examen_Suplente2-A_TecnologiaIngenieriaII.pdf",
+    "verifiedAt": "2026-10-29"
+   }
+  },
+  {
+   "id": "tecnologia-2025-d00cd94fc9",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 2 B",
+   "variant": "suplente",
+   "pdf": "/pau/tecnologia-2025-d00cd94fc9.pdf",
+   "criteria": "/pau/tecnologia-2025-03565f5f85.pdf",
+   "source": {
+    "page": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/?d=g_b_examenes_anteriores.php",
+    "file": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2025_tecnnologia_ingenieria.zip",
+    "member": "TecnologiaIngenieriaII/Examen_Suplente2-B_TecnologiaIngenieriaII.pdf",
+    "verifiedAt": "2026-10-29"
+   }
+  },
+  {
+   "id": "tecnologia-2025-a766e5e93d",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Titular A",
+   "variant": "titular",
+   "pdf": "/pau/tecnologia-2025-a766e5e93d.pdf",
+   "criteria": "/pau/tecnologia-2025-6dc79d521d.pdf",
+   "source": {
+    "page": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/?d=g_b_examenes_anteriores.php",
+    "file": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2025_tecnnologia_ingenieria.zip",
+    "member": "TecnologiaIngenieriaII/Examen_Titular-A_TecnologiaIngenieriaII.pdf",
+    "verifiedAt": "2026-10-29"
+   },
+   "educaiaLink": "https://educaia.app/examenes-pau/andalucia/tecnologia/examen-2025-ordinaria"
+  },
+  {
+   "id": "tecnologia-2025-b50607588b",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Titular B",
+   "variant": "titular",
+   "pdf": "/pau/tecnologia-2025-b50607588b.pdf",
+   "criteria": "/pau/tecnologia-2025-9ec098ee4a.pdf",
+   "source": {
+    "page": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/?d=g_b_examenes_anteriores.php",
+    "file": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2025_tecnnologia_ingenieria.zip",
+    "member": "TecnologiaIngenieriaII/Examen_Titular-B_TecnologiaIngenieriaII.pdf",
+    "verifiedAt": "2026-10-29"
+   },
+   "educaiaLink": "https://educaia.app/examenes-pau/andalucia/tecnologia/examen-2025-extraordinaria"
+  },
+  {
+   "id": "tecnologia-2024-ca75c4ebe8",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Reserva A",
+   "variant": "reserva",
+   "pdf": "/pau/tecnologia-2024-ca75c4ebe8.pdf",
+   "criteria": "/pau/tecnologia-2024-ec4317a22f.pdf",
+   "source": {
+    "page": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/?d=g_b_examenes_anteriores.php",
+    "file": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2024_tecnnologia_ingenieria.zip",
+    "member": "TECNOLOGÍA E INGENIERÍA II/Examen_Reserva-A_TECNOLOGÍA E INGENIERÍA II.pdf",
+    "verifiedAt": "2026-10-29"
+   }
+  },
+  {
+   "id": "tecnologia-2024-4ab55d93e2",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Reserva B",
+   "variant": "reserva",
+   "pdf": "/pau/tecnologia-2024-4ab55d93e2.pdf",
+   "criteria": "/pau/tecnologia-2024-9fe637081d.pdf",
+   "source": {
+    "page": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/?d=g_b_examenes_anteriores.php",
+    "file": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2024_tecnnologia_ingenieria.zip",
+    "member": "TECNOLOGÍA E INGENIERÍA II/Examen_Reserva-B_TECNOLOGÍA E INGENIERÍA II.pdf",
+    "verifiedAt": "2026-10-29"
+   }
+  },
+  {
+   "id": "tecnologia-2024-5480050e9c",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Suplente A",
+   "variant": "suplente",
+   "pdf": "/pau/tecnologia-2024-5480050e9c.pdf",
+   "criteria": "/pau/tecnologia-2024-4dda87e5f3.pdf",
+   "source": {
+    "page": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/?d=g_b_examenes_anteriores.php",
+    "file": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2024_tecnnologia_ingenieria.zip",
+    "member": "TECNOLOGÍA E INGENIERÍA II/Examen_Suplente-A_TECNOLOGÍA E INGENIERÍA II.pdf",
+    "verifiedAt": "2026-10-29"
+   }
+  },
+  {
+   "id": "tecnologia-2024-3cefb3f10d",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Suplente B",
+   "variant": "suplente",
+   "pdf": "/pau/tecnologia-2024-3cefb3f10d.pdf",
+   "criteria": "/pau/tecnologia-2024-ed6948766c.pdf",
+   "source": {
+    "page": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/?d=g_b_examenes_anteriores.php",
+    "file": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2024_tecnnologia_ingenieria.zip",
+    "member": "TECNOLOGÍA E INGENIERÍA II/Examen_Suplente-B_TECNOLOGÍA E INGENIERÍA II.pdf",
+    "verifiedAt": "2026-10-29"
+   }
+  },
+  {
+   "id": "tecnologia-2024-3594b45582",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Titular A",
+   "variant": "titular",
+   "pdf": "/pau/tecnologia-2024-3594b45582.pdf",
+   "criteria": "/pau/tecnologia-2024-beb564f337.pdf",
+   "source": {
+    "page": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/?d=g_b_examenes_anteriores.php",
+    "file": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2024_tecnnologia_ingenieria.zip",
+    "member": "TECNOLOGÍA E INGENIERÍA II/Examen_Titular-A_TECNOLOGÍA E INGENIERÍA II.pdf",
+    "verifiedAt": "2026-10-29"
+   },
+   "educaiaLink": "https://educaia.app/examenes-pau/andalucia/tecnologia/examen-2024-ordinaria"
+  },
+  {
+   "id": "tecnologia-2024-7cfe27a891",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Titular B",
+   "variant": "titular",
+   "pdf": "/pau/tecnologia-2024-7cfe27a891.pdf",
+   "criteria": "/pau/tecnologia-2024-0ce7c924cb.pdf",
+   "source": {
+    "page": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/?d=g_b_examenes_anteriores.php",
+    "file": "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2024_tecnnologia_ingenieria.zip",
+    "member": "TECNOLOGÍA E INGENIERÍA II/Examen_Titular-B_TECNOLOGÍA E INGENIERÍA II.pdf",
+    "verifiedAt": "2026-10-29"
+   },
+   "educaiaLink": "https://educaia.app/examenes-pau/andalucia/tecnologia/examen-2024-extraordinaria"
+  }
+ ],
+ "exercises": [
+  {
+   "id": "tecnologia-2026-49d41f3198-p1-1",
+   "examId": "tecnologia-2026-49d41f3198",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Extraordinaria · Suplente",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Máquinas térmicas",
+    "Electricidad y electrónica"
+   ],
+   "topicsAuto": true,
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2026-49d41f3198.pdf#page=1",
+   "images": [
+    "/exercises/tecnologia-2026-49d41f3198-p1-1-0-1.png"
+   ],
+   "statement": {
+    "text": "APARTADO 1\n\nOPCIÓN ÚNICA. Sistemas mecánicos. (2,5 puntos)\nUna vivienda rural situada en la Alpujarra granadina utiliza una bomba de calor para calefacción durante el invierno. En una noche fría, la\ntemperatura exterior es 1 °C y en el interior se desea mantener 20 °C para lo cual el sistema debe aportar una potencia térmica de 10 kW. El\nequipo trabaja con una eficiencia real que es el 20 % de la eficiencia de Carnot. La instalación eléctrica disponible para climatización no puede\nsuperar una potencia eléctrica de 3,0 kW. Se pide:\na) Calcular el coeficiente de operación ideal y el coeficiente de operación real. (1 punto)\nb) Determinar si el equipo puede aportar el calor necesario sin superar la potencia máxima disponible. Justificar la respuesta. (1,5 puntos)",
+    "origin": "automatica"
+   },
+   "criteriaImages": [
+    "/exercises/tecnologia-2026-49d41f3198-p1-1-0-criteria-1.png"
+   ]
+  },
+  {
+   "id": "tecnologia-2026-49d41f3198-p1-2",
+   "examId": "tecnologia-2026-49d41f3198",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Extraordinaria · Suplente",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Materiales y ensayos",
+    "Estructuras y mecanismos"
+   ],
+   "topicsAuto": true,
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2026-49d41f3198.pdf#page=1",
+   "images": [
+    "/exercises/tecnologia-2026-49d41f3198-p1-2-1-1.png"
+   ],
+   "statement": {
+    "text": "APARTADO 2\n\nOPCIÓN A. Materiales y fabricación. (2,5 puntos)\nEn una empresa de ingeniería industrial se diseñan barras metálicas de longitud 120 mm que serán sometidas a esfuerzos de tracción de\n35 kN para un sistema de anclaje estructural. Para garantizar el comportamiento seguro del conjunto, se realiza un ensayo de tracción sobre\nel material del que se obtiene un límite elástico de 240 MPa y un módulo de elasticidad de 200 GPa. Se pide:\na) Determinar si la barra cumple con las especificaciones de diseño, sin deformación permanente, considerando que el alargamiento máximo\n    admisible es 0,15 mm. (1,25 puntos)\nb) Calcular el diámetro mínimo, expresado en mm, que debe tener la barra para que, al aplicar la misma fuerza, no se produzca deformación\n    permanente. (1,25 puntos)\n\nOPCIÓN B. Materiales y fabricación. (2,5 puntos)\nSe realiza un ensayo Charpy sobre una probeta de acero S275JR, cuya resiliencia es de 85 kJ/m², con un péndulo de masa desconocida. La\nprobeta es de sección cuadrada de 1,6 cm de lado y una entalla en V de 2 mm. El péndulo se suelta desde 1,1 m y, tras romper la probeta,\nasciende hasta 0,50 m.\na) Calcular la energía absorbida. (1 punto)\nb) Obtener la masa del péndulo. (0,5 puntos)\nc) Calcular desde qué altura habría que soltar el péndulo para que la energía absorbida aumente un 20 %, manteniéndose el mismo punto\n    de retorno tras el impacto. (1 punto)",
+    "origin": "automatica"
+   },
+   "criteriaImages": [
+    "/exercises/tecnologia-2026-49d41f3198-p1-2-1-criteria-1.png"
+   ]
+  },
+  {
+   "id": "tecnologia-2026-49d41f3198-p1-3",
+   "examId": "tecnologia-2026-49d41f3198",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Extraordinaria · Suplente",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Neumática e hidráulica",
+    "Control y automatización"
+   ],
+   "topicsAuto": true,
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2026-49d41f3198.pdf#page=1",
+   "images": [
+    "/exercises/tecnologia-2026-49d41f3198-p1-3-2-1.png",
+    "/exercises/tecnologia-2026-49d41f3198-p1-3-2-2.png"
+   ],
+   "statement": {
+    "text": "APARTADO 3\n\nOPCIÓN A. Sistemas mecánicos (1,5 puntos) y Sistemas automáticos. (1 punto)\na) Un fluido con una densidad de 0,96 g/cm3 se desplaza a través de un conducto horizontal. En el tramo principal, la tubería tiene un diámetro\nde 10 cm y transporta un caudal de 15 l/min. En un punto determinado, el conducto sufre un estrechamiento y como consecuencia se produce\nuna disminución de la presión de 0,5·104 Pa. Se pide:\n    a.1) Calcular en la parte ancha de la tubería la sección y la velocidad a la que circula el fluido. (1 punto)\n    a.2) Determinar la velocidad a la que circula el fluido en la parte estrecha de la tubería. (0,5 puntos)",
+    "origin": "automatica"
+   },
+   "criteriaImages": [
+    "/exercises/tecnologia-2026-49d41f3198-p1-3-2-criteria-1.png",
+    "/exercises/tecnologia-2026-49d41f3198-p1-3-2-criteria-2.png"
+   ]
+  },
+  {
+   "id": "tecnologia-2026-49d41f3198-p2-4",
+   "examId": "tecnologia-2026-49d41f3198",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Extraordinaria · Suplente",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Electricidad y electrónica",
+    "Lógica digital"
+   ],
+   "topicsAuto": true,
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2026-49d41f3198.pdf#page=2",
+   "images": [
+    "/exercises/tecnologia-2026-49d41f3198-p2-4-3-2.png"
+   ],
+   "statement": {
+    "text": "APARTADO 4\n\nOPCIÓN A. Sistemas eléctricos y electrónicos (2,5 puntos)                                                        i   R=10Ω\nEl circuito serie RLC de la figura está alimentado por una fuente de tensión de corriente alterna\nsenoidal de 230V y 50 Hz. Los valores de los componentes son: L = 30 mH, C = 100 μF y R = 10 Ω.\n                                                                                                             +\nSe pide:                                                                                                                  L= 30mH\n                                                                                                      Vs\na) La impedancia total y la intensidad por el circuito. (1,5 puntos)\nb) La tensión en los extremos de la bobina. (0,5 puntos)                                                                C= 100μF\nc) Desfase entre la tensión de alimentación y la intensidad del circuito. (0,5 puntos)\n\n\n\nOPCIÓN B. Sistemas eléctricos y electrónicos (2,5 puntos)\nEn un análisis clínico hay cuatro parámetros (a, b, c y d) que permiten determinar si el paciente puede presentar una determinada afección.\nPara que se considere que el paciente está en riesgo (R), al menos dos de esos parámetros deben ser positivos (valor lógico = 1). Se pide:\na) La tabla de verdad de R y su función canónica, que establecen que el paciente está en riesgo. (1 punto)\nb) La ecuación lógica simplificada mediante el método de Karnaugh. (1 punto)\nc) Implementar el circuito de la función lógica. (0,5 puntos)",
+    "origin": "automatica"
+   },
+   "criteriaImages": [
+    "/exercises/tecnologia-2026-49d41f3198-p2-4-3-criteria-2.png"
+   ]
+  },
+  {
+   "id": "tecnologia-2026-a0840bd33a-p1-1",
+   "examId": "tecnologia-2026-a0840bd33a",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Extraordinaria · Titular",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Materiales y ensayos"
+   ],
+   "topicsAuto": true,
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2026-a0840bd33a.pdf#page=1",
+   "images": [
+    "/exercises/tecnologia-2026-a0840bd33a-p1-1-0-1.png"
+   ],
+   "statement": {
+    "text": "APARTADO 1\n\nOPCIÓN ÚNICA. Materiales y fabricación. (2,5 puntos)\nEn la gráfica adjunta se representa la variación del coeficiente del ensayo Brinell K con el\ndiámetro de la huella para distintos tiempos de aplicación, realizándose el ensayo con una bola\nde diámetro D = 10 mm.\na) Para un diámetro de huella d = 2,40 mm y un tiempo de aplicación de 20 s, determinar la\n    dureza Brinell del material, expresándola de forma normalizada. (1,5 puntos)\nb) Considerando que en el rango de la gráfica para este material se cumple que HV ≈ HB, se\n    realiza un ensayo Vickers con una carga de 300 kp. Calcular la diagonal media de la huella\n    Vickers y expresar el resultado del ensayo en forma normalizada. (1 punto)",
+    "origin": "automatica"
+   },
+   "criteriaImages": [
+    "/exercises/tecnologia-2026-a0840bd33a-p1-1-0-criteria-1.png"
+   ]
+  },
+  {
+   "id": "tecnologia-2026-a0840bd33a-p1-2",
+   "examId": "tecnologia-2026-a0840bd33a",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Extraordinaria · Titular",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Máquinas térmicas"
+   ],
+   "topicsAuto": true,
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2026-a0840bd33a.pdf#page=1",
+   "images": [
+    "/exercises/tecnologia-2026-a0840bd33a-p1-2-1-1.png"
+   ],
+   "statement": {
+    "text": "APARTADO 2\n\nOPCIÓN A. Sistemas mecánicos. (2,5 puntos)\nUn motor de gasolina de 4 cilindros tiene un diámetro de 84 mm y una carrera de 90 mm. El volumen de la cámara de combustión de cada\ncilindro es 52,50 cm3. La potencia máxima del motor es 90 kW, que se obtiene a 5 000 rpm. El combustible usado tiene un poder calorífico\nde 43 000 kJ/kg y una densidad de 0,8 kg/dm3.\na) Calcular la cilindrada del motor y la relación de compresión. (1 punto)\nb) Calcular el par que entrega el motor a potencia máxima. (0,5 puntos)\nc) Determinar la eficiencia del motor si tiene un consumo de 25 dm3/h, trabajando a la máxima potencia. (1 punto)\n\nOPCIÓN B. Sistemas mecánicos. (2,5 puntos)\nPara climatizar un aula de un centro educativo se utiliza un sistema de aire acondicionado con bomba de calor que tiene un compresor de\n3,4 kW de potencia. Este sistema permite mantener la temperatura del aula a 24 ºC, tanto en invierno como en verano. La temperatura media\nen el exterior es 5 ºC en invierno y 38 ºC en los meses de más calor. La máquina funciona todos los días lectivos durante 6 horas al día.\na) Calcular la cantidad de calor extraído del aula un día de calor, suponiendo que el sistema es ideal. (1,25 puntos)\nb) Determinar la cantidad de calor aportado al aula un día de frío, si la eficiencia del sistema es el 40 % de la ideal. (1,25 puntos)",
+    "origin": "automatica"
+   },
+   "criteriaImages": [
+    "/exercises/tecnologia-2026-a0840bd33a-p1-2-1-criteria-1.png"
+   ]
+  },
+  {
+   "id": "tecnologia-2026-a0840bd33a-p1-3",
+   "examId": "tecnologia-2026-a0840bd33a",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Extraordinaria · Titular",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Control y automatización",
+    "Estructuras y mecanismos"
+   ],
+   "topicsAuto": true,
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2026-a0840bd33a.pdf#page=1",
+   "images": [
+    "/exercises/tecnologia-2026-a0840bd33a-p1-3-2-1.png",
+    "/exercises/tecnologia-2026-a0840bd33a-p1-3-2-2.png"
+   ],
+   "statement": {
+    "text": "APARTADO 3\n\nOPCIÓN A. Sistemas mecánicos (1,5 puntos) y Sistemas automáticos. (1 punto)\na) En la viga simplemente apoyada de luz 3 metros se aplican dos fuerzas idénticas de 2 kN           2 kN                2 kN\nestando cada una de ellas a una distancia de 1 m de cada uno de los apoyos tal como se\nrepresenta en la figura. Determinar el diagrama de momentos flectores. (1,5 puntos)\n\n                                                                                                     1m                    1m\n                                                                                                                3m",
+    "origin": "automatica"
+   },
+   "criteriaImages": [
+    "/exercises/tecnologia-2026-a0840bd33a-p1-3-2-criteria-1.png",
+    "/exercises/tecnologia-2026-a0840bd33a-p1-3-2-criteria-2.png"
+   ]
+  },
+  {
+   "id": "tecnologia-2026-a0840bd33a-p2-4",
+   "examId": "tecnologia-2026-a0840bd33a",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Extraordinaria · Titular",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Electricidad y electrónica",
+    "Lógica digital"
+   ],
+   "topicsAuto": true,
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2026-a0840bd33a.pdf#page=2",
+   "images": [
+    "/exercises/tecnologia-2026-a0840bd33a-p2-4-3-2.png"
+   ],
+   "statement": {
+    "text": "APARTADO 4\n\nOPCIÓN A. Sistemas eléctricos y electrónicos (2,5 puntos)\nEl circuito de corriente alterna de figura está formado por un generador con tensión de 230 V de\nvalor eficaz y 50 Hz a una resistencia R de 50 Ω, una bobina L de 150 mH y un condensador C de                          R   L    C\n                                                                                                                +\n20 μF. Determinar:\na) La impedancia total del circuito y el triángulo de impedancias. (1 punto)\nb) La intensidad del circuito. (0,5 puntos)\nc) La caída de tensión en la resistencia, la bobina y el condensador. (1 punto)\n\n\n\nOPCIÓN B. Sistemas eléctricos y electrónicos (2,5 puntos)\nEl profesor de una asignatura ha establecido un examen como uno de los componentes de evaluación, el examen consta de cuatro ejercicios\nsencillos: a, b, c y d. La calificación de estos ejercicios sólo puede ser establecida como correcta o incorrecta, y el examen como aprobado o\nsuspenso. Para superar el examen debe ser correcto el ejercicio d y, al menos, uno de los ejercicios restantes. Se pide:\na) La tabla de verdad y su función canónica que establece el aprobado del examen. (1 punto)\nb) Obtener la ecuación lógica simplificada mediante el método de Karnaugh. (0,75 puntos)\nc) Implementar el circuito de la función lógica simplificada. (0,75 puntos)",
+    "origin": "automatica"
+   },
+   "criteriaImages": [
+    "/exercises/tecnologia-2026-a0840bd33a-p2-4-3-criteria-2.png"
+   ]
+  },
+  {
+   "id": "tecnologia-2026-a0840bd33a-desarrollo-Apartado 2",
+   "examId": "tecnologia-2026-a0840bd33a",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Extraordinaria · Titular",
+   "number": "Apartado 2",
+   "topics": [
+    "Máquinas térmicas"
+   ],
+   "cut": "ejercicio",
+   "original": "/pau/tecnologia-2026-a0840bd33a.pdf",
+   "images": [],
+   "statement": {
+    "text": "Opción A: motor de cuatro cilindros. Opción B: climatización ideal en verano y al 40 % del rendimiento ideal en invierno.",
+    "origin": "resumen"
+   },
+   "solution": {
+    "text": "A: 1995 cm³, compresión 10,50:1, par 171,9 N·m y eficiencia 37,7 %. B: se extraen unos 433 kWh de calor en verano y se aportan unos 128 kWh en invierno por jornada.",
+    "steps": [
+     "A. Un cilindro desplaza π·8,4²·9/4 = 498,76 cm³. Multiplica por cuatro para la cilindrada. Para la compresión calcula (498,76 + 52,50)/52,50.",
+     "A. Divide 90 000 W por 5000·2π/60 rad/s. Para el rendimiento divide 90 kW entre (25·0,8/3600)·43 000 kW.",
+     "B. El trabajo eléctrico por jornada es 3,4·6 = 20,4 kWh. En verano COP = 297,15/(311,15−297,15). Multiplica por 20,4 para obtener el calor extraído.",
+     "B. En invierno el foco caliente es el aula. COP real = 0,4·297,15/(297,15−278,15). Multiplica por el mismo consumo diario."
+    ],
+    "source": "IA",
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  },
+  {
+   "id": "tecnologia-2026-0204ff4e73-p1-1",
+   "examId": "tecnologia-2026-0204ff4e73",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Ordinaria · Suplente",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Materiales y ensayos"
+   ],
+   "topicsAuto": true,
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2026-0204ff4e73.pdf#page=1",
+   "images": [
+    "/exercises/tecnologia-2026-0204ff4e73-p1-1-0-1.png"
+   ],
+   "statement": {
+    "text": "APARTADO 1\n\nOPCIÓN ÚNICA. Materiales y fabricación. (2,5 puntos)\nEn el diseño de un automatismo, se necesita colocar un tope para limitar la carrera de la parte móvil. Esta pieza va a recibir impactos\nfrecuentes, por lo que se busca un material plástico rígido que sea resistente a la rotura por impacto. Para elegir el mejor candidato, se\nrealizan una serie de ensayos Charpy con probetas de sección cuadrada de 1,0 cm de lado y entallas con distinta profundidad, entre 0 y\n4 mm. Con el candidato más prometedor se obtiene una resiliencia de 1,25 J/cm2 en la probeta sin entalla y 0,45 J/cm2 en la probeta con una\nentalla de 2 mm. El péndulo que se ha fabricado para la realización de estos ensayos tiene una masa de 1 kg, y se deja caer en todos los\ncasos desde una altura inicial de 0,5 m.\na) Calcular la altura a la que sube el péndulo en el ensayo de la probeta con la entalla de 0 mm y en la de la probeta con entalla de 2 mm.\n    (1,50 puntos)\nb) ¿Qué porcentaje de resiliencia ha perdido el material por hacerle una entalla de 2 mm? (1 punto)",
+    "origin": "automatica"
+   },
+   "criteriaImages": [
+    "/exercises/tecnologia-2026-0204ff4e73-p1-1-0-criteria-1.png"
+   ]
+  },
+  {
+   "id": "tecnologia-2026-0204ff4e73-p1-2",
+   "examId": "tecnologia-2026-0204ff4e73",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Ordinaria · Suplente",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Máquinas térmicas"
+   ],
+   "topicsAuto": true,
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2026-0204ff4e73.pdf#page=1",
+   "images": [
+    "/exercises/tecnologia-2026-0204ff4e73-p1-2-1-1.png"
+   ],
+   "statement": {
+    "text": "APARTADO 2\n\nOPCIÓN A. Sistemas mecánicos. (2,5 puntos)\nEn una vivienda se desea instalar un equipo de aire acondicionado reversible que funcione como máquina frigorífica en verano y como bomba\nde calor en invierno. En ambos casos se pretende mantener la vivienda a una temperatura interior constante de 22 ºC. Los estudios\nenergéticos de la vivienda indican que en verano, con temperatura exterior media de 40 ºC, es necesario extraer del interior de la vivienda\n1,62·107 J en una hora para mantener la temperatura deseada. En invierno, cuando la temperatura exterior media desciende hasta los 7 ºC,\nes necesario aportar 2,17·107 J en una hora para compensar las pérdidas. El equipo funciona con una eficiencia real del 35 % de la eficiencia\nde Carnot tanto en calefacción como en refrigeración. Se pide:\na) Determinar la potencia mínima del compresor necesario para que el sistema pueda funcionar correctamente tanto en verano como en\n    invierno. (1,5 puntos)\nb) Calcular la cantidad de calor cedido al exterior en una hora de funcionamiento en verano y el calor extraído del exterior en una hora de\n    funcionamiento en invierno. (1 punto)\n\nOPCIÓN B. Sistemas mecánicos. (2,5 puntos)\nUn motor Otto de 4T y 4 cilindros se utiliza para propulsar un vehículo utilitario. En régimen estacionario, el motor gira a 3 000 rpm y consume\n8 litros a la hora de un combustible cuyo poder calorífico es 41 000 kJ/kg y densidad 0,850 kg/l. Se sabe que tiene un rendimiento del 45% y\nque el diámetro de cada pistón es de 70 mm. El volumen de la cámara de combustión es 40 cm3 y la relación de compresión es 12:1. Se pide:\na) Calcular la cilindrada del motor y la carrera que deben tener los pistones para dicha cilindrada. (1,25 puntos)\nb) Determinar el par motor desarrollado por el motor en esas condiciones de funcionamiento. (1,25 puntos)",
+    "origin": "automatica"
+   },
+   "criteriaImages": [
+    "/exercises/tecnologia-2026-0204ff4e73-p1-2-1-criteria-1.png"
+   ]
+  },
+  {
+   "id": "tecnologia-2026-0204ff4e73-p1-3",
+   "examId": "tecnologia-2026-0204ff4e73",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Ordinaria · Suplente",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Control y automatización",
+    "Estructuras y mecanismos"
+   ],
+   "topicsAuto": true,
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2026-0204ff4e73.pdf#page=1",
+   "images": [
+    "/exercises/tecnologia-2026-0204ff4e73-p1-3-2-1.png",
+    "/exercises/tecnologia-2026-0204ff4e73-p1-3-2-2.png"
+   ],
+   "statement": {
+    "text": "APARTADO 3\n\nOPCIÓN A. Sistemas mecánicos (1,5 puntos) y Sistemas automáticos. (1 punto)\na) Considerando los datos indicados en el esquema adjunto, analizar la estructura en\ncondiciones de equilibrio estático calculando:\n                                                                                                              P = 25 000 N\n   a.1) Las reacciones en los apoyos. (0,5 puntos)                                                       C\n   a.2) El momento flector máximo. (1 punto)\n                                                                                                A                                          B\n\n\n                                                                                                     2,5 m               5m",
+    "origin": "automatica"
+   },
+   "criteriaImages": [
+    "/exercises/tecnologia-2026-0204ff4e73-p1-3-2-criteria-1.png",
+    "/exercises/tecnologia-2026-0204ff4e73-p1-3-2-criteria-2.png"
+   ]
+  },
+  {
+   "id": "tecnologia-2026-0204ff4e73-p2-4",
+   "examId": "tecnologia-2026-0204ff4e73",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Ordinaria · Suplente",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Electricidad y electrónica",
+    "Lógica digital",
+    "Control y automatización"
+   ],
+   "topicsAuto": true,
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2026-0204ff4e73.pdf#page=2",
+   "images": [
+    "/exercises/tecnologia-2026-0204ff4e73-p2-4-3-2.png"
+   ],
+   "statement": {
+    "text": "APARTADO 4\n\nOPCIÓN A. Sistemas eléctricos y electrónicos. (2,5 puntos)\nEn la placa de características de un aparato de aire acondicionado se indica lo siguiente: alimentación monofásica de 230 V y 50 Hz, potencia\n1 090 W e intensidad 5,0 A. Considerando que la carga está formada por una inductancia y una resistencia en serie, se pide:\na) Factor de potencia, potencia reactiva, impedancia total e impedancia de cada uno de los elementos que la forman. (1,5 puntos)\nb) Triángulo de potencias y ángulo de desfase entre tensión e intensidad. (1 punto)\n\nOPCIÓN B. Sistemas eléctricos y electrónicos. (2,5 puntos)\nSe desea diseñar un sistema de riego automático, R, para el huerto de un instituto utilizando los siguientes sensores:\n      • H: humedad del suelo (1 = baja, 0 = alta).\n      • L: nivel de agua en el depósito (1 = suficiente, 0 = insuficiente).\n      • D: sensor temporal (1 = día, 0 = noche).\n      • S: seguridad (1 = activado, 0 = desactivado).\nEl riego R se activará si la humedad del suelo es baja y el nivel de agua del depósito es suficiente. La activación del modo de seguridad\ndurante la noche interrumpe el funcionamiento del sistema de riego.\na) Obtener la tabla de verdad de R y la función canónica. (1,25 puntos)\nb) Simplificar la función por el método de Karnaugh. (0,75 puntos)\nc) Representar el circuito lógico correspondiente con puertas NAND. (0,5 puntos)",
+    "origin": "automatica"
+   },
+   "criteriaImages": [
+    "/exercises/tecnologia-2026-0204ff4e73-p2-4-3-criteria-2.png"
+   ]
+  },
+  {
+   "id": "tecnologia-2026-91df762a26-p1-1",
+   "examId": "tecnologia-2026-91df762a26",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Ordinaria · Suplente",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Materiales y ensayos",
+    "Máquinas térmicas",
+    "Neumática e hidráulica"
+   ],
+   "topicsAuto": true,
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2026-91df762a26.pdf#page=1",
+   "images": [
+    "/exercises/tecnologia-2026-91df762a26-p1-1-0-1.png"
+   ],
+   "statement": {
+    "text": "APARTADO 1\nOPCIÓN ÚNICA. Sistemas mecánicos. (2,5 puntos)\nUna empresa dedicada a la elaboración de artículos de cuero desea automatizar el\n                                                                                                               Presión        Caudal de\nproceso de marcado para garantizar la uniformidad de la estampación de su logotipo.          Compresor\n                                                                                                            máxima (bar)      aire (𝒍/min)\nPara ello, se ha instalado un cilindro neumático de doble efecto que presiona un troquel\n                                                                                             Modelo A             5               20\ntérmico contra el material, ejerciendo una fuerza de avance de 4 500 N. Dicho cilindro de\ndoble efecto realiza 150 ciclos completos (avance y retroceso) cada hora y tiene unas        Modelo  B            7               12\ndimensiones de 100 mm de diámetro de émbolo, una carrera de 400 mm y un diámetro             Modelo C             10              30\nde vástago de 25 mm. Para que el cilindro de la máquina pueda funcionar correctamente\nes necesario conectarlo a un compresor que se debe adquirir. La empresa de suministros con la que se trabaja habitualmente tiene disponibles\nlos modelos de compresores que se indican en la tabla adjunta (1 bar = 105 Pa).\na) Determinar la presión mínima de trabajo en pascales que debe suministrar el compresor para que el cilindro pueda ejercer la fuerza\n    necesaria despreciando el rozamiento, así como el caudal de aire necesario en 𝑙/𝑚𝑖𝑛 para cumplir con los ciclos por hora que requiere\n    el funcionamiento de la máquina. (1,5 puntos)\nb) Basándose en los resultados de presión y caudal, indicar qué modelo de compresor sería el adecuado para la instalación. Justificar la\n    respuesta. (1 punto)",
+    "origin": "automatica"
+   }
+  },
+  {
+   "id": "tecnologia-2026-91df762a26-p1-2",
+   "examId": "tecnologia-2026-91df762a26",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Ordinaria · Suplente",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Materiales y ensayos",
+    "Control y automatización"
+   ],
+   "topicsAuto": true,
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2026-91df762a26.pdf#page=1",
+   "images": [
+    "/exercises/tecnologia-2026-91df762a26-p1-2-1-1.png"
+   ],
+   "statement": {
+    "text": "APARTADO 2\nOPCIÓN A. Materiales y fabricación. (2,5 puntos)\nEn un ensayo de dureza se analizan dos probetas metálicas. En la probeta A se realiza un ensayo Brinell utilizando una bola de carburo de\ntungsteno de diámetro 10 mm, aplicando una fuerza de 3 000 kp, y se obtiene un diámetro medio de huella de 4,0 mm. En la probeta B se\nrealiza un ensayo Vickers empleando una punta piramidal aplicando una fuerza de 160 kp, midiéndose una huella con diagonales de 0,44 mm\ny 0,46 mm. Determinar:\na) La expresión normalizada de la dureza Brinell de la probeta A para una duración del ensayo de 20 segundos. (1,25 puntos)\nb) La expresión normalizada de la dureza Vickers de la probeta B para una duración del ensayo de 10 segundos. (1,25 puntos)\n\nOPCIÓN B. Materiales y fabricación. (2,5 puntos)\nEn el control de calidad de un acero S235JR se realiza un ensayo de resiliencia Charpy sobre dos probetas, de dimensiones\n55 mm × 10 mm × 10 mm con entalla en V, obteniéndose una energía absorbida de 36 J para la primera probeta y de 32 J para la segunda.\na) Determinar la masa del péndulo si la altura inicial es 1,6 m en ambos ensayos y la altura final tras la rotura de la segunda probeta es un\n   10 % mayor que la de la primera. (1,25 puntos)\nb) Determinar la profundidad de la entalla en ambas probetas sabiendo que la profundidad de la entalla de la segunda probeta es el doble\n   que la de la primera. (1,25 puntos)",
+    "origin": "automatica"
+   }
+  },
+  {
+   "id": "tecnologia-2026-91df762a26-p1-3",
+   "examId": "tecnologia-2026-91df762a26",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Ordinaria · Suplente",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Control y automatización",
+    "Estructuras y mecanismos"
+   ],
+   "topicsAuto": true,
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2026-91df762a26.pdf#page=1",
+   "images": [
+    "/exercises/tecnologia-2026-91df762a26-p1-3-2-1.png",
+    "/exercises/tecnologia-2026-91df762a26-p1-3-2-2.png"
+   ],
+   "statement": {
+    "text": "APARTADO 3\n\nOPCIÓN A. Sistemas mecánicos (1,5 puntos) y Sistemas automáticos. (1 punto)                                                        B\na) A partir de los datos mostrados en el esquema adjunto de la estructura en equilibrio, se pide:                         C\n   a.1) Representar el diagrama del sólido libre. (0,5 puntos)\n   a.2) Calcular la fuerza del cable anclado a la pared. (1 punto)\n                                                                                                                              15 000 N\n\n\n                                                                                                                45o\n                                                                                                           A",
+    "origin": "automatica"
+   }
+  },
+  {
+   "id": "tecnologia-2026-91df762a26-p2-4",
+   "examId": "tecnologia-2026-91df762a26",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Ordinaria · Suplente",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Máquinas térmicas",
+    "Electricidad y electrónica",
+    "Lógica digital"
+   ],
+   "topicsAuto": true,
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2026-91df762a26.pdf#page=2",
+   "images": [
+    "/exercises/tecnologia-2026-91df762a26-p2-4-3-2.png"
+   ],
+   "statement": {
+    "text": "APARTADO 4\n\nOPCIÓN A. Sistemas eléctricos y electrónicos. (2,5 puntos)\nUna instalación eléctrica con tensión de alimentación de 230 V eficaces a la frecuencia de 50 Hz consta de los siguientes receptores\nmonofásicos:\n     • 2 motores asíncronos que absorben 3 kW cada uno, con un factor de potencia 0,7 inductivo.\n     • 1 motor asíncrono que absorbe 5 kW con un factor de potencia 0,8 inductivo.\n     • 50 luminarias tipo LED de 40 W cada una con factor de potencia unidad.\nCalcular:\na) La corriente total absorbida por la instalación. (1,5 puntos)\nb) El factor de potencia total de la instalación. (0,5 puntos)\nc) Si se requiere mejorar el factor de potencia a la unidad, ¿cuál debe ser la capacidad del condensador a conectar en paralelo con los\n   receptores? (0,5 puntos).\n\nOPCIÓN B. Sistemas eléctricos y electrónicos. (2,5 puntos)\nDado el siguiente circuito:\na) Obtener la tabla de verdad de F y su función canónica.           A\n   (1,5 puntos)\nb) Obtener la función simplificada de F por el método de\n                                                                    B                                                                 F\n   Karnaugh. (0,5 puntos)                                           C\nc) Representar el circuito lógico correspondiente con puertas\n   NAND. (0,5 puntos)                                               D",
+    "origin": "automatica"
+   }
+  },
+  {
+   "id": "tecnologia-2026-d7e3ad2069-p1-1",
+   "examId": "tecnologia-2026-d7e3ad2069",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Ordinaria · Titular",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Máquinas térmicas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2026-d7e3ad2069.pdf#page=1",
+   "images": [
+    "/exercises/tecnologia-2026-d7e3ad2069-p1-1-0-1.png"
+   ],
+   "statement": {
+    "text": "APARTADO 1\n\nOPCIÓN ÚNICA. Sistemas mecánicos. (2,5 puntos)\nUna conocida marca de motocicletas está desarrollando un modelo con motor Otto bicilíndrico de 4 válvulas por cilindro. Se obtiene una\npotencia máxima de 50 kW a 8 000 rpm y un par máximo de 64 Nm a 6 700 rpm. El diámetro de los pistones es 83 mm y su carrera 60 mm.\nLa relación de compresión del motor es 10,8:1.\nPara obtener el consumo del vehículo, se sitúa en un banco de pruebas y se pone a funcionar durante una hora en el régimen del par máximo,\nobteniéndose un consumo de 14,3 litros de combustible. El poder calorífico de la gasolina utilizada es 41 500 kJ / kg y su densidad\n0,75 kg / dm3. Calcular:\na) La cilindrada del motor y el volumen de la cámara de combustión. (1 punto)\nb) La eficiencia del motor durante la prueba que se realiza para obtener el consumo. (1,5 puntos)",
+    "origin": "automatica"
+   },
+   "solution": {
+    "text": "Cilindrada total ≈649 cm³; cámara ≈33,1 cm³ por cilindro (≈66,3 cm³ entre ambos). Rendimiento ≈36,3 %.",
+    "steps": [
+     "La cilindrada unitaria es Vd=πD²L/4≈324,6 cm³. Al haber dos cilindros, la cilindrada total es 2Vd.",
+     "La relación de compresión es (Vd+Vc)/Vc=10,8. Por tanto Vc=Vd/9,8≈33,1 cm³ por cilindro.",
+     "En la prueba se trabaja a 6700 rpm y 64 N·m, no a la potencia máxima anunciada. P=M·2πn/60≈44,9 kW.",
+     "En una hora el motor entrega unos 161,7 MJ. La gasolina consumida pesa 14,3·0,75=10,725 kg y aporta 445,1 MJ. η=161,7/445,1≈0,363."
+    ],
+    "source": "IA",
+    "review": "Resolución propia del examen oficial de Andalucía · Ordinaria de 2026. Los criterios de corrección se enlazan aparte."
+   },
+   "criteriaImages": [
+    "/exercises/tecnologia-2026-d7e3ad2069-p1-1-0-criteria-1.png"
+   ],
+   "featured": true
+  },
+  {
+   "id": "tecnologia-2026-d7e3ad2069-p1-2",
+   "examId": "tecnologia-2026-d7e3ad2069",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Ordinaria · Titular",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Materiales y ensayos"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2026-d7e3ad2069.pdf#page=1",
+   "images": [
+    "/exercises/tecnologia-2026-d7e3ad2069-p1-2-1-1.png"
+   ],
+   "statement": {
+    "text": "APARTADO 2\n\nOPCIÓN A. Materiales y fabricación. (2,5 puntos)\nTras realizar un ensayo de dureza Brinell a un acero se certifica como 160 HB 5 650 20. Cuando se le aplica un tratamiento de templado,\nel valor de la dureza de este acero aumenta al doble.\na) Calcular el diámetro de la huella en el acero sin el tratamiento de templado. (1,25 puntos)\nb) ¿Qué fuerza habrá que aplicar al acero templado para que el ensayo de dureza Brinell deje una huella igual que en el acero sin templar?\n    (1,25 puntos)\n\nOPCIÓN B. Materiales y fabricación. (2,5 puntos)\nSe construye una nave logística con zonas destinadas a maniobras de camiones. Dado el riesgo de impactos contra los pilares de la estructura\nmetálica, el proyecto exige un estudio de tenacidad al impacto del acero. Para ello se extraen probetas para un ensayo Charpy del lote de\npilares de acero adquirido para la construcción de la nave y se ensayan con un péndulo de 8 kg, liberado desde 1,2 m de altura.\na) En un primer ensayo se usa una probeta de sección cuadrada de 12 mm de lado con entalla en V de 3 mm de profundidad. Tras el\n     impacto, el péndulo asciende hasta 0,30 m. Calcular la resiliencia. (1,25 puntos)\nb) Una segunda probeta del mismo material tiene una entalla de 5 mm de profundidad. ¿A qué altura subirá el péndulo después del impacto?\n     (1,25 puntos)",
+    "origin": "automatica"
+   },
+   "solution": {
+    "text": "A (Brinell): huella ≈2,21 mm; fuerza 1300 kgf ≈12,75 kN. B (Charpy): resiliencia 0,654 J/mm² (65,4 J/cm²); altura final 0,50 m.",
+    "steps": [
+     "A.a) Usando la notación Brinell tradicional con carga 650 kgf y D=5 mm, HB=2F/[πD(D−√(D²−d²))]. Así D−√(D²−d²)=2·650/(π·5·160)=0,5173 mm y d≈2,21 mm.",
+     "A.b) Para la misma bola y huella, la dureza es proporcional a la carga. Al duplicar HB, hay que duplicar F.",
+     "B.a) La sección que queda bajo la entalla es 12(12−3)=108 mm². La energía absorbida es mg(hᵢ−h𝒻)=8·9,81·0,90=70,63 J. Divide entre 108 mm².",
+     "B.b) La segunda sección resistente es 12(12−5)=84 mm². Con la misma resiliencia, la pérdida de altura es 0,90·84/108=0,70 m. Desde 1,20 m, sube hasta 0,50 m."
+    ],
+    "source": "IA",
+    "review": "Resolución propia del examen oficial de Andalucía · Ordinaria de 2026. Los criterios de corrección se enlazan aparte."
+   },
+   "criteriaImages": [
+    "/exercises/tecnologia-2026-d7e3ad2069-p1-2-1-criteria-1.png"
+   ],
+   "featured": true
+  },
+  {
+   "id": "tecnologia-2026-d7e3ad2069-p1-3",
+   "examId": "tecnologia-2026-d7e3ad2069",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Ordinaria · Titular",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Neumática e hidráulica",
+    "Control y automatización"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2026-d7e3ad2069.pdf#page=1",
+   "images": [
+    "/exercises/tecnologia-2026-d7e3ad2069-p1-3-2-1.png",
+    "/exercises/tecnologia-2026-d7e3ad2069-p1-3-2-2.png"
+   ],
+   "statement": {
+    "text": "APARTADO 3\n\nOPCIÓN A. Sistemas mecánicos (1,5 puntos) y Sistemas automáticos. (1 punto)\na) La instalación de agua de un edificio alimenta un equipo de limpieza situado en una planta superior. El agua circula por una tubería principal\nde 60 mm de diámetro situada en la planta baja. Desde ahí, el agua asciende 6 m hasta un tramo final más estrecho, con un diámetro de\n30 mm, en la planta superior justo antes de entrar en el equipo. En la planta superior se mide una velocidad media del agua de 4 m/s y una\npresión manométrica de 0,20 MPa. Se considera agua con densidad 1 000 kg/m³ y aceleración de la gravedad 9,81 m/s². Se desprecia\ncualquier tipo de pérdida de energía. Se pide:\n    a.1) Calcular la velocidad del agua en la tubería de la planta baja y el caudal que circula por la instalación, expresado en 𝑙/𝑚𝑖𝑛.(1 punto)\n    a.2) Calcular la presión manométrica en la planta baja, expresada en MPa. (0,5 puntos)",
+    "origin": "automatica"
+   },
+   "solution": {
+    "text": "A: v baja=1,00 m/s; Q≈169,6 L/min; p baja≈0,266 MPa; control manual en lazo cerrado. B: avance≈1561 N, retroceso≈1387 N; Q≈24,0 L/min; θ/θ*=G₁G₂/(1+G₁G₂H), θ/v=G₂/(1+G₁G₂H).",
+    "steps": [
+     "A.a1) Continuidad: el diámetro arriba es la mitad, el área la cuarta parte y abajo v=4/4=1 m/s. Q=4·π·0,03²/4 m³/s, que equivale a 169,6 L/min.",
+     "A.a2) Bernoulli: p baja=p alta+ρg·6+ρ(4²−1²)/2=266360 Pa=0,26636 MPa.",
+     "A.b) Consigna → comparación → persona (controlador) → válvula (actuador) → depósito (planta) → nivel real (salida). La escala devuelve el nivel a la persona; el caudal de riego es la perturbación que modifica el nivel.",
+     "B.a) El área de avance es π·0,06²/4; en retroceso resta el área del vástago de 0,02 m. F real=0,92·p·A. Cada ciclo llena ambos volúmenes: Q=(A avance+A retroceso)·0,25·18, convertido a litros/minuto.",
+     "B.b) Con retroalimentación negativa y viento sumado antes de G₂, θ=G₂[G₁(θ*−Hθ)+v]. Agrupa los términos con θ y anula, por separado, la otra entrada para cada función de transferencia."
+    ],
+    "source": "IA",
+    "review": "Resolución propia del examen oficial de Andalucía · Ordinaria de 2026. Los criterios de corrección se enlazan aparte."
+   },
+   "criteriaImages": [
+    "/exercises/tecnologia-2026-d7e3ad2069-p1-3-2-criteria-1.png",
+    "/exercises/tecnologia-2026-d7e3ad2069-p1-3-2-criteria-2.png"
+   ],
+   "featured": true
+  },
+  {
+   "id": "tecnologia-2026-d7e3ad2069-p2-4",
+   "examId": "tecnologia-2026-d7e3ad2069",
+   "subject": "tecnologia",
+   "year": 2026,
+   "session": "Ordinaria · Titular",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Electricidad y electrónica",
+    "Lógica digital"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2026-d7e3ad2069.pdf#page=2",
+   "images": [
+    "/exercises/tecnologia-2026-d7e3ad2069-p2-4-3-2.png"
+   ],
+   "statement": {
+    "text": "APARTADO 4\n\nOPCIÓN A. Sistemas eléctricos y electrónicos (2,5 puntos)\nUn circuito de corriente alterna como el de la figura está formado por un generador de 230 V de valor\neficaz y 50 Hz, una resistencia R de 50 Ω, una bobina L de 100 mH y un condensador C de 50 μF.                              R\na) Determinar la expresión de v(t) y el valor de la impedancia total del circuito. Indicar si se trata de una    +                  L\n    impedancia inductiva o capacitiva. Dibujar el triángulo de impedancias. (1 punto)\nb) Calcular la caída de tensión e intensidad en cada uno de los componentes pasivos. (0,75 puntos)                                  C\nc) Calcular la potencia activa, reactiva y aparente del generador. (0,75 puntos)\n\n\nOPCIÓN B. Sistemas eléctricos y electrónicos. (2,5 puntos)\nDada la siguiente función lógica dependiente de tres variables: 𝑓(𝑎, 𝑏, 𝑐) = ∑ 𝑚(2,3,5,7). Se pide:\na) Obtener la tabla de verdad de la función 𝑓. (0,75 puntos)\nb) Simplificar la función f utilizando el mapa de Karnaugh. (1 punto)\nc) Implementar el circuito lógico simplificado utilizando puertas lógicas básicas (AND, OR, NOT). (0,75 puntos)",
+    "origin": "automatica"
+   },
+   "solution": {
+    "text": "A: Z=50−j32,25 Ω, |Z|≈59,50 Ω; I≈3,87 A; Vᵣ≈193,3 V, Vₗ≈121,4 V, V꜀≈246,1 V; P≈747 W, Q≈−482 var, S≈889 VA. B: f=¬a·b + a·c.",
+    "steps": [
+     "A.a) Tomando fase inicial nula, v(t)=230√2 sen(100πt) V. Xₗ=ωL=31,42 Ω y X꜀=1/(ωC)=63,66 Ω. El triángulo tiene base 50 Ω, cateto reactivo de 32,25 Ω hacia abajo e hipotenusa 59,50 Ω: el circuito es capacitivo.",
+     "A.b) En serie circula la misma intensidad eficaz, 230/|Z|. Las caídas eficaces son IR, IXₗ e IX꜀; no se suman escalarmente porque tienen fases diferentes.",
+     "A.c) P=I²R, Q=I²(Xₗ−X꜀), S=VI. El signo negativo de Q corresponde al carácter capacitivo.",
+     "B.a) En orden 000,001,010,011,100,101,110,111, las salidas son 0,0,1,1,0,1,0,1.",
+     "B.b/c) Karnaugh: agrupa 2 y 3 para obtener ¬a·b; agrupa 5 y 7 para obtener a·c. Usa una NOT para a, dos AND para ambos términos y una OR para combinarlos."
+    ],
+    "source": "IA",
+    "review": "Resolución propia del examen oficial de Andalucía · Ordinaria de 2026. Los criterios de corrección se enlazan aparte."
+   },
+   "criteriaImages": [
+    "/exercises/tecnologia-2026-d7e3ad2069-p2-4-3-criteria-2.png"
+   ],
+   "featured": true
+  },
+  {
+   "id": "tecnologia-2025-1ab45cc350-original-1",
+   "examId": "tecnologia-2025-1ab45cc350",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 1 A",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Materiales"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2025-1ab45cc350.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2025-1ab45cc350/1.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2025-1ab45cc350-original-2",
+   "examId": "tecnologia-2025-1ab45cc350",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 1 A",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2025-1ab45cc350.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2025-1ab45cc350/2.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2025-1ab45cc350-original-3",
+   "examId": "tecnologia-2025-1ab45cc350",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 1 A",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2025-1ab45cc350.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2025-1ab45cc350/3.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2025-1ab45cc350-original-4",
+   "examId": "tecnologia-2025-1ab45cc350",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 1 A",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Control y automatización"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2025-1ab45cc350.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2025-1ab45cc350/4.webp"
+   ],
+   "solution": {
+    "text": "a) Inicio, planificación, ejecución, seguimiento y cierre. b) Reglas programadas frente a aprendizaje a partir de datos. c) Phishing, ransomware y denegación de servicio.",
+    "steps": [
+     "Se definen objetivos al iniciar, se prepara el cronograma al planificar y se distribuye el trabajo entre equipos al organizar la ejecución. Las entregas se controlan durante el seguimiento y la memoria final documenta el cierre.",
+     "El algoritmo convencional aplica reglas especificadas explícitamente. En aprendizaje automático, el entrenamiento ajusta parámetros mediante ejemplos para generalizar a nuevos casos.",
+     "El phishing engaña para obtener información. El ransomware bloquea o cifra archivos y exige un rescate. La denegación de servicio deja un recurso inaccesible a usuarios legítimos."
+    ],
+    "source": "IA",
+    "review": "Desarrollo propio sobre el examen indicado."
+   }
+  },
+  {
+   "id": "tecnologia-2025-652d776558-original-1",
+   "examId": "tecnologia-2025-652d776558",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 1 B",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Materiales"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2025-652d776558.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2025-652d776558/1.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2025-652d776558-original-2",
+   "examId": "tecnologia-2025-652d776558",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 1 B",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2025-652d776558.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2025-652d776558/2.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2025-652d776558-original-3",
+   "examId": "tecnologia-2025-652d776558",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 1 B",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Integrales"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2025-652d776558.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2025-652d776558/3.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2025-652d776558-original-4",
+   "examId": "tecnologia-2025-652d776558",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 1 B",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Geometría"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2025-652d776558.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2025-652d776558/4.webp"
+   ],
+   "solution": {
+    "text": "a) Personas e interacción, producto operativo, colaboración con el cliente y adaptación al cambio. b) Actualizar, usar segundo factor, mantener copias y limitar privilegios. c) Pliego y presupuesto.",
+    "steps": [
+     "Los valores ágiles priorizan la interacción frente a depender del proceso, el producto funcional frente al exceso de documentación, la colaboración frente a la mera negociación y la adaptación frente al plan rígido. Mostrar una versión operativa permite corregir pronto malentendidos.",
+     "Las actualizaciones cierran vulnerabilidades conocidas, el segundo factor protege ante contraseñas robadas, las copias permiten recuperar datos y los mínimos privilegios limitan daños.",
+     "El pliego establece requisitos de ejecución y recepción. El presupuesto recoge las cantidades y precios."
+    ],
+    "source": "IA",
+    "review": "Desarrollo propio sobre el examen indicado."
+   }
+  },
+  {
+   "id": "tecnologia-2025-c3c5bed37f-original-1",
+   "examId": "tecnologia-2025-c3c5bed37f",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 2 A",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Materiales"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2025-c3c5bed37f.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2025-c3c5bed37f/1.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2025-c3c5bed37f-original-2",
+   "examId": "tecnologia-2025-c3c5bed37f",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 2 A",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2025-c3c5bed37f.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2025-c3c5bed37f/2.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2025-c3c5bed37f-original-3",
+   "examId": "tecnologia-2025-c3c5bed37f",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 2 A",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2025-c3c5bed37f.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2025-c3c5bed37f/3.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2025-c3c5bed37f-original-4",
+   "examId": "tecnologia-2025-c3c5bed37f",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 2 A",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Problemas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2025-c3c5bed37f.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2025-c3c5bed37f/4.webp"
+   ],
+   "solution": {
+    "text": "a) Aprendizaje supervisado. b) Base distribuida. c) Evaluación de efectos ambientales. d) Datos masivos: volumen, velocidad, variedad y veracidad.",
+    "steps": [
+     "Cada imagen lleva la etiqueta real perro o gato. El entrenamiento usa esa referencia para ajustar la clasificación.",
+     "Los datos se reparten entre nodos y se consultan como un conjunto lógico. Se reducen demoras al acercarlos al usuario y, con replicación, aumenta la disponibilidad durante fallos.",
+     "Cuatro apartados del informe son la descripción del proyecto y alternativas, el inventario ambiental, la valoración de impactos y las medidas preventivas o correctoras.",
+     "Big Data engloba grandes conjuntos cuyo análisis requiere herramientas escalables. Las cuatro propiedades describen la cantidad, el ritmo de llegada, la diversidad de formatos y la fiabilidad."
+    ],
+    "source": "IA",
+    "review": "Desarrollo propio sobre el examen indicado."
+   }
+  },
+  {
+   "id": "tecnologia-2025-d00cd94fc9-original-1",
+   "examId": "tecnologia-2025-d00cd94fc9",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 2 B",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Materiales"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2025-d00cd94fc9.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2025-d00cd94fc9/1.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2025-d00cd94fc9-original-2",
+   "examId": "tecnologia-2025-d00cd94fc9",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 2 B",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2025-d00cd94fc9.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2025-d00cd94fc9/2.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2025-d00cd94fc9-original-3",
+   "examId": "tecnologia-2025-d00cd94fc9",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 2 B",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2025-d00cd94fc9.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2025-d00cd94fc9/3.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2025-d00cd94fc9-original-4",
+   "examId": "tecnologia-2025-d00cd94fc9",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Suplente 2 B",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Problemas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2025-d00cd94fc9.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2025-d00cd94fc9/4.webp"
+   ],
+   "solution": {
+    "text": "a) Entrenamiento con etiquetas frente a búsqueda de estructura sin etiquetas. b) Sesgos, pérdida de privacidad y consumo energético. c) Anexos, pliego, presupuesto, memoria y planificación de la memoria.",
+    "steps": [
+     "El aprendizaje supervisado compara su predicción con una respuesta conocida. Un agrupamiento no supervisado encuentra similitudes sin recibir el grupo correcto de cada ejemplo.",
+     "Un conjunto sesgado puede inducir discriminación, la recogida de datos puede revelar información privada y entrenar modelos consume energía. La autoconciencia supondría reconocerse como sujeto y ser consciente de los propios estados internos.",
+     "El estudio ambiental se adjunta como estudio o anexo. Las condiciones económicas van al pliego y los precios unitarios al presupuesto. La memoria analiza las soluciones y expone la planificación, que se puede desarrollar en un anexo."
+    ],
+    "source": "IA",
+    "review": "Desarrollo propio sobre el examen indicado."
+   }
+  },
+  {
+   "id": "tecnologia-2025-a766e5e93d-original-1",
+   "examId": "tecnologia-2025-a766e5e93d",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Titular A",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Materiales"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2025-a766e5e93d.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2025-a766e5e93d/1.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2025-a766e5e93d-original-2",
+   "examId": "tecnologia-2025-a766e5e93d",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Titular A",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Máquinas y energía"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2025-a766e5e93d.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2025-a766e5e93d/2.webp"
+   ],
+   "solution": {
+    "text": "A: 34,85 kW, 1385 cm³ y 5,23 °C. B: 282,7 N y 2,77 L/min de aire libre a 1 bar.",
+    "steps": [
+     "A.a) Potencia útil = 0,40·9·0,850·41000/3600 kW. Cilindrada total = 4·π·7²·9/4 cm³.",
+     "A.b) COP ideal = 5/0,30. En calefacción T fría = 296,15·(1−1/COP ideal) = 278,38 K.",
+     "B.a) F avance = presión manométrica por área = 9·10⁵·π·0,020²/4.",
+     "B.b) Por ciclo, ambas cámaras consumen (2·π·0,020²/4 − π·0,008²/4)·0,040 = 0,02312 L. Multiplica por 12 ciclos/min y por la relación de presiones absolutas (9+1)/1."
+    ],
+    "source": "IA",
+    "review": "Desarrollo propio sobre el examen indicado."
+   }
+  },
+  {
+   "id": "tecnologia-2025-a766e5e93d-original-3",
+   "examId": "tecnologia-2025-a766e5e93d",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Titular A",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2025-a766e5e93d.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2025-a766e5e93d/3.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2025-a766e5e93d-original-4",
+   "examId": "tecnologia-2025-a766e5e93d",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Titular A",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Problemas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2025-a766e5e93d.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2025-a766e5e93d/4.webp"
+   ],
+   "solution": {
+    "text": "a) Memoria, planos, pliego, mediciones y presupuesto. b) Phishing. c) Máquina reactiva. d) Evaluación previa de impactos.",
+    "steps": [
+     "La memoria justifica la solución, los planos fijan forma y dimensiones, el pliego define condiciones, las mediciones cuantifican y el presupuesto valora las unidades de obra.",
+     "El premio inesperado atrae al destinatario a una web que solicita datos personales.",
+     "Una máquina reactiva responde a la situación presente. Un programa de tres en raya puede elegir su jugada a partir del tablero actual.",
+     "Antes de autorizar un proyecto que requiera evaluación por sus posibles efectos, se comparan alternativas para prevenir o reducir daños. En una carretera, por ejemplo, pueden compararse trazados para reducir la fragmentación de hábitats."
+    ],
+    "source": "IA",
+    "review": "Desarrollo propio sobre el examen indicado."
+   }
+  },
+  {
+   "id": "tecnologia-2025-b50607588b-original-1",
+   "examId": "tecnologia-2025-b50607588b",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Titular B",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Materiales"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2025-b50607588b.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2025-b50607588b/1.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2025-b50607588b-original-2",
+   "examId": "tecnologia-2025-b50607588b",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Titular B",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2025-b50607588b.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2025-b50607588b/2.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2025-b50607588b-original-3",
+   "examId": "tecnologia-2025-b50607588b",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Titular B",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2025-b50607588b.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2025-b50607588b/3.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2025-b50607588b-original-4",
+   "examId": "tecnologia-2025-b50607588b",
+   "subject": "tecnologia",
+   "year": 2025,
+   "session": "Modelo oficial · Titular B",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Geometría"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2025-b50607588b.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2025-b50607588b/4.webp"
+   ],
+   "solution": {
+    "text": "a) Planos → mediciones → presupuesto. b) Prestar el mismo servicio con menor gasto energético. c) Indicio de software malicioso. d) Scrum.",
+    "steps": [
+     "Las dimensiones en planos permiten calcular unidades de obra. Cada cantidad multiplicada por su precio alimenta el presupuesto.",
+     "Dos factores son la energía incorporada durante la fabricación y la conductividad térmica de un aislante en funcionamiento.",
+     "Aísla el equipo si hay indicios de infección. Comprueba la alerta desde la herramienta de seguridad de confianza, analiza el sistema y pon en cuarentena el archivo.",
+     "En Scrum los sprints proporcionan incrementos utilizables. La revisión con usuarios permite reordenar el trabajo del siguiente ciclo."
+    ],
+    "source": "IA",
+    "review": "Desarrollo propio sobre el examen indicado."
+   }
+  },
+  {
+   "id": "tecnologia-2024-ca75c4ebe8-original-1",
+   "examId": "tecnologia-2024-ca75c4ebe8",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Reserva A",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Materiales"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-ca75c4ebe8.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-ca75c4ebe8/1.webp"
+   ],
+   "solution": {
+    "text": "a) 884,7 N usando E = 220 MPa, tal como figura en el enunciado. b) Sí, la tensión supera el límite elástico. c) La velocidad de aplicación de la carga distingue ambos ensayos.",
+    "steps": [
+     "La sección es π·16²/4 = 201,06 mm². ε = 10/500 = 0,02. Aplicando Hooke, F = EεA = 220·0,02·201,06 N. El módulo escrito en MPa es inusualmente bajo para acero.",
+     "Con 100 000 N, σ = 100 000/201,06 = 497,4 MPa > 400 MPa.",
+     "Un ensayo estático, como la tracción cuasiestática, aumenta la carga despacio. Un ensayo dinámico, como Charpy, la aplica mediante un impacto."
+    ],
+    "source": "IA",
+    "review": "Calculado sobre el enunciado de esta convocatoria."
+   }
+  },
+  {
+   "id": "tecnologia-2024-ca75c4ebe8-original-2",
+   "examId": "tecnologia-2024-ca75c4ebe8",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Reserva A",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Materiales"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-ca75c4ebe8.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-ca75c4ebe8/2.webp"
+   ],
+   "solution": {
+    "text": "Profundidad 0,2087 mm y dureza 228,8 HB.",
+    "steps": [
+     "Con D = 5 y d = 2 mm, h = (D−√(D²−d²))/2.",
+     "F = KD² = 750 kp. La superficie del casquete es πDh y HB = 750/(π·5·0,2087).",
+     "Un ensayo destructivo, por ejemplo tracción hasta rotura, deja inservible la probeta. La inspección por ultrasonidos detecta defectos sin comprometer el uso de la pieza."
+    ],
+    "source": "IA",
+    "review": "Calculado sobre el enunciado de esta convocatoria."
+   }
+  },
+  {
+   "id": "tecnologia-2024-ca75c4ebe8-original-3",
+   "examId": "tecnologia-2024-ca75c4ebe8",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Reserva A",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-ca75c4ebe8.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-ca75c4ebe8/3.webp"
+   ],
+   "solution": {
+    "text": "a) 36,63 °C en el local. b) 54 000 kJ extraídos.",
+    "steps": [
+     "COP = Tf/(Tc−Tf) con Tf = 258,15 K. Por tanto Tc = 258,15·(1+1/5) = 309,78 K.",
+     "Qf = COP·W = 5·3 kWh = 15·3600 kJ.",
+     "En un motor de dos tiempos, la admisión deja pasar la mezcla fresca al cárter, la transferencia la lleva del cárter al cilindro y el escape evacua los gases quemados."
+    ],
+    "source": "IA",
+    "review": "Calculado sobre el enunciado de esta convocatoria."
+   }
+  },
+  {
+   "id": "tecnologia-2024-ca75c4ebe8-original-4",
+   "examId": "tecnologia-2024-ca75c4ebe8",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Reserva A",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Máquinas y energía"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-ca75c4ebe8.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-ca75c4ebe8/4.webp"
+   ],
+   "solution": {
+    "text": "Cilindrada 2043 cm³, potencia útil 110,0 kW y rendimiento 59,2 %.",
+    "steps": [
+     "V = 4·(π/4)·8,5²·9 cm³. La potencia útil es Mω = 350·2π·3000/60 W.",
+     "Potencia química = 19·0,85·41400/3600 = 185,7 kW. Divide la útil por la química.",
+     "Una bomba de calor traslada calor desde el foco frío al caliente consumiendo trabajo. Un equipo reversible puede intercambiar las funciones de evaporador y condensador para calentar o enfriar el local."
+    ],
+    "source": "IA",
+    "review": "Calculado sobre el enunciado de esta convocatoria."
+   }
+  },
+  {
+   "id": "tecnologia-2024-ca75c4ebe8-original-5",
+   "examId": "tecnologia-2024-ca75c4ebe8",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Reserva A",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Problemas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-ca75c4ebe8.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-ca75c4ebe8/5.webp"
+   ],
+   "solution": {
+    "text": "Avance 5027 N y retroceso 4712 N.",
+    "steps": [
+     "F avance = pA = 10⁶·π·0,08²/4.",
+     "F retroceso = 10⁶·π·(0,08²−0,02²)/4. La sección ocupada por el vástago no aporta fuerza.",
+     "El barómetro mide la presión atmosférica. El manómetro mide la presión de un fluido, habitualmente respecto de la atmosférica."
+    ],
+    "source": "IA",
+    "review": "Calculado sobre el enunciado de esta convocatoria."
+   }
+  },
+  {
+   "id": "tecnologia-2024-ca75c4ebe8-original-6",
+   "examId": "tecnologia-2024-ca75c4ebe8",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Reserva A",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Máquinas y energía"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-ca75c4ebe8.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-ca75c4ebe8/6.webp"
+   ],
+   "solution": {
+    "text": "Caudal mínimo 0,001 m³/s = 60 L/min. Potencia mínima 2,0 kW.",
+    "steps": [
+     "En avance, A = F/p = 20 000/(2·10⁶) = 0,01 m². Q = Av = 0,01·0,1. El retroceso a igual velocidad requiere menos caudal por la sección anular.",
+     "P = pQ = 2·10⁶·0,001 = 2000 W; coincide con Fv.",
+     "La bomba suministra caudal transformando energía mecánica en hidráulica. El filtro retiene partículas para evitar desgaste u obstrucciones."
+    ],
+    "source": "IA",
+    "review": "Calculado sobre el enunciado de esta convocatoria."
+   }
+  },
+  {
+   "id": "tecnologia-2024-ca75c4ebe8-original-7",
+   "examId": "tecnologia-2024-ca75c4ebe8",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Reserva A",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-ca75c4ebe8.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-ca75c4ebe8/7.webp"
+   ],
+   "solution": {
+    "text": "L = J1·J2 + J1·J3 + J2·J3. Para entradas 000 a 111: 0, 0, 0, 1, 0, 1, 1, 1.",
+    "steps": [
+     "La forma canónica es Σm(3,5,6,7). Cada 1 representa dos o tres votos afirmativos.",
+     "En Karnaugh se emparejan (3,7), (5,7) y (6,7). Implementa tres AND de dos entradas y reúne sus salidas con OR.",
+     "El regulador utiliza el error entre consigna y medida para generar la acción que aproxima la salida al valor deseado."
+    ],
+    "source": "IA",
+    "review": "Calculado sobre el enunciado de esta convocatoria."
+   }
+  },
+  {
+   "id": "tecnologia-2024-ca75c4ebe8-original-8",
+   "examId": "tecnologia-2024-ca75c4ebe8",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Reserva A",
+   "number": "Ejercicio 8",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-ca75c4ebe8.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-ca75c4ebe8/8.webp"
+   ],
+   "solution": {
+    "text": "S = ¬B + C. En orden ABC de 000 a 111: 1, 1, 0, 1, 1, 1, 0, 1. Conversiones: 6, 14, 1, 8 y 15.",
+    "steps": [
+     "La rama superior produce ¬(¬A+B). La inferior da ¬(B·¬C). La OR final suma ambas ramas, de modo que S = A·¬B + ¬B + C.",
+     "En Karnaugh los grupos de cuatro correspondientes a B = 0 y C = 1 cubren todos los unos. Usa NAND(C,C) para negar C y NAND(B,¬C) para dar S.",
+     "Pesa los bits con 8,4,2,1. Por ejemplo 1110 = 8+4+2 = 14."
+    ],
+    "source": "IA",
+    "review": "Calculado sobre el enunciado de esta convocatoria."
+   }
+  },
+  {
+   "id": "tecnologia-2024-4ab55d93e2-original-1",
+   "examId": "tecnologia-2024-4ab55d93e2",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Reserva B",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Materiales"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-4ab55d93e2.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-4ab55d93e2/1.webp"
+   ],
+   "solution": {
+    "text": "ε = 0,0625 (6,25 %) y E = 16,30 GPa con los datos de la barra.",
+    "steps": [
+     "ε = 5/80. A = π·10²/4 = 78,54 mm² y σ = 80 000/78,54 = 1018,6 MPa. E = σ/ε = 16 297 MPa.",
+     "En el ensayo Charpy un péndulo golpea y rompe una probeta entallada. La diferencia de energías potenciales determina la energía absorbida en el impacto y permite valorar la tenacidad."
+    ],
+    "source": "IA",
+    "review": "Calculado sobre el enunciado de esta convocatoria."
+   }
+  },
+  {
+   "id": "tecnologia-2024-4ab55d93e2-original-2",
+   "examId": "tecnologia-2024-4ab55d93e2",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Reserva B",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Materiales"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-4ab55d93e2.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-4ab55d93e2/2.webp"
+   ],
+   "solution": {
+    "text": "a) 261,7 HB. b) 871 HV.",
+    "steps": [
+     "Brinell: F = KD² = 30·12² = 4320 kp. Profundidad h = (12−√(12²−4,5²))/2. HB = F/(π·12·h).",
+     "Vickers: HV = 1,8544·65/0,372².",
+     "El ensayo de fatiga somete una pieza a cargas cíclicas y registra cuántos ciclos resiste para una amplitud dada. Sirve, por ejemplo, para caracterizar ejes sometidos a flexión repetida."
+    ],
+    "source": "IA",
+    "review": "Calculado sobre el enunciado de esta convocatoria."
+   }
+  },
+  {
+   "id": "tecnologia-2024-4ab55d93e2-original-3",
+   "examId": "tecnologia-2024-4ab55d93e2",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Reserva B",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Máquinas y energía"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-4ab55d93e2.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-4ab55d93e2/3.webp"
+   ],
+   "solution": {
+    "text": "a) Carrera 88,42 mm y cámara de 27,78 cm³ por cilindro. b) 113,1 MJ.",
+    "steps": [
+     "El volumen barrido por cilindro es 500/2 = 250 cm³. Carrera = 250/(π·6²/4) = 8,842 cm. La compresión r = (250+Vc)/Vc = 10 da Vc = 250/9.",
+     "P = Mω = 30·2π·5000/60 = 15,71 kW. W = P·7200 s.",
+     "El coeficiente de operación frigorífico es COPf = Qfrío/W. Para calefacción es COPc = Qcaliente/W = COPf+1, usando magnitudes positivas."
+    ],
+    "source": "IA",
+    "review": "Calculado sobre el enunciado de esta convocatoria."
+   }
+  },
+  {
+   "id": "tecnologia-2024-4ab55d93e2-original-4",
+   "examId": "tecnologia-2024-4ab55d93e2",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Reserva B",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-4ab55d93e2.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-4ab55d93e2/4.webp"
+   ],
+   "solution": {
+    "text": "a) Calor cedido en una hora 391,0 MJ. b) Potencia real necesaria 9,26 kW.",
+    "steps": [
+     "El trabajo ideal por hora es 200 MJ/8 = 25 MJ. COP frío ideal = 278,15/19. Q caliente = W·(1+COP frío).",
+     "A igual extracción de calor, bajar el COP al 75 % exige P real = (200·10⁶/28800)/0,75.",
+     "Para un Otto ideal η = 1−1/r^(γ−1). El rendimiento aumenta al aumentar r o γ manteniendo el otro constante."
+    ],
+    "source": "IA",
+    "review": "Calculado sobre el enunciado de esta convocatoria."
+   }
+  },
+  {
+   "id": "tecnologia-2024-4ab55d93e2-original-5",
+   "examId": "tecnologia-2024-4ab55d93e2",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Reserva B",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Problemas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-4ab55d93e2.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-4ab55d93e2/5.webp"
+   ],
+   "solution": {
+    "text": "Carrera 0,2083 m. Fuerzas reales de avance y retroceso: 791,7 N y 720,4 N.",
+    "steps": [
+     "Por ciclo se consumen 80/20 = 4 L de aire libre. A 8 bar absolutos (7 bar manométricos más 1 bar atmosférico), equivalen a 0,5 L. L = 0,0005/[π(2·0,04²−0,012²)/4].",
+     "Multiplica cada sección efectiva por 7·10⁵ Pa y por 0,90 para descontar el rozamiento. En retroceso se resta la sección del vástago.",
+     "Re = ρvD/μ relaciona fuerzas de inercia y viscosas. Intervienen densidad, velocidad media, diámetro interior y viscosidad dinámica. Permite clasificar el flujo."
+    ],
+    "source": "IA",
+    "review": "Calculado sobre el enunciado de esta convocatoria."
+   }
+  },
+  {
+   "id": "tecnologia-2024-4ab55d93e2-original-6",
+   "examId": "tecnologia-2024-4ab55d93e2",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Reserva B",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Problemas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-4ab55d93e2.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-4ab55d93e2/6.webp"
+   ],
+   "solution": {
+    "text": "v = 0,4244 m/s. Re ≈ 28 250: flujo turbulento.",
+    "steps": [
+     "Q = 3/3600 m³/s y A = π·0,05²/4 m². v = Q/A.",
+     "Re = 900·0,4244·0,05/0,000676, superior al intervalo de transición en tubería circular.",
+     "El incremento de presión en un fluido confinado se transmite en todas direcciones. En la prensa ideal F1/A1 = F2/A2: un émbolo de mayor sección multiplica la fuerza."
+    ],
+    "source": "IA",
+    "review": "Calculado sobre el enunciado de esta convocatoria."
+   }
+  },
+  {
+   "id": "tecnologia-2024-4ab55d93e2-original-7",
+   "examId": "tecnologia-2024-4ab55d93e2",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Reserva B",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-4ab55d93e2.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-4ab55d93e2/7.webp"
+   ],
+   "solution": {
+    "text": "S = E1 + E2·E3. En orden 000 a 111: 0, 0, 0, 1, 1, 1, 1, 1.",
+    "steps": [
+     "S = Σm(3,4,5,6,7). En Karnaugh el grupo (4,5,6,7) da E1 y el par (3,7) da E2·E3.",
+     "Usa una AND para E2 y E3, seguida de una OR con E1.",
+     "La realimentación permite corregir el error medido y compensar perturbaciones que el lazo abierto no detecta."
+    ],
+    "source": "IA",
+    "review": "Calculado sobre el enunciado de esta convocatoria."
+   }
+  },
+  {
+   "id": "tecnologia-2024-4ab55d93e2-original-8",
+   "examId": "tecnologia-2024-4ab55d93e2",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Reserva B",
+   "number": "Ejercicio 8",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-4ab55d93e2.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-4ab55d93e2/8.webp"
+   ],
+   "solution": {
+    "text": "F = ¬X·¬Y + X·Y·Z y G = D·(¬A·C + A·¬C).",
+    "steps": [
+     "F tiene unos en los índices 0,1,7 (XYZ) y ceros en todos los demás. En Karnaugh agrupa 0 con 1 y conserva 7 aislado.",
+     "G tiene unos en 3,7,9,13 (ABCD) y ceros en las otras doce combinaciones. Agrupa 3 con 7 y 9 con 13; desaparece B.",
+     "Para entradas 00,01,10,11, NAND devuelve 1,1,1,0 y NOR devuelve 1,0,0,0. El símbolo NAND es AND con un círculo inversor en la salida; NOR es OR con el mismo círculo."
+    ],
+    "source": "IA",
+    "review": "Calculado sobre el enunciado de esta convocatoria."
+   }
+  },
+  {
+   "id": "tecnologia-2024-5480050e9c-original-1",
+   "examId": "tecnologia-2024-5480050e9c",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Suplente A",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Materiales"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-5480050e9c.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-5480050e9c/1.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-5480050e9c-original-2",
+   "examId": "tecnologia-2024-5480050e9c",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Suplente A",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Materiales"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-5480050e9c.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-5480050e9c/2.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-5480050e9c-original-3",
+   "examId": "tecnologia-2024-5480050e9c",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Suplente A",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-5480050e9c.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-5480050e9c/3.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-5480050e9c-original-4",
+   "examId": "tecnologia-2024-5480050e9c",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Suplente A",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Máquinas y energía"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-5480050e9c.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-5480050e9c/4.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-5480050e9c-original-5",
+   "examId": "tecnologia-2024-5480050e9c",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Suplente A",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-5480050e9c.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-5480050e9c/5.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-5480050e9c-original-6",
+   "examId": "tecnologia-2024-5480050e9c",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Suplente A",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Problemas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-5480050e9c.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-5480050e9c/6.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-5480050e9c-original-7",
+   "examId": "tecnologia-2024-5480050e9c",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Suplente A",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-5480050e9c.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-5480050e9c/7.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-5480050e9c-original-8",
+   "examId": "tecnologia-2024-5480050e9c",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Suplente A",
+   "number": "Ejercicio 8",
+   "topics": [
+    "Circuitos eléctricos"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-5480050e9c.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-5480050e9c/8.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-3cefb3f10d-original-1",
+   "examId": "tecnologia-2024-3cefb3f10d",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Suplente B",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Materiales"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-3cefb3f10d.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-3cefb3f10d/1.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-3cefb3f10d-original-2",
+   "examId": "tecnologia-2024-3cefb3f10d",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Suplente B",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Materiales"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-3cefb3f10d.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-3cefb3f10d/2.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-3cefb3f10d-original-3",
+   "examId": "tecnologia-2024-3cefb3f10d",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Suplente B",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-3cefb3f10d.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-3cefb3f10d/3.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-3cefb3f10d-original-4",
+   "examId": "tecnologia-2024-3cefb3f10d",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Suplente B",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Máquinas y energía"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-3cefb3f10d.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-3cefb3f10d/4.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-3cefb3f10d-original-5",
+   "examId": "tecnologia-2024-3cefb3f10d",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Suplente B",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Problemas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-3cefb3f10d.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-3cefb3f10d/5.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-3cefb3f10d-original-6",
+   "examId": "tecnologia-2024-3cefb3f10d",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Suplente B",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-3cefb3f10d.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-3cefb3f10d/6.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-3cefb3f10d-original-7",
+   "examId": "tecnologia-2024-3cefb3f10d",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Suplente B",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-3cefb3f10d.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-3cefb3f10d/7.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-3cefb3f10d-original-8",
+   "examId": "tecnologia-2024-3cefb3f10d",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Suplente B",
+   "number": "Ejercicio 8",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-3cefb3f10d.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-3cefb3f10d/8.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-3594b45582-original-1",
+   "examId": "tecnologia-2024-3594b45582",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Titular A",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Materiales"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-3594b45582.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-3594b45582/1.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-3594b45582-original-2",
+   "examId": "tecnologia-2024-3594b45582",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Titular A",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Materiales"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-3594b45582.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-3594b45582/2.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-3594b45582-original-3",
+   "examId": "tecnologia-2024-3594b45582",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Titular A",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-3594b45582.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-3594b45582/3.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-3594b45582-original-4",
+   "examId": "tecnologia-2024-3594b45582",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Titular A",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Máquinas y energía"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-3594b45582.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-3594b45582/4.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-3594b45582-original-5",
+   "examId": "tecnologia-2024-3594b45582",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Titular A",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-3594b45582.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-3594b45582/5.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-3594b45582-original-6",
+   "examId": "tecnologia-2024-3594b45582",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Titular A",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-3594b45582.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-3594b45582/6.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-3594b45582-original-7",
+   "examId": "tecnologia-2024-3594b45582",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Titular A",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-3594b45582.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-3594b45582/7.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-3594b45582-original-8",
+   "examId": "tecnologia-2024-3594b45582",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Titular A",
+   "number": "Ejercicio 8",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-3594b45582.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-3594b45582/8.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-7cfe27a891-original-1",
+   "examId": "tecnologia-2024-7cfe27a891",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Titular B",
+   "number": "Ejercicio 1",
+   "topics": [
+    "Materiales"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-7cfe27a891.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-7cfe27a891/1.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-7cfe27a891-original-2",
+   "examId": "tecnologia-2024-7cfe27a891",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Titular B",
+   "number": "Ejercicio 2",
+   "topics": [
+    "Materiales"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-7cfe27a891.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-7cfe27a891/2.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-7cfe27a891-original-3",
+   "examId": "tecnologia-2024-7cfe27a891",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Titular B",
+   "number": "Ejercicio 3",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-7cfe27a891.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-7cfe27a891/3.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-7cfe27a891-original-4",
+   "examId": "tecnologia-2024-7cfe27a891",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Titular B",
+   "number": "Ejercicio 4",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "/pau/tecnologia-2024-7cfe27a891.pdf#page=1",
+   "images": [
+    "/pau-practice/tecnologia-2024-7cfe27a891/4.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-7cfe27a891-original-5",
+   "examId": "tecnologia-2024-7cfe27a891",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Titular B",
+   "number": "Ejercicio 5",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-7cfe27a891.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-7cfe27a891/5.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-7cfe27a891-original-6",
+   "examId": "tecnologia-2024-7cfe27a891",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Titular B",
+   "number": "Ejercicio 6",
+   "topics": [
+    "Problemas de examen"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-7cfe27a891.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-7cfe27a891/6.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-7cfe27a891-original-7",
+   "examId": "tecnologia-2024-7cfe27a891",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Titular B",
+   "number": "Ejercicio 7",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-7cfe27a891.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-7cfe27a891/7.webp"
+   ]
+  },
+  {
+   "id": "tecnologia-2024-7cfe27a891-original-8",
+   "examId": "tecnologia-2024-7cfe27a891",
+   "subject": "tecnologia",
+   "year": 2024,
+   "session": "Modelo oficial · Titular B",
+   "number": "Ejercicio 8",
+   "topics": [
+    "Funciones y derivadas"
+   ],
+   "cut": "ejercicio",
+   "page": 2,
+   "original": "/pau/tecnologia-2024-7cfe27a891.pdf#page=2",
+   "images": [
+    "/pau-practice/tecnologia-2024-7cfe27a891/8.webp"
+   ]
+  }
+ ]
+}

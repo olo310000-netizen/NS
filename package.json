@@ -6,9 +6,12 @@
     "build:client": "esbuild src/client.tsx --bundle --minify --format=esm --jsx=automatic --loader:.json=json --define:process.env.NODE_ENV=\\\"production\\\" --outfile=web/client.js",
     "build:css": "tailwindcss -i src/styles.css -o web/estudio.css --minify",
     "build:worker": "esbuild src/cloud-worker.ts --bundle --format=esm --platform=neutral --main-fields=module,main --external:cloudflare:workers --loader:.json=json --outfile=worker.mjs",
-    "build": "npm run build:client && npm run build:css && npm run build:worker",
+    "build:pau": "node --experimental-strip-types --no-warnings scripts/build-pau-data.ts",
+    "build": "npm run build:pau && npm run build:client && npm run build:css && npm run build:worker",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types \"src/**/*.test.ts\"",
+    "test": "node --test --experimental-strip-types \"src/**/*.test.ts\" \"scripts/**/*.test.ts\"",
+    "check:pau": "node --experimental-strip-types --no-warnings scripts/check-pau.ts",
+    "report:pau": "node --experimental-strip-types --no-warnings scripts/report-pau.ts",
     "dev": "npm run build && wrangler dev --local"
   },
   "dependencies": {
