@@ -13,12 +13,34 @@ export const MODE_LABEL: Record<Exclude<ExerciseMode, 'ask'>, string> = { explai
 /** Caracteres como mucho de cada mensaje del alumno. Igual que AI_LIMITS.messageChars. */
 export const MESSAGE_CHARS = 2000;
 
-export type ChatTurn = { role: 'user' | 'assistant'; content: string };
+/** Ejercicio de la Biblioteca que sale como tarjeta en el chat. Lo hace siempre el servidor, con datos reales. */
+export type ExerciseCard = { subject: string; id: string; year: number; session: string; number: string; topic: string; image?: string };
+
+/** Tarjetas como mucho en cada respuesta. */
+export const MAX_CARDS = 3;
+
+export const TOOL_NAMES = ['buscar_ejercicios', 'temas_frecuentes', 'mi_progreso', 'abrir_ejercicio'] as const;
+export type ToolName = (typeof TOOL_NAMES)[number];
+
+/** Lo que ve el alumno mientras la IA consulta cada herramienta. */
+export const TOOL_STATUS: Record<ToolName, string> = {
+  buscar_ejercicios: 'Buscando en la Biblioteca…',
+  temas_frecuentes: 'Contando los temas de la PAU…',
+  mi_progreso: 'Mirando tu progreso…',
+  abrir_ejercicio: 'Abriendo el ejercicio…',
+};
+
+/** cards: los ejercicios que salieron como tarjetas en esa respuesta (Pregunta). */
+export type ChatTurn = { role: 'user' | 'assistant'; content: string; cards?: ExerciseCard[] };
 
 /** Cada línea del streaming que manda /api/ai (NDJSON). */
 export type StreamEvent =
   | { type: 'start'; remaining: number; conversationId?: string; title?: string }
   | { type: 'text'; text: string }
+  /** La IA consulta una herramienta (y cuánto le queda al alumno hoy, si ha cambiado). */
+  | { type: 'tool'; name: ToolName; remaining?: number }
+  /** Ejercicios de la respuesta, como tarjetas. */
+  | { type: 'cards'; cards: ExerciseCard[] }
   /** title: el nuevo título de la conversación, si ha cambiado (foto sin texto). */
   | { type: 'done'; cut: boolean; title?: string }
   | { type: 'error'; message: string };

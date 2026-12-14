@@ -32,6 +32,10 @@ export const PAU_CUTS = ['ejercicio', 'bloque', 'pagina'] as const;
 export const PAU_STATEMENT_ORIGINS = ['literal', 'resumen', 'automatica'] as const;
 export const PAU_KEYS = ['reading', 'grammar'] as const;
 
+/** Nombre de un tema para el alumno (los de Inglés están guardados como slug). */
+const TOPIC_NAMES: Record<string, string> = { 'comprension-lectora': 'Comprensión lectora', gramatica: 'Gramática y uso del inglés', writing: 'Expresión escrita' };
+export const pauTopicName = (topic: string) => TOPIC_NAMES[topic] ?? topic;
+
 const text = z.string().min(1);
 /** Archivo de web/ (empieza por /) o enlace externo. */
 const fileRef = z.string().regex(/^(\/|https:\/\/)\S+$/, 'Ruta o enlace no válido');

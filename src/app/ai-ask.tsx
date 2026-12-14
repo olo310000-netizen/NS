@@ -5,7 +5,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, MessageCircle, Plus, Trash2 } from 'lucide-react';
 import type { ConversationSummary } from '../lib/ai/chat-store';
-import { LIMIT_MESSAGES } from '../lib/ai/shared';
+import { LIMIT_MESSAGES, type ExerciseCard } from '../lib/ai/shared';
+import { ExerciseStrip, type OpenExercise } from './ai-cards';
 import { ChatFooter, Composer, Messages, useAiChat, type ChatMessage } from './ai-chat';
 import { PhotoError, firstImage, preparePhoto } from './ai-photo';
 import { ConfirmButton, Pager, fitCount, useElementSize, useFitScreen, usePages } from './grades-ui';
@@ -31,11 +32,17 @@ async function post(body: unknown): Promise<string | null> {
   }
 }
 
-export default function AskScreen({ signedIn }: { signedIn: boolean }) {
+/**
+ * onOpenExercise: abre en la Biblioteca un ejercicio de las tarjetas.
+ * openId: conversación que hay que abrir al entrar (la de «Seguir en el chat»).
+ */
+export default function AskScreen({ signedIn, onOpenExercise, openId }: { signedIn: boolean; onOpenExercise: OpenExercise; openId?: string | null }) {
   const fit = useFitScreen();
   const chat = useAiChat();
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [active, setActive] = useState<string | null>(null);
+  // El ejercicio de la conversación abierta, si se empezó con «Seguir en el chat».
+  const [exercise, setExercise] = useState<ExerciseCard | null>(null);
   const [draft, setDraft] = useState('');
   // Foto para el próximo mensaje (ya reducida) y si se está preparando.
   const [photo, setPhoto] = useState<string | null>(null);
@@ -61,7 +68,11 @@ export default function AskScreen({ signedIn }: { signedIn: boolean }) {
       })
       .catch(() => chat.setNotice({ text: 'No se han podido cargar tus conversaciones.' }))
       .finally(() => setLoading(false));
-  }, [signedIn]);
+  }, [signedIn, openId]);
+
+  useEffect(() => {
+    if (signedIn && openId) open(openId);
+  }, [signedIn, openId]);
 
   async function pickPhoto(file: File) {
     setPreparing(true);
@@ -84,14 +95,18 @@ export default function AskScreen({ signedIn }: { signedIn: boolean }) {
     opening.current = id;
     setActive(id);
     setShowChat(true);
+    setExercise(null);
     clearDraft();
     chat.reset();
     try {
       const response = await fetch('/api/ai?conversation=' + encodeURIComponent(id));
-      const data: { error?: string; conversation: { messages: ChatMessage[] } } = await response.json();
+      const data: { error?: string; conversation: { messages: ChatMessage[]; exercise?: ExerciseCard } } = await response.json();
       if (!response.ok) throw new Error(data.error);
       // Si mientras tanto ha abierto otra, no se pisa.
-      if (opening.current === id) chat.reset(data.conversation.messages as ChatMessage[]);
+      if (opening.current === id) {
+        chat.reset(data.conversation.messages as ChatMessage[]);
+        setExercise(data.conversation.exercise ?? null);
+      }
     } catch (error) {
       if (opening.current === id) chat.setNotice({ text: (error as Error).message || 'No se ha podido abrir la conversación.' });
     }
@@ -100,6 +115,7 @@ export default function AskScreen({ signedIn }: { signedIn: boolean }) {
   function startNew() {
     opening.current = null;
     setActive(null);
+    setExercise(null);
     setShowChat(true);
     clearDraft();
     chat.reset();
@@ -217,12 +233,13 @@ export default function AskScreen({ signedIn }: { signedIn: boolean }) {
         <button type="button" className="text-button ask-back" onClick={() => setShowChat(false)}>
           <ArrowLeft size={15} /> Conversaciones
         </button>
+        {exercise && <ExerciseStrip card={exercise} onOpen={onOpenExercise} />}
         {chat.messages.length ? (
-          <Messages messages={chat.messages} label={title ?? 'Conversación'} />
+          <Messages messages={chat.messages} label={title ?? 'Conversación'} onOpen={onOpenExercise} />
         ) : (
           <div className="ai-start">
             <MessageCircle size={26} />
-            <h2>¿Qué quieres repasar?</h2>
+            <h2>{exercise ? '¿Qué quieres saber de este ejercicio?' : '¿Qué quieres repasar?'}</h2>
           </div>
         )}
         <ChatFooter notice={chat.notice} remaining={chat.remaining} />

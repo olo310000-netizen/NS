@@ -12,7 +12,16 @@
 /** Una migración que no se puede repetir. Nunca cambies ni quites una ya publicada: añade otra. */
 export type Migration = { id: string; statements: string[] };
 
-export const MIGRATIONS: readonly Migration[] = [];
+export const MIGRATIONS: readonly Migration[] = [
+  {
+    // Pregunta: tarjetas de ejercicios de cada respuesta y el ejercicio de la conversación («Seguir en el chat»).
+    id: '2026-12-ia-tarjetas',
+    statements: [
+      "ALTER TABLE ai_messages ADD COLUMN cards TEXT DEFAULT '' NOT NULL",
+      "ALTER TABLE ai_conversations ADD COLUMN exercise TEXT DEFAULT '' NOT NULL",
+    ],
+  },
+];
 
 /** Las sentencias de schema.sql, sin comentarios. */
 export function schemaStatements(sql: string): string[] {

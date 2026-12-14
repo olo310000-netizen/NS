@@ -6,6 +6,8 @@
  * POST, campo "action":
  *   exercise   «Explícame este ejercicio» (modo explain, hint o ask). El historial lo manda el navegador.
  *   chat       Pregunta. El historial se guarda en D1. Puede llevar una foto (no se guarda: queda una descripción).
+ *              La IA puede consultar herramientas (tools.ts): la Biblioteca y el progreso del alumno.
+ *   exercise_chat  «Seguir en el chat»: conversación de Pregunta con un ejercicio cargado. No gasta.
  *   delete     borra una conversación.  delete_all  borra todas.
  *
  * exercise y chat responden en streaming: una línea JSON por evento (StreamEvent).
@@ -14,15 +16,29 @@
 import { z } from 'zod';
 import { bachTrackLabels, selectedSubjects, type BachTrack } from '../bach-track.ts';
 import { subjects } from '../subjects.ts';
-import { ChatError, deleteAllConversations, deleteConversation, listConversations, readConversation, saveAnswer, startTurn, titleOf, undoTurn, updateQuestion, type Turn } from './chat-store.ts';
+import {
+  ChatError,
+  createExerciseConversation,
+  deleteAllConversations,
+  deleteConversation,
+  listConversations,
+  readConversation,
+  saveAnswer,
+  startTurn,
+  titleOf,
+  undoTurn,
+  updateQuestion,
+  type Turn,
+} from './chat-store.ts';
 import { AI_LIMITS, AI_MODELS, type AiModel } from './config.ts';
-import { loadExerciseContext, type AssetFetcher } from './exercise.ts';
+import { imageDataUrl, loadExerciseContext, type AssetFetcher } from './exercise.ts';
 import { fakeProvider } from './fake.ts';
-import { estimateNeurons, readUsage, refund, reserve, settle } from './limits.ts';
+import { estimateNeurons, readUsage, refund, reserve, settle, type Reservation } from './limits.ts';
 import { cleanDescription, isJpegDataUrl, withPhoto } from './photo.ts';
-import { chatMessages, describeMessages, exerciseMessages, type StudentProfile } from './prompts.ts';
+import { chatMessages, describeMessages, exerciseMessages, MARKERS, type StudentProfile } from './prompts.ts';
 import type { AiMessage, AiProvider, AiRequest, AiUsage } from './provider.ts';
-import { LIMIT_MESSAGES, type StreamEvent } from './shared.ts';
+import { LIMIT_MESSAGES, MAX_CARDS, type ExerciseCard, type StreamEvent, type ToolName } from './shared.ts';
+import { TOOL_DEFS, exerciseCard, isToolName, runTool, type ToolContext } from './tools.ts';
 import { workersAiProvider, type AiBinding } from './workers-ai.ts';
 
 export type AiDeps = {
@@ -80,6 +96,14 @@ const bodySchema = z.discriminatedUnion('action', [
       conversationId: z.string().uuid().optional(),
       message: question,
       photo: z.string().max(AI_LIMITS.photo.maxChars, TEXT.photoBig).refine(isJpegDataUrl, TEXT.photoInvalid).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('exercise_chat'),
+      subject: z.string().min(1).max(40),
+      exerciseId: z.string().min(1).max(200),
+      history: z.array(turn).max(AI_LIMITS.historyMessages).default([]),
     })
     .strict(),
   z.object({ action: z.literal('delete'), id: z.string().min(1).max(100) }).strict(),
@@ -154,6 +178,11 @@ export async function handleAi(req: Request, userId: string, deps: AiDeps): Prom
       await deleteAllConversations(deps.db, userId);
       return reply({ deleted: true });
     }
+    if (body.action === 'exercise_chat') {
+      const card = await exerciseCard(deps.assets, body.subject, body.exerciseId);
+      if (!card) return reply({ error: TEXT.noExercise }, 404);
+      return reply(await createExerciseConversation(deps.db, userId, card, body.history, now));
+    }
     if (!deps.provider) return reply({ error: TEXT.noProvider }, 503);
     if (body.action === 'exercise') return await exercise(body, userId, deps, deps.provider, now);
     return await chat(body, userId, deps, deps.provider, now);
@@ -181,7 +210,7 @@ async function exercise(body: ExerciseBody, userId: string, deps: AiDeps, provid
     messages: exerciseMessages(context, body.history, body.mode, body.question),
     maxTokens: AI_LIMITS.maxOutputTokens[body.mode],
   };
-  return stream(deps, provider, model, request, { type: 'start', remaining: reservation.remaining }, {
+  return stream(deps, round(provider, model, request), { type: 'start', remaining: reservation.remaining }, {
     done: async () => {},
     failed: () => refund(deps.db, userId, reservation),
     spent: neurons => settle(deps.db, userId, reservation, neurons),
@@ -243,17 +272,28 @@ async function chat(body: ChatBody, userId: string, deps: AiDeps, provider: AiPr
   }
   // La descripción se pide a la vez que la respuesta; la foto no se guarda.
   const described: Promise<Description> = photo ? describePhoto(provider, photo) : Promise.resolve({ text: null, neurons: 0 });
-  const model = photo ? AI_MODELS.vision : AI_MODELS.text;
-  const request: AiRequest = {
-    model: model.id,
-    options: model.options,
-    messages: chatMessages(profile, turn.history, message, photo),
-    maxTokens: AI_LIMITS.maxOutputTokens.chat,
-  };
+  // Conversación de un ejercicio («Seguir en el chat»): su contexto va con el primer mensaje.
+  const exercise = turn.exercise ? await loadExerciseContext(deps.assets, turn.exercise.subject, turn.exercise.id).catch(() => null) : null;
+  // Las herramientas gastan preguntas: si no le quedan, la IA no las tiene y se le dice.
+  const tools = reservation.remaining >= AI_LIMITS.tools.cost ? 'on' : 'limit';
+  const model = photo || exercise ? AI_MODELS.vision : AI_MODELS.text;
+  const shown = new Set([...turn.history.flatMap(past => past.cards ?? []).map(card => card.id), ...(turn.exercise ? [turn.exercise.id] : [])]);
+  const extra: Extra = { reservation: null };
+  const steps = toolRounds({
+    deps,
+    provider,
+    model,
+    userId,
+    now,
+    tools: tools === 'on',
+    shown,
+    extra,
+    messages: chatMessages(profile, turn.history, message, photo, { tools, ...(exercise ? { exercise } : {}) }),
+  });
   const start: StreamEvent = { type: 'start', remaining: reservation.remaining, conversationId: turn.conversationId, title: turn.title };
-  return stream(deps, provider, model, request, start, {
-    done: async answer => {
-      await saveAnswer(deps.db, userId, turn.conversationId, answer, deps.now?.() ?? new Date());
+  return stream(deps, steps, start, {
+    done: async (answer, cards) => {
+      await saveAnswer(deps.db, userId, turn.conversationId, answer, deps.now?.() ?? new Date(), cards);
       if (!photo) return;
       const description = await described;
       const title = turn.created && !message && description.text ? titleOf('Foto: ' + description.text) : undefined;
@@ -262,18 +302,141 @@ async function chat(body: ChatBody, userId: string, deps: AiDeps, provider: AiPr
     },
     failed: async () => {
       await refund(deps.db, userId, reservation);
+      if (extra.reservation?.ok) await refund(deps.db, userId, extra.reservation);
       await undoTurn(deps.db, userId, turn);
       // La descripción ya se ha gastado aunque la respuesta haya fallado.
       const { neurons } = await described;
       if (neurons) await settle(deps.db, userId, { day: reservation.day, reserved: 0 }, neurons);
     },
-    spent: async neurons => settle(deps.db, userId, reservation, neurons + (await described).neurons),
+    spent: async neurons => {
+      await settle(deps.db, userId, reservation, neurons + (await described).neurons);
+      if (extra.reservation?.ok) await settle(deps.db, userId, extra.reservation, 0);
+    },
   });
 }
 
+/** Lo que va pasando mientras responde la IA (una o varias vueltas). */
+type Step =
+  | { type: 'text'; text: string }
+  | { type: 'cut' }
+  /** Neuronas de una vuelta. */
+  | { type: 'neurons'; neurons: number }
+  | { type: 'tool'; name: ToolName; remaining?: number }
+  | { type: 'cards'; cards: ExerciseCard[] };
+
+type Call = { id: string; name: string; arguments: string };
+
+/** Una vuelta de la IA: pasa el texto según llega, junta las llamadas a herramientas y al final da las neuronas. */
+async function* round(provider: AiProvider, model: AiModel, request: AiRequest, calls: Call[] = []): AsyncGenerator<Step> {
+  let text = '';
+  let usage: AiUsage | null = null;
+  const spent = (): Step => ({
+    type: 'neurons',
+    neurons: estimateNeurons(model, usage ?? { promptTokens: promptTokens(request.messages), completionTokens: Math.ceil(text.length / 4) }),
+  });
+  try {
+    for await (const event of provider.stream(request)) {
+      if (event.type === 'text') {
+        text += event.text;
+        yield event;
+      } else if (event.type === 'cut') yield event;
+      else if (event.type === 'usage') usage = event.usage;
+      else calls.push(event.call);
+    }
+  } catch (error) {
+    yield spent();
+    throw error;
+  }
+  yield spent();
+}
+
+/** La reserva de las preguntas que gastan las herramientas (se hace al usarlas por primera vez). */
+type Extra = { reservation: Reservation | null };
+
+const NO_ROOM = 'Hoy no le quedan preguntas para consultar herramientas. Díselo y ayúdale sin esos datos.';
+
+/**
+ * Pregunta con herramientas: en cada vuelta la IA puede pedir herramientas; el servidor
+ * las ejecuta (solo leen, y solo los datos del alumno que pregunta) y le pasa los
+ * resultados. Como mucho AI_LIMITS.tools.maxRounds vueltas; en la siguiente tiene que
+ * responder. Usarlas cuenta AI_LIMITS.tools.cost preguntas más, una vez por respuesta.
+ */
+async function* toolRounds(o: {
+  deps: AiDeps;
+  provider: AiProvider;
+  model: AiModel;
+  userId: string;
+  now: Date;
+  messages: AiMessage[];
+  tools: boolean;
+  shown: Set<string>;
+  extra: Extra;
+}): AsyncGenerator<Step> {
+  const messages = [...o.messages];
+  const ctx: ToolContext = { db: o.deps.db, userId: o.userId, assets: o.deps.assets, shown: o.shown };
+  let cards: ExerciseCard[] = [];
+  for (let i = 0; ; i++) {
+    const offer = o.tools && i < AI_LIMITS.tools.maxRounds;
+    const calls: Call[] = [];
+    let text = '';
+    const request: AiRequest = {
+      model: o.model.id,
+      options: o.model.options,
+      messages,
+      maxTokens: AI_LIMITS.maxOutputTokens.chat,
+      ...(offer ? { tools: TOOL_DEFS } : {}),
+    };
+    for await (const step of round(o.provider, o.model, request, calls)) {
+      if (step.type === 'text') text += step.text;
+      yield step;
+    }
+    if (!offer || !calls.length) return;
+
+    const first = !o.extra.reservation;
+    o.extra.reservation ??= await reserve(o.deps.db, o.userId, o.now, AI_LIMITS, AI_LIMITS.tools.cost);
+    const allowed = o.extra.reservation.ok;
+    const results: string[] = [];
+    const images: string[] = [];
+    let told = !first;
+    for (const [n, call] of calls.entries()) {
+      if (!allowed || n >= AI_LIMITS.tools.maxCalls) {
+        results.push(JSON.stringify({ error: allowed ? 'Demasiadas herramientas a la vez: usa menos.' : NO_ROOM }));
+        continue;
+      }
+      if (isToolName(call.name)) {
+        const remaining = !told && o.extra.reservation.ok ? o.extra.reservation.remaining : undefined;
+        told = true;
+        yield { type: 'tool', name: call.name, ...(remaining !== undefined ? { remaining } : {}) };
+      }
+      const out = await runTool(call.name, call.arguments, ctx);
+      results.push(out.content);
+      for (const card of out.cards) {
+        o.shown.add(card.id);
+        if (cards.length < MAX_CARDS && !cards.some(c => c.id === card.id)) cards = [...cards, card];
+      }
+      images.push(...out.images);
+    }
+    if (cards.length) yield { type: 'cards', cards };
+
+    messages.push({
+      role: 'assistant',
+      content: text,
+      tool_calls: calls.map(call => ({ id: call.id, type: 'function' as const, function: { name: call.name, arguments: call.arguments } })),
+    });
+    calls.forEach((call, n) => messages.push({ role: 'tool', tool_call_id: call.id, content: results[n] }));
+    // Las imágenes del enunciado (abrir_ejercicio) van en un mensaje aparte, si el modelo lee imágenes.
+    if (images.length && o.model.id === AI_MODELS.vision.id) {
+      const urls = (await Promise.all(images.slice(0, 2).map(path => imageDataUrl(o.deps.assets, path)))).filter((url): url is string => !!url);
+      if (urls.length) {
+        messages.push({ role: 'user', content: [{ type: 'text', text: MARKERS.toolImages }, ...urls.map(url => ({ type: 'image_url' as const, image_url: { url } }))] });
+      }
+    }
+  }
+}
+
 type Hooks = {
-  /** La IA ha respondido (entera o en parte). Devuelve el nuevo título de la conversación, si cambia. */
-  done: (answer: string) => Promise<string | void>;
+  /** La IA ha respondido (entera o en parte), con estas tarjetas. Devuelve el nuevo título de la conversación, si cambia. */
+  done: (answer: string, cards: ExerciseCard[]) => Promise<string | void>;
   /** La IA no ha respondido nada. */
   failed: () => Promise<void>;
   /** Neuronas gastadas de verdad. */
@@ -295,7 +458,7 @@ function promptTokens(messages: AiMessage[]): number {
  * Manda la respuesta al navegador según llega. La tarea sigue con waitUntil aunque el
  * alumno cierre el panel: así la respuesta se guarda y el gasto se apunta igual.
  */
-function stream(deps: AiDeps, provider: AiProvider, model: AiModel, request: AiRequest, start: StreamEvent, hooks: Hooks): Response {
+function stream(deps: AiDeps, steps: AsyncIterable<Step>, start: StreamEvent, hooks: Hooks): Response {
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const writer = writable.getWriter();
   const encoder = new TextEncoder();
@@ -312,14 +475,19 @@ function stream(deps: AiDeps, provider: AiProvider, model: AiModel, request: AiR
     let answer = '';
     let cut = false;
     let broken = false;
-    let usage: AiUsage | null = null;
+    let neurons = 0;
+    let cards: ExerciseCard[] = [];
     try {
-      for await (const event of provider.stream(request)) {
-        if (event.type === 'text') {
-          answer += event.text;
-          send(event);
-        } else if (event.type === 'cut') cut = true;
-        else usage = event.usage;
+      for await (const step of steps) {
+        if (step.type === 'text') {
+          answer += step.text;
+          send(step);
+        } else if (step.type === 'cut') cut = true;
+        else if (step.type === 'neurons') neurons += step.neurons;
+        else {
+          if (step.type === 'cards') cards = step.cards;
+          send(step);
+        }
       }
     } catch (error) {
       console.error('La IA ha fallado', error);
@@ -335,8 +503,7 @@ function stream(deps: AiDeps, provider: AiProvider, model: AiModel, request: AiR
           answer += note;
           send({ type: 'text', text: note });
         }
-        usage ??= { promptTokens: promptTokens(request.messages), completionTokens: Math.ceil(answer.length / 4) };
-        const [title] = await Promise.all([hooks.done(answer), hooks.spent(estimateNeurons(model, usage))]);
+        const [title] = await Promise.all([hooks.done(answer, cards), hooks.spent(neurons)]);
         send({ type: 'done', cut: broken || cut, ...(title ? { title } : {}) });
       }
     } catch (error) {

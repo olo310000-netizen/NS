@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Lightbulb, Sparkles, X } from 'lucide-react';
+import { Lightbulb, MessageCircle, Sparkles, X } from 'lucide-react';
 import type { PauExercise } from '../lib/pau-model';
 import { subjects } from '../lib/subjects';
 import { LIMIT_MESSAGES, MODE_LABEL, MODE_TEXT, type ExerciseMode } from '../lib/ai/shared';
@@ -25,9 +25,39 @@ function Statement({ exercise }: { exercise: PauExercise }) {
   );
 }
 
-export function ExerciseHelp({ subject, exercise, onClose }: { subject: string; exercise: PauExercise; onClose: () => void }) {
+/** onContinue: «Seguir en el chat» ha creado esta conversación de Pregunta. */
+export function ExerciseHelp({
+  subject,
+  exercise,
+  onClose,
+  onContinue,
+}: {
+  subject: string;
+  exercise: PauExercise;
+  onClose: () => void;
+  onContinue: (conversationId: string) => void;
+}) {
   const chat = useAiChat();
   const [draft, setDraft] = useState('');
+  const [moving, setMoving] = useState(false);
+
+  /** Pasa el ejercicio (y lo hablado aquí) a una conversación de Pregunta, que sí se guarda. */
+  async function continueInChat() {
+    setMoving(true);
+    try {
+      const response = await fetch('/api/ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'exercise_chat', subject, exerciseId: exercise.id, history: historyOf(chat.messages) }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { conversationId?: string; error?: string };
+      if (!response.ok || !data.conversationId) throw new Error(data.error);
+      onContinue(data.conversationId);
+    } catch (error) {
+      chat.setNotice({ text: (error as Error).message || 'No se ha podido abrir el chat. Inténtalo otra vez.' });
+      setMoving(false);
+    }
+  }
 
   // Para avisar antes de preguntar si ya no quedan preguntas hoy.
   useEffect(() => {
@@ -76,9 +106,15 @@ export function ExerciseHelp({ subject, exercise, onClose }: { subject: string; 
             {exercise.year} · {exercise.session}
           </p>
         </div>
-        <button type="button" className="icon-button ai-close" aria-label="Cerrar" onClick={onClose}>
-          <X size={20} />
-        </button>
+        <div className="ai-study-actions">
+          <button type="button" className="ai-secondary" disabled={chat.busy || moving} onClick={continueInChat}>
+            <MessageCircle size={15} />
+            Seguir en el chat
+          </button>
+          <button type="button" className="icon-button ai-close" aria-label="Cerrar" onClick={onClose}>
+            <X size={20} />
+          </button>
+        </div>
       </header>
       <div className="ai-study-body">
         <section className="panel ai-study-exercise" aria-label="Enunciado">

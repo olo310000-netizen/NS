@@ -4105,12 +4105,114 @@ var scenarioSchema = external_exports.object({
 var themes = ["light", "dark", "auto"];
 
 // src/lib/grades-math.ts
+var TERMS = [1, 2, 3];
 var PERCENT_TOLERANCE = 1e-6;
+function weightedMean(marks) {
+  let sum = 0;
+  let weights = 0;
+  for (const { mark, weight: weight2 } of marks) {
+    sum += mark * weight2;
+    weights += weight2;
+  }
+  return weights > 0 ? sum / weights : null;
+}
 function percentTotal(categories) {
   return categories.reduce((total, category) => total + category.percent, 0);
 }
 function percentsAddUp(categories) {
   return Math.abs(percentTotal(categories) - 100) < PERCENT_TOLERANCE;
+}
+function applyRetake(policy, original, retake) {
+  if (policy === "sustituye") return retake;
+  const counted = policy === "maximo_5" ? Math.min(retake, 5) : retake;
+  return original === null ? counted : Math.max(original, counted);
+}
+function combineCategories(categories, notes) {
+  const scores = categories.map((category) => {
+    const own = notes.filter((note) => note.category === category.id);
+    return { category, mean: weightedMean(own), count: own.length };
+  });
+  let sum = 0;
+  let percents = 0;
+  let missing = false;
+  for (const score of scores) {
+    if (score.mean === null) {
+      missing = true;
+      continue;
+    }
+    sum += score.category.percent * score.mean;
+    percents += score.category.percent;
+  }
+  const value = percents > 0 ? sum / percents : null;
+  return { scores, value, provisional: value !== null && missing };
+}
+function latest(entries) {
+  let found = null;
+  for (const entry of entries) {
+    if (!found || entry.date >= found.date) found = entry;
+  }
+  return found;
+}
+var notesOf = (entries) => entries.filter((entry) => entry.kind === "nota");
+function termScore(rules, entries, term) {
+  const notes = notesOf(entries).filter((entry) => entry.term === term);
+  const combined = combineCategories(rules.categories, notes);
+  const retakeEntry = latest(entries.filter((entry) => entry.kind === "recuperacion_trimestre" && entry.term === term));
+  if (!retakeEntry) {
+    return {
+      term,
+      categories: combined.scores,
+      value: combined.value,
+      provisional: combined.provisional,
+      beforeRetake: combined.value,
+      retake: null
+    };
+  }
+  return {
+    term,
+    categories: combined.scores,
+    value: applyRetake(rules.retakePolicy, combined.value, retakeEntry.mark),
+    provisional: false,
+    beforeRetake: combined.value,
+    retake: retakeEntry.mark
+  };
+}
+function finalFromTerms(rules, terms) {
+  let sum = 0;
+  let weights = 0;
+  let provisional = false;
+  terms.forEach((score, index) => {
+    const weight2 = rules.termWeights[index];
+    if (weight2 <= 0) return;
+    if (score.value === null) {
+      provisional = true;
+      return;
+    }
+    if (score.provisional) provisional = true;
+    sum += weight2 * score.value;
+    weights += weight2;
+  });
+  const value = weights > 0 ? sum / weights : null;
+  return { value, provisional: value !== null && provisional };
+}
+function subjectScore(rules, entries) {
+  const terms = TERMS.map((term) => termScore(rules, entries, term));
+  const course = combineCategories(rules.categories, notesOf(entries));
+  let base;
+  if (rules.mode === "continua") {
+    const missingTerm = TERMS.some((term) => !notesOf(entries).some((entry) => entry.term === term));
+    base = { value: course.value, provisional: course.value !== null && (course.provisional || missingTerm) };
+  } else {
+    base = finalFromTerms(rules, terms);
+  }
+  const retakeEntry = latest(entries.filter((entry) => entry.kind === "recuperacion_final"));
+  const final = retakeEntry ? {
+    value: applyRetake(rules.retakePolicy, base.value, retakeEntry.mark),
+    provisional: false,
+    beforeRetake: base.value,
+    retake: retakeEntry.mark
+  } : { ...base, beforeRetake: base.value, retake: null };
+  return { terms, courseCategories: course.scores, final, hasMarks: entries.length > 0 };
 }
 
 // src/lib/grades-schema.ts
@@ -4209,8 +4311,8 @@ var firstYearSchema = external_exports.object(
 );
 var dismissedKeySchema = external_exports.string(es("Aviso no v\xE1lido.")).min(1, "Aviso no v\xE1lido.").max(200, "Aviso no v\xE1lido.");
 var dismissedSchema = external_exports.array(dismissedKeySchema).max(MAX_DISMISSED);
-function addDismissed(list, key) {
-  return [...list.filter((item) => item !== key), key].slice(-MAX_DISMISSED);
+function addDismissed(list2, key) {
+  return [...list2.filter((item) => item !== key), key].slice(-MAX_DISMISSED);
 }
 function defaultSubjectConfig(name = "") {
   return {
@@ -4543,10 +4645,19 @@ async function POST(req, userId) {
 }
 
 // schema.sql
-var schema_default = "CREATE TABLE IF NOT EXISTS `entries` (\n	`id` text NOT NULL,\n	`user_id` text NOT NULL,\n	`title` text NOT NULL,\n	`subject` text NOT NULL,\n	`date` text NOT NULL,\n	`start` text DEFAULT '' NOT NULL,\n	`end` text DEFAULT '' NOT NULL,\n	`end_date` text DEFAULT '' NOT NULL,\n	`notes` text DEFAULT '' NOT NULL,\n	`kind` text DEFAULT 'study' NOT NULL,\n	`status` text DEFAULT 'pending' NOT NULL,\n	`source` text DEFAULT 'web' NOT NULL,\n	`external_id` text DEFAULT '' NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `progress` (\n	`user_id` text NOT NULL,\n	`id` text NOT NULL,\n	`status` text NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `settings` (\n	`user_id` text NOT NULL,\n	`key` text NOT NULL,\n	`value` text NOT NULL,\n	PRIMARY KEY(`user_id`, `key`)\n);\nCREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, account TEXT NOT NULL, expires INTEGER NOT NULL);\nCREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);\n-- Notas: cada nota o recuperaci\xF3n es una fila. kind: nota, recuperacion_trimestre o\n-- recuperacion_final (esta con term = 0). entry_id enlaza la nota con un examen de la\n-- Agenda (id de entries); vac\xEDo si no est\xE1 enlazada. Al borrar el examen, la nota se\n-- queda y solo se vac\xEDa entry_id.\nCREATE TABLE IF NOT EXISTS grade_items (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	kind TEXT DEFAULT 'nota' NOT NULL,\n	term INTEGER NOT NULL,\n	category TEXT DEFAULT '' NOT NULL,\n	title TEXT NOT NULL,\n	date TEXT NOT NULL,\n	mark REAL NOT NULL,\n	weight REAL DEFAULT 1 NOT NULL,\n	entry_id TEXT DEFAULT '' NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\n-- Notas: configuraci\xF3n de cada asignatura (categor\xEDas, modo, recuperaciones,\n-- objetivos) en JSON validado con zod. Las asignaturas propias (id \"propia-<uuid>\")\n-- existen porque tienen fila aqu\xED.\nCREATE TABLE IF NOT EXISTS subject_grading (\n	user_id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	config TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, subject)\n);\n-- Migraciones que no se pueden repetir (ALTER\u2026): el Worker apunta aqu\xED las que ya ha\n-- aplicado. Ver src/lib/migrations.ts. Este archivo solo puede tener CREATE \u2026 IF NOT EXISTS.\nCREATE TABLE IF NOT EXISTS migrations (\n	id TEXT PRIMARY KEY,\n	applied_at TEXT NOT NULL\n);\n-- IA: uso por d\xEDa (UTC, como el contador de neuronas de Workers AI). Una fila por alumno\n-- y d\xEDa; la fila con user_id '*' es el total del d\xEDa. neurons es una estimaci\xF3n.\nCREATE TABLE IF NOT EXISTS ai_usage (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	messages INTEGER DEFAULT 0 NOT NULL,\n	neurons REAL DEFAULT 0 NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- IA: conversaciones del apartado Pregunta y sus mensajes (role: user o assistant).\nCREATE TABLE IF NOT EXISTS ai_conversations (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	title TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE TABLE IF NOT EXISTS ai_messages (\n	user_id TEXT NOT NULL,\n	conversation_id TEXT NOT NULL,\n	seq INTEGER NOT NULL,\n	role TEXT NOT NULL,\n	content TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, conversation_id, seq)\n);\n";
+var schema_default = "CREATE TABLE IF NOT EXISTS `entries` (\n	`id` text NOT NULL,\n	`user_id` text NOT NULL,\n	`title` text NOT NULL,\n	`subject` text NOT NULL,\n	`date` text NOT NULL,\n	`start` text DEFAULT '' NOT NULL,\n	`end` text DEFAULT '' NOT NULL,\n	`end_date` text DEFAULT '' NOT NULL,\n	`notes` text DEFAULT '' NOT NULL,\n	`kind` text DEFAULT 'study' NOT NULL,\n	`status` text DEFAULT 'pending' NOT NULL,\n	`source` text DEFAULT 'web' NOT NULL,\n	`external_id` text DEFAULT '' NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `progress` (\n	`user_id` text NOT NULL,\n	`id` text NOT NULL,\n	`status` text NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `settings` (\n	`user_id` text NOT NULL,\n	`key` text NOT NULL,\n	`value` text NOT NULL,\n	PRIMARY KEY(`user_id`, `key`)\n);\nCREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, account TEXT NOT NULL, expires INTEGER NOT NULL);\nCREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);\n-- Notas: cada nota o recuperaci\xF3n es una fila. kind: nota, recuperacion_trimestre o\n-- recuperacion_final (esta con term = 0). entry_id enlaza la nota con un examen de la\n-- Agenda (id de entries); vac\xEDo si no est\xE1 enlazada. Al borrar el examen, la nota se\n-- queda y solo se vac\xEDa entry_id.\nCREATE TABLE IF NOT EXISTS grade_items (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	kind TEXT DEFAULT 'nota' NOT NULL,\n	term INTEGER NOT NULL,\n	category TEXT DEFAULT '' NOT NULL,\n	title TEXT NOT NULL,\n	date TEXT NOT NULL,\n	mark REAL NOT NULL,\n	weight REAL DEFAULT 1 NOT NULL,\n	entry_id TEXT DEFAULT '' NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\n-- Notas: configuraci\xF3n de cada asignatura (categor\xEDas, modo, recuperaciones,\n-- objetivos) en JSON validado con zod. Las asignaturas propias (id \"propia-<uuid>\")\n-- existen porque tienen fila aqu\xED.\nCREATE TABLE IF NOT EXISTS subject_grading (\n	user_id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	config TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, subject)\n);\n-- Migraciones que no se pueden repetir (ALTER\u2026): el Worker apunta aqu\xED las que ya ha\n-- aplicado. Ver src/lib/migrations.ts. Este archivo solo puede tener CREATE \u2026 IF NOT EXISTS.\nCREATE TABLE IF NOT EXISTS migrations (\n	id TEXT PRIMARY KEY,\n	applied_at TEXT NOT NULL\n);\n-- IA: uso por d\xEDa (UTC, como el contador de neuronas de Workers AI). Una fila por alumno\n-- y d\xEDa; la fila con user_id '*' es el total del d\xEDa. neurons es una estimaci\xF3n.\nCREATE TABLE IF NOT EXISTS ai_usage (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	messages INTEGER DEFAULT 0 NOT NULL,\n	neurons REAL DEFAULT 0 NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- IA: conversaciones del apartado Pregunta y sus mensajes (role: user o assistant).\n-- La migraci\xF3n 2026-12-ia-tarjetas (src/lib/migrations.ts) a\xF1ade ai_conversations.exercise\n-- (tarjeta del ejercicio, en JSON) y ai_messages.cards (tarjetas de la respuesta, en JSON).\nCREATE TABLE IF NOT EXISTS ai_conversations (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	title TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE TABLE IF NOT EXISTS ai_messages (\n	user_id TEXT NOT NULL,\n	conversation_id TEXT NOT NULL,\n	seq INTEGER NOT NULL,\n	role TEXT NOT NULL,\n	content TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, conversation_id, seq)\n);\n";
 
 // src/lib/migrations.ts
-var MIGRATIONS = [];
+var MIGRATIONS = [
+  {
+    // Pregunta: tarjetas de ejercicios de cada respuesta y el ejercicio de la conversación («Seguir en el chat»).
+    id: "2026-12-ia-tarjetas",
+    statements: [
+      "ALTER TABLE ai_messages ADD COLUMN cards TEXT DEFAULT '' NOT NULL",
+      "ALTER TABLE ai_conversations ADD COLUMN exercise TEXT DEFAULT '' NOT NULL"
+    ]
+  }
+];
 function schemaStatements(sql) {
   return sql.split("\n").map((line) => line.replace(/--.*$/, "")).join("\n").split(";").map((statement) => statement.trim().replace(/\s+/g, " ")).filter(Boolean);
 }
@@ -4612,6 +4723,18 @@ var AI_LIMITS = {
   exerciseImages: 4,
   /** Caracteres como mucho de cada texto de contexto (enunciado, solución, criterios). */
   contextChars: 7e3,
+  /**
+   * Herramientas de Pregunta (function calling): la IA consulta la Biblioteca, los temas que
+   * caen y el progreso y las notas del alumno. Solo leen.
+   */
+  tools: {
+    /** Preguntas extra del límite diario que gasta una respuesta que consulta herramientas (una vez por respuesta). */
+    cost: 1,
+    /** Vueltas como mucho en las que la IA puede pedir herramientas; en la siguiente tiene que responder. */
+    maxRounds: 2,
+    /** Herramientas como mucho en cada vuelta. */
+    maxCalls: 3
+  },
   /** Fotos en Pregunta (una por mensaje). La foto no se guarda: en el historial queda una descripción breve. */
   photo: {
     /** Preguntas del límite diario que gasta un mensaje con foto. */
@@ -4633,36 +4756,55 @@ async function listConversations(db2, userId) {
   const rows = await db2.prepare("SELECT id, title, updated_at AS updatedAt FROM ai_conversations WHERE user_id = ? ORDER BY updated_at DESC, created_at DESC").bind(userId).all();
   return rows.results;
 }
-async function messages(db2, userId, id2) {
-  const rows = await db2.prepare("SELECT seq, role, content FROM ai_messages WHERE user_id = ? AND conversation_id = ? ORDER BY seq").bind(userId, id2).all();
-  return rows.results;
+function parseJson2(text3) {
+  if (!text3) return void 0;
+  try {
+    return JSON.parse(text3);
+  } catch {
+    return void 0;
+  }
 }
+var turnOf = ({ role, content, cards }) => {
+  const list2 = parseJson2(cards);
+  return list2?.length ? { role, content, cards: list2 } : { role, content };
+};
+async function messages(db2, userId, id2) {
+  const rows = await db2.prepare("SELECT seq, role, content, cards FROM ai_messages WHERE user_id = ? AND conversation_id = ? ORDER BY seq").bind(userId, id2).all();
+  return rows.results.map((row) => ({ seq: row.seq, ...turnOf(row) }));
+}
+var withoutSeq = ({ seq: _, ...turn2 }) => turn2;
 async function readConversation(db2, userId, id2) {
-  const conversation = await db2.prepare("SELECT id, title FROM ai_conversations WHERE user_id = ? AND id = ?").bind(userId, id2).first();
+  const conversation = await db2.prepare("SELECT id, title, exercise FROM ai_conversations WHERE user_id = ? AND id = ?").bind(userId, id2).first();
   if (!conversation) return null;
-  return { ...conversation, messages: (await messages(db2, userId, id2)).map(({ role, content }) => ({ role, content })) };
+  const exercise2 = parseJson2(conversation.exercise);
+  return { id: conversation.id, title: conversation.title, ...exercise2 ? { exercise: exercise2 } : {}, messages: (await messages(db2, userId, id2)).map(withoutSeq) };
 }
 function titleOf(message) {
   const line = message.replace(/\s+/g, " ").trim();
   if (line.length <= 60) return line;
   return line.slice(0, 60).replace(/\s+\S*$/, "") + "\u2026";
 }
+async function checkRoom(db2, userId, limits) {
+  const count = await db2.prepare("SELECT COUNT(*) AS n FROM ai_conversations WHERE user_id = ?").bind(userId).first("n") ?? 0;
+  if (count >= limits.conversationsPerStudent) {
+    throw new ChatError(`Tienes ${count} conversaciones guardadas. Borra alguna para empezar otra.`);
+  }
+}
 async function startTurn(db2, userId, conversationId, message, now = /* @__PURE__ */ new Date(), limits = AI_LIMITS, newTitle = titleOf(message)) {
   const time2 = now.toISOString();
   let id2 = conversationId;
   let title;
   let history = [];
+  let exercise2;
   if (id2) {
-    const existing = await db2.prepare("SELECT title FROM ai_conversations WHERE user_id = ? AND id = ?").bind(userId, id2).first("title");
+    const existing = await db2.prepare("SELECT title, exercise FROM ai_conversations WHERE user_id = ? AND id = ?").bind(userId, id2).first();
     if (!existing) throw new ChatError("Esa conversaci\xF3n ya no existe.");
-    title = existing;
+    title = existing.title;
+    exercise2 = parseJson2(existing.exercise);
     history = await messages(db2, userId, id2);
     if (history.length + 2 > limits.messagesPerConversation) throw new ChatError("Esta conversaci\xF3n ya es muy larga. Empieza otra.");
   } else {
-    const count = await db2.prepare("SELECT COUNT(*) AS n FROM ai_conversations WHERE user_id = ?").bind(userId).first("n") ?? 0;
-    if (count >= limits.conversationsPerStudent) {
-      throw new ChatError(`Tienes ${count} conversaciones guardadas. Borra alguna para empezar otra.`);
-    }
+    await checkRoom(db2, userId, limits);
     id2 = crypto.randomUUID();
     title = newTitle;
     await db2.prepare("INSERT INTO ai_conversations (user_id, id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)").bind(userId, id2, title, time2, time2).run();
@@ -4672,16 +4814,30 @@ async function startTurn(db2, userId, conversationId, message, now = /* @__PURE_
     db2.prepare("INSERT INTO ai_messages (user_id, conversation_id, seq, role, content, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(userId, id2, seq, "user", message.trim(), time2),
     db2.prepare("UPDATE ai_conversations SET updated_at = ? WHERE user_id = ? AND id = ?").bind(time2, userId, id2)
   ]);
-  return { conversationId: id2, title, created: !conversationId, seq, history: history.map(({ role, content }) => ({ role, content })) };
+  return { conversationId: id2, title, created: !conversationId, seq, history: history.map(withoutSeq), ...exercise2 ? { exercise: exercise2 } : {} };
 }
-async function saveAnswer(db2, userId, conversationId, content, now = /* @__PURE__ */ new Date()) {
+async function createExerciseConversation(db2, userId, card, turns, now = /* @__PURE__ */ new Date(), limits = AI_LIMITS) {
+  await checkRoom(db2, userId, limits);
+  const id2 = crypto.randomUUID();
+  const time2 = now.toISOString();
+  const title = titleOf(`${card.number} \xB7 ${subjects[card.subject] ?? card.subject} ${card.year}`);
+  const kept = turns.slice(-(limits.messagesPerConversation - 2));
+  await db2.batch([
+    db2.prepare("INSERT INTO ai_conversations (user_id, id, title, created_at, updated_at, exercise) VALUES (?, ?, ?, ?, ?, ?)").bind(userId, id2, title, time2, time2, JSON.stringify(card)),
+    ...kept.map(
+      (turn2, i) => db2.prepare("INSERT INTO ai_messages (user_id, conversation_id, seq, role, content, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(userId, id2, i + 1, turn2.role, turn2.content, time2)
+    )
+  ]);
+  return { conversationId: id2, title };
+}
+async function saveAnswer(db2, userId, conversationId, content, now = /* @__PURE__ */ new Date(), cards = []) {
   const time2 = now.toISOString();
   await db2.batch([
     db2.prepare(
-      `INSERT INTO ai_messages (user_id, conversation_id, seq, role, content, created_at)
-SELECT ?, ?, next, 'assistant', ?, ? FROM (SELECT COALESCE(MAX(seq), 0) + 1 AS next FROM ai_messages WHERE user_id = ? AND conversation_id = ?)
+      `INSERT INTO ai_messages (user_id, conversation_id, seq, role, content, created_at, cards)
+SELECT ?, ?, next, 'assistant', ?, ?, ? FROM (SELECT COALESCE(MAX(seq), 0) + 1 AS next FROM ai_messages WHERE user_id = ? AND conversation_id = ?)
 WHERE EXISTS (SELECT 1 FROM ai_conversations WHERE user_id = ? AND id = ?)`
-    ).bind(userId, conversationId, content, time2, userId, conversationId, userId, conversationId),
+    ).bind(userId, conversationId, content, time2, cards.length ? JSON.stringify(cards) : "", userId, conversationId, userId, conversationId),
     db2.prepare("UPDATE ai_conversations SET updated_at = ? WHERE user_id = ? AND id = ?").bind(time2, userId, conversationId)
   ]);
 }
@@ -4716,6 +4872,8 @@ var PAU_PHASES = ["acceso", "admision"];
 var PAU_CUTS = ["ejercicio", "bloque", "pagina"];
 var PAU_STATEMENT_ORIGINS = ["literal", "resumen", "automatica"];
 var PAU_KEYS = ["reading", "grammar"];
+var TOPIC_NAMES = { "comprension-lectora": "Comprensi\xF3n lectora", gramatica: "Gram\xE1tica y uso del ingl\xE9s", writing: "Expresi\xF3n escrita" };
+var pauTopicName = (topic) => TOPIC_NAMES[topic] ?? topic;
 var text = external_exports.string().min(1);
 var fileRef = external_exports.string().regex(/^(\/|https:\/\/)\S+$/, "Ruta o enlace no v\xE1lido");
 var localFile = external_exports.string().regex(/^\/\S+$/, "Ruta local no v\xE1lida");
@@ -4830,6 +4988,7 @@ var pauIndexSchema = external_exports.object({
 var IMAGE_TYPES = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
 var MAX_IMAGE_BYTES = 15e5;
 var OFFICIAL_SOURCE = /oficial|comisi[oó]n/i;
+var isOfficialSource = (source) => OFFICIAL_SOURCE.test(source);
 var cache = /* @__PURE__ */ new Map();
 function subjectData(assets, subject) {
   let data = cache.get(subject);
@@ -4870,6 +5029,10 @@ async function text2(assets, path) {
   }
 }
 var extension = (path) => path.split(".").pop().toLowerCase();
+async function imageDataUrl(assets, path) {
+  if (!(extension(path) in IMAGE_TYPES)) return null;
+  return (await image(assets, path, "enunciado"))?.url ?? null;
+}
 function imagePaths(exercise2) {
   return [
     ...exercise2.images.map((path) => ({ path, kind: "enunciado" })),
@@ -4907,7 +5070,7 @@ async function loadExerciseContext(assets, subject, exerciseId) {
       text: solution.text,
       steps: solution.steps,
       source: solution.source,
-      official: OFFICIAL_SOURCE.test(solution.source)
+      official: isOfficialSource(solution.source)
     },
     officialKey: officialKey(exercise2, exam),
     criteriaText,
@@ -4948,6 +5111,8 @@ var MODE_TEXT = {
   explain: "Expl\xEDcame este ejercicio paso a paso.",
   hint: "Quiero intentarlo yo: dame solo una pista para empezar, sin la soluci\xF3n ni los resultados."
 };
+var MAX_CARDS = 3;
+var TOOL_NAMES = ["buscar_ejercicios", "temas_frecuentes", "mi_progreso", "abrir_ejercicio"];
 var LIMIT_MESSAGES = {
   student: "Has usado tus preguntas de hoy. Vuelve ma\xF1ana.",
   photo: "Una foto cuenta como 2 preguntas y hoy te queda 1. Escribe tu duda sin foto o vuelve ma\xF1ana.",
@@ -4976,6 +5141,13 @@ var PHOTO_RULES = `El alumno ha mandado una foto con su mensaje.
 - Si en la foto se ven datos personales (nombres, caras, direcciones, tel\xE9fonos, notas de otras personas\u2026), ign\xF3ralos y no los repitas.
 - Si no hay contenido de estudio, dilo con amabilidad y p\xEDdele una foto del ejercicio o de sus apuntes.
 - Si no se lee bien, p\xEDdele otra foto m\xE1s n\xEDtida y con buena luz.`;
+var TOOL_RULES = `Herramientas: tienes herramientas con datos reales de la app (ejercicios de la Biblioteca PAU, los temas que caen y el progreso y las notas del alumno).
+- \xDAsalas cuando el alumno pida ejercicios, qu\xE9 temas caen en la PAU, c\xF3mo lleva una asignatura o qu\xE9 practicar. Ll\xE1malas sin escribir nada antes.
+- Para \xABqu\xE9 practico\xBB o \xABllevo mal\u2026\xBB, usa mi_progreso: ya trae ejercicios recomendados.
+- Usa solo los ejercicios y datos que te devuelvan. Nunca inventes ejercicios, a\xF1os, temas, estad\xEDsticas ni notas.
+- Los ejercicios salen como tarjetas debajo de tu respuesta, con un bot\xF3n para abrirlos en la Biblioteca. No escribas sus ids ni copies el enunciado entero: pres\xE9ntalos en una frase cada uno.
+- Si una herramienta da un error o no encuentra nada, dilo y prop\xF3n otra cosa.`;
+var NO_TOOLS = "Hoy no puedes consultar la Biblioteca ni el progreso del alumno: le quedan pocas preguntas. Si te pide ejercicios, temas que caen o su progreso, d\xEDselo y ay\xFAdale sin esos datos.";
 var PHOTO_ALONE = "Ay\xFAdame con lo que aparece en esta foto.";
 var DESCRIBE = "Describe en una sola frase corta (m\xE1ximo 15 palabras) el contenido de estudio de esta foto: asignatura, tema y qu\xE9 es (ejercicio, apuntes, texto, gr\xE1fica\u2026). No escribas nombres, caras ni otros datos personales. Si no hay contenido de estudio, escribe solo: Foto sin contenido de estudio.";
 var MARKERS = {
@@ -4984,7 +5156,9 @@ var MARKERS = {
   official: "SOLUCI\xD3N OFICIAL",
   reference: "RESOLUCI\xD3N DE REFERENCIA (NO OFICIAL)",
   explain: MODE_TEXT.explain,
-  hint: MODE_TEXT.hint
+  hint: MODE_TEXT.hint,
+  /** Mensaje con las imágenes del enunciado que ha pedido abrir_ejercicio. */
+  toolImages: "(Im\xE1genes del enunciado que ha pedido abrir_ejercicio.)"
 };
 var IMAGE_NAMES = {
   enunciado: "enunciado original",
@@ -5062,7 +5236,18 @@ function exerciseMessages(context, history, mode, question2 = "") {
   ];
   return [{ role: "system", content: SYSTEM_PROMPT }, { role: "user", content: firstContent }, ...rest];
 }
-function chatMessages(profile, history, message, photo) {
+function cardsNote(cards) {
+  const list2 = cards.map((card) => `${card.id} (${subjects[card.subject] ?? card.subject} ${card.year}, ${card.session}, ${card.number})`).join("; ");
+  return `(Tarjetas que vio el alumno: ${list2}.)`;
+}
+function turnMessage(turn2) {
+  const { role, content } = photoTurn(turn2);
+  if (role === "assistant" && turn2.cards?.length) return { role, content: `${content}
+
+${cardsNote(turn2.cards)}` };
+  return { role, content };
+}
+function chatMessages(profile, history, message, photo, extras = {}) {
   const about = [
     profile.track ? `Modalidad del alumno: ${profile.track}.` : "",
     profile.subjects.length ? `Asignaturas del alumno: ${profile.subjects.join(", ")}.` : ""
@@ -5074,8 +5259,28 @@ Tenlo en cuenta en los ejemplos y en c\xF3mo se eval\xFAa en la PAU.` : "");
   if (photo) system += `
 
 ${PHOTO_RULES}`;
+  if (extras.tools === "on") system += `
+
+${TOOL_RULES}`;
+  else if (extras.tools === "limit") system += `
+
+${NO_TOOLS}`;
   const ask = photo ? { role: "user", content: [{ type: "text", text: message.trim() || PHOTO_ALONE }, { type: "image_url", image_url: { url: photo } }] } : { role: "user", content: message.trim() };
-  return [{ role: "system", content: system }, ...trimHistory(history).map(photoTurn), ask];
+  const turns = [...trimHistory(history).map(turnMessage), ask];
+  if (extras.exercise) {
+    const context = extras.exercise;
+    const [first, ...rest] = turns;
+    const parts = typeof first.content === "string" ? [{ type: "text", text: first.content }] : first.content;
+    const text3 = parts.filter((part) => part.type === "text").map((part) => part.text).join("\n");
+    const images = parts.filter((part) => part.type === "image_url");
+    const content = [
+      { type: "text", text: exerciseContextText(context) + "\n\nMensaje del alumno:\n" + text3 },
+      ...context.images.map((image2) => ({ type: "image_url", image_url: { url: image2.url } })),
+      ...images
+    ];
+    return [{ role: "system", content: system }, { role: "user", content }, ...rest];
+  }
+  return [{ role: "system", content: system }, ...turns];
 }
 function describeMessages(photo) {
   return [{ role: "user", content: [{ type: "text", text: DESCRIBE }, { type: "image_url", image_url: { url: photo } }] }];
@@ -5083,16 +5288,90 @@ function describeMessages(photo) {
 
 // src/lib/ai/fake.ts
 var textOf = (message) => !message ? "" : typeof message.content === "string" ? message.content : message.content.map((part) => part.type === "text" ? part.text : "").join("\n");
+function lastQuestion(messages2) {
+  for (let i = messages2.length - 1; i >= 0; i--) {
+    const message = messages2[i];
+    if (message.role === "user" && !textOf(message).startsWith(MARKERS.toolImages)) return message;
+  }
+  return void 0;
+}
+var SUBJECTS = [
+  [/matem[aá]ticas aplicadas|ccss|sociales/i, "mates-sociales"],
+  [/biolog/i, "biologia"],
+  [/qu[ií]mic/i, "quimica"],
+  [/f[ií]sic/i, "fisica"],
+  [/ingl[eé]s/i, "ingles"],
+  [/filosof/i, "filosofia"],
+  [/historia del arte|\barte\b/i, "arte"],
+  [/historia/i, "historia"],
+  [/lengua/i, "lengua"],
+  [/geograf/i, "geografia"],
+  [/dibujo/i, "dibujo"],
+  [/empresa/i, "empresa"],
+  [/tecnolog/i, "tecnologia"],
+  [/matem|integral|deriva|matri|l[ií]mite/i, "matematicas"]
+];
+var subjectIn = (text3) => SUBJECTS.find(([pattern]) => pattern.test(text3))?.[1] ?? "matematicas";
+function fakeToolCall(question2) {
+  const id2 = /\b((?:[a-z]+-)+\d{4}-[\w-]+)/.exec(question2)?.[1];
+  if (id2) return { name: "abrir_ejercicio", arguments: JSON.stringify({ id: id2 }) };
+  if (/\btemas?\b.*\b(caen|salen|m[aá]s|frecuentes)/i.test(question2)) return { name: "temas_frecuentes", arguments: JSON.stringify({ asignatura: subjectIn(question2) }) };
+  if (/llevo mal|flojo|qu[eé] practico|mi progreso|c[oó]mo voy/i.test(question2)) return { name: "mi_progreso", arguments: JSON.stringify({ asignatura: subjectIn(question2) }) };
+  if (/ejercicio|practicar/i.test(question2)) {
+    const topic = /\bde ([\p{L} ]+?)(?:[?.!,]|$)/iu.exec(question2)?.[1]?.trim();
+    return { name: "buscar_ejercicios", arguments: JSON.stringify({ asignatura: subjectIn(question2), ...topic ? { tema: topic } : {} }) };
+  }
+  return null;
+}
+var list = (items) => items.map((item) => `- **${item.numero}** \xB7 ${item.anio}, ${item.convocatoria}`).join("\n");
+function toolAnswer(results) {
+  const parts = results.map((result) => {
+    let data;
+    try {
+      data = JSON.parse(result);
+    } catch {
+      return "No he podido leer el resultado.";
+    }
+    if (data.error) return `No he podido consultarlo: ${data.error}`;
+    if (Array.isArray(data.temas)) {
+      const top = data.temas.slice(0, 3).map((t, i) => `${i + 1}. **${t.tema}**: en ${t.examenes} ex\xE1menes.`);
+      return `Lo que m\xE1s cae en **${data.asignatura}** (${data.examenes} ex\xE1menes, ${data.anios}):
+
+${top.join("\n")}`;
+    }
+    if (Array.isArray(data.para_practicar)) {
+      const weak = data.temas_flojos?.[0];
+      return `En **${data.asignatura}** has hecho ${data.hechos} ejercicios y tienes ${data.a_repetir} para repetir.` + (weak ? ` Tu punto flojo: **${weak.tema}** (${weak.motivo}).` : "") + `
+
+Te propongo estos:
+
+${list(data.para_practicar)}`;
+    }
+    if (Array.isArray(data.ejercicios)) {
+      if (!data.ejercicios.length) return `No he encontrado ejercicios as\xED. ${data.aviso ?? ""}`.trim();
+      const topics = data.temas_encontrados?.length ? ` (${data.temas_encontrados.join(", ")})` : "";
+      return `He encontrado **${data.total}** ejercicios en ${data.asignatura}${topics}. Te dejo estos para practicar:
+
+${list(data.ejercicios)}`;
+    }
+    if (data.numero) return `Es el **${data.numero}** de ${data.asignatura} (${data.anio}, ${data.convocatoria}). Enunciado: ${data.enunciado}`;
+    return "Ya tengo los datos.";
+  });
+  return parts.join("\n\n");
+}
 var NOTE2 = "\n\n_Respuesta de prueba: en local la IA no est\xE1 conectada._";
 var FAKE_DESCRIPTION = "Ejercicio de derivadas de una funci\xF3n racional";
 function fakeAnswer(request) {
   const all = request.messages.map(textOf).join("\n");
-  const last = textOf([...request.messages].reverse().find((message) => message.role === "user"));
+  const last = textOf(lastQuestion(request.messages));
   const images = request.messages.reduce((n, m) => n + (typeof m.content === "string" ? 0 : m.content.filter((part) => part.type === "image_url").length), 0);
   const seen = `
 
 _He recibido ${images} ${images === 1 ? "imagen" : "im\xE1genes"}._`;
   if (last.includes(MARKERS.describe)) return FAKE_DESCRIPTION + ".";
+  const asked = request.messages.lastIndexOf(lastQuestion(request.messages));
+  const results = request.messages.slice(asked + 1).flatMap((m) => m.role === "tool" ? [m.content] : []);
+  if (results.length) return toolAnswer(results) + (images ? seen : "") + NOTE2;
   if (!all.includes(MARKERS.exercise)) {
     const profile = /Asignaturas del alumno: ([^\n.]+)/.exec(all)?.[1];
     return `Sobre tu pregunta, \xAB${last.trim().slice(0, 80)}\xBB:
@@ -5129,15 +5408,24 @@ function fakeProvider({ delayMs = 0 } = {}) {
   return {
     name: "fake",
     async *stream(request) {
-      const last = textOf([...request.messages].reverse().find((message) => message.role === "user"));
+      const question2 = lastQuestion(request.messages);
+      const last = textOf(question2);
       if (last.includes("#fallo")) throw new Error("Fallo de prueba");
+      const prompt = request.messages.map(textOf).join("").length;
+      const pending = question2 === request.messages.at(-1);
+      const call = request.tools?.length && pending ? fakeToolCall(last) : null;
+      if (call) {
+        if (delayMs) await new Promise((resolve) => setTimeout(resolve, delayMs * 8));
+        yield { type: "tool_call", call: { id: "call_" + crypto.randomUUID().slice(0, 8), ...call } };
+        yield { type: "usage", usage: { promptTokens: Math.ceil(prompt / 4), completionTokens: 20 } };
+        return;
+      }
       const answer = fakeAnswer(request);
       const pieces = answer.match(/\S+\s*|\s+/g) ?? [];
       for (let i = 0; i < pieces.length; i += 3) {
         if (delayMs) await new Promise((resolve) => setTimeout(resolve, delayMs));
         yield { type: "text", text: pieces.slice(i, i + 3).join("") };
       }
-      const prompt = request.messages.map(textOf).join("").length;
       yield { type: "usage", usage: { promptTokens: Math.ceil(prompt / 4), completionTokens: Math.ceil(answer.length / 4) } };
     }
   };
@@ -5178,6 +5466,371 @@ function estimateNeurons(model, usage) {
   return (usage.promptTokens * model.neuronsPerMillion.input + usage.completionTokens * model.neuronsPerMillion.output) / 1e6;
 }
 
+// src/lib/ai/tools.ts
+var PAU_SUBJECTS = subjectIds.filter((id2) => id2 !== "general");
+var subjectParam = { type: "string", enum: PAU_SUBJECTS, description: "Id de la asignatura." };
+var tool = (name, description, properties, required) => ({
+  type: "function",
+  function: { name, description, parameters: { type: "object", properties, required } }
+});
+var TOOL_DEFS = [
+  tool(
+    "buscar_ejercicios",
+    "Busca ejercicios reales de la PAU de Andaluc\xEDa en la Biblioteca de la app. Devuelve como mucho 3: el alumno los ve como tarjetas.",
+    {
+      asignatura: subjectParam,
+      tema: { type: "string", description: "Tema en pocas palabras, por ejemplo \xABintegrales\xBB. Vac\xEDo: cualquier tema." },
+      anio: { type: "integer", description: "A\xF1o del examen." },
+      solo_no_hechos: { type: "boolean", description: "Solo los que el alumno no ha marcado como hechos." },
+      cantidad: { type: "integer", description: "Cu\xE1ntos ejercicios, de 1 a 3. Si no se dice, 3." }
+    },
+    ["asignatura"]
+  ),
+  tool("temas_frecuentes", "Cu\xE1ntas veces sale cada tema en los ex\xE1menes de la PAU de una asignatura, por a\xF1o y convocatoria.", { asignatura: subjectParam }, ["asignatura"]),
+  tool(
+    "mi_progreso",
+    "C\xF3mo lleva el alumno una asignatura: ejercicios hechos y por repetir, temas flojos, ejercicios recomendados para practicar y sus notas del curso.",
+    { asignatura: subjectParam },
+    ["asignatura"]
+  ),
+  tool(
+    "abrir_ejercicio",
+    "Enunciado, soluci\xF3n y estado de un ejercicio concreto, para comentarlo con el alumno.",
+    { id: { type: "string", description: "Id del ejercicio, tal como lo dio otra herramienta." } },
+    ["id"]
+  )
+];
+var norm = (text3) => text3.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+function subjectOf(value) {
+  const text3 = norm(value);
+  if (!text3) return null;
+  if (PAU_SUBJECTS.includes(text3)) return text3;
+  return PAU_SUBJECTS.find((id2) => norm(subjects[id2]) === text3) ?? PAU_SUBJECTS.find((id2) => norm(subjects[id2]).startsWith(text3)) ?? null;
+}
+var optional = (schema) => external_exports.preprocess((value) => value === null || value === "" ? void 0 : value, schema.optional());
+var subjectArg = external_exports.string({ required_error: "Falta la asignatura.", invalid_type_error: "La asignatura tiene que ser un texto." }).transform((value, ctx) => {
+  const id2 = subjectOf(value.slice(0, 80));
+  if (!id2) {
+    ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: `No conozco la asignatura \xAB${value.slice(0, 40)}\xBB. Usa uno de estos ids: ${PAU_SUBJECTS.join(", ")}.` });
+    return external_exports.NEVER;
+  }
+  return id2;
+});
+var ARGS = {
+  buscar_ejercicios: external_exports.object({
+    asignatura: subjectArg,
+    tema: optional(external_exports.string().max(80, "El tema es demasiado largo.")),
+    anio: optional(external_exports.coerce.number({ invalid_type_error: "El a\xF1o tiene que ser un n\xFAmero." }).int().min(2e3).max(2100)),
+    solo_no_hechos: optional(external_exports.union([external_exports.boolean(), external_exports.enum(["true", "false"]).transform((value) => value === "true")])),
+    cantidad: optional(external_exports.coerce.number().int().min(1).max(MAX_CARDS))
+  }),
+  temas_frecuentes: external_exports.object({ asignatura: subjectArg }),
+  mi_progreso: external_exports.object({ asignatura: subjectArg }),
+  abrir_ejercicio: external_exports.object({ id: external_exports.string({ required_error: "Falta el id del ejercicio." }).min(1).max(200) })
+};
+var STATE = { done: "hecho", review: "a repetir" };
+var stateOf = (progress, id2) => STATE[progress.get(id2) ?? ""] ?? "sin hacer";
+async function progressOf(ctx) {
+  const rows = await ctx.db.prepare("SELECT id, status FROM progress WHERE user_id = ?").bind(ctx.userId).all();
+  const progress = /* @__PURE__ */ new Map();
+  for (const row of rows.results) if (row.status === "done" || row.status === "review") progress.set(row.id, row.status);
+  return progress;
+}
+async function load(ctx, subject) {
+  const data = await subjectData(ctx.assets, subject);
+  if (!data) throw new Error("Sin datos de " + subject);
+  return data;
+}
+var RASTER = /\.(png|jpe?g|webp)$/i;
+var clip2 = (text3, max) => text3.length > max ? text3.slice(0, max).replace(/\s+\S*$/, "") + "\u2026" : text3;
+function cardOf(exercise2, prefer = []) {
+  const image2 = exercise2.images.find((path) => RASTER.test(path));
+  const topic = prefer.find((item) => exercise2.topics.includes(item)) ?? exercise2.topics[0] ?? "";
+  return {
+    subject: exercise2.subject,
+    id: exercise2.id,
+    year: exercise2.year,
+    session: exercise2.session,
+    number: exercise2.number,
+    topic: pauTopicName(topic),
+    ...image2 ? { image: image2 } : {}
+  };
+}
+function solutionKind(exercise2) {
+  if (exercise2.officialKey) return "clave oficial";
+  if (!exercise2.solution) return "no hay";
+  return isOfficialSource(exercise2.solution.source) ? "oficial" : "de referencia (no oficial)";
+}
+function statementOf(exercise2, max) {
+  const { statement } = exercise2;
+  const context = exercise2.context ? exercise2.context + " " : "";
+  if (statement && statement.origin !== "automatica") return context + clip2(statement.text.replace(/\s+/g, " "), max);
+  if (statement) return context + clip2(statement.text.replace(/\s+/g, " "), max) + " [transcripci\xF3n autom\xE1tica: puede tener fallos]";
+  return context + "Solo en imagen: el alumno lo ve en la tarjeta.";
+}
+function brief(exercise2, progress, statementChars = 300) {
+  return {
+    id: exercise2.id,
+    anio: exercise2.year,
+    convocatoria: exercise2.session,
+    numero: exercise2.number,
+    temas: exercise2.topics.map(pauTopicName),
+    ...exercise2.points ? { puntos: exercise2.points } : {},
+    enunciado: statementOf(exercise2, statementChars),
+    solucion: solutionKind(exercise2),
+    estado: stateOf(progress, exercise2.id)
+  };
+}
+var STOP = /* @__PURE__ */ new Set(["del", "las", "los", "una", "unos", "unas", "con", "por", "para", "sobre", "tema", "temas", "ejercicio", "ejercicios", "pau", "examen", "que"]);
+var words = (text3) => norm(text3).split(/[^a-z0-9ñ]+/).filter((word) => word.length >= 3 && !STOP.has(word));
+function sameWord(a, b) {
+  const n = Math.min(a.length, b.length, 6);
+  return n >= 4 ? a.slice(0, n) === b.slice(0, n) : a === b;
+}
+var matches = (query, text3) => query.filter((word) => text3.some((other) => sameWord(word, other))).length;
+function topicsFor(query, all) {
+  const asked = words(query);
+  if (!asked.length) return [];
+  const scored = all.map((topic) => ({ topic, score: matches(asked, words(topic + " " + pauTopicName(topic))) }));
+  const best = Math.max(0, ...scored.map((item) => item.score));
+  return best ? scored.filter((item) => item.score === best).map((item) => item.topic) : [];
+}
+var allTopics = (data) => [...new Set(data.exercises.flatMap((exercise2) => exercise2.topics))];
+function examsByTopic(data) {
+  const result = /* @__PURE__ */ new Map();
+  for (const exercise2 of data.exercises) {
+    for (const topic of exercise2.topics) result.set(topic, (result.get(topic) ?? /* @__PURE__ */ new Set()).add(exercise2.examId));
+  }
+  return result;
+}
+function ranked(list2, progress, shown) {
+  const key = (e) => [
+    shown.has(e.id) ? 1 : 0,
+    progress.get(e.id) === "done" ? 1 : 0,
+    e.featured ? 0 : 1,
+    e.solution || e.officialKey ? 0 : 1,
+    e.cut === "ejercicio" ? 0 : 1,
+    -e.year
+  ];
+  return list2.map((exercise2, index) => ({ exercise: exercise2, index, key: key(exercise2) })).sort((a, b) => {
+    for (let i = 0; i < a.key.length; i++) if (a.key[i] !== b.key[i]) return a.key[i] - b.key[i];
+    return a.index - b.index;
+  }).map((item) => item.exercise);
+}
+function pick(list2, count) {
+  const chosen = [];
+  const exams = /* @__PURE__ */ new Set();
+  for (const exercise2 of list2) {
+    if (chosen.length >= count) break;
+    if (!exams.has(exercise2.examId)) {
+      chosen.push(exercise2);
+      exams.add(exercise2.examId);
+    }
+  }
+  for (const exercise2 of list2) {
+    if (chosen.length >= count) break;
+    if (!chosen.includes(exercise2)) chosen.push(exercise2);
+  }
+  return chosen;
+}
+var output = (data, exercises = [], images = [], topics = []) => ({
+  content: JSON.stringify(data),
+  cards: exercises.slice(0, MAX_CARDS).map((exercise2) => cardOf(exercise2, topics)),
+  images
+});
+async function searchExercises(args, ctx) {
+  const [data, progress] = await Promise.all([load(ctx, args.asignatura), progressOf(ctx)]);
+  const shown = ctx.shown ?? /* @__PURE__ */ new Set();
+  const topics = allTopics(data);
+  let list2 = data.exercises;
+  let note;
+  let found = [];
+  if (args.tema?.trim()) {
+    found = topicsFor(args.tema, topics);
+    if (found.length) list2 = list2.filter((exercise2) => exercise2.topics.some((topic) => found.includes(topic)));
+    else {
+      const asked = words(args.tema);
+      list2 = asked.length ? list2.filter((exercise2) => exercise2.statement && matches(asked, words(exercise2.statement.text)) === asked.length) : [];
+      note = list2.length ? "No hay un tema con ese nombre: son ejercicios cuyo enunciado lo menciona." : void 0;
+    }
+  }
+  if (args.anio) list2 = list2.filter((exercise2) => exercise2.year === args.anio);
+  if (args.solo_no_hechos) list2 = list2.filter((exercise2) => progress.get(exercise2.id) !== "done");
+  const total = list2.length;
+  const fresh = list2.filter((exercise2) => !shown.has(exercise2.id));
+  const chosen = pick(ranked(fresh.length ? fresh : list2, progress, shown), args.cantidad ?? MAX_CARDS);
+  const result = {
+    asignatura: subjects[args.asignatura],
+    ...found.length ? { temas_encontrados: found.map(pauTopicName) } : {},
+    total,
+    ejercicios: chosen.map((exercise2) => brief(exercise2, progress))
+  };
+  if (note) result.aviso = note;
+  if (!chosen.length) {
+    result.aviso = args.tema?.trim() ? `No hay ejercicios de \xAB${args.tema.trim()}\xBB con esos filtros en ${subjects[args.asignatura]}.` : "No hay ejercicios con esos filtros.";
+    result.temas_disponibles = topics.map(pauTopicName);
+  }
+  return output(result, chosen, [], found);
+}
+var callOf = (exam) => exam?.call ?? exam?.variant ?? "otras";
+function topicCounts(data) {
+  const exams = new Map(data.exams.map((exam) => [exam.id, exam]));
+  const byTopic = examsByTopic(data);
+  return [...byTopic.keys()].map((topic) => {
+    const perYear = {};
+    let count = 0;
+    for (const exercise2 of data.exercises) {
+      if (!exercise2.topics.includes(topic)) continue;
+      count++;
+      const call = callOf(exams.get(exercise2.examId));
+      const year = perYear[exercise2.year] ??= {};
+      year[call] = (year[call] ?? 0) + 1;
+    }
+    return { tema: pauTopicName(topic), id: topic, examenes: byTopic.get(topic).size, ejercicios: count, por_anio: perYear };
+  }).sort((a, b) => b.examenes - a.examenes || b.ejercicios - a.ejercicios);
+}
+async function frequentTopics(args, ctx) {
+  const data = await load(ctx, args.asignatura);
+  const years = data.exams.map((exam) => exam.year);
+  return output({
+    asignatura: subjects[args.asignatura],
+    examenes: data.exams.length,
+    anios: `${Math.min(...years)}\u2013${Math.max(...years)}`,
+    explicacion: "examenes: en cu\xE1ntos ex\xE1menes de la Biblioteca sale el tema (convocatorias, reservas y modelos). por_anio: cu\xE1ntos ejercicios del tema hay cada a\xF1o, por convocatoria. Los temas se clasificaron de forma orientativa.",
+    temas: topicCounts(data).map(({ id: _, ...row }) => row)
+  });
+}
+async function myProgress(args, ctx) {
+  const subject = args.asignatura;
+  const [data, progress, grades] = await Promise.all([
+    load(ctx, subject),
+    progressOf(ctx),
+    readGrades(ctx.db, ctx.userId).catch((error) => {
+      console.error("mi_progreso: no se pudieron leer las notas", error);
+      return null;
+    })
+  ]);
+  const shown = ctx.shown ?? /* @__PURE__ */ new Set();
+  const mine = data.exercises.filter((exercise2) => progress.has(exercise2.id));
+  const done = mine.filter((exercise2) => progress.get(exercise2.id) === "done");
+  const review = mine.filter((exercise2) => progress.get(exercise2.id) === "review");
+  const frequency = topicCounts(data);
+  const perTopic = frequency.map((row) => ({
+    tema: row.tema,
+    id: row.id,
+    examenes: row.examenes,
+    hechos: done.filter((exercise2) => exercise2.topics.includes(row.id)).length,
+    a_repetir: review.filter((exercise2) => exercise2.topics.includes(row.id)).length
+  }));
+  const weak = [
+    ...perTopic.filter((row) => row.a_repetir > 0).sort((a, b) => b.a_repetir - a.a_repetir || b.examenes - a.examenes),
+    ...perTopic.filter((row) => row.a_repetir === 0 && row.hechos === 0)
+  ].slice(0, 4);
+  const practice = review.filter((exercise2) => !shown.has(exercise2.id)).slice(0, MAX_CARDS);
+  const order = [...weak, ...[...perTopic].sort((a, b) => a.hechos / a.examenes - b.hechos / b.examenes)];
+  const queues = order.map(
+    (row) => ranked(
+      data.exercises.filter((exercise2) => exercise2.topics.includes(row.id) && !progress.has(exercise2.id) && !shown.has(exercise2.id)),
+      progress,
+      shown
+    )
+  );
+  for (let round2 = 0; practice.length < MAX_CARDS && round2 < 3; round2++) {
+    for (const queue of queues) {
+      if (practice.length >= MAX_CARDS) break;
+      const next = queue.find((exercise2) => !practice.includes(exercise2));
+      if (next) practice.push(next);
+    }
+  }
+  let notes = { error: "No se han podido leer las notas ahora mismo." };
+  if (grades) {
+    const items = grades.items.filter((item) => item.subject === subject);
+    const config = grades.configs[subject] ?? defaultSubjectConfig();
+    const score = subjectScore(config, items);
+    const value = score.final.value;
+    notes = {
+      media: value === null ? null : Math.round(value * 100) / 100,
+      provisional: score.final.provisional,
+      objetivo: config.courseTarget,
+      notas: items.slice(-8).map((item) => ({ titulo: item.title, nota: item.mark, fecha: item.date, trimestre: item.term, tipo: item.kind }))
+    };
+  }
+  return output(
+    {
+      asignatura: subjects[subject],
+      ejercicios_en_biblioteca: data.exercises.length,
+      hechos: done.length,
+      a_repetir: review.length,
+      ...mine.length ? {} : { aviso: "Todav\xEDa no ha marcado ning\xFAn ejercicio de esta asignatura como hecho o para repetir." },
+      temas_flojos: weak.map((row) => ({
+        tema: row.tema,
+        motivo: row.a_repetir ? `tiene ${row.a_repetir} para repetir` : `sale en ${row.examenes} ex\xE1menes y no ha hecho ninguno`
+      })),
+      por_tema: perTopic.filter((row) => row.hechos || row.a_repetir).map(({ id: _, ...row }) => row),
+      para_practicar: practice.map((exercise2) => brief(exercise2, progress)),
+      notas: notes
+    },
+    practice,
+    [],
+    order.map((row) => row.id)
+  );
+}
+async function openExercise(args, ctx) {
+  const id2 = args.id.trim();
+  const subject = [...PAU_SUBJECTS].sort((a, b) => b.length - a.length).find((candidate) => id2.startsWith(candidate + "-"));
+  const data = subject ? await load(ctx, subject) : null;
+  const exercise2 = data?.exercises.find((e) => e.id === id2);
+  if (!data || !exercise2) return output({ error: `No existe ning\xFAn ejercicio con el id \xAB${clip2(id2, 80)}\xBB.` });
+  const progress = await progressOf(ctx);
+  const exam = data.exams.find((e) => e.id === exercise2.examId);
+  const images = exercise2.images.filter((path) => RASTER.test(path)).slice(0, 2);
+  const solution = exercise2.solution;
+  return output(
+    {
+      asignatura: subjects[exercise2.subject],
+      ...brief(exercise2, progress, 1500),
+      ...images.length && !exercise2.statement ? { enunciado: (exercise2.context ? exercise2.context + " " : "") + "En la imagen." } : {},
+      ...images.length ? { imagenes: `Te mando ${images.length === 1 ? "la imagen" : "las im\xE1genes"} del enunciado a continuaci\xF3n.` } : {},
+      solucion: solutionKind(exercise2),
+      ...solution ? { resolucion: { texto: clip2(solution.text, 1200), pasos: solution.steps.slice(0, 8).map((step) => clip2(step, 300)), fuente: solution.source } } : {},
+      ...exam?.criteria ? { criterios: "Hay criterios oficiales de correcci\xF3n (PDF) en la Biblioteca." } : {}
+    },
+    [exercise2],
+    images
+  );
+}
+var RUN = {
+  buscar_ejercicios: searchExercises,
+  temas_frecuentes: frequentTopics,
+  mi_progreso: myProgress,
+  abrir_ejercicio: openExercise
+};
+async function exerciseCard(assets, subject, id2) {
+  if (!PAU_SUBJECTS.includes(subject)) return null;
+  const data = await subjectData(assets, subject).catch(() => null);
+  const exercise2 = data?.exercises.find((e) => e.id === id2);
+  return exercise2 ? cardOf(exercise2) : null;
+}
+var isToolName = (name) => TOOL_NAMES.includes(name);
+async function runTool(name, rawArgs, ctx) {
+  const fail = (error) => ({ content: JSON.stringify({ error }), cards: [], images: [] });
+  if (!isToolName(name)) return fail(`No existe la herramienta \xAB${clip2(name, 40)}\xBB.`);
+  let args;
+  try {
+    args = rawArgs.trim() ? JSON.parse(rawArgs) : {};
+  } catch {
+    return fail("Los argumentos no son un JSON v\xE1lido.");
+  }
+  const parsed = ARGS[name].safeParse(args);
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Argumentos no v\xE1lidos.");
+  try {
+    return await RUN[name](parsed.data, ctx);
+  } catch (error) {
+    console.error(`Herramienta ${name}: ha fallado`, error);
+    return fail("No se han podido leer los datos ahora mismo.");
+  }
+}
+
 // src/lib/ai/sse.ts
 var number = (value) => typeof value === "number" && Number.isFinite(value) ? value : 0;
 async function* readSse(stream2) {
@@ -5186,6 +5839,7 @@ async function* readSse(stream2) {
   let buffer = "";
   let usage = null;
   let cut = false;
+  const calls = /* @__PURE__ */ new Map();
   const handle = function* (line) {
     if (!line.startsWith("data:")) return;
     const data = line.slice(5).trim();
@@ -5201,6 +5855,14 @@ async function* readSse(stream2) {
       const content = choice?.delta?.content;
       if (typeof content === "string" && content) yield { type: "text", text: content };
       if (choice?.finish_reason === "length") cut = true;
+      for (const piece of choice?.delta?.tool_calls ?? []) {
+        const index = typeof piece?.index === "number" ? piece.index : calls.size;
+        const call = calls.get(index) ?? { id: "", name: "", arguments: "" };
+        if (typeof piece.id === "string" && piece.id) call.id = piece.id;
+        if (typeof piece.function?.name === "string") call.name += piece.function.name;
+        if (typeof piece.function?.arguments === "string") call.arguments += piece.function.arguments;
+        calls.set(index, call);
+      }
     }
     if (raw.usage) {
       const next = { promptTokens: number(raw.usage.prompt_tokens), completionTokens: number(raw.usage.completion_tokens) };
@@ -5221,6 +5883,9 @@ async function* readSse(stream2) {
   } finally {
     reader.releaseLock();
   }
+  for (const [index, call] of [...calls].sort(([a], [b]) => a - b)) {
+    if (call.name) yield { type: "tool_call", call: { ...call, id: call.id || `call_${index}` } };
+  }
   if (cut) yield { type: "cut" };
   if (usage) yield { type: "usage", usage };
 }
@@ -5230,16 +5895,17 @@ function workersAiProvider(ai) {
   return {
     name: "workers-ai",
     async *stream(request) {
-      const output = await ai.run(request.model, {
+      const output2 = await ai.run(request.model, {
         ...request.options,
         messages: request.messages,
         max_tokens: request.maxTokens,
         temperature: request.temperature ?? 0.3,
         stream: true,
-        stream_options: { include_usage: true }
+        stream_options: { include_usage: true },
+        ...request.tools?.length ? { tools: request.tools } : {}
       });
-      if (!(output instanceof ReadableStream)) throw new Error("Workers AI no ha devuelto un streaming.");
-      yield* readSse(output);
+      if (!(output2 instanceof ReadableStream)) throw new Error("Workers AI no ha devuelto un streaming.");
+      yield* readSse(output2);
     }
   };
 }
@@ -5281,6 +5947,12 @@ var bodySchema = external_exports.discriminatedUnion("action", [
     conversationId: external_exports.string().uuid().optional(),
     message: question,
     photo: external_exports.string().max(AI_LIMITS.photo.maxChars, TEXT.photoBig).refine(isJpegDataUrl, TEXT.photoInvalid).optional()
+  }).strict(),
+  external_exports.object({
+    action: external_exports.literal("exercise_chat"),
+    subject: external_exports.string().min(1).max(40),
+    exerciseId: external_exports.string().min(1).max(200),
+    history: external_exports.array(turn).max(AI_LIMITS.historyMessages).default([])
   }).strict(),
   external_exports.object({ action: external_exports.literal("delete"), id: external_exports.string().min(1).max(100) }).strict(),
   external_exports.object({ action: external_exports.literal("delete_all") }).strict()
@@ -5351,6 +6023,11 @@ async function handleAi(req, userId, deps) {
       await deleteAllConversations(deps.db, userId);
       return reply2({ deleted: true });
     }
+    if (body.action === "exercise_chat") {
+      const card = await exerciseCard(deps.assets, body.subject, body.exerciseId);
+      if (!card) return reply2({ error: TEXT.noExercise }, 404);
+      return reply2(await createExerciseConversation(deps.db, userId, card, body.history, now));
+    }
     if (!deps.provider) return reply2({ error: TEXT.noProvider }, 503);
     if (body.action === "exercise") return await exercise(body, userId, deps, deps.provider, now);
     return await chat(body, userId, deps, deps.provider, now);
@@ -5373,7 +6050,7 @@ async function exercise(body, userId, deps, provider, now) {
     messages: exerciseMessages(context, body.history, body.mode, body.question),
     maxTokens: AI_LIMITS.maxOutputTokens[body.mode]
   };
-  return stream(deps, provider, model, request, { type: "start", remaining: reservation.remaining }, {
+  return stream(deps, round(provider, model, request), { type: "start", remaining: reservation.remaining }, {
     done: async () => {
     },
     failed: () => refund(deps.db, userId, reservation),
@@ -5422,17 +6099,26 @@ async function chat(body, userId, deps, provider, now) {
     throw error;
   }
   const described = photo ? describePhoto(provider, photo) : Promise.resolve({ text: null, neurons: 0 });
-  const model = photo ? AI_MODELS.vision : AI_MODELS.text;
-  const request = {
-    model: model.id,
-    options: model.options,
-    messages: chatMessages(profile, turn2.history, message, photo),
-    maxTokens: AI_LIMITS.maxOutputTokens.chat
-  };
+  const exercise2 = turn2.exercise ? await loadExerciseContext(deps.assets, turn2.exercise.subject, turn2.exercise.id).catch(() => null) : null;
+  const tools = reservation.remaining >= AI_LIMITS.tools.cost ? "on" : "limit";
+  const model = photo || exercise2 ? AI_MODELS.vision : AI_MODELS.text;
+  const shown = /* @__PURE__ */ new Set([...turn2.history.flatMap((past) => past.cards ?? []).map((card) => card.id), ...turn2.exercise ? [turn2.exercise.id] : []]);
+  const extra = { reservation: null };
+  const steps = toolRounds({
+    deps,
+    provider,
+    model,
+    userId,
+    now,
+    tools: tools === "on",
+    shown,
+    extra,
+    messages: chatMessages(profile, turn2.history, message, photo, { tools, ...exercise2 ? { exercise: exercise2 } : {} })
+  });
   const start = { type: "start", remaining: reservation.remaining, conversationId: turn2.conversationId, title: turn2.title };
-  return stream(deps, provider, model, request, start, {
-    done: async (answer) => {
-      await saveAnswer(deps.db, userId, turn2.conversationId, answer, deps.now?.() ?? /* @__PURE__ */ new Date());
+  return stream(deps, steps, start, {
+    done: async (answer, cards) => {
+      await saveAnswer(deps.db, userId, turn2.conversationId, answer, deps.now?.() ?? /* @__PURE__ */ new Date(), cards);
       if (!photo) return;
       const description = await described;
       const title = turn2.created && !message && description.text ? titleOf("Foto: " + description.text) : void 0;
@@ -5441,12 +6127,98 @@ async function chat(body, userId, deps, provider, now) {
     },
     failed: async () => {
       await refund(deps.db, userId, reservation);
+      if (extra.reservation?.ok) await refund(deps.db, userId, extra.reservation);
       await undoTurn(deps.db, userId, turn2);
       const { neurons } = await described;
       if (neurons) await settle(deps.db, userId, { day: reservation.day, reserved: 0 }, neurons);
     },
-    spent: async (neurons) => settle(deps.db, userId, reservation, neurons + (await described).neurons)
+    spent: async (neurons) => {
+      await settle(deps.db, userId, reservation, neurons + (await described).neurons);
+      if (extra.reservation?.ok) await settle(deps.db, userId, extra.reservation, 0);
+    }
   });
+}
+async function* round(provider, model, request, calls = []) {
+  let text3 = "";
+  let usage = null;
+  const spent = () => ({
+    type: "neurons",
+    neurons: estimateNeurons(model, usage ?? { promptTokens: promptTokens(request.messages), completionTokens: Math.ceil(text3.length / 4) })
+  });
+  try {
+    for await (const event of provider.stream(request)) {
+      if (event.type === "text") {
+        text3 += event.text;
+        yield event;
+      } else if (event.type === "cut") yield event;
+      else if (event.type === "usage") usage = event.usage;
+      else calls.push(event.call);
+    }
+  } catch (error) {
+    yield spent();
+    throw error;
+  }
+  yield spent();
+}
+var NO_ROOM = "Hoy no le quedan preguntas para consultar herramientas. D\xEDselo y ay\xFAdale sin esos datos.";
+async function* toolRounds(o) {
+  const messages2 = [...o.messages];
+  const ctx = { db: o.deps.db, userId: o.userId, assets: o.deps.assets, shown: o.shown };
+  let cards = [];
+  for (let i = 0; ; i++) {
+    const offer = o.tools && i < AI_LIMITS.tools.maxRounds;
+    const calls = [];
+    let text3 = "";
+    const request = {
+      model: o.model.id,
+      options: o.model.options,
+      messages: messages2,
+      maxTokens: AI_LIMITS.maxOutputTokens.chat,
+      ...offer ? { tools: TOOL_DEFS } : {}
+    };
+    for await (const step of round(o.provider, o.model, request, calls)) {
+      if (step.type === "text") text3 += step.text;
+      yield step;
+    }
+    if (!offer || !calls.length) return;
+    const first = !o.extra.reservation;
+    o.extra.reservation ??= await reserve(o.deps.db, o.userId, o.now, AI_LIMITS, AI_LIMITS.tools.cost);
+    const allowed = o.extra.reservation.ok;
+    const results = [];
+    const images = [];
+    let told = !first;
+    for (const [n, call] of calls.entries()) {
+      if (!allowed || n >= AI_LIMITS.tools.maxCalls) {
+        results.push(JSON.stringify({ error: allowed ? "Demasiadas herramientas a la vez: usa menos." : NO_ROOM }));
+        continue;
+      }
+      if (isToolName(call.name)) {
+        const remaining = !told && o.extra.reservation.ok ? o.extra.reservation.remaining : void 0;
+        told = true;
+        yield { type: "tool", name: call.name, ...remaining !== void 0 ? { remaining } : {} };
+      }
+      const out = await runTool(call.name, call.arguments, ctx);
+      results.push(out.content);
+      for (const card of out.cards) {
+        o.shown.add(card.id);
+        if (cards.length < MAX_CARDS && !cards.some((c) => c.id === card.id)) cards = [...cards, card];
+      }
+      images.push(...out.images);
+    }
+    if (cards.length) yield { type: "cards", cards };
+    messages2.push({
+      role: "assistant",
+      content: text3,
+      tool_calls: calls.map((call) => ({ id: call.id, type: "function", function: { name: call.name, arguments: call.arguments } }))
+    });
+    calls.forEach((call, n) => messages2.push({ role: "tool", tool_call_id: call.id, content: results[n] }));
+    if (images.length && o.model.id === AI_MODELS.vision.id) {
+      const urls = (await Promise.all(images.slice(0, 2).map((path) => imageDataUrl(o.deps.assets, path)))).filter((url) => !!url);
+      if (urls.length) {
+        messages2.push({ role: "user", content: [{ type: "text", text: MARKERS.toolImages }, ...urls.map((url) => ({ type: "image_url", image_url: { url } }))] });
+      }
+    }
+  }
 }
 function promptTokens(messages2) {
   let tokens = 0;
@@ -5457,7 +6229,7 @@ function promptTokens(messages2) {
   }
   return tokens;
 }
-function stream(deps, provider, model, request, start, hooks) {
+function stream(deps, steps, start, hooks) {
   const { readable, writable } = new TransformStream();
   const writer = writable.getWriter();
   const encoder = new TextEncoder();
@@ -5473,14 +6245,19 @@ function stream(deps, provider, model, request, start, hooks) {
     let answer = "";
     let cut = false;
     let broken = false;
-    let usage = null;
+    let neurons = 0;
+    let cards = [];
     try {
-      for await (const event of provider.stream(request)) {
-        if (event.type === "text") {
-          answer += event.text;
-          send(event);
-        } else if (event.type === "cut") cut = true;
-        else usage = event.usage;
+      for await (const step of steps) {
+        if (step.type === "text") {
+          answer += step.text;
+          send(step);
+        } else if (step.type === "cut") cut = true;
+        else if (step.type === "neurons") neurons += step.neurons;
+        else {
+          if (step.type === "cards") cards = step.cards;
+          send(step);
+        }
       }
     } catch (error) {
       console.error("La IA ha fallado", error);
@@ -5498,8 +6275,7 @@ _${broken ? TEXT.broken : TEXT.tooLong}_`;
           answer += note;
           send({ type: "text", text: note });
         }
-        usage ??= { promptTokens: promptTokens(request.messages), completionTokens: Math.ceil(answer.length / 4) };
-        const [title] = await Promise.all([hooks.done(answer), hooks.spent(estimateNeurons(model, usage))]);
+        const [title] = await Promise.all([hooks.done(answer, cards), hooks.spent(neurons)]);
         send({ type: "done", cut: broken || cut, ...title ? { title } : {} });
       }
     } catch (error) {

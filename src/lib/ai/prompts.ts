@@ -2,7 +2,8 @@
 import { AI_LIMITS } from './config.ts';
 import type { AiMessage, AiPart } from './provider.ts';
 import { splitPhoto } from './photo.ts';
-import { MODE_TEXT, type ChatTurn, type ExerciseMode } from './shared.ts';
+import { subjects } from '../subjects.ts';
+import { MODE_TEXT, type ChatTurn, type ExerciseCard, type ExerciseMode } from './shared.ts';
 
 export const SYSTEM_PROMPT = `Eres el tutor de Norte Student, una app para estudiantes de 2.º de Bachillerato en Andalucía que preparan la PAU.
 
@@ -28,6 +29,18 @@ export const PHOTO_RULES = `El alumno ha mandado una foto con su mensaje.
 - Si no hay contenido de estudio, dilo con amabilidad y pídele una foto del ejercicio o de sus apuntes.
 - Si no se lee bien, pídele otra foto más nítida y con buena luz.`;
 
+/** Se añade a las instrucciones de Pregunta cuando la IA puede usar herramientas. */
+export const TOOL_RULES = `Herramientas: tienes herramientas con datos reales de la app (ejercicios de la Biblioteca PAU, los temas que caen y el progreso y las notas del alumno).
+- Úsalas cuando el alumno pida ejercicios, qué temas caen en la PAU, cómo lleva una asignatura o qué practicar. Llámalas sin escribir nada antes.
+- Para «qué practico» o «llevo mal…», usa mi_progreso: ya trae ejercicios recomendados.
+- Usa solo los ejercicios y datos que te devuelvan. Nunca inventes ejercicios, años, temas, estadísticas ni notas.
+- Los ejercicios salen como tarjetas debajo de tu respuesta, con un botón para abrirlos en la Biblioteca. No escribas sus ids ni copies el enunciado entero: preséntalos en una frase cada uno.
+- Si una herramienta da un error o no encuentra nada, dilo y propón otra cosa.`;
+
+/** Se añade cuando hoy no le quedan preguntas para que la IA consulte herramientas. */
+export const NO_TOOLS =
+  'Hoy no puedes consultar la Biblioteca ni el progreso del alumno: le quedan pocas preguntas. Si te pide ejercicios, temas que caen o su progreso, díselo y ayúdale sin esos datos.';
+
 /** Lo que se pide si el alumno manda la foto sin escribir nada. */
 const PHOTO_ALONE = 'Ayúdame con lo que aparece en esta foto.';
 
@@ -43,6 +56,8 @@ export const MARKERS = {
   reference: 'RESOLUCIÓN DE REFERENCIA (NO OFICIAL)',
   explain: MODE_TEXT.explain,
   hint: MODE_TEXT.hint,
+  /** Mensaje con las imágenes del enunciado que ha pedido abrir_ejercicio. */
+  toolImages: '(Imágenes del enunciado que ha pedido abrir_ejercicio.)',
 };
 
 export type ContextImage = { url: string; kind: 'enunciado' | 'solucion' | 'criterios' };
@@ -147,8 +162,31 @@ export function exerciseMessages(context: ExerciseContext, history: ChatTurn[], 
 
 export type StudentProfile = { track?: string; subjects: string[] };
 
-/** Mensajes para el chat de Pregunta, con la modalidad y las asignaturas del alumno, y la foto si la hay. */
-export function chatMessages(profile: StudentProfile, history: ChatTurn[], message: string, photo?: string): AiMessage[] {
+/** Lo que vio el alumno en tarjetas, con los ids, para que la IA pueda abrirlos después. */
+function cardsNote(cards: ExerciseCard[]): string {
+  const list = cards.map(card => `${card.id} (${subjects[card.subject] ?? card.subject} ${card.year}, ${card.session}, ${card.number})`).join('; ');
+  return `(Tarjetas que vio el alumno: ${list}.)`;
+}
+
+function turnMessage(turn: ChatTurn): AiMessage {
+  const { role, content } = photoTurn(turn);
+  if (role === 'assistant' && turn.cards?.length) return { role, content: `${content}\n\n${cardsNote(turn.cards)}` };
+  return { role, content };
+}
+
+export type ChatExtras = {
+  /** on: puede usar herramientas. limit: hoy no (le quedan pocas preguntas), y se le dice. */
+  tools?: 'on' | 'limit';
+  /** La conversación es de un ejercicio de la Biblioteca («Seguir en el chat»). */
+  exercise?: ExerciseContext;
+};
+
+/**
+ * Mensajes para el chat de Pregunta, con la modalidad y las asignaturas del alumno, la foto
+ * si la hay, las reglas de las herramientas y, si la conversación es de un ejercicio, su
+ * contexto (con el primer mensaje, como en «Explícame»).
+ */
+export function chatMessages(profile: StudentProfile, history: ChatTurn[], message: string, photo?: string, extras: ChatExtras = {}): AiMessage[] {
   const about = [
     profile.track ? `Modalidad del alumno: ${profile.track}.` : '',
     profile.subjects.length ? `Asignaturas del alumno: ${profile.subjects.join(', ')}.` : '',
@@ -157,10 +195,26 @@ export function chatMessages(profile: StudentProfile, history: ChatTurn[], messa
     .join('\n');
   let system = SYSTEM_PROMPT + (about ? `\n\n${about}\nTenlo en cuenta en los ejemplos y en cómo se evalúa en la PAU.` : '');
   if (photo) system += `\n\n${PHOTO_RULES}`;
+  if (extras.tools === 'on') system += `\n\n${TOOL_RULES}`;
+  else if (extras.tools === 'limit') system += `\n\n${NO_TOOLS}`;
   const ask: AiMessage = photo
     ? { role: 'user', content: [{ type: 'text', text: message.trim() || PHOTO_ALONE }, { type: 'image_url', image_url: { url: photo } }] }
     : { role: 'user', content: message.trim() };
-  return [{ role: 'system', content: system }, ...trimHistory(history).map(photoTurn), ask];
+  const turns = [...trimHistory(history).map(turnMessage), ask];
+  if (extras.exercise) {
+    const context = extras.exercise;
+    const [first, ...rest] = turns;
+    const parts: AiPart[] = typeof first.content === 'string' ? [{ type: 'text', text: first.content }] : first.content;
+    const text = parts.filter(part => part.type === 'text').map(part => part.text).join('\n');
+    const images = parts.filter(part => part.type === 'image_url');
+    const content: AiPart[] = [
+      { type: 'text', text: exerciseContextText(context) + '\n\nMensaje del alumno:\n' + text },
+      ...context.images.map(image => ({ type: 'image_url' as const, image_url: { url: image.url } })),
+      ...images,
+    ];
+    return [{ role: 'system', content: system }, { role: 'user', content }, ...rest];
+  }
+  return [{ role: 'system', content: system }, ...turns];
 }
 
 /** Petición aparte para describir la foto en una frase (lo que se guarda en el historial). */

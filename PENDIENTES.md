@@ -13,6 +13,7 @@ Medido con datos de ejemplo: lo que sobra de la página por debajo de la ventana
 | Biblioteca: una asignatura (temas) | 802 | 490 | — | — |
 | Biblioteca: exámenes completos | 2342 | 1868 | — | — |
 | Biblioteca: ejercicios de un tema | 8979 | 8907 | — | — |
+| Biblioteca: un ejercicio (desde el chat) | 63 | 0 | 0 | 0 |
 
 - **Agenda**: el calendario y el plan del día van uno debajo del otro; sobra poco. Ajustar el alto de las celdas al de la ventana o poner el plan del día en un panel lateral.
 - **Calculadora PAU**: es un formulario largo (fase de acceso, fase de admisión, resultado). Pasarlo a pasos o pestañas, con el resultado siempre a la vista.
@@ -66,7 +67,7 @@ El detalle, con números, está en `docs/PAU-DATOS.md`.
 
 - **Sin probar con la IA real**: el streaming del binding `AI` dentro del Worker, el tiempo de respuesta y las imágenes grandes por el binding. Se probó Gemma 4 por la API REST de Cloudflare (texto, imágenes y streaming) y la app entera con el proveedor falso.
 - **«Explícame» manda todo el contexto en cada pregunta** (imágenes, enunciado, solución y criterios): las preguntas de seguimiento cuestan casi lo mismo que la primera. En Filosofía e Historia, con el texto del examen y de los criterios, cada pregunta puede llegar a unas 80 neuronas. Si se queda corto el plan gratuito, mandar el contexto completo solo en la primera y un resumen después.
-- **El historial de «Explícame» no se guarda**: al cerrar el panel se pierde. Si se echa de menos, guardarlo como una conversación de Pregunta ligada al ejercicio.
+- **El historial de «Explícame» no se guarda**: al cerrar el panel se pierde, salvo que el alumno pulse «Seguir en el chat».
 - **Si el alumno cierra el panel a mitad de respuesta**, la IA termina igual y se cuenta la pregunta (así se apuntan bien las neuronas).
 - **Moderación**: solo las instrucciones de sistema. Se podría pasar la pregunta por un modelo de moderación (Llama Guard, también en Workers AI) antes de responder, a costa de más neuronas.
 - **Solución de Dibujo en SVG**: la única solución en imagen (`/eje-radical.svg`) no se manda a la IA porque los modelos solo leen PNG, JPEG o WebP.
@@ -74,6 +75,10 @@ El detalle, con números, está en `docs/PAU-DATOS.md`.
 - **Fotos sin probar con la IA real**: la calidad de la descripción que se guarda, que ignore de verdad los datos personales y cuánto tarda con fotos de 1600 px por el binding.
 - **Las preguntas de seguimiento no vuelven a mandar la foto**, solo su descripción. Si la IA se pierde en la segunda pregunta, se puede volver a adjuntar.
 - **Fotos HEIC en ordenador**: si el navegador no sabe abrirlas (Chrome o Firefox en Windows), sale un error y hay que mandarla en JPEG o PNG. En iPhone y iPad no pasa: la cámara y la galería ya dan JPEG.
+- **Herramientas sin probar con la IA real en la app**: por la API REST de Cloudflare, Gemma 4 elige bien la herramienta en las tres preguntas de ejemplo y no usa ninguna en una duda normal; la app entera solo se ha probado con el proveedor falso. Falta ver en producción que el modelo no se invente ejercicios fuera de las tarjetas y cuánto tarda con dos rondas.
+- **`mi_progreso` no encadena con `buscar_ejercicios`**: el modelo no suele pedir una segunda herramienta, así que `mi_progreso` ya trae los ejercicios para practicar.
+- **La búsqueda por tema depende de la clasificación de temas** (ver «Temas» en Datos PAU): con cajones genéricos («Cuestiones de química»), «dame un ejercicio de X» encuentra menos de lo que hay. Si no hay un tema con ese nombre, busca en el enunciado en texto.
+- **`temas_frecuentes` de Matemáticas II** devuelve unos 1.000 tokens (muchos temas y años): unas 10 neuronas más que en otras asignaturas. Se puede recortar a los 10 temas que más salen si hace falta.
 
 ## Modo oscuro
 

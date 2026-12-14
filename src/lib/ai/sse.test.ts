@@ -78,3 +78,38 @@ test('sin evento [DONE] también termina y da el texto', async () => {
   const { text } = await collect(streamOf(chunk('fin')));
   assert.equal(text, 'fin');
 });
+
+test('junta las llamadas a herramientas que llegan en trozos (como las manda Workers AI)', async () => {
+  const call = (delta: object, finish: string | null = null) =>
+    `data: ${JSON.stringify({ choices: [{ index: 0, delta: { role: null, content: null, reasoning_content: null, tool_calls: [delta] }, finish_reason: finish }] })}\n\n`;
+  const { events, text } = await collect(
+    streamOf(
+      `data: {"choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}]}\n\n`,
+      call({ id: 'call_a', index: 2, type: 'function', function: { name: 'mi_progreso', arguments: '' } }),
+      call({ id: null, index: 2, type: 'function', function: { name: null, arguments: '{"asignatura": ' } }),
+      call({ id: null, index: 2, type: 'function', function: { name: null, arguments: '"quimica"}' } }),
+      call({ id: 'call_b', index: 3, type: 'function', function: { name: 'temas_frecuentes', arguments: '{"asignatura":"biologia"}' } }),
+      `data: {"choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}]}\n\n`,
+      `data: {"response":"","usage":{"prompt_tokens":488,"completion_tokens":19,"neurons":4.95}}\n\n`,
+      'data: [DONE]\n\n',
+    ),
+  );
+  assert.equal(text, '');
+  assert.deepEqual(
+    events.filter(event => event.type === 'tool_call'),
+    [
+      { type: 'tool_call', call: { id: 'call_a', name: 'mi_progreso', arguments: '{"asignatura": "quimica"}' } },
+      { type: 'tool_call', call: { id: 'call_b', name: 'temas_frecuentes', arguments: '{"asignatura":"biologia"}' } },
+    ],
+  );
+  assert.equal(events.at(-1)?.type, 'usage');
+});
+
+test('da un id a la llamada si no lo trae', async () => {
+  const { events } = await collect(
+    streamOf(`data: ${JSON.stringify({ choices: [{ delta: { tool_calls: [{ index: 0, function: { name: 'abrir_ejercicio', arguments: '{}' } }] } }] })}\n\n`, 'data: [DONE]\n\n'),
+  );
+  const calls = events.filter(event => event.type === 'tool_call');
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].type === 'tool_call' && calls[0].call.id.length > 0);
+});

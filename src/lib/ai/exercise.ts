@@ -20,11 +20,13 @@ const IMAGE_TYPES: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg
 const MAX_IMAGE_BYTES = 1_500_000;
 /** Solo «Comisión de Biología de Andalucía» y «Clave oficial de Andalucía» son oficiales; «IA» o una academia, no. */
 const OFFICIAL_SOURCE = /oficial|comisi[oó]n/i;
+export const isOfficialSource = (source: string) => OFFICIAL_SOURCE.test(source);
 
 // Datos de cada asignatura, una vez por instancia del Worker.
 const cache = new Map<string, Promise<PauSubjectData | null>>();
 
-function subjectData(assets: AssetFetcher, subject: string): Promise<PauSubjectData | null> {
+/** Datos de la Biblioteca de una asignatura (web/pau-data/<asignatura>.json). */
+export function subjectData(assets: AssetFetcher, subject: string): Promise<PauSubjectData | null> {
   let data = cache.get(subject);
   if (!data) {
     data = assets(pauSubjectFile(subject)).then(async response => {
@@ -67,6 +69,12 @@ async function text(assets: AssetFetcher, path: string | undefined): Promise<str
 }
 
 const extension = (path: string) => path.split('.').pop()!.toLowerCase();
+
+/** Una imagen de web/ como data URL (para mandarla a la IA), o null si no se puede. */
+export async function imageDataUrl(assets: AssetFetcher, path: string): Promise<string | null> {
+  if (!(extension(path) in IMAGE_TYPES)) return null;
+  return (await image(assets, path, 'enunciado'))?.url ?? null;
+}
 
 /** Imágenes en orden: enunciado, solución y criterios. Solo formatos que lee el modelo. */
 function imagePaths(exercise: PauExercise): { path: string; kind: ContextImage['kind'] }[] {
@@ -115,7 +123,7 @@ export async function loadExerciseContext(assets: AssetFetcher, subject: string,
       text: solution.text,
       steps: solution.steps,
       source: solution.source,
-      official: OFFICIAL_SOURCE.test(solution.source),
+      official: isOfficialSource(solution.source),
     },
     officialKey: officialKey(exercise, exam),
     criteriaText,

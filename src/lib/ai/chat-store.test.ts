@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ChatError, deleteAllConversations, deleteConversation, listConversations, readConversation, saveAnswer, startTurn, undoTurn } from './chat-store.ts';
+import { ChatError, createExerciseConversation, deleteAllConversations, deleteConversation, listConversations, readConversation, saveAnswer, startTurn, undoTurn } from './chat-store.ts';
 import { migrate } from '../migrations.ts';
 import { schemaSql, testDb } from '../test-d1.ts';
 
@@ -103,4 +103,44 @@ test('si la conversación se borra mientras la IA responde, la respuesta no se g
   await saveAnswer(base, 'ana', turn.conversationId, 'Respuesta tardía', at(2));
   const left = await base.prepare("SELECT COUNT(*) AS n FROM ai_messages WHERE user_id = 'ana'").first<number>('n');
   assert.equal(left, 0);
+});
+
+const CARD = { subject: 'quimica', id: 'quimica-2024-ordinaria-original-3', year: 2024, session: 'Ordinaria', number: 'A3', topic: 'Formulación', image: '/pau-practice/x.webp' };
+
+test('las tarjetas se guardan con la respuesta y vuelven con el historial', async () => {
+  const d = await db();
+  const first = await startTurn(d, 'ana', undefined, 'Dame un ejercicio de formulación', at(0), limits);
+  await saveAnswer(d, 'ana', first.conversationId, 'Aquí tienes uno.', at(1), [CARD]);
+  const read = await readConversation(d, 'ana', first.conversationId);
+  assert.deepEqual(read?.messages.at(-1), { role: 'assistant', content: 'Aquí tienes uno.', cards: [CARD] });
+  assert.deepEqual(read?.messages[0], { role: 'user', content: 'Dame un ejercicio de formulación' });
+  const second = await startTurn(d, 'ana', first.conversationId, 'Otro', at(2), limits);
+  assert.deepEqual(second.history.at(-1)?.cards, [CARD]);
+});
+
+test('una conversación de un ejercicio guarda el ejercicio y lo que se habló en «Explícame»', async () => {
+  const d = await db();
+  const turns = [
+    { role: 'user' as const, content: 'Explícame este ejercicio paso a paso.' },
+    { role: 'assistant' as const, content: 'Primero, formula el compuesto…' },
+  ];
+  const created = await createExerciseConversation(d, 'ana', CARD, turns, at(0), limits);
+  assert.equal(created.title, 'A3 · Química 2024');
+  const read = await readConversation(d, 'ana', created.conversationId);
+  assert.deepEqual(read?.exercise, CARD);
+  assert.deepEqual(read?.messages, turns);
+  const next = await startTurn(d, 'ana', created.conversationId, '¿Y el b?', at(1), limits);
+  assert.deepEqual(next.exercise, CARD);
+  assert.equal(next.history.length, 2);
+  assert.equal(await readConversation(d, 'otro', created.conversationId), null);
+  // Las normales no tienen ejercicio.
+  const plain = await startTurn(d, 'ana', undefined, 'Hola', at(2), limits);
+  assert.equal(plain.exercise, undefined);
+});
+
+test('una conversación de un ejercicio respeta el límite de conversaciones', async () => {
+  const d = await db();
+  await startTurn(d, 'ana', undefined, 'Una', at(0), limits);
+  await startTurn(d, 'ana', undefined, 'Dos', at(1), limits);
+  await assert.rejects(createExerciseConversation(d, 'ana', CARD, [], at(2), limits), ChatError);
 });

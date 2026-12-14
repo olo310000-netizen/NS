@@ -2,6 +2,8 @@
  * Proveedor falso: respuestas fijas, para los tests y para wrangler dev en local (la IA
  * real necesita una cuenta de Cloudflare). Las respuestas dependen de lo que recibe (modo,
  * solución oficial o no, imágenes), así sirve también para comprobar el contexto.
+ * Con herramientas, hace como el modelo: si la pregunta pide ejercicios, temas o progreso,
+ * pide la herramienta; cuando le llegan los resultados, responde con esos datos.
  * Si el mensaje del alumno contiene «#fallo», falla sin responder nada.
  */
 import type { AiEvent, AiMessage, AiProvider, AiRequest } from './provider.ts';
@@ -10,6 +12,82 @@ import { MARKERS } from './prompts.ts';
 const textOf = (message: AiMessage | undefined) =>
   !message ? '' : typeof message.content === 'string' ? message.content : message.content.map(part => (part.type === 'text' ? part.text : '')).join('\n');
 
+/** El último mensaje que escribió el alumno (no el de las imágenes de una herramienta). */
+function lastQuestion(messages: AiMessage[]): AiMessage | undefined {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const message = messages[i];
+    if (message.role === 'user' && !textOf(message).startsWith(MARKERS.toolImages)) return message;
+  }
+  return undefined;
+}
+
+const SUBJECTS: [RegExp, string][] = [
+  [/matem[aá]ticas aplicadas|ccss|sociales/i, 'mates-sociales'],
+  [/biolog/i, 'biologia'],
+  [/qu[ií]mic/i, 'quimica'],
+  [/f[ií]sic/i, 'fisica'],
+  [/ingl[eé]s/i, 'ingles'],
+  [/filosof/i, 'filosofia'],
+  [/historia del arte|\barte\b/i, 'arte'],
+  [/historia/i, 'historia'],
+  [/lengua/i, 'lengua'],
+  [/geograf/i, 'geografia'],
+  [/dibujo/i, 'dibujo'],
+  [/empresa/i, 'empresa'],
+  [/tecnolog/i, 'tecnologia'],
+  [/matem|integral|deriva|matri|l[ií]mite/i, 'matematicas'],
+];
+const subjectIn = (text: string) => SUBJECTS.find(([pattern]) => pattern.test(text))?.[1] ?? 'matematicas';
+
+/** La herramienta que pediría el modelo para esta pregunta, o null. */
+export function fakeToolCall(question: string): { name: string; arguments: string } | null {
+  const id = /\b((?:[a-z]+-)+\d{4}-[\w-]+)/.exec(question)?.[1];
+  if (id) return { name: 'abrir_ejercicio', arguments: JSON.stringify({ id }) };
+  if (/\btemas?\b.*\b(caen|salen|m[aá]s|frecuentes)/i.test(question)) return { name: 'temas_frecuentes', arguments: JSON.stringify({ asignatura: subjectIn(question) }) };
+  if (/llevo mal|flojo|qu[eé] practico|mi progreso|c[oó]mo voy/i.test(question)) return { name: 'mi_progreso', arguments: JSON.stringify({ asignatura: subjectIn(question) }) };
+  if (/ejercicio|practicar/i.test(question)) {
+    const topic = /\bde ([\p{L} ]+?)(?:[?.!,]|$)/iu.exec(question)?.[1]?.trim();
+    return { name: 'buscar_ejercicios', arguments: JSON.stringify({ asignatura: subjectIn(question), ...(topic ? { tema: topic } : {}) }) };
+  }
+  return null;
+}
+
+type Item = { numero: string; anio: number; convocatoria: string };
+const list = (items: Item[]) => items.map(item => `- **${item.numero}** · ${item.anio}, ${item.convocatoria}`).join('\n');
+
+/** Respuesta con los resultados de las herramientas (lo que haría el modelo con esos datos). */
+function toolAnswer(results: string[]): string {
+  const parts = results.map(result => {
+    let data: Record<string, any>;
+    try {
+      data = JSON.parse(result);
+    } catch {
+      return 'No he podido leer el resultado.';
+    }
+    if (data.error) return `No he podido consultarlo: ${data.error}`;
+    if (Array.isArray(data.temas)) {
+      const top = data.temas.slice(0, 3).map((t: { tema: string; examenes: number }, i: number) => `${i + 1}. **${t.tema}**: en ${t.examenes} exámenes.`);
+      return `Lo que más cae en **${data.asignatura}** (${data.examenes} exámenes, ${data.anios}):\n\n${top.join('\n')}`;
+    }
+    if (Array.isArray(data.para_practicar)) {
+      const weak = data.temas_flojos?.[0];
+      return (
+        `En **${data.asignatura}** has hecho ${data.hechos} ejercicios y tienes ${data.a_repetir} para repetir.` +
+        (weak ? ` Tu punto flojo: **${weak.tema}** (${weak.motivo}).` : '') +
+        `\n\nTe propongo estos:\n\n${list(data.para_practicar)}`
+      );
+    }
+    if (Array.isArray(data.ejercicios)) {
+      if (!data.ejercicios.length) return `No he encontrado ejercicios así. ${data.aviso ?? ''}`.trim();
+      const topics = data.temas_encontrados?.length ? ` (${data.temas_encontrados.join(', ')})` : '';
+      return `He encontrado **${data.total}** ejercicios en ${data.asignatura}${topics}. Te dejo estos para practicar:\n\n${list(data.ejercicios)}`;
+    }
+    if (data.numero) return `Es el **${data.numero}** de ${data.asignatura} (${data.anio}, ${data.convocatoria}). Enunciado: ${data.enunciado}`;
+    return 'Ya tengo los datos.';
+  });
+  return parts.join('\n\n');
+}
+
 const NOTE = '\n\n_Respuesta de prueba: en local la IA no está conectada._';
 
 /** Lo que contesta cuando se le pide describir una foto. */
@@ -17,10 +95,14 @@ export const FAKE_DESCRIPTION = 'Ejercicio de derivadas de una función racional
 
 export function fakeAnswer(request: AiRequest): string {
   const all = request.messages.map(textOf).join('\n');
-  const last = textOf([...request.messages].reverse().find(message => message.role === 'user'));
+  const last = textOf(lastQuestion(request.messages));
   const images = request.messages.reduce((n, m) => n + (typeof m.content === 'string' ? 0 : m.content.filter(part => part.type === 'image_url').length), 0);
   const seen = `\n\n_He recibido ${images} ${images === 1 ? 'imagen' : 'imágenes'}._`;
   if (last.includes(MARKERS.describe)) return FAKE_DESCRIPTION + '.';
+  // Resultados de herramientas después de la última pregunta: se responde con ellos.
+  const asked = request.messages.lastIndexOf(lastQuestion(request.messages)!);
+  const results = request.messages.slice(asked + 1).flatMap(m => (m.role === 'tool' ? [m.content] : []));
+  if (results.length) return toolAnswer(results) + (images ? seen : '') + NOTE;
   if (!all.includes(MARKERS.exercise)) {
     const profile = /Asignaturas del alumno: ([^\n.]+)/.exec(all)?.[1];
     return (
@@ -61,15 +143,24 @@ export function fakeProvider({ delayMs = 0 }: { delayMs?: number } = {}): AiProv
   return {
     name: 'fake',
     async *stream(request: AiRequest): AsyncGenerator<AiEvent> {
-      const last = textOf([...request.messages].reverse().find(message => message.role === 'user'));
+      const question = lastQuestion(request.messages);
+      const last = textOf(question);
       if (last.includes('#fallo')) throw new Error('Fallo de prueba');
+      const prompt = request.messages.map(textOf).join('').length;
+      const pending = question === request.messages.at(-1);
+      const call = request.tools?.length && pending ? fakeToolCall(last) : null;
+      if (call) {
+        if (delayMs) await new Promise(resolve => setTimeout(resolve, delayMs * 8));
+        yield { type: 'tool_call', call: { id: 'call_' + crypto.randomUUID().slice(0, 8), ...call } };
+        yield { type: 'usage', usage: { promptTokens: Math.ceil(prompt / 4), completionTokens: 20 } };
+        return;
+      }
       const answer = fakeAnswer(request);
       const pieces = answer.match(/\S+\s*|\s+/g) ?? [];
       for (let i = 0; i < pieces.length; i += 3) {
         if (delayMs) await new Promise(resolve => setTimeout(resolve, delayMs));
         yield { type: 'text', text: pieces.slice(i, i + 3).join('') };
       }
-      const prompt = request.messages.map(textOf).join('').length;
       yield { type: 'usage', usage: { promptTokens: Math.ceil(prompt / 4), completionTokens: Math.ceil(answer.length / 4) } };
     },
   };

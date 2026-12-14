@@ -3,12 +3,16 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUp, Image as ImageIcon, ImagePlus, X } from 'lucide-react';
 import { AI_LIMITS } from '../lib/ai/config';
 import { splitPhoto } from '../lib/ai/photo';
-import { MESSAGE_CHARS, type ChatTurn, type StreamEvent } from '../lib/ai/shared';
+import { MESSAGE_CHARS, TOOL_STATUS, type ChatTurn, type StreamEvent } from '../lib/ai/shared';
+import { ExerciseCards, type OpenExercise } from './ai-cards';
 import { Markdown } from './ai-markdown';
 import { firstImage } from './ai-photo';
 
-/** image: la foto que acaba de mandar el alumno (solo en esta sesión: no se guarda). */
-export type ChatMessage = ChatTurn & { streaming?: boolean; image?: string };
+/**
+ * image: la foto que acaba de mandar el alumno (solo en esta sesión: no se guarda).
+ * status: lo que está consultando la IA mientras no llega el texto.
+ */
+export type ChatMessage = ChatTurn & { streaming?: boolean; image?: string; status?: string };
 export type Notice = { text: string; limit?: boolean };
 
 class AiError extends Error {
@@ -87,14 +91,19 @@ export function useAiChat() {
       await streamAi(
         body,
         event => {
+          const last = (change: (m: ChatMessage) => ChatMessage) => setMessages(list => list.map((m, i) => (i === list.length - 1 ? change(m) : m)));
           if (event.type === 'start') {
             setRemaining(event.remaining);
             onEvent?.(event);
           } else if (event.type === 'done') onEvent?.(event);
           else if (event.type === 'text') {
             answered = true;
-            setMessages(list => list.map((m, i) => (i === list.length - 1 ? { ...m, content: m.content + event.text } : m)));
-          } else if (event.type === 'error') throw new AiError(event.message);
+            last(m => ({ ...m, content: m.content + event.text }));
+          } else if (event.type === 'tool') {
+            if (event.remaining !== undefined) setRemaining(event.remaining);
+            last(m => ({ ...m, status: TOOL_STATUS[event.name] }));
+          } else if (event.type === 'cards') last(m => ({ ...m, cards: event.cards }));
+          else if (event.type === 'error') throw new AiError(event.message);
         },
         current.signal,
       );
@@ -105,7 +114,7 @@ export function useAiChat() {
       if (controller.current === current) {
         setBusy(false);
         // Si no ha llegado nada, se quita la pregunta: el alumno la tiene otra vez en la caja.
-        setMessages(list => (answered ? list.map(m => (m.streaming ? { ...m, streaming: false } : m)) : list.slice(0, -2)));
+        setMessages(list => (answered ? list.map(m => (m.streaming ? { ...m, streaming: false, status: undefined } : m)) : list.slice(0, -2)));
       }
     }
     return answered;
@@ -122,7 +131,8 @@ export function useAiChat() {
   return { messages, busy, notice, setNotice, remaining, setRemaining, send, reset };
 }
 
-export function Messages({ messages, label }: { messages: ChatMessage[]; label: string }) {
+/** onOpen: abrir en la Biblioteca un ejercicio de las tarjetas (Pregunta). */
+export function Messages({ messages, label, onOpen }: { messages: ChatMessage[]; label: string; onOpen?: OpenExercise }) {
   const box = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
   const count = messages.length;
@@ -149,12 +159,14 @@ export function Messages({ messages, label }: { messages: ChatMessage[]; label: 
         <div key={i} className={'ai-message ' + message.role}>
           {message.role === 'assistant' ? <Markdown text={message.content} /> : <Question message={message} />}
           {message.streaming && !message.content && (
-            <span className="ai-typing" aria-label="Escribiendo">
+            <span className="ai-typing" aria-label={message.status ?? 'Escribiendo'}>
               <i />
               <i />
               <i />
+              {message.status && <em>{message.status}</em>}
             </span>
           )}
+          {!!message.cards?.length && onOpen && <ExerciseCards cards={message.cards} onOpen={onOpen} />}
         </div>
       ))}
     </div>

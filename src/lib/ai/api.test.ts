@@ -7,7 +7,8 @@ import { chooseProvider, handleAi, type AiDeps } from './api.ts';
 import { AI_LIMITS } from './config.ts';
 import type { AssetFetcher } from './exercise.ts';
 import { FAKE_DESCRIPTION, fakeProvider } from './fake.ts';
-import { MARKERS } from './prompts.ts';
+import { MARKERS, NO_TOOLS } from './prompts.ts';
+import type { PauSubjectData } from '../pau-model.ts';
 import type { AiEvent, AiProvider, AiRequest } from './provider.ts';
 import { LIMIT_MESSAGES, type StreamEvent } from './shared.ts';
 
@@ -244,7 +245,7 @@ test('borrar una conversación o todas (solo las tuyas)', async () => {
 test('demasiadas conversaciones: mensaje claro y no gasta', async () => {
   const { db, deps } = await setup();
   for (let i = 0; i < AI_LIMITS.conversationsPerStudent; i++) {
-    await db.prepare("INSERT INTO ai_conversations VALUES ('ana', ?, 'x', '2027-01-01', '2027-01-01')").bind('c' + i).run();
+    await db.prepare("INSERT INTO ai_conversations (user_id, id, title, created_at, updated_at) VALUES ('ana', ?, 'x', '2027-01-01', '2027-01-01')").bind('c' + i).run();
   }
   const response = await handleAi(post({ action: 'chat', message: 'Hola' }), 'ana', deps);
   assert.equal(response.status, 400);
@@ -371,4 +372,163 @@ test('fotos no válidas o demasiado grandes, y el resto de peticiones siguen con
   // Con foto, el resto de la petición tampoco puede pasar de 30 KB.
   assert.equal((await send({ action: 'chat', message: 'x'.repeat(40_000), photo: PHOTO })).status, 413);
   assert.equal(await usage(db, 'ana'), null);
+});
+
+// ---------- Herramientas en Pregunta ----------
+
+/** Guarda lo que se le pide a la IA (para comprobar las vueltas y las herramientas). */
+function recording(inner: AiProvider = fakeProvider()) {
+  const requests: AiRequest[] = [];
+  const provider: AiProvider = { name: 'graba', stream: request => (requests.push(structuredClone(request)), inner.stream(request)) };
+  return { provider, requests };
+}
+const realData = async (subject: string) => JSON.parse(await readFile(new URL(`./pau-data/${subject}.json`, WEB), 'utf8')) as PauSubjectData;
+const cardsOf = (list: StreamEvent[]) => list.flatMap(event => (event.type === 'cards' ? [event.cards] : [])).at(-1) ?? [];
+
+test('«dame un ejercicio de integrales»: busca en la Biblioteca, salen tarjetas reales y cuenta como 2 preguntas', async () => {
+  const { provider, requests } = recording();
+  const { db, deps, settled } = await setup(provider);
+  const list = await events(await handleAi(post({ action: 'chat', message: 'Dame un ejercicio de integrales' }), 'ana', deps));
+  await settled();
+  const tool = list.find(event => event.type === 'tool');
+  assert.deepEqual(tool, { type: 'tool', name: 'buscar_ejercicios', remaining: AI_LIMITS.studentDailyMessages - 1 - AI_LIMITS.tools.cost });
+  const cards = cardsOf(list);
+  const data = await realData('matematicas');
+  assert.ok(cards.length >= 1 && cards.length <= 3);
+  for (const card of cards) {
+    const exercise = data.exercises.find(e => e.id === card.id);
+    assert.ok(exercise && exercise.topics.some(topic => /integral/i.test(topic)), card.id);
+  }
+  assert.match(answer(list), /He encontrado/);
+  assert.equal(list.at(-1)?.type, 'done');
+  // Dos vueltas: la primera con herramientas pide buscar; la segunda responde con el resultado.
+  assert.equal(requests.length, 2);
+  assert.ok(requests[0].tools?.some(t => t.function.name === 'buscar_ejercicios'));
+  assert.ok(requests[1].messages.some(message => message.role === 'tool'));
+  assert.equal((await usage(db, 'ana'))?.messages, 1 + AI_LIMITS.tools.cost);
+  // Las tarjetas se guardan con la respuesta.
+  const start = list[0] as Extract<StreamEvent, { type: 'start' }>;
+  const saved = await json(handleAi(get('?conversation=' + start.conversationId), 'ana', deps));
+  assert.deepEqual(saved.conversation.messages[1].cards, cards);
+});
+
+test('«dame otro»: no repite los ejercicios que ya salieron en la conversación', async () => {
+  const { deps, settled } = await setup();
+  const first = await events(await handleAi(post({ action: 'chat', message: 'Dame un ejercicio de integrales' }), 'ana', deps));
+  await settled();
+  const conversationId = (first[0] as Extract<StreamEvent, { type: 'start' }>).conversationId;
+  const second = await events(await handleAi(post({ action: 'chat', conversationId, message: 'Dame otro ejercicio de integrales' }), 'ana', deps));
+  await settled();
+  const before = new Set(cardsOf(first).map(card => card.id));
+  assert.ok(cardsOf(second).length > 0);
+  for (const card of cardsOf(second)) assert.ok(!before.has(card.id), 'repite ' + card.id);
+});
+
+test('«¿qué temas caen más en Biología?»: cuenta los temas de los exámenes reales', async () => {
+  const { deps } = await setup();
+  const list = await events(await handleAi(post({ action: 'chat', message: '¿Qué temas caen más en Biología?' }), 'ana', deps));
+  assert.deepEqual(
+    list.filter(event => event.type === 'tool').map(event => (event as { name: string }).name),
+    ['temas_frecuentes'],
+  );
+  const data = await realData('biologia');
+  const exams = new Map<string, Set<string>>();
+  for (const e of data.exercises) for (const topic of e.topics) exams.set(topic, (exams.get(topic) ?? new Set()).add(e.examId));
+  const [top, set] = [...exams].sort((a, b) => b[1].size - a[1].size)[0];
+  assert.ok(answer(list).includes(`**${top}**: en ${set.size} exámenes`), answer(list));
+  assert.deepEqual(cardsOf(list), []);
+});
+
+test('«llevo mal Química, ¿qué practico?»: mira su progreso y le propone ejercicios (primero los de repetir)', async () => {
+  const { db, deps } = await setup();
+  const review = 'quimica-2024-ordinaria-original-3';
+  await db.prepare("INSERT INTO progress (user_id, id, status, updated_at) VALUES ('ana', ?, 'review', '2027-01-01')").bind(review).run();
+  const list = await events(await handleAi(post({ action: 'chat', message: 'Llevo mal Química, ¿qué practico?' }), 'ana', deps));
+  assert.equal((list.find(event => event.type === 'tool') as { name: string }).name, 'mi_progreso');
+  const cards = cardsOf(list);
+  assert.equal(cards[0].id, review);
+  assert.ok(cards.length <= 3);
+  assert.match(answer(list), /tienes 1 para repetir/);
+});
+
+test('si solo le queda una pregunta: no hay herramientas, se le dice a la IA y cuenta 1', async () => {
+  const { provider, requests } = recording();
+  const { db, deps } = await setup(provider);
+  await db.prepare('INSERT INTO ai_usage (user_id, day, messages, neurons) VALUES (?, ?, ?, 0)').bind('ana', DAY, AI_LIMITS.studentDailyMessages - 1).run();
+  const list = await events(await handleAi(post({ action: 'chat', message: 'Dame un ejercicio de integrales' }), 'ana', deps));
+  assert.ok(!list.some(event => event.type === 'tool'));
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].tools, undefined);
+  assert.ok(String(requests[0].messages[0].content).includes(NO_TOOLS));
+  assert.equal((await usage(db, 'ana'))?.messages, AI_LIMITS.studentDailyMessages);
+});
+
+test('como mucho AI_LIMITS.tools.maxRounds vueltas con herramientas; después tiene que responder', async () => {
+  const requests: AiRequest[] = [];
+  const greedy: AiProvider = {
+    name: 'insistente',
+    async *stream(request) {
+      requests.push(request);
+      if (request.tools) yield { type: 'tool_call', call: { id: 'c' + requests.length, name: 'temas_frecuentes', arguments: '{"asignatura":"fisica"}' } };
+      else yield { type: 'text', text: 'Ya con los datos: lo que más cae es Óptica.' };
+      yield { type: 'usage', usage: { promptTokens: 100, completionTokens: 10 } };
+    },
+  };
+  const { db, deps, settled } = await setup(greedy);
+  const list = await events(await handleAi(post({ action: 'chat', message: 'Temas' }), 'ana', deps));
+  await settled();
+  assert.equal(requests.length, AI_LIMITS.tools.maxRounds + 1);
+  assert.equal(requests.at(-1)!.tools, undefined);
+  assert.match(answer(list), /Ya con los datos/);
+  // Varias vueltas cuentan una vez.
+  assert.equal((await usage(db, 'ana'))?.messages, 1 + AI_LIMITS.tools.cost);
+});
+
+test('si la IA falla después de consultar herramientas: no gasta nada ni deja la conversación', async () => {
+  let round = 0;
+  const flaky: AiProvider = {
+    name: 'se-cae',
+    async *stream() {
+      round++;
+      if (round === 1) {
+        yield { type: 'tool_call', call: { id: 'c1', name: 'buscar_ejercicios', arguments: '{"asignatura":"matematicas","tema":"integrales"}' } };
+        return;
+      }
+      throw new Error('Se ha caído');
+    },
+  };
+  const { db, deps, settled } = await setup(flaky);
+  const list = await events(await handleAi(post({ action: 'chat', message: 'Dame integrales' }), 'ana', deps));
+  await settled();
+  assert.equal(list.at(-1)?.type, 'error');
+  assert.equal((await usage(db, 'ana'))?.messages, 0);
+  assert.deepEqual((await json(handleAi(get(), 'ana', deps))).conversations, []);
+});
+
+test('«Seguir en el chat»: crea la conversación del ejercicio sin gastar, y la IA lo tiene delante', async () => {
+  const { provider, requests } = recording();
+  const { db, deps, settled } = await setup(provider);
+  const history = [
+    { role: 'user', content: 'Explícame este ejercicio paso a paso.' },
+    { role: 'assistant', content: 'Primero, mira el dibujo.' },
+  ];
+  const created = await json(handleAi(post({ action: 'exercise_chat', subject: 'biologia', exerciseId: OFFICIAL, history }), 'ana', deps));
+  assert.ok(created.conversationId);
+  assert.equal(await usage(db, 'ana'), null);
+  const saved = await json(handleAi(get('?conversation=' + created.conversationId), 'ana', deps));
+  assert.equal(saved.conversation.exercise.id, OFFICIAL);
+  assert.equal(saved.conversation.exercise.subject, 'biologia');
+  assert.deepEqual(saved.conversation.messages, history);
+
+  const list = await events(await handleAi(post({ action: 'chat', conversationId: created.conversationId, message: '¿Y el apartado b?' }), 'ana', deps));
+  await settled();
+  assert.equal(list.at(-1)?.type, 'done');
+  const first = requests[0].messages[1];
+  assert.ok(Array.isArray(first.content));
+  const text = (first.content as { type: string; text?: string }[]).map(part => part.text ?? '').join('');
+  assert.ok(text.includes(MARKERS.exercise) && text.includes(MARKERS.official));
+  assert.match(answer(list), /¿Y el apartado b\?/);
+
+  const missing = await handleAi(post({ action: 'exercise_chat', subject: 'biologia', exerciseId: 'no-existe', history: [] }), 'ana', deps);
+  assert.equal(missing.status, 404);
 });

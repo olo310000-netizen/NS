@@ -48,6 +48,18 @@ export const AI_LIMITS = {
   exerciseImages: 4,
   /** Caracteres como mucho de cada texto de contexto (enunciado, solución, criterios). */
   contextChars: 7000,
+  /**
+   * Herramientas de Pregunta (function calling): la IA consulta la Biblioteca, los temas que
+   * caen y el progreso y las notas del alumno. Solo leen.
+   */
+  tools: {
+    /** Preguntas extra del límite diario que gasta una respuesta que consulta herramientas (una vez por respuesta). */
+    cost: 1,
+    /** Vueltas como mucho en las que la IA puede pedir herramientas; en la siguiente tiene que responder. */
+    maxRounds: 2,
+    /** Herramientas como mucho en cada vuelta. */
+    maxCalls: 3,
+  },
   /** Fotos en Pregunta (una por mensaje). La foto no se guarda: en el historial queda una descripción breve. */
   photo: {
     /** Preguntas del límite diario que gasta un mensaje con foto. */

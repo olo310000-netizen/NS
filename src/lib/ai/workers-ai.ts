@@ -15,6 +15,7 @@ export function workersAiProvider(ai: AiBinding): AiProvider {
         temperature: request.temperature ?? 0.3,
         stream: true,
         stream_options: { include_usage: true },
+        ...(request.tools?.length ? { tools: request.tools } : {}),
       });
       if (!(output instanceof ReadableStream)) throw new Error('Workers AI no ha devuelto un streaming.');
       yield* readSse(output as ReadableStream<Uint8Array>);

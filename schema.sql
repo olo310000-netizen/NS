@@ -77,6 +77,8 @@ CREATE TABLE IF NOT EXISTS ai_usage (
 	PRIMARY KEY(user_id, day)
 );
 -- IA: conversaciones del apartado Pregunta y sus mensajes (role: user o assistant).
+-- La migración 2026-12-ia-tarjetas (src/lib/migrations.ts) añade ai_conversations.exercise
+-- (tarjeta del ejercicio, en JSON) y ai_messages.cards (tarjetas de la respuesta, en JSON).
 CREATE TABLE IF NOT EXISTS ai_conversations (
 	user_id TEXT NOT NULL,
 	id TEXT NOT NULL,

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chatMessages, describeMessages, exerciseContextText, exerciseMessages, MARKERS, PHOTO_RULES, SYSTEM_PROMPT, type ExerciseContext } from './prompts.ts';
+import { chatMessages, describeMessages, exerciseContextText, exerciseMessages, MARKERS, NO_TOOLS, PHOTO_RULES, SYSTEM_PROMPT, TOOL_RULES, type ExerciseContext } from './prompts.ts';
 import { AI_LIMITS } from './config.ts';
 import { MODE_TEXT } from './shared.ts';
 
@@ -138,4 +138,55 @@ test('descripción de la foto: pide una frase corta sin datos personales y lleva
   assert.match(MARKERS.describe, /frase corta/);
   assert.match(MARKERS.describe, /datos personales/);
   assert.deepEqual(message.content[1], { type: 'image_url', image_url: { url: PHOTO } });
+});
+
+test('Pregunta con herramientas: reglas para usarlas, o aviso si hoy no puede', () => {
+  const [on] = chatMessages({ subjects: [] }, [], 'Dame un ejercicio de integrales', undefined, { tools: 'on' });
+  assert.ok(String(on.content).includes(TOOL_RULES));
+  const [limit] = chatMessages({ subjects: [] }, [], 'Dame un ejercicio', undefined, { tools: 'limit' });
+  assert.ok(String(limit.content).includes(NO_TOOLS));
+  assert.ok(!String(limit.content).includes(TOOL_RULES));
+  const [off] = chatMessages({ subjects: [] }, [], 'Hola');
+  assert.ok(!String(off.content).includes(TOOL_RULES) && !String(off.content).includes(NO_TOOLS));
+});
+
+test('las tarjetas que vio el alumno llegan a la IA con sus ids (para «ábreme el segundo»)', () => {
+  const card = { subject: 'quimica', id: 'quimica-2024-ordinaria-original-3', year: 2024, session: 'Ordinaria', number: 'A3', topic: 'Formulación' };
+  const history = [
+    { role: 'user' as const, content: 'Dame ejercicios de formulación' },
+    { role: 'assistant' as const, content: 'Aquí tienes uno.', cards: [card] },
+  ];
+  const messages = chatMessages({ subjects: [] }, history, 'Ábreme ese', undefined, { tools: 'on' });
+  const answer = messages.find(message => message.role === 'assistant')!;
+  assert.match(String(answer.content), /^Aquí tienes uno\./);
+  assert.ok(String(answer.content).includes('quimica-2024-ordinaria-original-3'));
+  assert.ok(String(answer.content).includes('Química 2024'));
+});
+
+test('conversación de un ejercicio: el contexto y sus imágenes van con el primer mensaje', () => {
+  const context: ExerciseContext = {
+    subjectName: 'Biología',
+    year: 2023,
+    session: 'Extraordinaria',
+    number: 'A.1',
+    wholePage: false,
+    images: [{ kind: 'enunciado', url: 'data:image/png;base64,AAAA' }],
+  };
+  const history = [
+    { role: 'user' as const, content: 'Explícame este ejercicio paso a paso.' },
+    { role: 'assistant' as const, content: 'Primero…' },
+  ];
+  const messages = chatMessages({ subjects: [] }, history, '¿Y el apartado b?', undefined, { exercise: context });
+  const first = messages[1];
+  assert.equal(first.role, 'user');
+  assert.ok(Array.isArray(first.content));
+  const parts = first.content as { type: string; text?: string }[];
+  assert.ok(parts[0].text?.includes(MARKERS.exercise));
+  assert.ok(parts[0].text?.includes('Explícame este ejercicio paso a paso.'));
+  assert.equal(parts.filter(part => part.type === 'image_url').length, 1);
+  assert.equal(messages.at(-1)!.content, '¿Y el apartado b?');
+
+  const alone = chatMessages({ subjects: [] }, [], 'Hola', undefined, { exercise: context });
+  assert.ok(Array.isArray(alone[1].content));
+  assert.equal(alone.length, 2);
 });

@@ -125,11 +125,11 @@
 }
 
 /* Fondos pastel de asignatura (van en línea; el !important gana al «background» en línea). */
-:root[data-theme='dark'] :is(.subject-card, .cal-event, .exercise-index, .task-time span, .exam-meta span) {
+:root[data-theme='dark'] :is(.subject-card, .cal-event, .exercise-index, .task-time span, .exam-meta span, .ai-card-subject) {
   background-image: linear-gradient(var(--subject-veil), var(--subject-veil)) !important;
 }
 
 /* Recortes de exámenes y criterios: son escaneos en blanco; se atenúan un poco para no deslumbrar. */
-:root[data-theme='dark'] :is(.exercise-content img, .solution img, .criteria-crops img, .ai-study-exercise img) {
+:root[data-theme='dark'] :is(.exercise-content img, .solution img, .criteria-crops img, .ai-study-exercise img, .ai-card-thumb img, .ask-exercise img) {
   filter: brightness(0.88);
 }
