@@ -9,6 +9,7 @@ import { LIMIT_MESSAGES, type ExerciseCard } from '../lib/ai/shared';
 import { ExerciseStrip, type OpenExercise } from './ai-cards';
 import { ChatFooter, Composer, Messages, useAiChat, type ChatMessage } from './ai-chat';
 import { PhotoError, firstImage, preparePhoto } from './ai-photo';
+import { apiJson, errorText } from './api-client';
 import { ConfirmButton, Pager, fitCount, useElementSize, useFitScreen, usePages } from './grades-ui';
 
 const ROW = 58;
@@ -99,16 +100,14 @@ export default function AskScreen({ signedIn, onOpenExercise, openId }: { signed
     clearDraft();
     chat.reset();
     try {
-      const response = await fetch('/api/ai?conversation=' + encodeURIComponent(id));
-      const data: { error?: string; conversation: { messages: ChatMessage[]; exercise?: ExerciseCard } } = await response.json();
-      if (!response.ok) throw new Error(data.error);
+      const data = await apiJson<{ conversation: { messages: ChatMessage[]; exercise?: ExerciseCard } }>('/api/ai?conversation=' + encodeURIComponent(id));
       // Si mientras tanto ha abierto otra, no se pisa.
       if (opening.current === id) {
         chat.reset(data.conversation.messages as ChatMessage[]);
         setExercise(data.conversation.exercise ?? null);
       }
     } catch (error) {
-      if (opening.current === id) chat.setNotice({ text: (error as Error).message || 'No se ha podido abrir la conversación.' });
+      if (opening.current === id) chat.setNotice({ text: errorText(error, 'No se ha podido abrir la conversación.') });
     }
   }
 

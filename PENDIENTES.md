@@ -22,13 +22,8 @@ Medido con datos de ejemplo: lo que sobra de la página por debajo de la ventana
 
 ## Resto de la app
 
-- **`confirm()` en la Agenda**: borrar un bloque usa `confirm()` (`src/app/study-v2.tsx`). Cambiarlo por una confirmación dentro de la interfaz, como en Notas (`ConfirmButton` en `src/app/grades-ui.tsx`).
-- **Errores de zod en inglés**: fuera de Notas, los esquemas no tienen mensajes propios y al estudiante le llegan cosas como "Number must be less than or equal to 3" (`src/lib/planner.ts`, `src/app/api/workspace/route.ts`, `src/lib/pau-scenario.ts`).
-- **Límite de 30 KB en `/api/workspace`**: solo se comprueba con la cabecera `content-length`; una petición sin esa cabecera se lee entera. `/api/ai` ya lee el cuerpo con límite (`readBody` en `src/lib/ai/api.ts`): usar lo mismo.
-- **Pasar a zod 4**: `npm audit` avisa de un fallo en zod 3 (memoria con listas muy grandes). El límite de 30 KB lo reduce, pero el arreglo es zod 4, y cambia la forma de poner mensajes de error.
 - **`savePlan` sin usar** en `src/lib/planner.ts`: solo lo usa `src/app/mcp/`, que no se compila (planes de ChatGPT de la versión anterior). Borrarlo junto con los archivos que no se usan.
 - **Filas antiguas `grade:*`** en la tabla `settings`: eran notas de prueba del sistema anterior. La app ya no las lee ni las envía, pero siguen en D1. Borrarlas cuando se decida (`DELETE FROM settings WHERE key LIKE 'grade:%'`).
-- **Media de Bachillerato en la Calculadora PAU**: en "Estimar por cursos" calcula (1.º + 2.º) / 2. La oficial es la media de todas las materias de los dos cursos, como ya hace Notas. "Traer de Notas" pone la buena en "Media oficial".
 - **Exámenes de varios días** en la Agenda: para los avisos y para "Poner nota" cuenta el día en que empiezan.
 - **Fechas en los formularios**: el `<input type="date">` sale con el formato del idioma del navegador (en un navegador en inglés, mes/día/año).
 
@@ -80,8 +75,6 @@ El detalle, con números, está en `docs/PAU-DATOS.md`.
 - **La búsqueda por tema depende de la clasificación de temas** (ver «Temas» en Datos PAU): con cajones genéricos («Cuestiones de química»), «dame un ejercicio de X» encuentra menos de lo que hay. Si no hay un tema con ese nombre, busca en el enunciado en texto.
 - **`temas_frecuentes` de Matemáticas II** devuelve unos 1.000 tokens (muchos temas y años): unas 10 neuronas más que en otras asignaturas. Se puede recortar a los 10 temas que más salen si hace falta.
 
-## Modo oscuro
+## Modo claro
 
-- **Borde de color de las asignaturas** (arriba de la vista de una asignatura en Notas): sigue con el pastel claro en oscuro. Se ve bien, pero se podría oscurecer como el fondo de las tarjetas.
-- **Texto blanco sobre naranja** (botones principales): contraste 3,2, igual que en claro. Vale para texto grande y en negrita, pero no para texto pequeño.
-
+- **Texto blanco sobre naranja** (botones principales): en claro el contraste es 3,2 (vale para texto grande y en negrita). En oscuro ya usa `--accent-fill`, más hondo (4,7). Si se quiere igual en claro, basta con oscurecer `--accent-fill` en `:root` de `src/app/theme.css`.

@@ -13,8 +13,8 @@ import {
 
 const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-function schemaIssues(name: string, result: { success: boolean; error?: { issues: { path: (string | number)[]; message: string }[] } }) {
-  return result.success ? [] : result.error!.issues.map(issue => `${name}: ${issue.path.join('.') || '(raíz)'}: ${issue.message}`);
+function schemaIssues(name: string, result: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } }) {
+  return result.success ? [] : result.error!.issues.map(issue => `${name}: ${issue.path.map(String).join('.') || '(raíz)'}: ${issue.message}`);
 }
 
 /** Ruta de web/ sin #page ni parámetros. */

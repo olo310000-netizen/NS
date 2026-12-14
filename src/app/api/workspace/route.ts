@@ -2,12 +2,14 @@ import { db,readWorkspace,saveEntry,statusEntry,setProgress,saveBachTrack,savePa
 import {bachTracks} from '../../../lib/bach-track';
 import {subjectIds} from '../../../lib/subjects';
 import {GradesError,gradesAction,isGradesAction} from '../../../lib/grades-store';
-import { z } from "zod";
+import { z } from "../../../lib/zod-es.ts";
+import {readBody} from "../../../lib/http.ts";
 export const dynamic="force-dynamic";
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
 export async function GET(userId:string){const u=userId ? {userId} : null;if(!u)return reply({error:"Inicia sesión para cargar tu espacio."},401);try{return reply(await readWorkspace(u.userId));}catch{return reply({error:"No se pudo cargar tu espacio. Tus datos no se han cambiado."},503);}}
 export async function POST(req:Request,userId:string){const u=userId ? {userId} : null;if(!u)return reply({error:"Inicia sesión para guardar."},401);if(req.headers.get("origin")!==new URL(req.url).origin)return reply({error:"Origen no autorizado"},403);try{
- if(Number(req.headers.get("content-length")||0)>30000)return reply({error:"Solicitud demasiado grande"},413);const body:any=await req.json();
+ // Tope de 30 KB aunque la petición no diga su tamaño (Content-Length).
+ const raw=await readBody(req,30000);if(raw===null)return reply({error:"Demasiados datos de una vez."},413);let body:any;try{body=JSON.parse(raw);}catch{return reply({error:"Los datos no son válidos. Recarga la página y vuelve a intentarlo."},400);}
  if(body.action==="subject_preferences"){
    const track=z.union([z.enum(bachTracks),z.literal('skipped')]).parse(body.track);
    const ids=z.array(z.enum(subjectIds).refine(id=>id!=='general')).min(1).max(subjectIds.length-1).parse(body.ids);

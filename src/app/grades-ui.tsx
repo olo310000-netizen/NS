@@ -71,16 +71,18 @@ export function ConfirmButton({
   question,
   disabled,
   onConfirm,
+  className = 'small',
 }: {
   label: string;
   question: string;
   disabled?: boolean;
   onConfirm: () => Promise<unknown>;
+  className?: string;
 }) {
   const [asking, setAsking] = useState(false);
   if (!asking) {
     return (
-      <button type="button" className="small" disabled={disabled} onClick={() => setAsking(true)}>
+      <button type="button" className={className} disabled={disabled} onClick={() => setAsking(true)}>
         {label}
       </button>
     );

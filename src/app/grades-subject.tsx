@@ -1,7 +1,7 @@
 // Vista de una asignatura en Notas: pestañas de notas por trimestre, evolución,
 // "¿Qué nota necesito?" y recuperaciones. Los formularios se abren en ventanas.
 import { useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
 import { ArrowLeft, Plus, Settings2 } from 'lucide-react';
 import { TERMS, mainCategory, neededForCourse, neededForTerm } from '../lib/grades-math';
 import type { NeededMark, Term } from '../lib/grades-math';
@@ -87,7 +87,7 @@ export default function SubjectView({
 
   return (
     <section className={'grades grades-screen grades-subject' + (fit ? ' fit' : '')}>
-      <header className="panel grade-subject-head" style={{ borderTopColor: subject.color }}>
+      <header className="panel grade-subject-head" style={{ '--subject': subject.color } as CSSProperties}>
         <button className="text-button grade-back" onClick={onBack}>
           <ArrowLeft size={15} /> Asignaturas
         </button>

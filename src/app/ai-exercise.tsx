@@ -9,6 +9,7 @@ import type { PauExercise } from '../lib/pau-model';
 import { subjects } from '../lib/subjects';
 import { LIMIT_MESSAGES, MODE_LABEL, MODE_TEXT, type ExerciseMode } from '../lib/ai/shared';
 import { ChatFooter, Composer, Messages, historyOf, useAiChat } from './ai-chat';
+import { errorText, postJson } from './api-client';
 
 function Statement({ exercise }: { exercise: PauExercise }) {
   const { statement } = exercise;
@@ -45,16 +46,11 @@ export function ExerciseHelp({
   async function continueInChat() {
     setMoving(true);
     try {
-      const response = await fetch('/api/ai', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'exercise_chat', subject, exerciseId: exercise.id, history: historyOf(chat.messages) }),
-      });
-      const data = (await response.json().catch(() => ({}))) as { conversationId?: string; error?: string };
-      if (!response.ok || !data.conversationId) throw new Error(data.error);
+      const data = await postJson<{ conversationId?: string }>('/api/ai', { action: 'exercise_chat', subject, exerciseId: exercise.id, history: historyOf(chat.messages) });
+      if (!data.conversationId) throw new Error();
       onContinue(data.conversationId);
     } catch (error) {
-      chat.setNotice({ text: (error as Error).message || 'No se ha podido abrir el chat. Inténtalo otra vez.' });
+      chat.setNotice({ text: errorText(error, 'No se ha podido abrir el chat. Inténtalo otra vez.') });
       setMoving(false);
     }
   }

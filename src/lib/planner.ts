@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./zod-es.ts";
 import { env } from "cloudflare:workers";
 import { bachTracks } from "./bach-track";
 import { scenarioSchema } from "./pau-scenario";

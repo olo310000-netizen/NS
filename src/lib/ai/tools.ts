@@ -7,7 +7,7 @@
  * para el alumno (como mucho MAX_CARDS) y las imágenes del enunciado (abrir_ejercicio).
  * Sin dependencias de React ni de cloudflare:workers: se prueba con node:test.
  */
-import { z } from 'zod';
+import { z } from '../zod-es.ts';
 import { subjectScore } from '../grades-math.ts';
 import { defaultSubjectConfig } from '../grades-schema.ts';
 import { readGrades } from '../grades-store.ts';
@@ -85,12 +85,12 @@ function subjectOf(value: string): string | null {
 }
 
 /** La IA a veces manda null o "" en lo que no usa. */
-const optional = <T extends z.ZodTypeAny>(schema: T) => z.preprocess(value => (value === null || value === '' ? undefined : value), schema.optional());
+const optional = <T extends z.ZodType>(schema: T) => z.preprocess(value => (value === null || value === '' ? undefined : value), schema.optional());
 
-const subjectArg = z.string({ required_error: 'Falta la asignatura.', invalid_type_error: 'La asignatura tiene que ser un texto.' }).transform((value, ctx) => {
+const subjectArg = z.string({ error: issue => (issue.input === undefined ? 'Falta la asignatura.' : 'La asignatura tiene que ser un texto.') }).transform((value, ctx) => {
   const id = subjectOf(value.slice(0, 80));
   if (!id) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: `No conozco la asignatura «${value.slice(0, 40)}». Usa uno de estos ids: ${PAU_SUBJECTS.join(', ')}.` });
+    ctx.addIssue({ code: 'custom', message: `No conozco la asignatura «${value.slice(0, 40)}». Usa uno de estos ids: ${PAU_SUBJECTS.join(', ')}.` });
     return z.NEVER;
   }
   return id;
@@ -100,13 +100,13 @@ const ARGS = {
   buscar_ejercicios: z.object({
     asignatura: subjectArg,
     tema: optional(z.string().max(80, 'El tema es demasiado largo.')),
-    anio: optional(z.coerce.number({ invalid_type_error: 'El año tiene que ser un número.' }).int().min(2000).max(2100)),
+    anio: optional(z.coerce.number({ error: 'El año tiene que ser un número.' }).int().min(2000).max(2100)),
     solo_no_hechos: optional(z.union([z.boolean(), z.enum(['true', 'false']).transform(value => value === 'true')])),
     cantidad: optional(z.coerce.number().int().min(1).max(MAX_CARDS)),
   }),
   temas_frecuentes: z.object({ asignatura: subjectArg }),
   mi_progreso: z.object({ asignatura: subjectArg }),
-  abrir_ejercicio: z.object({ id: z.string({ required_error: 'Falta el id del ejercicio.' }).min(1).max(200) }),
+  abrir_ejercicio: z.object({ id: z.string({ error: 'Falta el id del ejercicio.' }).min(1).max(200) }),
 };
 
 // ---------- Datos ----------

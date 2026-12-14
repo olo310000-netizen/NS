@@ -13,7 +13,8 @@
  * exercise y chat responden en streaming: una línea JSON por evento (StreamEvent).
  * Sin dependencias de React ni de cloudflare:workers: se prueba con node:test.
  */
-import { z } from 'zod';
+import { z } from '../zod-es.ts';
+import { readBody } from '../http.ts';
 import { bachTrackLabels, selectedSubjects, type BachTrack } from '../bach-track.ts';
 import { subjects } from '../subjects.ts';
 import {
@@ -110,32 +111,6 @@ const bodySchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('delete_all') }).strict(),
 ]);
 const USER_MESSAGES = new Set(Object.values(TEXT));
-
-/** Lee el cuerpo sin pasar de `max` bytes, diga lo que diga Content-Length. null si es más grande. */
-async function readBody(req: Request, max: number): Promise<string | null> {
-  if (Number(req.headers.get('content-length') || 0) > max) return null;
-  if (!req.body) return '';
-  const reader = req.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > max) {
-      await reader.cancel().catch(() => {});
-      return null;
-    }
-    chunks.push(value);
-  }
-  const bytes = new Uint8Array(size);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return new TextDecoder().decode(bytes);
-}
 
 export async function handleAi(req: Request, userId: string, deps: AiDeps): Promise<Response> {
   const now = deps.now?.() ?? new Date();

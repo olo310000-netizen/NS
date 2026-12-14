@@ -18,7 +18,7 @@ import {
   subjectConfigSchema,
 } from './grades-schema.ts';
 import type { GradesData, SubjectConfig } from './grades-schema.ts';
-import { z } from 'zod';
+import { z } from './zod-es.ts';
 
 /** Error con un mensaje pensado para enseñárselo al estudiante. */
 export class GradesError extends Error {}
@@ -34,9 +34,9 @@ const GRADES_ACTIONS = [
 
 export const isGradesAction = (action: unknown) => (GRADES_ACTIONS as readonly unknown[]).includes(action);
 
-const uuidSchema = z.string({ errorMap: () => ({ message: 'Nota no válida.' }) }).uuid('Nota no válida.');
+const uuidSchema = z.string({ error: 'Nota no válida.' }).regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, 'Nota no válida.');
 const subjectSchema = z
-  .string({ errorMap: () => ({ message: 'Falta la asignatura.' }) })
+  .string({ error: 'Falta la asignatura.' })
   .min(1, 'Falta la asignatura.')
   .max(60, 'Asignatura no válida.');
 

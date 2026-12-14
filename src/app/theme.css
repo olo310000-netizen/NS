@@ -31,6 +31,9 @@
   --accent-ink: #b54b27;
   --accent-soft: #fff4ea;
   --accent-line: #e6bca5;
+  /* Relleno naranja con texto blanco encima (botones principales, hoy, avisos). */
+  --accent-fill: var(--orange);
+  --on-accent: #fff;
   /* Estados */
   --warn-soft: #fbe8d3;
   --warn-faint: #fbf5e5;
@@ -86,6 +89,8 @@
   --accent-ink: #f2976d;
   --accent-soft: #35231a;
   --accent-line: #7a4329;
+  /* Más hondo que --orange para que el texto blanco se lea (4,7:1). */
+  --accent-fill: #c2501e;
   --warn-soft: #3a2d18;
   --warn-faint: #2a2519;
   --warn-ink: #e5b46e;
@@ -127,6 +132,11 @@
 /* Fondos pastel de asignatura (van en línea; el !important gana al «background» en línea). */
 :root[data-theme='dark'] :is(.subject-card, .cal-event, .exercise-index, .task-time span, .exam-meta span, .ai-card-subject) {
   background-image: linear-gradient(var(--subject-veil), var(--subject-veil)) !important;
+}
+
+/* Borde de color de la asignatura (cabecera de una asignatura en Notas): un tono oscuro de su color. */
+:root[data-theme='dark'] .grade-subject-head {
+  border-top-color: color-mix(in srgb, var(--subject) 40%, var(--card)) !important;
 }
 
 /* Recortes de exámenes y criterios: son escaneos en blanco; se atenúan un poco para no deslumbrar. */

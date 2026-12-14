@@ -1,7 +1,7 @@
 // Esquemas zod de la sección Notas. Los usa el servidor para validar lo que llega
 // y lo que se lee de D1. Todos los mensajes están en español porque pueden
 // llegar al estudiante.
-import { z } from 'zod';
+import { z } from './zod-es.ts';
 import { subjectIds } from './subjects.ts';
 import { percentTotal, percentsAddUp } from './grades-math.ts';
 import type { FirstYear } from './grades-math.ts';
@@ -25,7 +25,7 @@ export const isCustomSubject = (id: string) =>
 export const newCustomSubjectId = () => CUSTOM_SUBJECT_PREFIX + crypto.randomUUID();
 
 /** Mensaje propio para cualquier error del propio campo (tipo incorrecto, falta, etc.). */
-const es = (message: string) => ({ errorMap: () => ({ message }) });
+const es = (message: string) => ({ error: message });
 
 const hasTwoDecimals = (value: number) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
 
@@ -94,18 +94,18 @@ export const subjectConfigSchema = z
   .superRefine((config, ctx) => {
     if (!percentsAddUp(config.categories)) {
       const total = percentTotal(config.categories).toLocaleString('es-ES', { maximumFractionDigits: 2 });
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['categories'], message: `Los porcentajes suman ${total} % y tienen que sumar 100 %.` });
+      ctx.addIssue({ code: 'custom', path: ['categories'], message: `Los porcentajes suman ${total} % y tienen que sumar 100 %.` });
     }
     const names = config.categories.map(category => category.name.toLocaleLowerCase('es-ES'));
     if (new Set(names).size !== names.length) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['categories'], message: 'Hay dos categorías con el mismo nombre.' });
+      ctx.addIssue({ code: 'custom', path: ['categories'], message: 'Hay dos categorías con el mismo nombre.' });
     }
     const ids = config.categories.map(category => category.id);
     if (new Set(ids).size !== ids.length) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['categories'], message: 'Categoría repetida.' });
+      ctx.addIssue({ code: 'custom', path: ['categories'], message: 'Categoría repetida.' });
     }
     if (!config.termWeights.some(weight => weight > 0)) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['termWeights'], message: 'Al menos un trimestre tiene que tener peso.' });
+      ctx.addIssue({ code: 'custom', path: ['termWeights'], message: 'Al menos un trimestre tiene que tener peso.' });
     }
   });
 
@@ -145,13 +145,13 @@ export const gradeItemSchema = z
   )
   .superRefine((item, ctx) => {
     if (item.kind === 'recuperacion_final' && item.term !== 0) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['term'], message: 'La recuperación final no va en ningún trimestre.' });
+      ctx.addIssue({ code: 'custom', path: ['term'], message: 'La recuperación final no va en ningún trimestre.' });
     }
     if (item.kind !== 'recuperacion_final' && item.term < 1) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['term'], message: 'Elige un trimestre del 1 al 3.' });
+      ctx.addIssue({ code: 'custom', path: ['term'], message: 'Elige un trimestre del 1 al 3.' });
     }
     if (item.kind === 'nota' && !item.category) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['category'], message: 'Elige una categoría.' });
+      ctx.addIssue({ code: 'custom', path: ['category'], message: 'Elige una categoría.' });
     }
   })
   // Las recuperaciones no tienen categoría ni peso.
