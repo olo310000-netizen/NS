@@ -6,8 +6,9 @@ import { schemaSql, testDb } from '../test-d1.ts';
 import { chooseProvider, handleAi, type AiDeps } from './api.ts';
 import { AI_LIMITS } from './config.ts';
 import type { AssetFetcher } from './exercise.ts';
-import { fakeProvider } from './fake.ts';
-import type { AiEvent, AiProvider } from './provider.ts';
+import { FAKE_DESCRIPTION, fakeProvider } from './fake.ts';
+import { MARKERS } from './prompts.ts';
+import type { AiEvent, AiProvider, AiRequest } from './provider.ts';
 import { LIMIT_MESSAGES, type StreamEvent } from './shared.ts';
 
 const WEB = new URL('../../../web/', import.meta.url);
@@ -275,4 +276,99 @@ test('elegir proveedor: falso con AI_PROVIDER=fake, Workers AI con el binding, s
   assert.equal(chooseProvider({ AI_PROVIDER: 'fake', AI: binding })?.name, 'fake');
   assert.equal(chooseProvider({ AI: binding })?.name, 'workers-ai');
   assert.equal(chooseProvider({}), null);
+});
+
+// Una foto JPEG pequeña y otra de unos 300 KB (más que los 30 KB del resto de peticiones).
+const PHOTO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=';
+const BIG_PHOTO = 'data:image/jpeg;base64,/9j/' + 'A'.repeat(300_000);
+
+/** Proveedor falso que apunta lo que recibe. */
+function watching() {
+  const seen: AiRequest[] = [];
+  const provider: AiProvider = { name: 'mira', stream: request => (seen.push(request), fakeProvider().stream(request)) };
+  return { seen, provider };
+}
+const isDescribe = (request: AiRequest) => JSON.stringify(request.messages).includes(MARKERS.describe);
+const images = (request: AiRequest) => request.messages.flatMap(m => (typeof m.content === 'string' ? [] : m.content.filter(p => p.type === 'image_url')));
+
+test('chat con foto: la foto llega a la IA, cuenta como 2 preguntas y en el historial queda una descripción, no la foto', async () => {
+  const { seen, provider } = watching();
+  const { db, deps, settled } = await setup(provider);
+  const list = await events(await handleAi(post({ action: 'chat', message: '¿Cómo empiezo?', photo: BIG_PHOTO }), 'ana', deps));
+  await settled();
+  assert.deepEqual(list[0].type === 'start' && list[0].remaining, AI_LIMITS.studentDailyMessages - AI_LIMITS.photo.cost);
+  assert.equal(list.at(-1)?.type, 'done');
+  assert.match(answer(list), /He recibido 1 imagen/);
+  const main = seen.find(request => !isDescribe(request))!;
+  assert.deepEqual(images(main), [{ type: 'image_url', image_url: { url: BIG_PHOTO } }]);
+  assert.ok(JSON.stringify(main.messages[0]).includes('datos personales'));
+  const describe = seen.find(isDescribe)!;
+  assert.equal(images(describe).length, 1);
+  assert.equal((await usage(db, 'ana'))?.messages, AI_LIMITS.photo.cost);
+  const id = list[0].type === 'start' ? list[0].conversationId : '';
+  const read = await json(handleAi(get('?conversation=' + id), 'ana', deps));
+  assert.equal(read.conversation.messages[0].content, `[Foto: ${FAKE_DESCRIPTION}]\n\n¿Cómo empiezo?`);
+  assert.equal(read.conversation.title, '¿Cómo empiezo?');
+  const stored = await db.prepare("SELECT COUNT(*) AS n FROM ai_messages WHERE content LIKE '%base64%'").first<number>('n');
+  assert.equal(stored, 0, 'la foto no se guarda');
+  // Las neuronas de la descripción también cuentan.
+  assert.ok((await usage(db, '*'))!.neurons > 0);
+});
+
+test('foto sin texto: la conversación se llama como la descripción', async () => {
+  const { deps, settled } = await setup();
+  const list = await events(await handleAi(post({ action: 'chat', message: '', photo: PHOTO }), 'ana', deps));
+  await settled();
+  assert.equal(list[0].type === 'start' && list[0].title, 'Foto');
+  assert.deepEqual(list.at(-1), { type: 'done', cut: false, title: `Foto: ${FAKE_DESCRIPTION}` });
+  const listed = await json(handleAi(get(), 'ana', deps));
+  assert.equal(listed.conversations[0].title, `Foto: ${FAKE_DESCRIPTION}`);
+});
+
+test('si no se puede describir la foto, se guarda la nota sin descripción', async () => {
+  const provider: AiProvider = {
+    name: 'sin-descripcion',
+    stream: request => {
+      if (isDescribe(request)) throw new Error('No describe');
+      return fakeProvider().stream(request);
+    },
+  };
+  const { deps, settled } = await setup(provider);
+  const list = await events(await handleAi(post({ action: 'chat', message: 'Hola', photo: PHOTO }), 'ana', deps));
+  await settled();
+  assert.equal(list.at(-1)?.type, 'done');
+  const id = list[0].type === 'start' ? list[0].conversationId : '';
+  const read = await json(handleAi(get('?conversation=' + id), 'ana', deps));
+  assert.equal(read.conversation.messages[0].content, '[Foto]\n\nHola');
+});
+
+test('si solo le queda una pregunta, la foto no entra: aviso claro, sin bloquear el chat', async () => {
+  const { db, deps } = await setup();
+  await db.prepare('INSERT INTO ai_usage (user_id, day, messages, neurons) VALUES (?, ?, ?, 0)').bind('ana', DAY, AI_LIMITS.studentDailyMessages - 1).run();
+  const response = await handleAi(post({ action: 'chat', message: 'Hola', photo: PHOTO }), 'ana', deps);
+  assert.equal(response.status, 429);
+  assert.deepEqual(await json(response), { error: LIMIT_MESSAGES.photo, limit: false });
+  assert.equal((await usage(db, 'ana'))?.messages, AI_LIMITS.studentDailyMessages - 1);
+});
+
+test('si la IA falla con una foto: no gasta las preguntas ni deja la conversación', async () => {
+  const { db, deps, settled } = await setup();
+  const list = await events(await handleAi(post({ action: 'chat', message: 'Prueba #fallo', photo: PHOTO }), 'ana', deps));
+  await settled();
+  assert.equal(list.at(-1)?.type, 'error');
+  assert.equal((await usage(db, 'ana'))?.messages, 0);
+  assert.deepEqual((await json(handleAi(get(), 'ana', deps))).conversations, []);
+});
+
+test('fotos no válidas o demasiado grandes, y el resto de peticiones siguen con 30 KB', async () => {
+  const { db, deps } = await setup();
+  const send = (body: unknown) => handleAi(post(body), 'ana', deps);
+  assert.equal((await send({ action: 'chat', message: 'Hola', photo: 'data:image/png;base64,iVBORw0KGgo=' })).status, 400);
+  const huge = 'data:image/jpeg;base64,/9j/' + 'A'.repeat(AI_LIMITS.photo.maxChars);
+  assert.ok([400, 413].includes((await send({ action: 'chat', message: 'Hola', photo: huge })).status));
+  // La foto solo vale en el chat.
+  assert.equal((await send({ action: 'exercise', subject: 'biologia', exerciseId: OFFICIAL, mode: 'explain', photo: PHOTO })).status, 400);
+  // Con foto, el resto de la petición tampoco puede pasar de 30 KB.
+  assert.equal((await send({ action: 'chat', message: 'x'.repeat(40_000), photo: PHOTO })).status, 413);
+  assert.equal(await usage(db, 'ana'), null);
 });

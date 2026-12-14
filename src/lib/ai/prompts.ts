@@ -1,6 +1,7 @@
 /** Instrucciones de sistema y mensajes que se mandan a la IA. Funciones puras. */
 import { AI_LIMITS } from './config.ts';
 import type { AiMessage, AiPart } from './provider.ts';
+import { splitPhoto } from './photo.ts';
 import { MODE_TEXT, type ChatTurn, type ExerciseMode } from './shared.ts';
 
 export const SYSTEM_PROMPT = `Eres el tutor de Norte Student, una app para estudiantes de 2.º de Bachillerato en Andalucía que preparan la PAU.
@@ -20,8 +21,23 @@ Cuidado:
 - Si alguien cuenta que está muy mal o en peligro, responde con cariño y anímale a hablar con un adulto de confianza. En España puede llamar gratis al 024 y, si es una emergencia, al 112.
 - No pidas datos personales (nombre completo, dirección, teléfono, correo, centro…). Si el alumno escribe alguno, no lo repitas.`;
 
+/** Se añade a las instrucciones cuando el alumno manda una foto en Pregunta. */
+export const PHOTO_RULES = `El alumno ha mandado una foto con su mensaje.
+- Ayúdale solo con el contenido de estudio que aparece en ella: ejercicios, apuntes, textos, gráficas…
+- Si en la foto se ven datos personales (nombres, caras, direcciones, teléfonos, notas de otras personas…), ignóralos y no los repitas.
+- Si no hay contenido de estudio, dilo con amabilidad y pídele una foto del ejercicio o de sus apuntes.
+- Si no se lee bien, pídele otra foto más nítida y con buena luz.`;
+
+/** Lo que se pide si el alumno manda la foto sin escribir nada. */
+const PHOTO_ALONE = 'Ayúdame con lo que aparece en esta foto.';
+
+/** Lo que se le pide a la IA para guardar la foto en el historial como una descripción breve. */
+const DESCRIBE =
+  'Describe en una sola frase corta (máximo 15 palabras) el contenido de estudio de esta foto: asignatura, tema y qué es (ejercicio, apuntes, texto, gráfica…). No escribas nombres, caras ni otros datos personales. Si no hay contenido de estudio, escribe solo: Foto sin contenido de estudio.';
+
 /** Textos que marcan el contexto; el proveedor falso los busca para responder según lo recibido. */
 export const MARKERS = {
+  describe: DESCRIBE,
   exercise: 'EJERCICIO DE LA PAU DE ANDALUCÍA',
   official: 'SOLUCIÓN OFICIAL',
   reference: 'RESOLUCIÓN DE REFERENCIA (NO OFICIAL)',
@@ -109,6 +125,14 @@ function trimHistory(history: ChatTurn[]): ChatTurn[] {
   return recent[0]?.role === 'assistant' ? recent.slice(1) : recent;
 }
 
+/** Las fotos de mensajes anteriores ya no están: a la IA le llega su descripción. */
+function photoTurn(turn: ChatTurn): ChatTurn {
+  const { photo, text } = splitPhoto(turn.content);
+  if (photo === null || turn.role !== 'user') return turn;
+  const note = `(El alumno mandó una foto que ya no está disponible${photo ? `: ${photo}` : ''}.)`;
+  return { role: 'user', content: text ? `${note}\n\n${text}` : note };
+}
+
 /** Mensajes para «Explícame este ejercicio»: el contexto va con el primer mensaje del alumno. */
 export function exerciseMessages(context: ExerciseContext, history: ChatTurn[], mode: ExerciseMode, question = ''): AiMessage[] {
   const ask = mode === 'ask' ? question.trim() : MODE_TEXT[mode];
@@ -123,14 +147,23 @@ export function exerciseMessages(context: ExerciseContext, history: ChatTurn[], 
 
 export type StudentProfile = { track?: string; subjects: string[] };
 
-/** Mensajes para el chat de Pregunta, con la modalidad y las asignaturas del alumno. */
-export function chatMessages(profile: StudentProfile, history: ChatTurn[], message: string): AiMessage[] {
+/** Mensajes para el chat de Pregunta, con la modalidad y las asignaturas del alumno, y la foto si la hay. */
+export function chatMessages(profile: StudentProfile, history: ChatTurn[], message: string, photo?: string): AiMessage[] {
   const about = [
     profile.track ? `Modalidad del alumno: ${profile.track}.` : '',
     profile.subjects.length ? `Asignaturas del alumno: ${profile.subjects.join(', ')}.` : '',
   ]
     .filter(Boolean)
     .join('\n');
-  const system = SYSTEM_PROMPT + (about ? `\n\n${about}\nTenlo en cuenta en los ejemplos y en cómo se evalúa en la PAU.` : '');
-  return [{ role: 'system', content: system }, ...trimHistory(history), { role: 'user', content: message.trim() }];
+  let system = SYSTEM_PROMPT + (about ? `\n\n${about}\nTenlo en cuenta en los ejemplos y en cómo se evalúa en la PAU.` : '');
+  if (photo) system += `\n\n${PHOTO_RULES}`;
+  const ask: AiMessage = photo
+    ? { role: 'user', content: [{ type: 'text', text: message.trim() || PHOTO_ALONE }, { type: 'image_url', image_url: { url: photo } }] }
+    : { role: 'user', content: message.trim() };
+  return [{ role: 'system', content: system }, ...trimHistory(history).map(photoTurn), ask];
+}
+
+/** Petición aparte para describir la foto en una frase (lo que se guarda en el historial). */
+export function describeMessages(photo: string): AiMessage[] {
+  return [{ role: 'user', content: [{ type: 'text', text: DESCRIBE }, { type: 'image_url', image_url: { url: photo } }] }];
 }

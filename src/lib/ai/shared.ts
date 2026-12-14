@@ -19,10 +19,12 @@ export type ChatTurn = { role: 'user' | 'assistant'; content: string };
 export type StreamEvent =
   | { type: 'start'; remaining: number; conversationId?: string; title?: string }
   | { type: 'text'; text: string }
-  | { type: 'done'; cut: boolean }
+  /** title: el nuevo título de la conversación, si ha cambiado (foto sin texto). */
+  | { type: 'done'; cut: boolean; title?: string }
   | { type: 'error'; message: string };
 
 export const LIMIT_MESSAGES = {
   student: 'Has usado tus preguntas de hoy. Vuelve mañana.',
+  photo: 'Una foto cuenta como 2 preguntas y hoy te queda 1. Escribe tu duda sin foto o vuelve mañana.',
   global: 'Hoy ya se han hecho muchas preguntas en Norte y la IA necesita descansar. Vuelve mañana.',
 };

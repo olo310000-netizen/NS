@@ -1,12 +1,15 @@
 /** Piezas comunes de los dos chats de IA (Explícame y Pregunta). */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, Image as ImageIcon, ImagePlus, X } from 'lucide-react';
+import { AI_LIMITS } from '../lib/ai/config';
+import { splitPhoto } from '../lib/ai/photo';
 import { MESSAGE_CHARS, type ChatTurn, type StreamEvent } from '../lib/ai/shared';
 import { Markdown } from './ai-markdown';
+import { firstImage } from './ai-photo';
 
-export type ChatMessage = ChatTurn & { streaming?: boolean };
+/** image: la foto que acaba de mandar el alumno (solo en esta sesión: no se guarda). */
+export type ChatMessage = ChatTurn & { streaming?: boolean; image?: string };
 export type Notice = { text: string; limit?: boolean };
-type Start = Extract<StreamEvent, { type: 'start' }>;
 
 class AiError extends Error {
   limit: boolean;
@@ -68,14 +71,17 @@ export function useAiChat() {
   // Al cerrar el panel se deja de escuchar (el servidor termina y guarda la respuesta igual).
   useEffect(() => () => controller.current?.abort(), []);
 
-  /** Manda una pregunta. Devuelve false si no ha llegado nada (para devolver el texto a la caja). */
-  async function send(question: string, body: unknown, onStart?: (event: Start) => void): Promise<boolean> {
+  /**
+   * Manda una pregunta (con su foto, si la hay). onEvent recibe el inicio y el final.
+   * Devuelve false si no ha llegado nada (para devolver el texto y la foto a la caja).
+   */
+  async function send(question: string, body: unknown, onEvent?: (event: StreamEvent) => void, image?: string): Promise<boolean> {
     controller.current?.abort();
     const current = new AbortController();
     controller.current = current;
     setNotice(null);
     setBusy(true);
-    setMessages(list => [...list, { role: 'user', content: question }, { role: 'assistant', content: '', streaming: true }]);
+    setMessages(list => [...list, { role: 'user', content: question, image }, { role: 'assistant', content: '', streaming: true }]);
     let answered = false;
     try {
       await streamAi(
@@ -83,8 +89,9 @@ export function useAiChat() {
         event => {
           if (event.type === 'start') {
             setRemaining(event.remaining);
-            onStart?.(event);
-          } else if (event.type === 'text') {
+            onEvent?.(event);
+          } else if (event.type === 'done') onEvent?.(event);
+          else if (event.type === 'text') {
             answered = true;
             setMessages(list => list.map((m, i) => (i === list.length - 1 ? { ...m, content: m.content + event.text } : m)));
           } else if (event.type === 'error') throw new AiError(event.message);
@@ -140,7 +147,7 @@ export function Messages({ messages, label }: { messages: ChatMessage[]; label: 
     >
       {messages.map((message, i) => (
         <div key={i} className={'ai-message ' + message.role}>
-          {message.role === 'assistant' ? <Markdown text={message.content} /> : <p>{message.content}</p>}
+          {message.role === 'assistant' ? <Markdown text={message.content} /> : <Question message={message} />}
           {message.streaming && !message.content && (
             <span className="ai-typing" aria-label="Escribiendo">
               <i />
@@ -154,35 +161,98 @@ export function Messages({ messages, label }: { messages: ChatMessage[]; label: 
   );
 }
 
+/** Mensaje del alumno: su foto (la de ahora o, si es del historial, la descripción que quedó) y su texto. */
+function Question({ message }: { message: ChatMessage }) {
+  const { photo, text } = splitPhoto(message.content);
+  return (
+    <>
+      {message.image ? (
+        <img className="ai-photo" src={message.image} alt="Tu foto" />
+      ) : (
+        photo !== null && (
+          <span className="ai-photo-note">
+            <ImageIcon size={14} aria-hidden="true" />
+            {photo || 'Foto'}
+          </span>
+        )
+      )}
+      {text && <p>{text}</p>}
+    </>
+  );
+}
+
+/** Foto que se va a mandar con el mensaje (Pregunta). */
+export type PhotoSlot = {
+  photo: string | null;
+  /** Se ha elegido, pegado o arrastrado una imagen. */
+  onPick: (file: File) => void;
+  onRemove: () => void;
+  /** Se está preparando (reduciendo). */
+  loading?: boolean;
+};
+
+const PHOTO_LABEL = `Añadir foto (cuenta como ${AI_LIMITS.photo.cost} preguntas)`;
+
 export function Composer({
   value,
   onChange,
   onSend,
   disabled,
   placeholder,
+  photo,
 }: {
   value: string;
   onChange: (value: string) => void;
   onSend: () => void;
   disabled?: boolean;
   placeholder: string;
+  /** Si se da, se pueden mandar fotos: botón, pegar en la caja (y arrastrar, en el panel). */
+  photo?: PhotoSlot;
 }) {
   const input = useRef<HTMLTextAreaElement>(null);
+  const picker = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => {
     const node = input.current;
     if (!node) return;
     node.style.height = 'auto';
     node.style.height = Math.min(node.scrollHeight, 140) + 'px';
   }, [value]);
-  const ready = !disabled && !!value.trim();
+  const ready = !disabled && !photo?.loading && (!!value.trim() || !!photo?.photo);
   return (
     <form
-      className="ai-composer"
+      className={'ai-composer' + (photo ? ' photos' : '') + (photo?.photo || photo?.loading ? ' with-photo' : '')}
       onSubmit={event => {
         event.preventDefault();
         if (ready) onSend();
       }}
     >
+      {photo && (photo.photo || photo.loading) && (
+        <div className="ai-attached">
+          {photo.photo ? <img src={photo.photo} alt="Foto que vas a mandar" /> : <span className="ai-attached-loading" aria-label="Preparando la foto" />}
+          <button type="button" aria-label="Quitar la foto" disabled={disabled} onClick={photo.onRemove}>
+            <X size={13} />
+          </button>
+        </div>
+      )}
+      {photo && (
+        <>
+          <button type="button" className="ai-attach" aria-label={PHOTO_LABEL} title={PHOTO_LABEL} disabled={disabled} onClick={() => picker.current?.click()}>
+            <ImagePlus size={18} />
+          </button>
+          {/* accept="image/*": en iPad y móvil deja elegir entre la cámara y la galería. */}
+          <input
+            ref={picker}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={event => {
+              const file = firstImage(event.target.files);
+              event.target.value = '';
+              if (file) photo.onPick(file);
+            }}
+          />
+        </>
+      )}
       <textarea
         ref={input}
         rows={1}
@@ -192,6 +262,12 @@ export function Composer({
         aria-label={placeholder}
         disabled={disabled}
         onChange={event => onChange(event.target.value)}
+        onPaste={event => {
+          const file = photo && firstImage(event.clipboardData.files);
+          if (!file || !photo) return;
+          event.preventDefault();
+          photo.onPick(file);
+        }}
         onKeyDown={event => {
           if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
             event.preventDefault();

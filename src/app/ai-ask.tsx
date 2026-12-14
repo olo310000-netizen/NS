@@ -7,6 +7,7 @@ import { ArrowLeft, MessageCircle, Plus, Trash2 } from 'lucide-react';
 import type { ConversationSummary } from '../lib/ai/chat-store';
 import { LIMIT_MESSAGES } from '../lib/ai/shared';
 import { ChatFooter, Composer, Messages, useAiChat, type ChatMessage } from './ai-chat';
+import { PhotoError, firstImage, preparePhoto } from './ai-photo';
 import { ConfirmButton, Pager, fitCount, useElementSize, useFitScreen, usePages } from './grades-ui';
 
 const ROW = 58;
@@ -36,6 +37,10 @@ export default function AskScreen({ signedIn }: { signedIn: boolean }) {
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [active, setActive] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
+  // Foto para el próximo mensaje (ya reducida) y si se está preparando.
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [loading, setLoading] = useState(true);
   const [confirm, setConfirm] = useState<string | null>(null);
   // En móvil: lista o chat.
@@ -58,11 +63,28 @@ export default function AskScreen({ signedIn }: { signedIn: boolean }) {
       .finally(() => setLoading(false));
   }, [signedIn]);
 
+  async function pickPhoto(file: File) {
+    setPreparing(true);
+    chat.setNotice(null);
+    try {
+      setPhoto(await preparePhoto(file));
+    } catch (error) {
+      chat.setNotice({ text: error instanceof PhotoError ? error.message : 'No se ha podido abrir la foto. Prueba con otra.' });
+    } finally {
+      setPreparing(false);
+    }
+  }
+
+  function clearDraft() {
+    setDraft('');
+    setPhoto(null);
+  }
+
   async function open(id: string) {
     opening.current = id;
     setActive(id);
     setShowChat(true);
-    setDraft('');
+    clearDraft();
     chat.reset();
     try {
       const response = await fetch('/api/ai?conversation=' + encodeURIComponent(id));
@@ -79,22 +101,40 @@ export default function AskScreen({ signedIn }: { signedIn: boolean }) {
     opening.current = null;
     setActive(null);
     setShowChat(true);
-    setDraft('');
+    clearDraft();
     chat.reset();
   }
 
   async function send() {
     const message = draft.trim();
-    setDraft('');
-    const answered = await chat.send(message, { action: 'chat', conversationId: active ?? undefined, message }, event => {
-      if (!event.conversationId) return;
-      const id = event.conversationId;
-      setActive(id);
-      const now = new Date().toISOString();
-      setConversations(list => [{ id, title: event.title ?? message, updatedAt: now }, ...list.filter(c => c.id !== id)]);
-      pages.setPage(0);
-    });
-    if (!answered) setDraft(message);
+    const image = photo ?? undefined;
+    clearDraft();
+    let id = active;
+    const body = { action: 'chat', conversationId: active ?? undefined, message, photo: image };
+    const answered = await chat.send(
+      message,
+      body,
+      event => {
+        if (event.type === 'start' && event.conversationId) {
+          const started = event.conversationId;
+          id = started;
+          setActive(started);
+          const now = new Date().toISOString();
+          setConversations(list => [{ id: started, title: event.title ?? message, updatedAt: now }, ...list.filter(c => c.id !== started)]);
+          pages.setPage(0);
+        }
+        // Una foto sin texto: la conversación pasa a llamarse como su descripción.
+        if (event.type === 'done' && event.title) {
+          const title = event.title;
+          setConversations(list => list.map(c => (c.id === id ? { ...c, title } : c)));
+        }
+      },
+      image,
+    );
+    if (!answered) {
+      setDraft(message);
+      setPhoto(image ?? null);
+    }
   }
 
   async function remove(id: string) {
@@ -156,7 +196,24 @@ export default function AskScreen({ signedIn }: { signedIn: boolean }) {
           </div>
         )}
       </aside>
-      <section className="panel ai-chat ask-chat" aria-label={title ?? 'Nueva conversación'}>
+      <section
+        className={'panel ai-chat ask-chat' + (dragging ? ' dragging' : '')}
+        aria-label={title ?? 'Nueva conversación'}
+        onDragOver={event => {
+          if (!event.dataTransfer.types.includes('Files')) return;
+          event.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={event => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+        }}
+        onDrop={event => {
+          event.preventDefault();
+          setDragging(false);
+          const file = firstImage(event.dataTransfer.files);
+          if (file && signedIn && !chat.busy && !blocked) pickPhoto(file);
+        }}
+      >
         <button type="button" className="text-button ask-back" onClick={() => setShowChat(false)}>
           <ArrowLeft size={15} /> Conversaciones
         </button>
@@ -169,7 +226,14 @@ export default function AskScreen({ signedIn }: { signedIn: boolean }) {
           </div>
         )}
         <ChatFooter notice={chat.notice} remaining={chat.remaining} />
-        <Composer value={draft} onChange={setDraft} onSend={send} disabled={!signedIn || chat.busy || blocked} placeholder="Escribe tu duda" />
+        <Composer
+          value={draft}
+          onChange={setDraft}
+          onSend={send}
+          disabled={!signedIn || chat.busy || blocked}
+          placeholder="Escribe tu duda"
+          photo={{ photo, loading: preparing, onPick: pickPhoto, onRemove: () => setPhoto(null) }}
+        />
       </section>
     </div>
   );

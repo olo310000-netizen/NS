@@ -26,12 +26,13 @@ src/app/study-v2.tsx        pantalla principal: navegación, Agenda, Biblioteca 
 src/app/grades.tsx          sección Notas: vista general y avisos (grades-subject.tsx asignatura, grades-config.tsx configuración, grades-charts.tsx gráficas SVG, grades-agenda.tsx botón de nota en la Agenda, grades-ui.tsx piezas: ventanas, pestañas, paginador)
 src/app/pau-calculator.tsx  Calculadora PAU
 src/app/subject-settings.tsx, bach-track-picker.tsx   Ajustes
+src/app/theme-settings.tsx, theme.ts   apariencia (Claro, Oscuro o Automático): selector de Ajustes y cómo se aplica
 src/app/pau-library.ts      carga los datos de la Biblioteca (índice al abrir, asignatura al entrar)
 src/app/exam-answers.tsx    respuestas de la Biblioteca (claves oficiales, enlaces a soluciones)
 src/app/ai-exercise.tsx     «Explícame este ejercicio» (ejercicio y chat a pantalla completa)
-src/app/ai-ask.tsx          apartado Pregunta (conversaciones y chat)
+src/app/ai-ask.tsx          apartado Pregunta (conversaciones y chat); ai-photo.ts reduce las fotos en el navegador
 src/app/ai-chat.tsx, ai-markdown.tsx   piezas de los chats: streaming, mensajes, caja de texto; markdown y KaTeX
-src/lib/ai/                 IA: config.ts (modelos y límites), prompts.ts (instrucciones), api.ts (/api/ai), exercise.ts (contexto del ejercicio), limits.ts, chat-store.ts, markdown.ts, workers-ai.ts y fake.ts (proveedores)
+src/lib/ai/                 IA: config.ts (modelos y límites), prompts.ts (instrucciones), api.ts (/api/ai), exercise.ts (contexto del ejercicio), photo.ts (fotos de Pregunta), limits.ts, chat-store.ts, markdown.ts, workers-ai.ts y fake.ts (proveedores)
 src/lib/migrations.ts       aplica schema.sql y las migraciones al arrancar el Worker
 src/app/api/workspace/route.ts   API: GET y POST /api/workspace (POST con campo "action")
 src/lib/planner.ts          acceso a D1 (readWorkspace, saveEntry…)
@@ -40,11 +41,13 @@ src/lib/pau-scenario.ts     escenario guardado de la Calculadora PAU (clave pau_
 src/lib/pau-model.ts        modelo único de exámenes y ejercicios PAU (tipos + zod)
 src/lib/subjects.ts         ids, nombres y colores de las asignaturas
 src/lib/bach-track.ts       modalidades y asignaturas por defecto
+src/lib/theme.ts            apariencias y cuál toca (puro)
 src/lib/*.json, src/data/   fuentes de los datos PAU (catálogo, índices, claves, enlaces); no se publican
 scripts/                    datos PAU: build-pau-data.ts (genera), check-pau.ts (valida), report-pau.ts (informe) y sus tests
 docs/PAU-DATOS.md           informe de los datos PAU (generado con npm run report:pau)
 src/cloud-worker.ts         Worker: login Google, sesiones, API y archivos estáticos
-src/styles.css              entrada de estilos (importa app/globals.css, app/access.css, app/grades.css y app/ai.css)
+src/styles.css              entrada de estilos (importa app/globals.css, app/theme.css, app/access.css, app/grades.css y app/ai.css)
+src/app/theme.css           colores de la app en variables, en claro y en oscuro
 web/                        lo que se publica (estáticos + compilados)
 web/pau-data/               datos PAU unificados que lee la Biblioteca (generados)
 web/katex/                  KaTeX copiado de node_modules (generado)
@@ -79,7 +82,7 @@ Publicar: cada push a `main` se publica solo (Workers Builds ejecuta `npm run bu
 ## Datos de usuario (D1)
 
 - Tablas en `schema.sql`: `entries` (agenda), `progress` (ejercicios hechos), `settings` (clave-valor por usuario) y `sessions`.
-- Notas: `grade_items` (notas y recuperaciones) y `subject_grading` (configuración por asignatura en JSON). La media de 1.º va en `settings` con la clave `grades_first_year` y los avisos descartados con la clave `grades_dismissed`. `grade_items.entry_id` enlaza una nota con un examen de la Agenda (vacío si no lo está); al borrar el examen, la nota se queda y solo se desenlaza. Las filas antiguas `grade:<uuid>` de `settings` eran de prueba: la app ya no las lee, pero no se han borrado.
+- Notas: `grade_items` (notas y recuperaciones) y `subject_grading` (configuración por asignatura en JSON). La apariencia va en `settings` con la clave `theme` (`light`, `dark` o `auto`) y también en `localStorage` (`norte-theme`), que un script de `web/index.html` lee antes de pintar para que no haya destello. La media de 1.º va en `settings` con la clave `grades_first_year` y los avisos descartados con la clave `grades_dismissed`. `grade_items.entry_id` enlaza una nota con un examen de la Agenda (vacío si no lo está); al borrar el examen, la nota se queda y solo se desenlaza. Las filas antiguas `grade:<uuid>` de `settings` eran de prueba: la app ya no las lee, pero no se han borrado.
 - IA: `ai_usage` (preguntas y neuronas por alumno y día; la fila `*` es el total de la app), `ai_conversations` y `ai_messages` (historial de Pregunta). El historial de «Explícame» no se guarda.
 - **Nunca se pueden perder datos de usuarios.**
 - **Migraciones automáticas**: Workers Builds no ejecuta `schema.sql`, así que el Worker lo aplica solo (`ensureSchema` en `src/lib/migrations.ts`), una vez por instancia, antes de la primera petición que usa D1. `schema.sql` sigue siendo la referencia y **solo puede tener** `CREATE TABLE/INDEX … IF NOT EXISTS` (si no, la API responde con error). Lo que no se puede repetir (un `ALTER TABLE … ADD COLUMN`, pasar datos de una tabla a otra…) va en `MIGRATIONS` de `src/lib/migrations.ts` con un id nuevo: se aplica una sola vez y queda apuntado en la tabla `migrations`. Nunca cambies ni borres una migración ya publicada.
@@ -104,6 +107,7 @@ Publicar: cada push a `main` se publica solo (Workers Builds ejecuta `npm run bu
 - **Instrucciones de sistema** en `src/lib/ai/prompts.ts` (tutor de 2.º de Bachillerato en Andalucía, de tú, pistas antes que soluciones, no inventar, solo estudio, usuarios menores).
 - «Explícame» manda a la IA la imagen del ejercicio, el enunciado en texto, la solución (marcando si es oficial o no), la clave oficial de Inglés y los criterios oficiales (recortes y `.txt`). Solo son oficiales las soluciones de la «Comisión de Biología de Andalucía» y la «Clave oficial de Andalucía»; las de «IA» o de academias no.
 - Dos proveedores con la misma interfaz: Workers AI (`workers-ai.ts`) y uno falso con respuestas fijas (`fake.ts`) para los tests y para `wrangler dev` (`AI_PROVIDER=fake`). **Los tests nunca llaman a la IA real.**
+- **Fotos en Pregunta**: una por mensaje. El navegador la reduce (máx. 1600 px, JPEG) y va en el campo `photo` con su propio límite de tamaño (`AI_LIMITS.photo` en `config.ts`; el resto de la petición sigue con 30 KB). Cuenta como 2 preguntas. La foto no se guarda: en el historial queda una descripción breve que hace el modelo (`[Foto: …]` al principio del mensaje).
 - Las respuestas llegan en streaming (una línea JSON por evento) y se pintan con markdown propio (`src/lib/ai/markdown.ts`, sin HTML) y KaTeX.
 
 ## Principios de diseño
@@ -127,7 +131,8 @@ Publicar: cada push a `main` se publica solo (Workers Builds ejecuta `npm run bu
 
 - Una tarea cada vez. Haz commit al terminar cada una, con un mensaje claro en español.
 - Antes de dar algo por terminado: `npm run build`, `npm run typecheck`, `npm test` y una prueba en local de lo que hayas tocado.
-- Mantén el estilo visual actual (colores de `globals.css`, tarjetas por asignatura, `panel`, `primary`…).
+- Mantén el estilo visual actual (tarjetas por asignatura, `panel`, `primary`…).
+- Colores: usa las variables de `src/app/theme.css` (`var(--ink)`, `var(--card)`…), nunca colores fijos, para que funcione el modo oscuro. En las gráficas SVG, el color va en `style`, no en atributos.
 - No uses `alert()` ni `confirm()`: usa confirmaciones dentro de la interfaz.
 - Textos para estudiantes: claros, cortos y de tú.
 - Al terminar, resume qué has cambiado y qué queda pendiente.

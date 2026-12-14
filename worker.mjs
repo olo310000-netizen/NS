@@ -4101,6 +4101,9 @@ var scenarioSchema = external_exports.object({
   target: grade
 });
 
+// src/lib/theme.ts
+var themes = ["light", "dark", "auto"];
+
 // src/lib/grades-math.ts
 var PERCENT_TOLERANCE = 1e-6;
 function percentTotal(categories) {
@@ -4485,6 +4488,11 @@ async function saveBachTrack(userId, input) {
   await db().prepare("INSERT INTO settings (user_id,key,value) VALUES (?,'bach_track',?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value").bind(userId, value).run();
   return { bachTrack: value };
 }
+async function saveTheme(userId, input) {
+  const value = external_exports.enum(themes).parse(input);
+  await db().prepare("INSERT INTO settings (user_id,key,value) VALUES (?,'theme',?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value").bind(userId, value).run();
+  return { theme: value };
+}
 async function savePauScenario(userId, input) {
   const value = JSON.stringify(scenarioSchema.parse(input));
   await db().prepare("INSERT INTO settings (user_id,key,value) VALUES (?,'pau_scenario',?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value").bind(userId, value).run();
@@ -4522,6 +4530,7 @@ async function POST(req, userId) {
     if (body.action === "progress") return reply(await setProgress(u.userId, body));
     if (body.action === "bach_track") return reply(await saveBachTrack(u.userId, body.value));
     if (body.action === "pau_scenario") return reply(await savePauScenario(u.userId, body.value));
+    if (body.action === "theme") return reply(await saveTheme(u.userId, body.value));
     if (body.action === "delete") {
       const id2 = external_exports.string().min(1).max(180).parse(body.id);
       await db().batch([db().prepare("DELETE FROM entries WHERE user_id=? AND id=?").bind(u.userId, id2), db().prepare("UPDATE grade_items SET entry_id='' WHERE user_id=? AND entry_id=?").bind(u.userId, id2)]);
@@ -4602,7 +4611,19 @@ var AI_LIMITS = {
   /** Imágenes como mucho por ejercicio (enunciado, solución y criterios). */
   exerciseImages: 4,
   /** Caracteres como mucho de cada texto de contexto (enunciado, solución, criterios). */
-  contextChars: 7e3
+  contextChars: 7e3,
+  /** Fotos en Pregunta (una por mensaje). La foto no se guarda: en el historial queda una descripción breve. */
+  photo: {
+    /** Preguntas del límite diario que gasta un mensaje con foto. */
+    cost: 2,
+    /** El navegador la reduce a este lado máximo (px) y la pasa a JPEG con esta calidad. */
+    maxSide: 1600,
+    quality: 0.8,
+    /** Tamaño máximo de la foto en la petición (data URL en base64, unos 750 KB de JPEG). El resto de la petición sigue con 30 KB. */
+    maxChars: 1e6,
+    /** Tokens de la descripción breve que se guarda en el historial. */
+    describeTokens: 60
+  }
 };
 
 // src/lib/ai/chat-store.ts
@@ -4626,7 +4647,7 @@ function titleOf(message) {
   if (line.length <= 60) return line;
   return line.slice(0, 60).replace(/\s+\S*$/, "") + "\u2026";
 }
-async function startTurn(db2, userId, conversationId, message, now = /* @__PURE__ */ new Date(), limits = AI_LIMITS) {
+async function startTurn(db2, userId, conversationId, message, now = /* @__PURE__ */ new Date(), limits = AI_LIMITS, newTitle = titleOf(message)) {
   const time2 = now.toISOString();
   let id2 = conversationId;
   let title;
@@ -4643,7 +4664,7 @@ async function startTurn(db2, userId, conversationId, message, now = /* @__PURE_
       throw new ChatError(`Tienes ${count} conversaciones guardadas. Borra alguna para empezar otra.`);
     }
     id2 = crypto.randomUUID();
-    title = titleOf(message);
+    title = newTitle;
     await db2.prepare("INSERT INTO ai_conversations (user_id, id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)").bind(userId, id2, title, time2, time2).run();
   }
   const seq = (history.at(-1)?.seq ?? 0) + 1;
@@ -4663,6 +4684,13 @@ WHERE EXISTS (SELECT 1 FROM ai_conversations WHERE user_id = ? AND id = ?)`
     ).bind(userId, conversationId, content, time2, userId, conversationId, userId, conversationId),
     db2.prepare("UPDATE ai_conversations SET updated_at = ? WHERE user_id = ? AND id = ?").bind(time2, userId, conversationId)
   ]);
+}
+async function updateQuestion(db2, userId, turn2, content, title) {
+  const statements = [
+    db2.prepare("UPDATE ai_messages SET content = ? WHERE user_id = ? AND conversation_id = ? AND seq = ?").bind(content, userId, turn2.conversationId, turn2.seq)
+  ];
+  if (title) statements.push(db2.prepare("UPDATE ai_conversations SET title = ? WHERE user_id = ? AND id = ?").bind(title, userId, turn2.conversationId));
+  await db2.batch(statements);
 }
 async function undoTurn(db2, userId, turn2) {
   if (turn2.created) return deleteConversation(db2, userId, turn2.conversationId);
@@ -4887,6 +4915,34 @@ async function loadExerciseContext(assets, subject, exerciseId) {
   };
 }
 
+// src/lib/ai/photo.ts
+var NOTE = /^\[Foto(?:: ([^\n\]]*))?\](?:\n\n|$)/;
+var JPEG_PREFIX = "data:image/jpeg;base64,";
+function isJpegDataUrl(url) {
+  if (!url.startsWith(JPEG_PREFIX)) return false;
+  const data = url.slice(JPEG_PREFIX.length);
+  if (!data.length || data.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return false;
+  const head = atob(data.slice(0, 4));
+  return head.charCodeAt(0) === 255 && head.charCodeAt(1) === 216 && head.charCodeAt(2) === 255;
+}
+function cleanDescription(text3) {
+  const line = text3.replace(/[*_`#[\]]/g, "").replace(/\s+/g, " ").trim().replace(/\.$/, "");
+  if (!line) return null;
+  if (line.length <= 160) return line;
+  return line.slice(0, 160).replace(/\s+\S*$/, "") + "\u2026";
+}
+function withPhoto(message, description) {
+  const note = description ? `[Foto: ${description}]` : "[Foto]";
+  return message.trim() ? `${note}
+
+${message.trim()}` : note;
+}
+function splitPhoto(content) {
+  const match = NOTE.exec(content);
+  if (!match) return { photo: null, text: content };
+  return { photo: match[1] ?? "", text: content.slice(match[0].length) };
+}
+
 // src/lib/ai/shared.ts
 var MODE_TEXT = {
   explain: "Expl\xEDcame este ejercicio paso a paso.",
@@ -4894,6 +4950,7 @@ var MODE_TEXT = {
 };
 var LIMIT_MESSAGES = {
   student: "Has usado tus preguntas de hoy. Vuelve ma\xF1ana.",
+  photo: "Una foto cuenta como 2 preguntas y hoy te queda 1. Escribe tu duda sin foto o vuelve ma\xF1ana.",
   global: "Hoy ya se han hecho muchas preguntas en Norte y la IA necesita descansar. Vuelve ma\xF1ana."
 };
 
@@ -4914,7 +4971,15 @@ Cuidado:
 - Muchos alumnos son menores de edad. Nada de contenido inapropiado, violento o sexual, ni consejos peligrosos.
 - Si alguien cuenta que est\xE1 muy mal o en peligro, responde con cari\xF1o y an\xEDmale a hablar con un adulto de confianza. En Espa\xF1a puede llamar gratis al 024 y, si es una emergencia, al 112.
 - No pidas datos personales (nombre completo, direcci\xF3n, tel\xE9fono, correo, centro\u2026). Si el alumno escribe alguno, no lo repitas.`;
+var PHOTO_RULES = `El alumno ha mandado una foto con su mensaje.
+- Ay\xFAdale solo con el contenido de estudio que aparece en ella: ejercicios, apuntes, textos, gr\xE1ficas\u2026
+- Si en la foto se ven datos personales (nombres, caras, direcciones, tel\xE9fonos, notas de otras personas\u2026), ign\xF3ralos y no los repitas.
+- Si no hay contenido de estudio, dilo con amabilidad y p\xEDdele una foto del ejercicio o de sus apuntes.
+- Si no se lee bien, p\xEDdele otra foto m\xE1s n\xEDtida y con buena luz.`;
+var PHOTO_ALONE = "Ay\xFAdame con lo que aparece en esta foto.";
+var DESCRIBE = "Describe en una sola frase corta (m\xE1ximo 15 palabras) el contenido de estudio de esta foto: asignatura, tema y qu\xE9 es (ejercicio, apuntes, texto, gr\xE1fica\u2026). No escribas nombres, caras ni otros datos personales. Si no hay contenido de estudio, escribe solo: Foto sin contenido de estudio.";
 var MARKERS = {
+  describe: DESCRIBE,
   exercise: "EJERCICIO DE LA PAU DE ANDALUC\xCDA",
   official: "SOLUCI\xD3N OFICIAL",
   reference: "RESOLUCI\xD3N DE REFERENCIA (NO OFICIAL)",
@@ -4979,6 +5044,14 @@ function trimHistory(history) {
   const recent = history.slice(-AI_LIMITS.historyMessages);
   return recent[0]?.role === "assistant" ? recent.slice(1) : recent;
 }
+function photoTurn(turn2) {
+  const { photo, text: text3 } = splitPhoto(turn2.content);
+  if (photo === null || turn2.role !== "user") return turn2;
+  const note = `(El alumno mand\xF3 una foto que ya no est\xE1 disponible${photo ? `: ${photo}` : ""}.)`;
+  return { role: "user", content: text3 ? `${note}
+
+${text3}` : note };
+}
 function exerciseMessages(context, history, mode, question2 = "") {
   const ask = mode === "ask" ? question2.trim() : MODE_TEXT[mode];
   const turns = [...trimHistory(history), { role: "user", content: ask }];
@@ -4989,25 +5062,37 @@ function exerciseMessages(context, history, mode, question2 = "") {
   ];
   return [{ role: "system", content: SYSTEM_PROMPT }, { role: "user", content: firstContent }, ...rest];
 }
-function chatMessages(profile, history, message) {
+function chatMessages(profile, history, message, photo) {
   const about = [
     profile.track ? `Modalidad del alumno: ${profile.track}.` : "",
     profile.subjects.length ? `Asignaturas del alumno: ${profile.subjects.join(", ")}.` : ""
   ].filter(Boolean).join("\n");
-  const system = SYSTEM_PROMPT + (about ? `
+  let system = SYSTEM_PROMPT + (about ? `
 
 ${about}
 Tenlo en cuenta en los ejemplos y en c\xF3mo se eval\xFAa en la PAU.` : "");
-  return [{ role: "system", content: system }, ...trimHistory(history), { role: "user", content: message.trim() }];
+  if (photo) system += `
+
+${PHOTO_RULES}`;
+  const ask = photo ? { role: "user", content: [{ type: "text", text: message.trim() || PHOTO_ALONE }, { type: "image_url", image_url: { url: photo } }] } : { role: "user", content: message.trim() };
+  return [{ role: "system", content: system }, ...trimHistory(history).map(photoTurn), ask];
+}
+function describeMessages(photo) {
+  return [{ role: "user", content: [{ type: "text", text: DESCRIBE }, { type: "image_url", image_url: { url: photo } }] }];
 }
 
 // src/lib/ai/fake.ts
 var textOf = (message) => !message ? "" : typeof message.content === "string" ? message.content : message.content.map((part) => part.type === "text" ? part.text : "").join("\n");
-var NOTE = "\n\n_Respuesta de prueba: en local la IA no est\xE1 conectada._";
+var NOTE2 = "\n\n_Respuesta de prueba: en local la IA no est\xE1 conectada._";
+var FAKE_DESCRIPTION = "Ejercicio de derivadas de una funci\xF3n racional";
 function fakeAnswer(request) {
   const all = request.messages.map(textOf).join("\n");
   const last = textOf([...request.messages].reverse().find((message) => message.role === "user"));
   const images = request.messages.reduce((n, m) => n + (typeof m.content === "string" ? 0 : m.content.filter((part) => part.type === "image_url").length), 0);
+  const seen = `
+
+_He recibido ${images} ${images === 1 ? "imagen" : "im\xE1genes"}._`;
+  if (last.includes(MARKERS.describe)) return FAKE_DESCRIPTION + ".";
   if (!all.includes(MARKERS.exercise)) {
     const profile = /Asignaturas del alumno: ([^\n.]+)/.exec(all)?.[1];
     return `Sobre tu pregunta, \xAB${last.trim().slice(0, 80)}\xBB:
@@ -5018,18 +5103,15 @@ function fakeAnswer(request) {
 
 $$c = \\sqrt{a^2 + b^2}$$` + (profile ? `
 
-Tengo en cuenta tus asignaturas: ${profile}.` : "") + NOTE;
+Tengo en cuenta tus asignaturas: ${profile}.` : "") + (images ? seen : "") + NOTE2;
   }
   const official = all.includes(MARKERS.official);
   const reference = all.includes(MARKERS.reference);
   const opening = official ? "Me baso en la **soluci\xF3n oficial**." : reference ? "Este ejercicio **no tiene soluci\xF3n oficial**: me apoyo en una resoluci\xF3n de referencia." : "Este ejercicio **no tiene soluci\xF3n oficial** ni de referencia: comprueba lo que te diga.";
-  const seen = `
-
-_He recibido ${images} ${images === 1 ? "imagen" : "im\xE1genes"}._`;
   if (last.includes(MARKERS.hint)) {
     return `${opening}
 
-**Pista:** f\xEDjate en qu\xE9 te piden exactamente y en qu\xE9 datos te dan. \xBFQu\xE9 f\xF3rmula los relaciona? Int\xE9ntalo y cu\xE9ntame qu\xE9 te sale.${seen}${NOTE}`;
+**Pista:** f\xEDjate en qu\xE9 te piden exactamente y en qu\xE9 datos te dan. \xBFQu\xE9 f\xF3rmula los relaciona? Int\xE9ntalo y cu\xE9ntame qu\xE9 te sale.${seen}${NOTE2}`;
   }
   if (last.includes(MARKERS.explain)) {
     return `${opening}
@@ -5039,9 +5121,9 @@ _He recibido ${images} ${images === 1 ? "imagen" : "im\xE1genes"}._`;
 
 $$f'(x) = \\frac{-2\\,\\operatorname{sen} x}{(2 + \\cos x)^2}$$
 
-3. **Comprueba** el resultado con los criterios de correcci\xF3n.` + seen + NOTE;
+3. **Comprueba** el resultado con los criterios de correcci\xF3n.` + seen + NOTE2;
   }
-  return `Sobre tu duda, \xAB${last.trim().slice(0, 80)}\xBB: vuelve al paso 2 y revisa el signo de cada t\xE9rmino.${NOTE}`;
+  return `Sobre tu duda, \xAB${last.trim().slice(0, 80)}\xBB: vuelve al paso 2 y revisa el signo de cada t\xE9rmino.${NOTE2}`;
 }
 function fakeProvider({ delayMs = 0 } = {}) {
   return {
@@ -5064,25 +5146,28 @@ function fakeProvider({ delayMs = 0 } = {}) {
 // src/lib/ai/limits.ts
 var GLOBAL = "*";
 var utcDay = (now) => now.toISOString().slice(0, 10);
-var ADD = `INSERT INTO ai_usage (user_id, day, messages, neurons) VALUES (?, ?, 1, ?)
-ON CONFLICT(user_id, day) DO UPDATE SET messages = messages + 1, neurons = neurons + excluded.neurons`;
-async function reserve(db2, userId, now = /* @__PURE__ */ new Date(), limits = AI_LIMITS) {
+var ADD = `INSERT INTO ai_usage (user_id, day, messages, neurons) VALUES (?, ?, ?, ?)
+ON CONFLICT(user_id, day) DO UPDATE SET messages = messages + excluded.messages, neurons = neurons + excluded.neurons`;
+async function reserve(db2, userId, now = /* @__PURE__ */ new Date(), limits = AI_LIMITS, count = 1) {
   const day2 = utcDay(now);
-  const reserved = limits.reserveNeurons;
-  const student = await db2.prepare(ADD + " WHERE messages < ? RETURNING messages").bind(userId, day2, reserved, limits.studentDailyMessages).first();
-  if (!student) return { ok: false, reason: "student" };
-  const global = await db2.prepare(ADD + " WHERE neurons < ? RETURNING neurons").bind(GLOBAL, day2, reserved, limits.globalDailyNeurons).first();
+  const reserved = limits.reserveNeurons * count;
+  const student = await db2.prepare(ADD + " WHERE messages + excluded.messages <= ? RETURNING messages").bind(userId, day2, count, reserved, limits.studentDailyMessages).first();
+  if (!student) {
+    const used = await db2.prepare("SELECT messages FROM ai_usage WHERE user_id = ? AND day = ?").bind(userId, day2).first("messages") ?? 0;
+    return { ok: false, reason: used < limits.studentDailyMessages ? "photo" : "student" };
+  }
+  const global = await db2.prepare(ADD + " WHERE neurons < ? RETURNING neurons").bind(GLOBAL, day2, count, reserved, limits.globalDailyNeurons).first();
   if (!global) {
-    await db2.prepare("UPDATE ai_usage SET messages = MAX(0, messages - 1), neurons = MAX(0, neurons - ?) WHERE user_id = ? AND day = ?").bind(reserved, userId, day2).run();
+    await db2.prepare("UPDATE ai_usage SET messages = MAX(0, messages - ?), neurons = MAX(0, neurons - ?) WHERE user_id = ? AND day = ?").bind(count, reserved, userId, day2).run();
     return { ok: false, reason: "global" };
   }
-  return { ok: true, remaining: Math.max(0, limits.studentDailyMessages - student.messages), day: day2, reserved };
+  return { ok: true, remaining: Math.max(0, limits.studentDailyMessages - student.messages), day: day2, reserved, count };
 }
 async function settle(db2, userId, reservation, neurons) {
   await db2.prepare("UPDATE ai_usage SET neurons = MAX(0, neurons + ?) WHERE day = ? AND user_id IN (?, ?)").bind(neurons - reservation.reserved, reservation.day, userId, GLOBAL).run();
 }
 async function refund(db2, userId, reservation) {
-  await db2.prepare("UPDATE ai_usage SET messages = MAX(0, messages - 1), neurons = MAX(0, neurons - ?) WHERE day = ? AND user_id IN (?, ?)").bind(reservation.reserved, reservation.day, userId, GLOBAL).run();
+  await db2.prepare("UPDATE ai_usage SET messages = MAX(0, messages - ?), neurons = MAX(0, neurons - ?) WHERE day = ? AND user_id IN (?, ?)").bind(reservation.count, reservation.reserved, reservation.day, userId, GLOBAL).run();
 }
 async function readUsage(db2, userId, now = /* @__PURE__ */ new Date(), limits = AI_LIMITS) {
   const used = await db2.prepare("SELECT messages FROM ai_usage WHERE user_id = ? AND day = ?").bind(userId, utcDay(now)).first("messages") ?? 0;
@@ -5175,7 +5260,9 @@ var TEXT = {
   failed: "La IA no ha podido responder. Int\xE9ntalo otra vez: esta pregunta no cuenta.",
   broken: "La respuesta se ha cortado por un error. Si quieres, p\xEDdeme que siga.",
   tooLong: "La respuesta era larga y se ha cortado. P\xEDdeme que siga.",
-  server: "Algo ha fallado. Int\xE9ntalo otra vez en un momento."
+  server: "Algo ha fallado. Int\xE9ntalo otra vez en un momento.",
+  photoBig: "La foto es demasiado grande.",
+  photoInvalid: "No se ha podido leer la foto. Prueba con otra."
 };
 var reply2 = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "private, no-store" } });
 var question = external_exports.string().max(AI_LIMITS.messageChars, TEXT.long);
@@ -5189,13 +5276,18 @@ var bodySchema = external_exports.discriminatedUnion("action", [
     question: question.optional(),
     history: external_exports.array(turn).max(AI_LIMITS.historyMessages).default([])
   }).strict(),
-  external_exports.object({ action: external_exports.literal("chat"), conversationId: external_exports.string().uuid().optional(), message: question }).strict(),
+  external_exports.object({
+    action: external_exports.literal("chat"),
+    conversationId: external_exports.string().uuid().optional(),
+    message: question,
+    photo: external_exports.string().max(AI_LIMITS.photo.maxChars, TEXT.photoBig).refine(isJpegDataUrl, TEXT.photoInvalid).optional()
+  }).strict(),
   external_exports.object({ action: external_exports.literal("delete"), id: external_exports.string().min(1).max(100) }).strict(),
   external_exports.object({ action: external_exports.literal("delete_all") }).strict()
 ]);
 var USER_MESSAGES = new Set(Object.values(TEXT));
-async function readBody(req) {
-  if (Number(req.headers.get("content-length") || 0) > MAX_BODY) return null;
+async function readBody(req, max) {
+  if (Number(req.headers.get("content-length") || 0) > max) return null;
   if (!req.body) return "";
   const reader = req.body.getReader();
   const chunks = [];
@@ -5204,7 +5296,7 @@ async function readBody(req) {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > MAX_BODY) {
+    if (size > max) {
       await reader.cancel().catch(() => {
       });
       return null;
@@ -5233,11 +5325,20 @@ async function handleAi(req, userId, deps) {
     }
     if (req.method !== "POST") return new Response(null, { status: 405 });
     if (req.headers.get("origin") !== new URL(req.url).origin) return reply2({ error: "Origen no autorizado" }, 403);
-    const raw = await readBody(req);
-    if (raw === null) return reply2({ error: "Solicitud demasiado grande" }, 413);
+    const tooBig = () => reply2({ error: "Solicitud demasiado grande" }, 413);
+    const raw = await readBody(req, MAX_BODY + AI_LIMITS.photo.maxChars + 1e3);
+    if (raw === null) return tooBig();
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      return reply2({ error: TEXT.invalid }, 400);
+    }
+    const photo = data?.photo;
+    if (raw.length - (typeof photo === "string" ? photo.length : 0) > MAX_BODY) return tooBig();
     let body;
     try {
-      body = bodySchema.parse(JSON.parse(raw));
+      body = bodySchema.parse(data);
     } catch (error) {
       const message = error instanceof external_exports.ZodError ? error.issues[0]?.message : void 0;
       return reply2({ error: message && USER_MESSAGES.has(message) ? message : TEXT.invalid }, 400);
@@ -5287,34 +5388,64 @@ async function profileOf(db2, userId) {
   const ids = label || settings2.selected_subjects ? selectedSubjects(track, settings2.selected_subjects) : [];
   return { track: label, subjects: ids.map((id2) => subjects[id2]).filter(Boolean) };
 }
+async function describePhoto(provider, photo) {
+  const model = AI_MODELS.vision;
+  const request = { model: model.id, options: model.options, messages: describeMessages(photo), maxTokens: AI_LIMITS.photo.describeTokens, temperature: 0.2 };
+  let text3 = "";
+  let usage = null;
+  try {
+    for await (const event of provider.stream(request)) {
+      if (event.type === "text") text3 += event.text;
+      else if (event.type === "usage") usage = event.usage;
+    }
+  } catch (error) {
+    console.error("No se pudo describir la foto", error);
+  }
+  usage ??= { promptTokens: promptTokens(request.messages), completionTokens: Math.ceil(text3.length / 4) };
+  return { text: cleanDescription(text3), neurons: estimateNeurons(model, usage) };
+}
 async function chat(body, userId, deps, provider, now) {
   const message = body.message.trim();
-  if (!message) return reply2({ error: TEXT.empty }, 400);
-  const reservation = await reserve(deps.db, userId, now);
-  if (!reservation.ok) return reply2({ error: LIMIT_MESSAGES[reservation.reason], limit: true }, 429);
+  const photo = body.photo;
+  if (!message && !photo) return reply2({ error: TEXT.empty }, 400);
+  const reservation = await reserve(deps.db, userId, now, AI_LIMITS, photo ? AI_LIMITS.photo.cost : 1);
+  if (!reservation.ok) return reply2({ error: LIMIT_MESSAGES[reservation.reason], limit: reservation.reason !== "photo" }, 429);
   let turn2;
   let profile;
   try {
-    [turn2, profile] = await Promise.all([startTurn(deps.db, userId, body.conversationId, message, now), profileOf(deps.db, userId)]);
+    [turn2, profile] = await Promise.all([
+      photo ? startTurn(deps.db, userId, body.conversationId, withPhoto(message, null), now, AI_LIMITS, message ? titleOf(message) : "Foto") : startTurn(deps.db, userId, body.conversationId, message, now),
+      profileOf(deps.db, userId)
+    ]);
   } catch (error) {
     await refund(deps.db, userId, reservation);
     throw error;
   }
-  const model = AI_MODELS.text;
+  const described = photo ? describePhoto(provider, photo) : Promise.resolve({ text: null, neurons: 0 });
+  const model = photo ? AI_MODELS.vision : AI_MODELS.text;
   const request = {
     model: model.id,
     options: model.options,
-    messages: chatMessages(profile, turn2.history, message),
+    messages: chatMessages(profile, turn2.history, message, photo),
     maxTokens: AI_LIMITS.maxOutputTokens.chat
   };
   const start = { type: "start", remaining: reservation.remaining, conversationId: turn2.conversationId, title: turn2.title };
   return stream(deps, provider, model, request, start, {
-    done: (answer) => saveAnswer(deps.db, userId, turn2.conversationId, answer, deps.now?.() ?? /* @__PURE__ */ new Date()),
+    done: async (answer) => {
+      await saveAnswer(deps.db, userId, turn2.conversationId, answer, deps.now?.() ?? /* @__PURE__ */ new Date());
+      if (!photo) return;
+      const description = await described;
+      const title = turn2.created && !message && description.text ? titleOf("Foto: " + description.text) : void 0;
+      await updateQuestion(deps.db, userId, turn2, withPhoto(message, description.text), title);
+      return title;
+    },
     failed: async () => {
       await refund(deps.db, userId, reservation);
       await undoTurn(deps.db, userId, turn2);
+      const { neurons } = await described;
+      if (neurons) await settle(deps.db, userId, { day: reservation.day, reserved: 0 }, neurons);
     },
-    spent: (neurons) => settle(deps.db, userId, reservation, neurons)
+    spent: async (neurons) => settle(deps.db, userId, reservation, neurons + (await described).neurons)
   });
 }
 function promptTokens(messages2) {
@@ -5368,8 +5499,8 @@ _${broken ? TEXT.broken : TEXT.tooLong}_`;
           send({ type: "text", text: note });
         }
         usage ??= { promptTokens: promptTokens(request.messages), completionTokens: Math.ceil(answer.length / 4) };
-        await Promise.all([hooks.done(answer), hooks.spent(estimateNeurons(model, usage))]);
-        send({ type: "done", cut: broken || cut });
+        const [title] = await Promise.all([hooks.done(answer), hooks.spent(estimateNeurons(model, usage))]);
+        send({ type: "done", cut: broken || cut, ...title ? { title } : {} });
       }
     } catch (error) {
       console.error("No se pudo guardar la respuesta de la IA", error);

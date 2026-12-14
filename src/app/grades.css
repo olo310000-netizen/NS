@@ -65,7 +65,7 @@
 .grades-modal label {
   display: block;
   font-size: 12px;
-  color: #6c705f;
+  color: var(--ink-2);
   margin: 10px 0;
 }
 .grades input:not([type='checkbox']),
@@ -77,9 +77,9 @@
   min-width: 0;
   margin-top: 6px;
   padding: 9px 10px;
-  border: 1px solid #dfddcf;
+  border: 1px solid var(--line-strong);
   border-radius: 7px;
-  background: #fcfbf7;
+  background: var(--field);
   color: var(--ink);
   font-size: 14px;
 }
@@ -89,7 +89,7 @@
 }
 .grades-form input:not([type='checkbox']),
 .grades-form select {
-  background: white;
+  background: var(--card);
 }
 .grades-actions {
   flex-wrap: wrap;
@@ -105,8 +105,8 @@
 .grades-error {
   font-size: 12px;
   line-height: 1.5;
-  color: #a43626;
-  background: #fff0e9;
+  color: var(--danger-ink);
+  background: var(--danger-soft);
   border-radius: 7px;
   padding: 8px 12px;
   margin: 8px 0;
@@ -114,7 +114,7 @@
 .grades-notice {
   font-size: 12px;
   line-height: 1.5;
-  color: #4a5b35;
+  color: var(--olive-ink);
   margin: 6px 0 0;
 }
 .grades-empty {
@@ -144,7 +144,7 @@
   flex: none;
 }
 .icon-button:hover:not(:disabled) {
-  background: #f0eee6;
+  background: var(--soft);
 }
 .grades-sr-only {
   position: absolute;
@@ -182,7 +182,7 @@ body:has(.overlay) .banner.error {
   width: max-content;
   max-width: min(560px, calc(100% - 32px));
   margin: 0;
-  box-shadow: 0 8px 24px #26291f33;
+  box-shadow: 0 8px 24px var(--shadow);
 }
 
 /* Pestañas, paginador y barra de herramientas */
@@ -200,7 +200,7 @@ body:has(.overlay) .banner.error {
 .grades-tabs button {
   padding: 8px 14px;
   font-weight: 600;
-  color: #6c705f;
+  color: var(--ink-2);
 }
 .grades-tabs button.selected {
   color: var(--ink);
@@ -220,7 +220,7 @@ body:has(.overlay) .banner.error {
   width: 30px;
   height: 30px;
   border: 1px solid var(--line);
-  background: white;
+  background: var(--card);
   color: var(--ink);
 }
 
@@ -253,7 +253,7 @@ body:has(.overlay) .banner.error {
   font-size: 40px;
   line-height: 1;
   letter-spacing: -2px;
-  color: #4a5b35;
+  color: var(--olive-ink);
 }
 .grade-stat-links {
   display: flex;
@@ -275,18 +275,18 @@ body:has(.overlay) .banner.error {
   letter-spacing: 0.3px;
   padding: 3px 7px;
   border-radius: 4px;
-  background: #edf0df;
-  color: #747c53;
+  background: var(--olive-soft);
+  color: var(--olive-muted);
   vertical-align: middle;
   white-space: nowrap;
 }
 .grade-tag.provisional {
-  background: #fbe8d3;
-  color: #a25c28;
+  background: var(--warn-soft);
+  color: var(--warn-ink);
 }
 .grade-tag.ok {
-  background: #dce9dd;
-  color: #3f6b45;
+  background: var(--ok-soft);
+  color: var(--ok-ink);
 }
 .grade-target {
   display: inline-flex;
@@ -341,41 +341,41 @@ body:has(.overlay) .banner.error {
   gap: 8px;
   padding: 10px 6px 10px 10px;
   border-radius: 10px;
-  border-left: 4px solid #8a8b7b;
-  background: #f7f5ef;
+  border-left: 4px solid var(--faint);
+  background: var(--paper);
   min-width: 0;
 }
 .grade-alert-icon {
   margin-top: 2px;
-  color: #6c705f;
+  color: var(--ink-2);
 }
 .grade-alert.examen_cerca {
   border-left-color: var(--orange);
-  background: #fff4ea;
+  background: var(--accent-soft);
 }
 .grade-alert.examen_cerca .grade-alert-icon {
-  color: #b9532e;
+  color: var(--accent-ink);
 }
 .grade-alert.suspenso {
-  border-left-color: #a43626;
-  background: #fff1ec;
+  border-left-color: var(--danger-ink);
+  background: var(--danger-soft);
 }
 .grade-alert.suspenso .grade-alert-icon {
-  color: #a43626;
+  color: var(--danger-ink);
 }
 .grade-alert.objetivo {
-  border-left-color: #b8892f;
-  background: #fbf6e8;
+  border-left-color: var(--warn-line);
+  background: var(--warn-faint);
 }
 .grade-alert.objetivo .grade-alert-icon {
-  color: #8f6a1f;
+  color: var(--warn-ink);
 }
 .grade-alert.sin_nota {
-  border-left-color: #6b7a52;
-  background: #f2f3ea;
+  border-left-color: var(--olive-muted);
+  background: var(--olive-soft);
 }
 .grade-alert.sin_nota .grade-alert-icon {
-  color: #56633f;
+  color: var(--olive-ink);
 }
 .grade-alert-body {
   min-width: 0;
@@ -399,10 +399,10 @@ body:has(.overlay) .banner.error {
   padding-top: 6px;
 }
 .grade-alert-action {
-  background: white;
+  background: var(--card);
   font-weight: 600;
-  color: #b9532e;
-  border-color: #ecc9b3;
+  color: var(--accent-ink);
+  border-color: var(--accent-line);
 }
 .grade-alert-dismiss {
   width: 28px;
@@ -465,7 +465,7 @@ body:has(.overlay) .banner.error {
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0;
-  color: #5d6153;
+  color: var(--ink-2);
 }
 .grade-card-meta {
   display: flex;
@@ -473,7 +473,7 @@ body:has(.overlay) .banner.error {
   align-items: center;
   gap: 4px 10px;
   font-size: 11px;
-  color: #5d6153;
+  color: var(--ink-2);
 }
 .grade-card-meta .grade-target {
   color: inherit;
@@ -524,11 +524,11 @@ body:has(.overlay) .banner.error {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: white;
+  background: var(--card);
   justify-self: end;
 }
 .grades-subject .grades-fill {
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 14px 16px;
@@ -590,7 +590,7 @@ body:has(.overlay) .banner.error {
   grid-column: 1 / -1;
   font-size: 11px;
   font-weight: 700;
-  color: #6c705f;
+  color: var(--ink-2);
   margin-bottom: -4px;
 }
 .category-mean {
@@ -678,7 +678,7 @@ body:has(.overlay) .banner.error {
 .simulator-label {
   display: block;
   font-size: 12px;
-  color: #6c705f;
+  color: var(--ink-2);
   margin-bottom: 6px;
 }
 .simulator-inputs .segmented {
@@ -699,7 +699,7 @@ body:has(.overlay) .banner.error {
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 16px 18px;
-  background: #fcfbf7;
+  background: var(--field);
 }
 .needed-card strong {
   font-size: 28px;
@@ -712,18 +712,18 @@ body:has(.overlay) .banner.error {
   line-height: 1.5;
 }
 .needed-card.reached {
-  background: #eef5ec;
-  border-color: #cfe3cf;
+  background: var(--ok-soft);
+  border-color: var(--ok-line);
 }
 .needed-card.reached strong {
-  color: #3f6b45;
+  color: var(--ok-ink);
 }
 .needed-card.unreachable {
-  background: #fff4ef;
-  border-color: #f1d3c6;
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
 }
 .needed-card.unreachable strong {
-  color: #a43626;
+  color: var(--danger-ink);
 }
 
 /* Gráficas */
@@ -763,7 +763,7 @@ body:has(.overlay) .banner.error {
 .key-dash {
   display: inline-block;
   width: 18px;
-  border-top: 1.5px dashed #77796f;
+  border-top: 1.5px dashed var(--muted);
 }
 .key-bar {
   display: inline-block;
@@ -785,7 +785,7 @@ body:has(.overlay) .banner.error {
   touch-action: pan-y;
 }
 .chart-area:focus-visible {
-  outline: 2px solid #ba542d;
+  outline: 2px solid var(--accent-ink);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -799,8 +799,8 @@ body:has(.overlay) .banner.error {
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: white;
-  box-shadow: 0 4px 14px #25281c1a;
+  background: var(--card);
+  box-shadow: 0 4px 14px var(--shadow);
   font-size: 12px;
   color: var(--muted);
   pointer-events: none;
@@ -890,7 +890,7 @@ body:has(.overlay) .banner.error {
 .category-editor-head {
   font-size: 11px;
   font-weight: 700;
-  color: #6c705f;
+  color: var(--ink-2);
 }
 .category-editor-list {
   display: grid;
@@ -923,10 +923,10 @@ body:has(.overlay) .banner.error {
   margin: 0;
 }
 .percent-status.ok {
-  color: #4a5b35;
+  color: var(--olive-ink);
 }
 .percent-status.warn {
-  color: #a43626;
+  color: var(--danger-ink);
 }
 .grade-toggle {
   display: flex !important;
@@ -941,7 +941,7 @@ body:has(.overlay) .banner.error {
   width: 18px;
   height: 18px;
   margin: 2px 0 0;
-  accent-color: #b94c25;
+  accent-color: var(--accent-ink);
   flex: none;
 }
 .grade-toggle strong {
@@ -961,10 +961,10 @@ body:has(.overlay) .banner.error {
   align-items: center;
   gap: 6px 8px;
   font-size: 12px;
-  color: #a53d2a;
+  color: var(--danger-ink);
 }
 .danger-button {
-  background: #a53d2a;
+  background: var(--danger);
   color: white;
   border-radius: 5px;
   padding: 7px 10px;
@@ -976,13 +976,13 @@ body:has(.overlay) .banner.error {
 .task-actions .exam-grade {
   padding: 3px 9px;
   border-radius: 999px;
-  background: #fff2e5;
-  color: #b54b27;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
   font-weight: 700;
 }
 .task-actions .exam-grade.graded {
-  background: #dce9dd;
-  color: #3f6b45;
+  background: var(--ok-soft);
+  color: var(--ok-ink);
 }
 .task-actions .exam-grade b {
   margin-left: 3px;
@@ -999,11 +999,11 @@ body:has(.overlay) .banner.error {
 .pau-simple .calc-notes-msg {
   font-size: 11px;
   margin: 4px 0 0;
-  color: #4a5b35;
+  color: var(--olive-ink);
   flex-basis: 100%;
 }
 .pau-simple .calc-notes-msg.warn {
-  color: #a25c28;
+  color: var(--warn-ink);
 }
 
 /* Ventanas bajas (portátiles de 768 px): más compacto */

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chatMessages, exerciseContextText, exerciseMessages, MARKERS, SYSTEM_PROMPT, type ExerciseContext } from './prompts.ts';
+import { chatMessages, describeMessages, exerciseContextText, exerciseMessages, MARKERS, PHOTO_RULES, SYSTEM_PROMPT, type ExerciseContext } from './prompts.ts';
 import { AI_LIMITS } from './config.ts';
 import { MODE_TEXT } from './shared.ts';
 
@@ -96,4 +96,46 @@ test('el historial se recorta y siempre empieza por el alumno', () => {
 test('el chat sabe la modalidad y las asignaturas', () => {
   const [system] = chatMessages({ track: 'Ciencias', subjects: ['Matemáticas II', 'Química'] }, [], 'Hola');
   assert.match(String(system.content), /Modalidad del alumno: Ciencias\.\nAsignaturas del alumno: Matemáticas II, Química\./);
+});
+
+const PHOTO = 'data:image/jpeg;base64,/9j/AAAA';
+
+test('chat con foto: la foto va con la pregunta y las instrucciones dicen que solo ayude con el estudio y no repita datos personales', () => {
+  const messages = chatMessages({ subjects: [] }, [], '¿Cómo empiezo?', PHOTO);
+  const [system] = messages;
+  assert.ok(typeof system.content === 'string' && system.content.includes(PHOTO_RULES));
+  assert.match(PHOTO_RULES, /contenido de estudio/);
+  assert.match(PHOTO_RULES, /datos personales/);
+  assert.deepEqual(messages.at(-1), {
+    role: 'user',
+    content: [
+      { type: 'text', text: '¿Cómo empiezo?' },
+      { type: 'image_url', image_url: { url: PHOTO } },
+    ],
+  });
+  // Sin texto: una petición por defecto.
+  const alone = chatMessages({ subjects: [] }, [], '', PHOTO).at(-1)!;
+  assert.ok(Array.isArray(alone.content) && alone.content[0].type === 'text' && alone.content[0].text.length > 10);
+  // Sin foto, nada de esto.
+  const [plain] = chatMessages({ subjects: [] }, [], 'Hola');
+  assert.ok(typeof plain.content === 'string' && !plain.content.includes(PHOTO_RULES));
+});
+
+test('en el historial, la foto de antes llega a la IA como descripción (la foto ya no está)', () => {
+  const history = [
+    { role: 'user' as const, content: '[Foto: Ejercicio de límites]\n\n¿Y el apartado b?' },
+    { role: 'assistant' as const, content: 'Mira el denominador.' },
+  ];
+  const [, first] = chatMessages({ subjects: [] }, history, 'Vale');
+  assert.equal(typeof first.content, 'string');
+  assert.match(first.content as string, /foto.*ya no está.*Ejercicio de límites/i);
+  assert.match(first.content as string, /¿Y el apartado b\?$/);
+});
+
+test('descripción de la foto: pide una frase corta sin datos personales y lleva la foto', () => {
+  const [message] = describeMessages(PHOTO);
+  assert.ok(Array.isArray(message.content));
+  assert.match(MARKERS.describe, /frase corta/);
+  assert.match(MARKERS.describe, /datos personales/);
+  assert.deepEqual(message.content[1], { type: 'image_url', image_url: { url: PHOTO } });
 });

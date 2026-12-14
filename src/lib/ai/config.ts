@@ -48,4 +48,16 @@ export const AI_LIMITS = {
   exerciseImages: 4,
   /** Caracteres como mucho de cada texto de contexto (enunciado, solución, criterios). */
   contextChars: 7000,
+  /** Fotos en Pregunta (una por mensaje). La foto no se guarda: en el historial queda una descripción breve. */
+  photo: {
+    /** Preguntas del límite diario que gasta un mensaje con foto. */
+    cost: 2,
+    /** El navegador la reduce a este lado máximo (px) y la pasa a JPEG con esta calidad. */
+    maxSide: 1600,
+    quality: 0.8,
+    /** Tamaño máximo de la foto en la petición (data URL en base64, unos 750 KB de JPEG). El resto de la petición sigue con 30 KB. */
+    maxChars: 1_000_000,
+    /** Tokens de la descripción breve que se guarda en el historial. */
+    describeTokens: 60,
+  },
 };

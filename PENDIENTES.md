@@ -71,4 +71,12 @@ El detalle, con números, está en `docs/PAU-DATOS.md`.
 - **Moderación**: solo las instrucciones de sistema. Se podría pasar la pregunta por un modelo de moderación (Llama Guard, también en Workers AI) antes de responder, a costa de más neuronas.
 - **Solución de Dibujo en SVG**: la única solución en imagen (`/eje-radical.svg`) no se manda a la IA porque los modelos solo leen PNG, JPEG o WebP.
 - **Días en UTC**: los límites diarios se reinician a las 00:00 UTC (01:00 o 02:00 en España), como el contador de neuronas de Cloudflare.
+- **Fotos sin probar con la IA real**: la calidad de la descripción que se guarda, que ignore de verdad los datos personales y cuánto tarda con fotos de 1600 px por el binding.
+- **Las preguntas de seguimiento no vuelven a mandar la foto**, solo su descripción. Si la IA se pierde en la segunda pregunta, se puede volver a adjuntar.
+- **Fotos HEIC en ordenador**: si el navegador no sabe abrirlas (Chrome o Firefox en Windows), sale un error y hay que mandarla en JPEG o PNG. En iPhone y iPad no pasa: la cámara y la galería ya dan JPEG.
+
+## Modo oscuro
+
+- **Borde de color de las asignaturas** (arriba de la vista de una asignatura en Notas): sigue con el pastel claro en oscuro. Se ve bien, pero se podría oscurecer como el fondo de las tarjetas.
+- **Texto blanco sobre naranja** (botones principales): contraste 3,2, igual que en claro. Vale para texto grande y en negrita, pero no para texto pequeño.
 

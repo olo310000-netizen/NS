@@ -8,13 +8,15 @@ import type { GradeItem } from '../lib/grades-schema';
 import type { GradeSubject } from '../lib/grades-model';
 import { Pager, TERM_NAMES, fitCount, formatDate, formatGrade, useElementSize, usePages } from './grades-ui';
 
-const NOTE_COLOR = '#257de0';
-const MEAN_COLOR = '#f47230';
-const TERM_COLORS = ['#84b9f3', '#257de0', '#0f4a96'] as const;
-const GRID_COLOR = '#ecebe4';
-const AXIS_TEXT = '#77796f';
-const INK = '#242720';
-const SURFACE = '#ffffff';
+// Colores del tema (src/app/theme.css): cambian en modo oscuro. En SVG van en style, no como atributos.
+const NOTE_COLOR = 'var(--chart-note)';
+const MEAN_COLOR = 'var(--chart-mean)';
+const TERM_COLORS = ['var(--chart-term-1)', 'var(--chart-term-2)', 'var(--chart-term-3)'] as const;
+const GRID_COLOR = 'var(--chart-grid)';
+const AXIS_TEXT = 'var(--muted)';
+const INK = 'var(--ink)';
+const SURFACE = 'var(--card)';
+const CROSS_COLOR = 'var(--chart-cross)';
 const TICKS = [0, 2, 4, 6, 8, 10];
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const DAY = 86_400_000;
@@ -158,38 +160,31 @@ export function EvolutionChart({ subject, fit }: { subject: GradeSubject; fit: b
         <svg width={width} height={height} aria-hidden="true">
           {TICKS.map(tick => (
             <g key={tick}>
-              <line x1={margin.left} x2={margin.left + plotW} y1={y(tick)} y2={y(tick)} stroke={GRID_COLOR} strokeWidth={1} />
-              <text x={margin.left - 8} y={y(tick)} dy="0.32em" textAnchor="end" fontSize={11} fill={AXIS_TEXT}>
+              <line style={{ stroke: GRID_COLOR }} x1={margin.left} x2={margin.left + plotW} y1={y(tick)} y2={y(tick)} strokeWidth={1} />
+              <text style={{ fill: AXIS_TEXT }} x={margin.left - 8} y={y(tick)} dy="0.32em" textAnchor="end" fontSize={11}>
                 {tick}
               </text>
             </g>
           ))}
           {ticks.map(tick => (
-            <text key={tick.at} x={tick.at} y={height - 8} textAnchor="middle" fontSize={11} fill={AXIS_TEXT}>
+            <text style={{ fill: AXIS_TEXT }} key={tick.at} x={tick.at} y={height - 8} textAnchor="middle" fontSize={11}>
               {tick.label}
             </text>
           ))}
           {target !== null && (
             <g>
-              <line x1={margin.left} x2={margin.left + plotW} y1={y(target)} y2={y(target)} stroke={AXIS_TEXT} strokeWidth={1.5} strokeDasharray="6 4" />
-              <text x={margin.left + plotW + 6} y={labels.target} dy="0.32em" fontSize={11} fill={AXIS_TEXT}>
+              <line style={{ stroke: AXIS_TEXT }} x1={margin.left} x2={margin.left + plotW} y1={y(target)} y2={y(target)} strokeWidth={1.5} strokeDasharray="6 4" />
+              <text style={{ fill: AXIS_TEXT }} x={margin.left + plotW + 6} y={labels.target} dy="0.32em" fontSize={11}>
                 {formatGrade(target)}
               </text>
             </g>
           )}
-          {shown && <line x1={x(shown.date)} x2={x(shown.date)} y1={margin.top} y2={margin.top + plotH} stroke="#c9c7bb" strokeWidth={1} />}
-          {line && <path d={line} fill="none" stroke={MEAN_COLOR} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />}
+          {shown && <line style={{ stroke: CROSS_COLOR }} x1={x(shown.date)} x2={x(shown.date)} y1={margin.top} y2={margin.top + plotH} strokeWidth={1} />}
+          {line && <path style={{ stroke: MEAN_COLOR }} d={line} fill="none" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />}
           {end && (
             <g>
-              <circle cx={x(end.date)} cy={y(end.mean!)} r={4.5} fill={MEAN_COLOR} stroke={SURFACE} strokeWidth={2} />
-              <text
-                x={margin.left + plotW + 6}
-                y={labels.end}
-                dy="0.32em"
-                fontSize={12}
-                fontWeight={700}
-                fill={INK}
-              >
+              <circle style={{ fill: MEAN_COLOR, stroke: SURFACE }} cx={x(end.date)} cy={y(end.mean!)} r={4.5} strokeWidth={2} />
+              <text style={{ fill: INK }} x={margin.left + plotW + 6} y={labels.end} dy="0.32em" fontSize={12} fontWeight={700}>
                 {formatGrade(end.mean)}
               </text>
             </g>
@@ -197,7 +192,7 @@ export function EvolutionChart({ subject, fit }: { subject: GradeSubject; fit: b
           {/* Las notas van encima de la línea: son el dato. */}
           {points.flatMap(point =>
             point.items.map(item => (
-              <circle key={item.id} cx={x(point.date)} cy={y(item.mark)} r={5} fill={NOTE_COLOR} stroke={SURFACE} strokeWidth={2} />
+              <circle style={{ fill: NOTE_COLOR, stroke: SURFACE }} key={item.id} cx={x(point.date)} cy={y(item.mark)} r={5} strokeWidth={2} />
             )),
           )}
           <rect
@@ -301,8 +296,8 @@ export function TermMeansChart({ subjects, fit }: { subjects: GradeSubject[]; fi
         <svg width={width} height={height} aria-hidden="true">
           {TICKS.map(tick => (
             <g key={tick}>
-              <line x1={x(tick)} x2={x(tick)} y1={0} y2={height - AXIS_H} stroke={GRID_COLOR} strokeWidth={1} />
-              <text x={x(tick)} y={height - 8} textAnchor="middle" fontSize={11} fill={AXIS_TEXT}>
+              <line style={{ stroke: GRID_COLOR }} x1={x(tick)} x2={x(tick)} y1={0} y2={height - AXIS_H} strokeWidth={1} />
+              <text style={{ fill: AXIS_TEXT }} x={x(tick)} y={height - 8} textAnchor="middle" fontSize={11}>
                 {tick}
               </text>
             </g>
@@ -319,7 +314,7 @@ export function TermMeansChart({ subjects, fit }: { subjects: GradeSubject[]; fi
                 opacity={active && active !== subject.id ? 0.55 : 1}
               >
                 <rect x={0} y={row * ROW} width={width} height={ROW} fill="transparent" />
-                <text x={labelW} y={top + GROUP / 2} dy="0.32em" textAnchor="end" fontSize={12} fill={INK}>
+                <text style={{ fill: INK }} x={labelW} y={top + GROUP / 2} dy="0.32em" textAnchor="end" fontSize={12}>
                   {short(subject.name)}
                 </text>
                 {subject.score.terms.map(term => {
@@ -331,11 +326,11 @@ export function TermMeansChart({ subjects, fit }: { subjects: GradeSubject[]; fi
                   return (
                     <g key={term.term}>
                       <path
+                        style={{ fill: TERM_COLORS[term.term - 1] }}
                         d={`M${margin.left},${barY} h${barW - radius} a${radius},${radius} 0 0 1 ${radius},${radius} v${BAR - 2 * radius} a${radius},${radius} 0 0 1 ${-radius},${radius} h${-(barW - radius)} z`}
-                        fill={TERM_COLORS[term.term - 1]}
                       />
                       {term.term === labelled && (
-                        <text x={margin.left + barW + 5} y={barY + BAR / 2} dy="0.32em" fontSize={11} fontWeight={700} fill={INK}>
+                        <text style={{ fill: INK }} x={margin.left + barW + 5} y={barY + BAR / 2} dy="0.32em" fontSize={11} fontWeight={700}>
                           {formatGrade(term.value)}
                         </text>
                       )}
@@ -345,7 +340,7 @@ export function TermMeansChart({ subjects, fit }: { subjects: GradeSubject[]; fi
               </g>
             );
           })}
-          <line x1={passX} x2={passX} y1={0} y2={height - AXIS_H} stroke={AXIS_TEXT} strokeWidth={1.5} strokeDasharray="6 4" />
+          <line style={{ stroke: AXIS_TEXT }} x1={passX} x2={passX} y1={0} y2={height - AXIS_H} strokeWidth={1.5} strokeDasharray="6 4" />
         </svg>
         {activeSubject && (
           <div className="chart-tip" style={{ left: Math.min(Math.max(margin.left + plotW / 2, 90), width - 90), top: Math.max(0, shown.indexOf(activeSubject) * ROW - 4) }} role="status">

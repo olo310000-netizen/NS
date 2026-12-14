@@ -12,10 +12,15 @@ const textOf = (message: AiMessage | undefined) =>
 
 const NOTE = '\n\n_Respuesta de prueba: en local la IA no está conectada._';
 
+/** Lo que contesta cuando se le pide describir una foto. */
+export const FAKE_DESCRIPTION = 'Ejercicio de derivadas de una función racional';
+
 export function fakeAnswer(request: AiRequest): string {
   const all = request.messages.map(textOf).join('\n');
   const last = textOf([...request.messages].reverse().find(message => message.role === 'user'));
   const images = request.messages.reduce((n, m) => n + (typeof m.content === 'string' ? 0 : m.content.filter(part => part.type === 'image_url').length), 0);
+  const seen = `\n\n_He recibido ${images} ${images === 1 ? 'imagen' : 'imágenes'}._`;
+  if (last.includes(MARKERS.describe)) return FAKE_DESCRIPTION + '.';
   if (!all.includes(MARKERS.exercise)) {
     const profile = /Asignaturas del alumno: ([^\n.]+)/.exec(all)?.[1];
     return (
@@ -24,6 +29,7 @@ export function fakeAnswer(request: AiRequest): string {
       '2. **Después**, aplica la idea clave. Por ejemplo, el teorema de Pitágoras: $a^2 + b^2 = c^2$.\n' +
       '3. **Por último**, repasa el resultado:\n\n$$c = \\sqrt{a^2 + b^2}$$' +
       (profile ? `\n\nTengo en cuenta tus asignaturas: ${profile}.` : '') +
+      (images ? seen : '') +
       NOTE
     );
   }
@@ -34,7 +40,6 @@ export function fakeAnswer(request: AiRequest): string {
     : reference
       ? 'Este ejercicio **no tiene solución oficial**: me apoyo en una resolución de referencia.'
       : 'Este ejercicio **no tiene solución oficial** ni de referencia: comprueba lo que te diga.';
-  const seen = `\n\n_He recibido ${images} ${images === 1 ? 'imagen' : 'imágenes'}._`;
   if (last.includes(MARKERS.hint)) {
     return `${opening}\n\n**Pista:** fíjate en qué te piden exactamente y en qué datos te dan. ¿Qué fórmula los relaciona? Inténtalo y cuéntame qué te sale.${seen}${NOTE}`;
   }

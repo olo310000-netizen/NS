@@ -15,6 +15,9 @@ import {ExamAnswers,ReadingKey,ExternalAnswer,hasLinkedAnswer} from './exam-answ
 import {usePauLibrary} from './pau-library';
 import type {PauExam,PauExercise} from '../lib/pau-model';
 import AskScreen from './ai-ask';
+import ThemeSettings from './theme-settings';
+import {applyTheme,storedTheme} from './theme';
+import {parseTheme,type Theme} from '../lib/theme';
 import {ExerciseHelp} from './ai-exercise';
 const topicName=(t:string)=>({'comprension-lectora':'Comprensión lectora',gramatica:'Gramática y uso del inglés',writing:'Expresión escrita'}[t]||t);
 const iso=(d:Date)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
@@ -27,13 +30,16 @@ export default function StudyV2({signedIn}:{signedIn:boolean}){
  const [grades,setGrades]=useState<GradesData|null|undefined>(undefined);
  const [bachTrack,setBachTrack]=useState<string|null>(null),[savedScenario,setSavedScenario]=useState<string|null>(null);
  const [selection,setSelection]=useState<string|undefined>();
+ const [theme,setTheme]=useState<Theme>(storedTheme);
  const allowed=selectedSubjects(bachTrack||'',selection);
  const gradeSummary=grades?summarizeGrades(grades,allowed):null;
  const visibleItems=items.filter(i=>i.subject==='general'||allowed.includes(i.subject));
  const library=usePauLibrary(subject,E);
- async function load(){if(!signedIn)return;B(true);try{const r=await fetch('/api/workspace');const j:any=await r.json();if(!r.ok)throw Error(j.error);I(j.entries);setGrades(j.grades??null);P(j.progress);setSelection(j.settings?.selected_subjects);setBachTrack(j.settings?.bach_track??'');setSavedScenario(j.settings?.pau_scenario??'');E('');}catch(e){E((e as Error).message);}finally{B(false);}}
+ async function load(){if(!signedIn)return;B(true);try{const r=await fetch('/api/workspace');const j:any=await r.json();if(!r.ok)throw Error(j.error);I(j.entries);setGrades(j.grades??null);P(j.progress);setSelection(j.settings?.selected_subjects);setBachTrack(j.settings?.bach_track??'');setSavedScenario(j.settings?.pau_scenario??'');if(j.settings?.theme){const t=parseTheme(j.settings.theme);setTheme(t);applyTheme(t);}E('');}catch(e){E((e as Error).message);}finally{B(false);}}
  useEffect(()=>{const d=iso(new Date());D(d);A(d);load();},[]);
  async function mutate(body:any){B(true);try{const r=await fetch('/api/workspace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j:any=await r.json();if(!r.ok)throw Error(j.error);await load();return true;}catch(e){E((e as Error).message);return false;}finally{B(false);}}
+ // La apariencia se ve al momento y se guarda en tu cuenta sin recargar el resto.
+ async function changeTheme(t:Theme){setTheme(t);applyTheme(t);try{const r=await fetch('/api/workspace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'theme',value:t})});if(!r.ok)throw Error();}catch{E('No se ha podido guardar la apariencia en tu cuenta. En este dispositivo se queda igual.');}}
  function add(d=date){F({title:'',date:d||iso(new Date()),subject:'general',kind:'study',start:'17:00',end:'18:00',notes:''});}
  function navigate(s:string,t=''){S(s);Q(t);Y('all');L(25);AS({});ST({});}
  const current=anchor?parse(anchor):new Date(),first=new Date(current.getFullYear(),current.getMonth(),1),offset=(first.getDay()+6)%7;
@@ -49,7 +55,7 @@ export default function StudyV2({signedIn}:{signedIn:boolean}){
  const resultCount=topic==='exams'?examResults.length:exerciseResults.length;
  const moveCalendar=(dir:number)=>{if(calView==='week')A(shift(anchor,dir*7));else A(iso(new Date(current.getFullYear(),current.getMonth()+dir,1)));};
  function goTab(t:string){T(t);navigate('');}
- return <div className="app v2"><aside className="rail"><a className="brand" href="/"><img src="/norte-compass.svg" width="40" height="40" alt=""/>Norte Student</a><nav>{[['agenda','Agenda',CalendarDays],['biblioteca','Biblioteca PAU',Library],['calculadora','Calculadora PAU',BookOpen],['notas','Notas',BookOpen],['pregunta','Pregunta',MessageCircle]].map(([id,label,Icon]:any)=><button key={id} className={tab===id?'active':''} onClick={()=>goTab(id)}><span className="nav-symbol"><Icon size={17}/></span>{label}{tab===id&&<b/>}</button>)}</nav>{location.hostname!=="localhost"&&location.hostname!=="127.0.0.1"&&<a href="/oauth2/sign_out">Cerrar sesión</a>}<button className={'settings-link '+(tab==='ajustes'?'active':'')} aria-current={tab==='ajustes'?'page':undefined} onClick={()=>goTab('ajustes')}><span className="nav-symbol"><Settings size={17}/></span>Ajustes</button></aside><main className={tab==='notas'||tab==='pregunta'?'fit-screen':undefined}><header className="v2-top"><h1>{tab==='agenda'?'Mi agenda':tab==='biblioteca'?'Biblioteca PAU':tab==='calculadora'?'Calculadora PAU' :tab==='ajustes'?'Ajustes':tab==='pregunta'?'Pregunta':'Notas'}</h1>{tab==='agenda'&&<button disabled={!signedIn||busy} className="primary" onClick={()=>add()}><Plus size={16}/> Añadir</button>}</header>
+ return <div className="app v2"><aside className="rail"><a className="brand" href="/"><img src="/norte-compass.svg" width="40" height="40" alt=""/>Norte Student</a><nav>{[['agenda','Agenda',CalendarDays],['biblioteca','Biblioteca PAU',Library],['calculadora','Calculadora PAU',BookOpen],['notas','Notas',BookOpen],['pregunta','Pregunta',MessageCircle]].map(([id,label,Icon]:any)=><button key={id} className={tab===id?'active':''} onClick={()=>goTab(id)}><span className="nav-symbol"><Icon size={17}/></span>{label}{tab===id&&<b/>}</button>)}</nav>{location.hostname!=="localhost"&&location.hostname!=="127.0.0.1"&&<a href="/oauth2/sign_out">Cerrar sesión</a>}<button className={'settings-link '+(tab==='ajustes'?'active':'')} aria-current={tab==='ajustes'?'page':undefined} onClick={()=>goTab('ajustes')}><span className="nav-symbol"><Settings size={17}/></span>Ajustes</button></aside><main className={tab==='notas'||tab==='pregunta'?'fit-screen':undefined}><header className="v2-top"><h1>{tab==='agenda'?'Mi agenda':tab==='biblioteca'?'Biblioteca PAU':tab==='calculadora'?'Calculadora PAU' :tab==='ajustes'?'Ajustes':tab==='pregunta'?'Pregunta':'Notas'}</h1>{tab==='agenda'&&<button disabled={!signedIn||busy} className="primary" onClick={()=>add()}><Plus size={16}/> Añadir</button>}{tab==='ajustes'&&<ThemeSettings theme={theme} onChange={changeTheme}/>}</header>
  {!signedIn&&<div className="banner">Para guardar tu agenda y progreso, <a href="/signin-with-chatgpt?return_to=/" target="_top">entra con ChatGPT ↗</a></div>}{error&&<div className="banner error" role="alert">{error}<button onClick={()=>E('')} aria-label="Cerrar aviso"><X size={16}/></button></div>}
  {tab!=='ajustes'&&signedIn&&bachTrack===''&&<BachTrackPicker busy={busy} onSave={value=>void mutate({action:'bach_track',value})}/>}
  {tab==='ajustes'&&bachTrack!==null&&<SubjectSettings track={bachTrack} selection={allowed} busy={busy} save={(track,ids)=>mutate({action:'subject_preferences',track,ids})}/>}

@@ -72,6 +72,29 @@ test('si la IA falla sin responder, se devuelve el mensaje y la reserva', async 
   assert.deepEqual({ ...(await row(d, '*')) }, { messages: 0, neurons: 0 });
 });
 
+test('una foto cuenta como varias preguntas y aparta más neuronas', async () => {
+  const d = await db();
+  const generous = { ...limits, studentDailyMessages: 5, globalDailyNeurons: 10_000 };
+  const photo = await reserve(d, 'ana', monday, generous, 2);
+  assert.deepEqual(photo.ok && photo.remaining, 3);
+  assert.deepEqual({ ...(await row(d, 'ana')) }, { messages: 2, neurons: 80 });
+  assert.ok(photo.ok);
+  await refund(d, 'ana', photo);
+  assert.deepEqual({ ...(await row(d, 'ana')) }, { messages: 0, neurons: 0 });
+  assert.deepEqual({ ...(await row(d, '*')) }, { messages: 0, neurons: 0 });
+});
+
+test('si solo le queda una pregunta, la foto no entra (pero una pregunta de texto sí)', async () => {
+  const d = await db();
+  const generous = { ...limits, globalDailyNeurons: 10_000 };
+  await reserve(d, 'ana', monday, generous);
+  await reserve(d, 'ana', monday, generous);
+  assert.deepEqual(await reserve(d, 'ana', monday, generous, 2), { ok: false, reason: 'photo' });
+  assert.equal((await row(d, 'ana'))?.messages, 2);
+  assert.deepEqual((await reserve(d, 'ana', monday, generous)).ok, true);
+  assert.deepEqual(await reserve(d, 'ana', monday, generous, 2), { ok: false, reason: 'student' });
+});
+
 test('readUsage da lo que le queda al alumno hoy', async () => {
   const d = await db();
   assert.deepEqual(await readUsage(d, 'ana', monday, limits), { remaining: 3, limit: 3 });

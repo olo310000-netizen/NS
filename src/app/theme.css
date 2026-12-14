@@ -1,0 +1,135 @@
+/*
+ * Colores de la app (modo claro y oscuro). Todo el CSS usa estas variables, no colores fijos.
+ * El tema lo pone <html data-theme="dark|light">: un script en web/index.html lo aplica
+ * antes de pintar (Ajustes: Claro, Oscuro o Automático, que sigue al sistema).
+ */
+:root {
+  color-scheme: light;
+  /* Superficies */
+  --paper: #f7f5ef;
+  --rail: #f0eee6;
+  --card: #fff;
+  --field: #fcfbf7;
+  --tint: #f6f5f0;
+  --soft: #f0eee6;
+  --soft-2: #e9e6dc;
+  --beige-soft: #eee8d8;
+  /* Opción elegida en un control segmentado: destaca sobre la barra. */
+  --raised: #fff;
+  /* Texto */
+  --ink: #242720;
+  --ink-2: #62665a;
+  --muted: #77796f;
+  --faint: #969886;
+  --faint-2: #b9bbaf;
+  /* Líneas */
+  --line: #e7e5dc;
+  --line-strong: #dad8cb;
+  /* Acento (naranja) */
+  --orange: #ec6837;
+  --orange-deep: #ce542b;
+  --accent-ink: #b54b27;
+  --accent-soft: #fff4ea;
+  --accent-line: #e6bca5;
+  /* Estados */
+  --warn-soft: #fbe8d3;
+  --warn-faint: #fbf5e5;
+  --warn-ink: #a25c28;
+  --warn-line: #dcc39b;
+  --warn-strong: #b8892f;
+  --ok-soft: #e4eedf;
+  --ok-ink: #3f6b45;
+  --ok-line: #c2d6bd;
+  --olive-soft: #eff2e4;
+  --olive-ink: #4a5b35;
+  --olive-muted: #747c53;
+  --danger: #a53d2a;
+  --danger-soft: #fff1ec;
+  --danger-ink: #a43626;
+  --danger-line: #f1d3c6;
+  /* Capas y sombras */
+  --overlay: #26291f80;
+  --shadow: #25281c1a;
+  --shadow-soft: #2a2f1d0e;
+  --shadow-accent: #bd572a22;
+  --focus-ring: #ec68371f;
+  /* Gráficas de Notas (validadas para cada fondo) */
+  --chart-note: #257de0;
+  --chart-mean: #f47230;
+  --chart-term-1: #84b9f3;
+  --chart-term-2: #257de0;
+  --chart-term-3: #0f4a96;
+  --chart-grid: #ecebe4;
+  --chart-cross: #c9c7bb;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #141511;
+  --rail: #191a16;
+  --card: #1f201b;
+  --field: #191a16;
+  --tint: #252620;
+  --soft: #2a2b25;
+  --soft-2: #34362e;
+  --beige-soft: #29281f;
+  --raised: #4a4c42;
+  --ink: #ebeae2;
+  --ink-2: #c4c6b8;
+  --muted: #a3a596;
+  --faint: #8b8d80;
+  --faint-2: #666859;
+  --line: #31332b;
+  --line-strong: #44463c;
+  --orange: #e9693a;
+  --orange-deep: #d65a2e;
+  --accent-ink: #f2976d;
+  --accent-soft: #35231a;
+  --accent-line: #7a4329;
+  --warn-soft: #3a2d18;
+  --warn-faint: #2a2519;
+  --warn-ink: #e5b46e;
+  --warn-line: #6e5630;
+  --warn-strong: #c99a3e;
+  --ok-soft: #1d2e20;
+  --ok-ink: #8fcf98;
+  --ok-line: #3d5c41;
+  --olive-soft: #262b1e;
+  --olive-ink: #c2d29f;
+  --olive-muted: #a9b48a;
+  --danger: #b8432f;
+  --danger-soft: #3a1e19;
+  --danger-ink: #f28c78;
+  --danger-line: #6e3427;
+  --overlay: #000000b3;
+  --shadow: #00000080;
+  --shadow-soft: #00000040;
+  --shadow-accent: #e9693a2e;
+  --focus-ring: #ec683740;
+  /* Mismos tonos, con los pasos para fondo oscuro: lo más importante, más claro. */
+  --chart-note: #338ced;
+  --chart-mean: #e76624;
+  --chart-term-1: #1757ac;
+  --chart-term-2: #338ced;
+  --chart-term-3: #84b9f3;
+  --chart-grid: #2f3129;
+  --chart-cross: #55574c;
+  /* Capa sobre los colores pastel de cada asignatura: en oscuro se ven como un tono oscuro de su color. */
+  --subject-veil: #1f201bd6;
+}
+
+/* Campos sin fondo propio: que no salgan blancos en oscuro (:where no pesa: cualquier regla propia gana). */
+:where(:root[data-theme='dark']) :where(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea) {
+  background-color: var(--field);
+  color: var(--ink);
+}
+
+/* Fondos pastel de asignatura (van en línea; el !important gana al «background» en línea). */
+:root[data-theme='dark'] :is(.subject-card, .cal-event, .exercise-index, .task-time span, .exam-meta span) {
+  background-image: linear-gradient(var(--subject-veil), var(--subject-veil)) !important;
+}
+
+/* Recortes de exámenes y criterios: son escaneos en blanco; se atenúan un poco para no deslumbrar. */
+:root[data-theme='dark'] :is(.exercise-content img, .solution img, .criteria-crops img, .ai-study-exercise img) {
+  filter: brightness(0.88);
+}

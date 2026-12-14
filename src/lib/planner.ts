@@ -2,6 +2,7 @@ import { z } from "zod";
 import { env } from "cloudflare:workers";
 import { bachTracks } from "./bach-track";
 import { scenarioSchema } from "./pau-scenario";
+import { themes } from "./theme";
 import {subjectIds} from './subjects';
 import {readGrades} from './grades-store';
 export {subjectIds};
@@ -29,6 +30,11 @@ export async function saveBachTrack(userId:string,input:unknown){
  const value=z.union([z.enum(bachTracks),z.literal("skipped")]).parse(input);
  await db().prepare("INSERT INTO settings (user_id,key,value) VALUES (?,'bach_track',?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value").bind(userId,value).run();
  return {bachTrack:value};
+}
+export async function saveTheme(userId:string,input:unknown){
+ const value=z.enum(themes).parse(input);
+ await db().prepare("INSERT INTO settings (user_id,key,value) VALUES (?,'theme',?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value").bind(userId,value).run();
+ return {theme:value};
 }
 export async function savePauScenario(userId:string,input:unknown){
  const value=JSON.stringify(scenarioSchema.parse(input));

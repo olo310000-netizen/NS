@@ -39,8 +39,16 @@ export function titleOf(message: string): string {
 
 export type Turn = { conversationId: string; title: string; created: boolean; seq: number; history: ChatTurn[] };
 
-/** Guarda la pregunta del alumno (y crea la conversación si hace falta). Devuelve el historial anterior. */
-export async function startTurn(db: D1Database, userId: string, conversationId: string | undefined, message: string, now = new Date(), limits: Limits = AI_LIMITS): Promise<Turn> {
+/** Guarda la pregunta del alumno (y crea la conversación si hace falta, con ese título). Devuelve el historial anterior. */
+export async function startTurn(
+  db: D1Database,
+  userId: string,
+  conversationId: string | undefined,
+  message: string,
+  now = new Date(),
+  limits: Limits = AI_LIMITS,
+  newTitle = titleOf(message),
+): Promise<Turn> {
   const time = now.toISOString();
   let id = conversationId;
   let title: string;
@@ -57,7 +65,7 @@ export async function startTurn(db: D1Database, userId: string, conversationId: 
       throw new ChatError(`Tienes ${count} conversaciones guardadas. Borra alguna para empezar otra.`);
     }
     id = crypto.randomUUID();
-    title = titleOf(message);
+    title = newTitle;
     await db.prepare('INSERT INTO ai_conversations (user_id, id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)').bind(userId, id, title, time, time).run();
   }
   const seq = (history.at(-1)?.seq ?? 0) + 1;
@@ -81,6 +89,15 @@ WHERE EXISTS (SELECT 1 FROM ai_conversations WHERE user_id = ? AND id = ?)`,
       .bind(userId, conversationId, content, time, userId, conversationId, userId, conversationId),
     db.prepare('UPDATE ai_conversations SET updated_at = ? WHERE user_id = ? AND id = ?').bind(time, userId, conversationId),
   ]);
+}
+
+/** Cambia la pregunta ya guardada (la nota de la foto con su descripción) y, si se da, el título de la conversación. */
+export async function updateQuestion(db: D1Database, userId: string, turn: Turn, content: string, title?: string): Promise<void> {
+  const statements = [
+    db.prepare('UPDATE ai_messages SET content = ? WHERE user_id = ? AND conversation_id = ? AND seq = ?').bind(content, userId, turn.conversationId, turn.seq),
+  ];
+  if (title) statements.push(db.prepare('UPDATE ai_conversations SET title = ? WHERE user_id = ? AND id = ?').bind(title, userId, turn.conversationId));
+  await db.batch(statements);
 }
 
 /** La IA falló sin responder: se quita la pregunta, y la conversación si se acababa de crear. */
