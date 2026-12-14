@@ -29,7 +29,7 @@ export function localPath(ref: string): string | null {
 }
 
 function examFiles(exam: PauExam): string[] {
-  return [exam.pdf, exam.criteria, exam.keys?.reading?.url, exam.keys?.grammar?.url].filter((ref): ref is string => !!ref);
+  return [exam.pdf, exam.criteria, exam.text, exam.criteriaText, exam.keys?.reading?.url, exam.keys?.grammar?.url].filter((ref): ref is string => !!ref);
 }
 
 function exerciseFiles(exercise: PauExercise): string[] {

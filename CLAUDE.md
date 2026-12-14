@@ -5,9 +5,10 @@ App web para estudiantes de **2º de Bachillerato en Andalucía**. Toda la inter
 Secciones (barra lateral):
 
 - **Agenda**: tareas, estudio y exámenes en un calendario.
-- **Biblioteca PAU**: exámenes completos de la PAU de Andalucía y ejercicios por tema, con soluciones.
+- **Biblioteca PAU**: exámenes completos de la PAU de Andalucía y ejercicios por tema, con soluciones. En cada ejercicio, «Explícame» abre un chat con la IA.
 - **Calculadora PAU**: nota de acceso y de admisión.
 - **Notas**: notas del curso por asignatura (de la PAU y propias), con categorías y porcentajes, trimestres, recuperaciones, objetivos y medias de 2.º y de Bachillerato.
+- **Pregunta**: chat con la IA para dudas de estudio, con historial de conversaciones.
 - **Ajustes**: modalidad de Bachillerato y asignaturas elegidas.
 
 ## Tecnología
@@ -15,6 +16,7 @@ Secciones (barra lateral):
 - Frontend: React 19 + TypeScript, empaquetado con esbuild. Iconos: `lucide-react`. Validación: `zod`.
 - Estilos: Tailwind CSS v4 + CSS propio (la mayoría son clases propias, no utilidades de Tailwind).
 - Backend: Cloudflare Worker (`src/cloud-worker.ts`) con base de datos D1 (SQLite) y login con Google OAuth.
+- IA: Cloudflare Workers AI (binding `AI`). Fórmulas con KaTeX.
 
 ## Estructura
 
@@ -26,6 +28,11 @@ src/app/pau-calculator.tsx  Calculadora PAU
 src/app/subject-settings.tsx, bach-track-picker.tsx   Ajustes
 src/app/pau-library.ts      carga los datos de la Biblioteca (índice al abrir, asignatura al entrar)
 src/app/exam-answers.tsx    respuestas de la Biblioteca (claves oficiales, enlaces a soluciones)
+src/app/ai-exercise.tsx     «Explícame este ejercicio» (ejercicio y chat a pantalla completa)
+src/app/ai-ask.tsx          apartado Pregunta (conversaciones y chat)
+src/app/ai-chat.tsx, ai-markdown.tsx   piezas de los chats: streaming, mensajes, caja de texto; markdown y KaTeX
+src/lib/ai/                 IA: config.ts (modelos y límites), prompts.ts (instrucciones), api.ts (/api/ai), exercise.ts (contexto del ejercicio), limits.ts, chat-store.ts, markdown.ts, workers-ai.ts y fake.ts (proveedores)
+src/lib/migrations.ts       aplica schema.sql y las migraciones al arrancar el Worker
 src/app/api/workspace/route.ts   API: GET y POST /api/workspace (POST con campo "action")
 src/lib/planner.ts          acceso a D1 (readWorkspace, saveEntry…)
 src/lib/grades-math.ts      cálculos de Notas (puro, sin dependencias), también «¿qué nota necesito?»; grades-alerts.ts avisos; grades-format.ts formato de notas; grades-schema.ts zod; grades-store.ts D1; grades-model.ts une datos y asignaturas
@@ -33,13 +40,14 @@ src/lib/pau-scenario.ts     escenario guardado de la Calculadora PAU (clave pau_
 src/lib/pau-model.ts        modelo único de exámenes y ejercicios PAU (tipos + zod)
 src/lib/subjects.ts         ids, nombres y colores de las asignaturas
 src/lib/bach-track.ts       modalidades y asignaturas por defecto
-src/lib/*.json              fuentes de los datos PAU (índices, claves, enlaces)
+src/lib/*.json, src/data/   fuentes de los datos PAU (catálogo, índices, claves, enlaces); no se publican
 scripts/                    datos PAU: build-pau-data.ts (genera), check-pau.ts (valida), report-pau.ts (informe) y sus tests
 docs/PAU-DATOS.md           informe de los datos PAU (generado con npm run report:pau)
 src/cloud-worker.ts         Worker: login Google, sesiones, API y archivos estáticos
-src/styles.css              entrada de estilos (importa app/globals.css, app/access.css y app/grades.css)
+src/styles.css              entrada de estilos (importa app/globals.css, app/access.css, app/grades.css y app/ai.css)
 web/                        lo que se publica (estáticos + compilados)
 web/pau-data/               datos PAU unificados que lee la Biblioteca (generados)
+web/katex/                  KaTeX copiado de node_modules (generado)
 schema.sql                  tablas de D1
 ```
 
@@ -47,7 +55,7 @@ schema.sql                  tablas de D1
 
 ## Archivos compilados: no editar a mano
 
-`web/client.js`, `web/estudio.css`, `worker.mjs` y `web/pau-data/` se generan con `npm run build`. Todos los cambios se hacen en `src/` (o en las fuentes de los datos PAU) y después se compila. Los compilados se suben al repositorio porque `Publicar.command` y Cloudflare los usan tal cual.
+`web/client.js`, `web/estudio.css`, `worker.mjs`, `web/pau-data/` y `web/katex/` se generan con `npm run build`. Todos los cambios se hacen en `src/` (o en las fuentes de los datos PAU) y después se compila. Los compilados se suben al repositorio porque `Publicar.command` y Cloudflare los usan tal cual.
 
 ## Comandos
 
@@ -59,31 +67,44 @@ npm test             tests (node:test, archivos src/**/*.test.ts y scripts/**/*.
 npm run build:pau    solo genera web/pau-data a partir de las fuentes
 npm run check:pau    valida web/pau-data (esquema, ids, rutas, duplicados y que esté al día)
 npm run report:pau   vuelve a escribir docs/PAU-DATOS.md
+npm run dev          compila y arranca wrangler dev en local con la IA falsa
 ```
 
-Los tests y los scripts se ejecutan sin compilar (`node --experimental-strip-types`): los módulos que usan (`src/lib/grades-*.ts`, `src/lib/pau-model.ts`, `scripts/*.ts`) importan con extensión `.ts`, usan `import type` para los tipos y no dependen de React ni de `cloudflare:workers`.
+Los tests y los scripts se ejecutan sin compilar (`node --experimental-strip-types`): los módulos que usan (`src/lib/grades-*.ts`, `src/lib/pau-model.ts`, `src/lib/ai/*.ts`, `scripts/*.ts`) importan con extensión `.ts`, usan `import type` para los tipos y no dependen de React ni de `cloudflare:workers`.
 
-Para probar en local con D1 hace falta un `wrangler.json` con el binding `DB`. El `wrangler.json` del repo no lo tiene: `Publicar.command` lo añade al desplegar. Usa un config temporal fuera del repo con `d1_databases`, ejecuta `schema.sql` con `wrangler d1 execute DB --local` y crea una sesión de prueba en la tabla `sessions` (el campo digest es el SHA-256 de la cookie `__Host-norte-session`). No subas ese config al repo.
+Para probar en local, el `wrangler.json` del repo tiene la base de datos D1 de **producción** y el binding `AI`: no lo uses para pruebas con datos. Usa un config temporal fuera del repo con `d1_databases` (otro `database_id`), sin `ai` y con `"vars": {"AI_PROVIDER": "fake"}`. El Worker crea las tablas solo en la primera petición. Crea una sesión de prueba en la tabla `sessions` (el campo digest es el SHA-256 de la cookie `__Host-norte-session`). No subas ese config al repo.
 
-Para publicar, el dueño ejecuta `Publicar.command` desde un Mac (ver `LEEME.txt`). No despliegues tú.
+Publicar: cada push a `main` se publica solo (Workers Builds ejecuta `npm run build` y `npx wrangler deploy`). El dueño pasa los cambios a `main` tras revisarlos: trabaja en tu rama, no hagas push a `main` y no despliegues tú. (`Publicar.command`, ver `LEEME.txt`, también publica desde un Mac.)
 
 ## Datos de usuario (D1)
 
 - Tablas en `schema.sql`: `entries` (agenda), `progress` (ejercicios hechos), `settings` (clave-valor por usuario) y `sessions`.
 - Notas: `grade_items` (notas y recuperaciones) y `subject_grading` (configuración por asignatura en JSON). La media de 1.º va en `settings` con la clave `grades_first_year` y los avisos descartados con la clave `grades_dismissed`. `grade_items.entry_id` enlaza una nota con un examen de la Agenda (vacío si no lo está); al borrar el examen, la nota se queda y solo se desenlaza. Las filas antiguas `grade:<uuid>` de `settings` eran de prueba: la app ya no las lee, pero no se han borrado.
-- **Nunca se pueden perder datos de usuarios.** Todo cambio de tablas va en `schema.sql` con `CREATE TABLE IF NOT EXISTS` o `ALTER` seguros, con una migración que se pueda repetir sin duplicar ni borrar nada.
+- IA: `ai_usage` (preguntas y neuronas por alumno y día; la fila `*` es el total de la app), `ai_conversations` y `ai_messages` (historial de Pregunta). El historial de «Explícame» no se guarda.
+- **Nunca se pueden perder datos de usuarios.**
+- **Migraciones automáticas**: Workers Builds no ejecuta `schema.sql`, así que el Worker lo aplica solo (`ensureSchema` en `src/lib/migrations.ts`), una vez por instancia, antes de la primera petición que usa D1. `schema.sql` sigue siendo la referencia y **solo puede tener** `CREATE TABLE/INDEX … IF NOT EXISTS` (si no, la API responde con error). Lo que no se puede repetir (un `ALTER TABLE … ADD COLUMN`, pasar datos de una tabla a otra…) va en `MIGRATIONS` de `src/lib/migrations.ts` con un id nuevo: se aplica una sola vez y queda apuntado en la tabla `migrations`. Nunca cambies ni borres una migración ya publicada.
 - Toda entrada en el servidor se valida con zod. Límite de 30 KB por petición POST.
 
 ## Ejercicios PAU (Andalucía)
 
 - **Modelo único** en `src/lib/pau-model.ts`: examen (asignatura, año, convocatoria, PDF, criterios, fuente) y ejercicio (examen, número, bloque, temas, tipo de recorte `ejercicio`/`bloque`/`pagina`, imágenes, enunciado en texto con su origen, puntuación y solución).
 - La Biblioteca lee **`web/pau-data/`**: `index.json` (resumen por asignatura, se carga al abrir la app) y un archivo por asignatura (se carga al entrar en ella). Se genera con `npm run build:pau`: **no lo edites a mano**.
-- Las **fuentes** siguen con sus formatos antiguos y son las que se editan: `web/pau-catalog.json`, `web/pau-exercises-extra.json`, `src/lib/exam-index.json`, `src/app/practice.ts`, `src/app/pau-*-solutions.ts` y el resto de la lista `PAU_SOURCES` de `scripts/pau-sources.ts`. `scripts/pau-convert.ts` las pasa al modelo único.
+- Las **fuentes** siguen con sus formatos antiguos y son las que se editan: `src/data/pau-catalog.json`, `src/data/pau-exercises-extra.json`, `src/lib/exam-index.json`, `src/app/practice.ts`, `src/app/pau-*-solutions.ts` y el resto de la lista `PAU_SOURCES` de `scripts/pau-sources.ts`. `scripts/pau-convert.ts` las pasa al modelo único.
 - **Los ids de los ejercicios no se cambian nunca**: la tabla `progress` guarda el progreso de los alumnos con ellos. Si un ejercicio nuevo choca con otro, se le da un id nuevo (por ejemplo, con `-bis`).
 - Después de tocar datos: `npm run build:pau` y `npm run check:pau` (tiene que decir «todo correcto»). Comprueba que todo cumple el esquema, que los ids no se repiten, que todas las rutas a archivos existen, que no hay ejercicios duplicados y que cada ejercicio es de un examen.
 - Archivos: PDFs en `web/pau/` (y subcarpetas), recortes en `web/exercises/` e imágenes en `web/pau-practice/`.
+- Los `.txt` de `web/pau/humanities/` (Filosofía e Historia) son el texto de los PDF de examen y de criterios: están enlazados en los campos `text` y `criteriaText` del examen y los usa la IA.
 - Qué datos hay y qué falta (simulacros, enunciados en texto, enlaces externos): `docs/PAU-DATOS.md`.
 - Por ahora todo es de la PAU de Andalucía. Las asignaturas están en `src/lib/subjects.ts`.
+
+## IA (Workers AI)
+
+- **Modelos y límites** en un solo archivo: `src/lib/ai/config.ts`. Para cambiar de modelo o de números, solo se toca ese archivo.
+- **Plan gratuito**: 10.000 neuronas al día para toda la cuenta. Hay un límite diario de preguntas por alumno y un tope diario de neuronas para toda la app (tabla `ai_usage`, día en UTC como el contador de Cloudflare). Cada respuesta aparta neuronas al empezar y al terminar apunta las que ha gastado de verdad.
+- **Instrucciones de sistema** en `src/lib/ai/prompts.ts` (tutor de 2.º de Bachillerato en Andalucía, de tú, pistas antes que soluciones, no inventar, solo estudio, usuarios menores).
+- «Explícame» manda a la IA la imagen del ejercicio, el enunciado en texto, la solución (marcando si es oficial o no), la clave oficial de Inglés y los criterios oficiales (recortes y `.txt`). Solo son oficiales las soluciones de la «Comisión de Biología de Andalucía» y la «Clave oficial de Andalucía»; las de «IA» o de academias no.
+- Dos proveedores con la misma interfaz: Workers AI (`workers-ai.ts`) y uno falso con respuestas fijas (`fake.ts`) para los tests y para `wrangler dev` (`AI_PROVIDER=fake`). **Los tests nunca llaman a la IA real.**
+- Las respuestas llegan en streaming (una línea JSON por evento) y se pintan con markdown propio (`src/lib/ai/markdown.ts`, sin HTML) y KaTeX.
 
 ## Principios de diseño
 

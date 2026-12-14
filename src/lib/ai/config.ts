@@ -1,0 +1,51 @@
+/**
+ * Configuración de la IA: modelos y límites. Para cambiar de modelo o de números, solo
+ * se toca este archivo.
+ */
+
+export type AiModel = {
+  /** Id del catálogo de Workers AI. */
+  id: string;
+  /** Opciones que se mandan siempre a este modelo. */
+  options: Record<string, unknown>;
+  /** Precio en neuronas por millón de tokens (1.000 neuronas = 0,011 $). Solo se usa si la respuesta no trae las neuronas. */
+  neuronsPerMillion: { input: number; output: number };
+};
+
+const gemma4: AiModel = {
+  id: '@cf/google/gemma-4-26b-a4b-it',
+  // Sin razonamiento interno: responde antes y gasta menos.
+  options: { chat_template_kwargs: { enable_thinking: false } },
+  // 0,10 $ y 0,30 $ por millón de tokens.
+  neuronsPerMillion: { input: 9091, output: 27273 },
+};
+
+/**
+ * text: chat de Pregunta. vision: «Explícame este ejercicio» (lee las imágenes del
+ * enunciado, la solución y los criterios). Hoy los dos son Gemma 4 26B: es el más barato
+ * de los que se probaron, escribe bien en español y lee fórmulas de imágenes.
+ */
+export const AI_MODELS: { text: AiModel; vision: AiModel } = { text: gemma4, vision: gemma4 };
+
+export const AI_LIMITS = {
+  /** Mensajes al día por alumno (cada respuesta de la IA cuenta uno). */
+  studentDailyMessages: 15,
+  /** Tope de neuronas al día para toda la app. El plan gratuito de Workers AI da 10.000. */
+  globalDailyNeurons: 9000,
+  /** Neuronas que se apartan al empezar cada respuesta; al terminar se ajustan a lo gastado. */
+  reserveNeurons: 40,
+  /** Tokens máximos de cada respuesta. */
+  maxOutputTokens: { explain: 1400, hint: 450, ask: 900, chat: 900 },
+  /** Conversaciones guardadas por alumno en Pregunta. */
+  conversationsPerStudent: 30,
+  /** Mensajes (del alumno y de la IA) por conversación. */
+  messagesPerConversation: 40,
+  /** Caracteres de cada mensaje del alumno. */
+  messageChars: 2000,
+  /** Mensajes anteriores que se le mandan a la IA en cada pregunta. */
+  historyMessages: 12,
+  /** Imágenes como mucho por ejercicio (enunciado, solución y criterios). */
+  exerciseImages: 4,
+  /** Caracteres como mucho de cada texto de contexto (enunciado, solución, criterios). */
+  contextChars: 7000,
+};

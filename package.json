@@ -5,16 +5,18 @@
   "scripts": {
     "build:client": "esbuild src/client.tsx --bundle --minify --format=esm --jsx=automatic --loader:.json=json --define:process.env.NODE_ENV=\\\"production\\\" --outfile=web/client.js",
     "build:css": "tailwindcss -i src/styles.css -o web/estudio.css --minify",
-    "build:worker": "esbuild src/cloud-worker.ts --bundle --format=esm --platform=neutral --main-fields=module,main --external:cloudflare:workers --loader:.json=json --outfile=worker.mjs",
+    "build:worker": "esbuild src/cloud-worker.ts --bundle --format=esm --platform=neutral --main-fields=module,main --external:cloudflare:workers --loader:.json=json --loader:.sql=text --outfile=worker.mjs",
     "build:pau": "node --experimental-strip-types --no-warnings scripts/build-pau-data.ts",
-    "build": "npm run build:pau && npm run build:client && npm run build:css && npm run build:worker",
+    "build:katex": "mkdir -p web/katex/fonts && cp node_modules/katex/dist/katex.min.js node_modules/katex/dist/katex.min.css web/katex/ && cp node_modules/katex/dist/fonts/*.woff2 web/katex/fonts/",
+    "build": "npm run build:pau && npm run build:katex && npm run build:client && npm run build:css && npm run build:worker",
     "typecheck": "tsc --noEmit",
     "test": "node --test --experimental-strip-types \"src/**/*.test.ts\" \"scripts/**/*.test.ts\"",
     "check:pau": "node --experimental-strip-types --no-warnings scripts/check-pau.ts",
     "report:pau": "node --experimental-strip-types --no-warnings scripts/report-pau.ts",
-    "dev": "npm run build && wrangler dev --local"
+    "dev": "npm run build && wrangler dev --local --var AI_PROVIDER:fake"
   },
   "dependencies": {
+    "katex": "0.19.1",
     "lucide-react": "^0.468.0",
     "react": "19.2.6",
     "react-dom": "19.2.6",

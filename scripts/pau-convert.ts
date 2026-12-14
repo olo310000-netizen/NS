@@ -78,6 +78,15 @@ export type Extras = {
   examLinks: Record<string, string>;
   exerciseLinks: Record<string, string>;
   educaia: Record<string, string>;
+  /** Textos sacados de los PDF locales: rutas de los .txt que hay al lado de cada PDF. */
+  texts: Set<string>;
+}
+
+/** El .txt que hay al lado de un PDF local, si existe. */
+function textOf(pdf: string | null | undefined, texts: Set<string>): string | undefined {
+  if (!pdf?.startsWith('/') || !pdf.endsWith('.pdf')) return undefined;
+  const txt = pdf.replace(/\.pdf$/, '.txt');
+  return texts.has(txt) ? txt : undefined;
 };
 
 /** Figuras propias de algunas soluciones (antes estaban escritas en la Biblioteca). */
@@ -185,6 +194,8 @@ export function toExam(exam: LegacyExam, extras: Extras): PauExam {
     ...parseSession(exam.session),
     pdf: exam.url,
     criteria: exam.criteriaUrl ?? undefined,
+    text: textOf(exam.url, extras.texts),
+    criteriaText: textOf(exam.criteriaUrl, extras.texts),
     source: compact({
       page: exam.sourcePage,
       file: exam.archiveUrl || exam.sourceUrl || exam.sourceZip,

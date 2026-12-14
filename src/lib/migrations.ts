@@ -1,0 +1,64 @@
+/**
+ * El Worker aplica el esquema solo, porque Workers Builds no ejecuta schema.sql.
+ *
+ * 1. Todas las sentencias de schema.sql (tienen que ser CREATE … IF NOT EXISTS): crean
+ *    lo que falte y no tocan lo que ya existe.
+ * 2. Las migraciones de MIGRATIONS (lo que no se puede repetir, como ALTER TABLE … ADD
+ *    COLUMN): cada una se aplica una sola vez y queda apuntada en la tabla migrations.
+ *
+ * Se hace una vez por instancia del Worker, antes de la primera petición que usa D1.
+ */
+
+/** Una migración que no se puede repetir. Nunca cambies ni quites una ya publicada: añade otra. */
+export type Migration = { id: string; statements: string[] };
+
+export const MIGRATIONS: readonly Migration[] = [];
+
+/** Las sentencias de schema.sql, sin comentarios. */
+export function schemaStatements(sql: string): string[] {
+  return sql
+    .split('\n')
+    .map(line => line.replace(/--.*$/, ''))
+    .join('\n')
+    .split(';')
+    .map(statement => statement.trim().replace(/\s+/g, ' '))
+    .filter(Boolean);
+}
+
+/** true si la sentencia se puede repetir sin cambiar nada. */
+export function isIdempotent(statement: string): boolean {
+  return /^CREATE (TABLE|(UNIQUE )?INDEX|TRIGGER|VIEW) IF NOT EXISTS /i.test(statement);
+}
+
+export async function migrate(db: D1Database, schema: string, migrations: readonly Migration[] = MIGRATIONS): Promise<void> {
+  const statements = schemaStatements(schema);
+  const unsafe = statements.find(statement => !isIdempotent(statement));
+  if (unsafe) throw new Error('schema.sql solo puede tener CREATE … IF NOT EXISTS: ' + unsafe.slice(0, 80));
+  await db.batch(statements.map(statement => db.prepare(statement)));
+  if (!migrations.length) return;
+  const applied = async () => new Set((await db.prepare('SELECT id FROM migrations').all<{ id: string }>()).results.map(row => row.id));
+  const done = await applied();
+  for (const migration of migrations) {
+    if (done.has(migration.id)) continue;
+    try {
+      // El INSERT va primero: si otra instancia ya la ha aplicado, falla y no se ejecuta nada.
+      await db.batch([
+        db.prepare('INSERT INTO migrations (id, applied_at) VALUES (?, ?)').bind(migration.id, new Date().toISOString()),
+        ...migration.statements.map(statement => db.prepare(statement)),
+      ]);
+    } catch (error) {
+      if (!(await applied()).has(migration.id)) throw error;
+    }
+  }
+}
+
+let ready: Promise<void> | undefined;
+
+/** Aplica el esquema la primera vez; las siguientes no hace nada. Si falla, se reintenta en la próxima petición. */
+export function ensureSchema(db: D1Database, schema: string): Promise<void> {
+  ready ??= migrate(db, schema).catch(error => {
+    ready = undefined;
+    throw error;
+  });
+  return ready;
+}

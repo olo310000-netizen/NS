@@ -23,11 +23,10 @@ Medido con datos de ejemplo: lo que sobra de la página por debajo de la ventana
 
 - **`confirm()` en la Agenda**: borrar un bloque usa `confirm()` (`src/app/study-v2.tsx`). Cambiarlo por una confirmación dentro de la interfaz, como en Notas (`ConfirmButton` en `src/app/grades-ui.tsx`).
 - **Errores de zod en inglés**: fuera de Notas, los esquemas no tienen mensajes propios y al estudiante le llegan cosas como "Number must be less than or equal to 3" (`src/lib/planner.ts`, `src/app/api/workspace/route.ts`, `src/lib/pau-scenario.ts`).
-- **Límite de 30 KB**: solo se comprueba con la cabecera `content-length`. Una petición sin esa cabecera se lee entera.
+- **Límite de 30 KB en `/api/workspace`**: solo se comprueba con la cabecera `content-length`; una petición sin esa cabecera se lee entera. `/api/ai` ya lee el cuerpo con límite (`readBody` en `src/lib/ai/api.ts`): usar lo mismo.
 - **Pasar a zod 4**: `npm audit` avisa de un fallo en zod 3 (memoria con listas muy grandes). El límite de 30 KB lo reduce, pero el arreglo es zod 4, y cambia la forma de poner mensajes de error.
 - **`savePlan` sin usar** en `src/lib/planner.ts`: solo lo usa `src/app/mcp/`, que no se compila (planes de ChatGPT de la versión anterior). Borrarlo junto con los archivos que no se usan.
 - **Filas antiguas `grade:*`** en la tabla `settings`: eran notas de prueba del sistema anterior. La app ya no las lee ni las envía, pero siguen en D1. Borrarlas cuando se decida (`DELETE FROM settings WHERE key LIKE 'grade:%'`).
-- **`ALTER` en `schema.sql`**: `Publicar.command` ejecuta `schema.sql` entero en cada despliegue y se para si algo falla. `ALTER TABLE … ADD COLUMN` falla la segunda vez, así que no sirve tal cual. Mejor tablas nuevas, o decidir otra forma de migrar, y aclararlo en CLAUDE.md. (La columna `entry_id` ya venía en el `CREATE TABLE` de la fase 1, así que no hizo falta.)
 - **Media de Bachillerato en la Calculadora PAU**: en "Estimar por cursos" calcula (1.º + 2.º) / 2. La oficial es la media de todas las materias de los dos cursos, como ya hace Notas. "Traer de Notas" pone la buena en "Media oficial".
 - **Exámenes de varios días** en la Agenda: para los avisos y para "Poner nota" cuenta el día en que empiezan.
 - **Fechas en los formularios**: el `<input type="date">` sale con el formato del idioma del navegador (en un navegador en inglés, mes/día/año).
@@ -36,13 +35,12 @@ Medido con datos de ejemplo: lo que sobra de la página por debajo de la ventana
 
 El detalle, con números, está en `docs/PAU-DATOS.md`.
 
-- **Fuentes publicadas sin uso**: `web/pau-catalog.json` y `web/pau-exercises-extra.json` siguen en `web/` y se publican, pero la app ya lee `web/pau-data/`. Moverlas fuera de `web/` (por ejemplo, a `src/data/`) y cambiar `PAU_SOURCES` en `scripts/pau-sources.ts`.
 - **Fuentes en formatos antiguos**: los datos se siguen editando en los archivos de antes y `build:pau` los convierte. Cuando haya que editar mucho, pasar a editar directamente un formato propio y retirar las fuentes viejas.
 - **Criterios de Inglés 2025 como exámenes**: 8 entradas «Criterios …» salen como exámenes. Deberían ser el campo `criteria` de su examen (y entonces sobran como exámenes; comprobar antes si hay progreso guardado con sus ids).
 - **Exámenes «Modelo oficial» sin nombre** (Matemáticas II y Física 2020–2021) y nombres de convocatoria sin formato común: poner la convocatoria correcta en las fuentes.
 - **Temas**: 36 ejercicios de Tecnología con temas de Matemáticas (vienen de `web/pau-exercises-extra.json`), temas con nombre de id en Inglés, nombres que se solapan y cajones genéricos. Hace falta una lista fija de temas por asignatura.
-- **Recortes de criterios**: 228 ejercicios tienen `criteriaImages` (trozos de los criterios oficiales), pero la Biblioteca no los muestra.
-- **Archivos sin usar**: 217 archivos de `web/pau/` y `web/exercises/` que ningún dato usa (los `.txt` de Filosofía e Historia sirven para transcribir enunciados).
+- **Recortes de criterios cortados**: la Biblioteca ya los muestra junto a la solución (y la IA los recibe), pero 153 de los 239 miden menos de 40 px: una o dos líneas, y a veces la segunda partida por la mitad (p. ej. `web/exercises/matematicas-2026-24f6f1f0f6-p1-1-0-criteria-1.png`). Hay que volver a recortarlos con el criterio entero de cada ejercicio. Debajo sigue el enlace al PDF oficial de criterios.
+- **PDF oficiales sin enlazar**: 17 (criterios de Matemáticas II 2021–2022, Física 2022 y 2025, Inglés 2021–2022 y la tabla de la normal de 2025). Enlazarlos a su examen (`criteria`) para que la Biblioteca y la IA los usen. Los `.txt` de Filosofía e Historia ya están enlazados (`text` y `criteriaText`).
 - **Puntuación**: ningún ejercicio tiene `points`; saldrá al transcribir los enunciados.
 - **Enlaces externos**: los PDF de 208 exámenes están solo en farmeandopau.com (alojarlos en el repo, descargados de la Junta). Las soluciones de Dibujo (MENTOOR) se ven dentro de un marco desde firebasestorage.googleapis.com.
 
@@ -63,3 +61,14 @@ El detalle, con números, está en `docs/PAU-DATOS.md`.
   - Como mucho se guardan los 300 últimos descartes.
 - **Recuperaciones** de un examen de la Agenda: "Poner nota" crea una nota normal; las recuperaciones no se enlazan con la Agenda.
 - La **media de Bachillerato** se guarda en la Calculadora con 2 decimales y como media oficial. Si después cambian tus notas, hay que volver a pulsar "Usar en la Calculadora PAU" o "Traer de Notas".
+
+## IA
+
+- **Sin probar con la IA real**: el streaming del binding `AI` dentro del Worker, el tiempo de respuesta y las imágenes grandes por el binding. Se probó Gemma 4 por la API REST de Cloudflare (texto, imágenes y streaming) y la app entera con el proveedor falso.
+- **«Explícame» manda todo el contexto en cada pregunta** (imágenes, enunciado, solución y criterios): las preguntas de seguimiento cuestan casi lo mismo que la primera. En Filosofía e Historia, con el texto del examen y de los criterios, cada pregunta puede llegar a unas 80 neuronas. Si se queda corto el plan gratuito, mandar el contexto completo solo en la primera y un resumen después.
+- **El historial de «Explícame» no se guarda**: al cerrar el panel se pierde. Si se echa de menos, guardarlo como una conversación de Pregunta ligada al ejercicio.
+- **Si el alumno cierra el panel a mitad de respuesta**, la IA termina igual y se cuenta la pregunta (así se apuntan bien las neuronas).
+- **Moderación**: solo las instrucciones de sistema. Se podría pasar la pregunta por un modelo de moderación (Llama Guard, también en Workers AI) antes de responder, a costa de más neuronas.
+- **Solución de Dibujo en SVG**: la única solución en imagen (`/eje-radical.svg`) no se manda a la IA porque los modelos solo leen PNG, JPEG o WebP.
+- **Días en UTC**: los límites diarios se reinician a las 00:00 UTC (01:00 o 02:00 en España), como el contador de neuronas de Cloudflare.
+

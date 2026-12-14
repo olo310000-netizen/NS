@@ -1,0 +1,124 @@
+/**
+ * Carga todo lo que se sabe de un ejercicio de la Biblioteca para «Explícame este ejercicio»:
+ * imágenes (en base64), enunciado, solución, clave oficial y criterios.
+ *
+ * Lee los mismos archivos que la Biblioteca (web/pau-data/ y las imágenes) a través de
+ * `assets`, que en el Worker es el binding ASSETS y en los tests lee del disco.
+ */
+import type { PauExam, PauExercise, PauSubjectData } from '../pau-model.ts';
+import { pauSubjectFile } from '../pau-model.ts';
+import { subjectIds, subjects } from '../subjects.ts';
+import { AI_LIMITS } from './config.ts';
+import type { ContextImage, ExerciseContext } from './prompts.ts';
+
+/** Pide un archivo de web/ por su ruta (empieza por /). */
+export type AssetFetcher = (path: string) => Promise<Response>;
+
+/** Formatos de imagen que leen los modelos. Los SVG no se mandan. */
+const IMAGE_TYPES: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
+/** Imágenes más grandes no se mandan (la mayor de la Biblioteca pesa unos 460 KB). */
+const MAX_IMAGE_BYTES = 1_500_000;
+/** Solo «Comisión de Biología de Andalucía» y «Clave oficial de Andalucía» son oficiales; «IA» o una academia, no. */
+const OFFICIAL_SOURCE = /oficial|comisi[oó]n/i;
+
+// Datos de cada asignatura, una vez por instancia del Worker.
+const cache = new Map<string, Promise<PauSubjectData | null>>();
+
+function subjectData(assets: AssetFetcher, subject: string): Promise<PauSubjectData | null> {
+  let data = cache.get(subject);
+  if (!data) {
+    data = assets(pauSubjectFile(subject)).then(async response => {
+      if (!response.ok) throw new Error(`No se pudo leer ${pauSubjectFile(subject)} (${response.status})`);
+      return (await response.json()) as PauSubjectData;
+    });
+    data.catch(() => cache.delete(subject));
+    cache.set(subject, data);
+  }
+  return data;
+}
+
+function base64(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+}
+
+async function image(assets: AssetFetcher, path: string, kind: ContextImage['kind']): Promise<ContextImage | null> {
+  try {
+    const response = await assets(path);
+    if (!response.ok) return null;
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) return null;
+    return { kind, url: `data:${IMAGE_TYPES[extension(path)]};base64,${base64(bytes)}` };
+  } catch {
+    return null;
+  }
+}
+
+async function text(assets: AssetFetcher, path: string | undefined): Promise<string | undefined> {
+  if (!path) return undefined;
+  try {
+    const response = await assets(path);
+    const body = response.ok ? (await response.text()).trim() : '';
+    return body || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const extension = (path: string) => path.split('.').pop()!.toLowerCase();
+
+/** Imágenes en orden: enunciado, solución y criterios. Solo formatos que lee el modelo. */
+function imagePaths(exercise: PauExercise): { path: string; kind: ContextImage['kind'] }[] {
+  return [
+    ...exercise.images.map(path => ({ path, kind: 'enunciado' as const })),
+    ...(exercise.solution?.images ?? []).map(image => ({ path: image.src, kind: 'solucion' as const })),
+    ...(exercise.criteriaImages ?? []).map(path => ({ path, kind: 'criterios' as const })),
+  ]
+    .filter(({ path }) => extension(path) in IMAGE_TYPES)
+    .slice(0, AI_LIMITS.exerciseImages);
+}
+
+function officialKey(exercise: PauExercise, exam: PauExam): string | undefined {
+  const key = exercise.officialKey && exam.keys?.[exercise.officialKey];
+  if (!key) return undefined;
+  return Object.entries(key.answers)
+    .map(([question, answer]) => `${question}: ${answer}`)
+    .join('\n');
+}
+
+const isSubject = (subject: string) => subject !== 'general' && (subjectIds as readonly string[]).includes(subject);
+
+/** El contexto del ejercicio, o null si la asignatura o el ejercicio no existen. */
+export async function loadExerciseContext(assets: AssetFetcher, subject: string, exerciseId: string): Promise<ExerciseContext | null> {
+  if (!isSubject(subject)) return null;
+  const data = await subjectData(assets, subject);
+  const exercise = data?.exercises.find(e => e.id === exerciseId);
+  const exam = exercise && data!.exams.find(e => e.id === exercise.examId);
+  if (!exercise || !exam) return null;
+
+  const [images, examText, criteriaText] = await Promise.all([
+    Promise.all(imagePaths(exercise).map(({ path, kind }) => image(assets, path, kind))),
+    text(assets, exam.text),
+    text(assets, exam.criteriaText),
+  ]);
+  const solution = exercise.solution;
+  return {
+    subjectName: subjects[subject],
+    year: exercise.year,
+    session: exercise.session,
+    number: exercise.number,
+    wholePage: exercise.cut !== 'ejercicio',
+    statement: exercise.statement,
+    examText,
+    solution: solution && {
+      text: solution.text,
+      steps: solution.steps,
+      source: solution.source,
+      official: OFFICIAL_SOURCE.test(solution.source),
+    },
+    officialKey: officialKey(exercise, exam),
+    criteriaText,
+    images: images.filter(image => image !== null),
+  };
+}

@@ -61,6 +61,10 @@ export const pauExamSchema = z
     pdf: fileRef,
     /** PDF de los criterios oficiales de corrección. */
     criteria: fileRef.optional(),
+    /** Texto sacado del PDF del examen (.txt al lado del PDF). Lo usa la IA. */
+    text: localFile.optional(),
+    /** Texto sacado del PDF de los criterios. Lo usa la IA. */
+    criteriaText: localFile.optional(),
     /** Procedencia: página donde se publica y, si se sabe, el archivo concreto. */
     source: z
       .object({

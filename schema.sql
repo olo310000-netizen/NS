@@ -61,3 +61,36 @@ CREATE TABLE IF NOT EXISTS subject_grading (
 	updated_at TEXT NOT NULL,
 	PRIMARY KEY(user_id, subject)
 );
+-- Migraciones que no se pueden repetir (ALTER…): el Worker apunta aquí las que ya ha
+-- aplicado. Ver src/lib/migrations.ts. Este archivo solo puede tener CREATE … IF NOT EXISTS.
+CREATE TABLE IF NOT EXISTS migrations (
+	id TEXT PRIMARY KEY,
+	applied_at TEXT NOT NULL
+);
+-- IA: uso por día (UTC, como el contador de neuronas de Workers AI). Una fila por alumno
+-- y día; la fila con user_id '*' es el total del día. neurons es una estimación.
+CREATE TABLE IF NOT EXISTS ai_usage (
+	user_id TEXT NOT NULL,
+	day TEXT NOT NULL,
+	messages INTEGER DEFAULT 0 NOT NULL,
+	neurons REAL DEFAULT 0 NOT NULL,
+	PRIMARY KEY(user_id, day)
+);
+-- IA: conversaciones del apartado Pregunta y sus mensajes (role: user o assistant).
+CREATE TABLE IF NOT EXISTS ai_conversations (
+	user_id TEXT NOT NULL,
+	id TEXT NOT NULL,
+	title TEXT NOT NULL,
+	created_at TEXT NOT NULL,
+	updated_at TEXT NOT NULL,
+	PRIMARY KEY(user_id, id)
+);
+CREATE TABLE IF NOT EXISTS ai_messages (
+	user_id TEXT NOT NULL,
+	conversation_id TEXT NOT NULL,
+	seq INTEGER NOT NULL,
+	role TEXT NOT NULL,
+	content TEXT NOT NULL,
+	created_at TEXT NOT NULL,
+	PRIMARY KEY(user_id, conversation_id, seq)
+);

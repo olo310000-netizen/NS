@@ -11,6 +11,7 @@ const extras = (over: Partial<Extras> = {}): Extras => ({
   examLinks: {},
   exerciseLinks: {},
   educaia: {},
+  texts: new Set(),
   ...over,
 });
 
@@ -112,6 +113,16 @@ test('examen: archiveUrl va antes que sourceZip, como en el enlace «Procedencia
   const converted = toExam({ ...exam, archiveUrl: 'https://www.juntadeandalucia.es/archivo.zip', archiveEntry: 'a.pdf' }, extras());
   assert.equal(converted.source.file, 'https://www.juntadeandalucia.es/archivo.zip');
   assert.equal(converted.source.member, 'a.pdf');
+});
+
+test('examen: texto sacado del PDF del examen y de los criterios, si existe el .txt', () => {
+  const texts = new Set(['/pau/fisica-2025-abc.txt']);
+  const converted = toExam(exam, extras({ texts }));
+  assert.equal(converted.text, '/pau/fisica-2025-abc.txt');
+  assert.equal(converted.criteriaText, undefined);
+  const both = toExam(exam, extras({ texts: new Set([...texts, '/pau/fisica-2025-abc-criterios.txt']) }));
+  assert.equal(both.criteriaText, '/pau/fisica-2025-abc-criterios.txt');
+  assert.equal(toExam({ ...exam, url: 'https://farmeandopau.com/x.pdf' }, extras({ texts: new Set(['https://farmeandopau.com/x.txt']) })).text, undefined);
 });
 
 const exercise = (over: Partial<LegacyExercise> = {}): LegacyExercise => ({

@@ -1,16 +1,16 @@
 /**
  * Lee las fuentes antiguas de la Biblioteca PAU y las fusiona igual que hacía la
  * Biblioteca en el navegador antes del modelo único:
- *   1. web/pau-catalog.json (exámenes de la Junta con sus ejercicios) y
+ *   1. src/data/pau-catalog.json (exámenes de la Junta con sus ejercicios) y
  *      src/lib/exam-index.json (exámenes enlazados, sin ejercicios).
- *   2. A cada examen se le añaden los ejercicios de web/pau-exercises-extra.json
+ *   2. A cada examen se le añaden los ejercicios de src/data/pau-exercises-extra.json
  *      (o, si no tiene, los de src/app/practice.ts), fusionando por número.
  *   3. Se pegan las soluciones de src/lib/history-short.json y worked-answers.json.
  * Las soluciones y temas revisados (src/app/pau-current-solutions.ts, que incluye
  * pau-*-solutions.ts y analysis-answers.ts), las claves de inglés y los enlaces
  * externos van aparte, en Extras, y se aplican en pau-convert.ts.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { Extras, LegacyExam, LegacyExamInfo, LegacyExercise } from './pau-convert.ts';
@@ -18,8 +18,8 @@ import type { PauAnswerKey } from '../src/lib/pau-model.ts';
 
 /** Archivos de los que salen los datos (para el informe y para saber qué vigilar). */
 export const PAU_SOURCES = [
-  'web/pau-catalog.json',
-  'web/pau-exercises-extra.json',
+  'src/data/pau-catalog.json',
+  'src/data/pau-exercises-extra.json',
   'src/lib/exam-index.json',
   'src/app/practice.ts',
   'src/lib/history-short.json',
@@ -62,13 +62,27 @@ export function attachAnswers(exam: LegacyExam, answers: LegacyExercise[]): Lega
   return { ...exam, exercises: [...exercises, ...pending] };
 }
 
+/** Rutas web de los .txt de una carpeta de web/ (texto sacado de los PDF). */
+function textFiles(web: string, folder: string): Set<string> {
+  const found = new Set<string>();
+  const walk = (path: string) => {
+    for (const name of readdirSync(join(web, path))) {
+      const child = `${path}/${name}`;
+      if (statSync(join(web, child)).isDirectory()) walk(child);
+      else if (name.endsWith('.txt')) found.add(child);
+    }
+  };
+  walk(folder);
+  return found;
+}
+
 export async function loadLegacy(root: string): Promise<{ catalog: LegacyExam[]; extras: Extras }> {
   const json = <T>(path: string): T => JSON.parse(readFileSync(join(root, path), 'utf8')) as T;
   const module = (path: string) => import(pathToFileURL(join(root, path)).href);
 
-  const base = json<LegacyExam[]>('web/pau-catalog.json');
+  const base = json<LegacyExam[]>('src/data/pau-catalog.json');
   const linked = json<LegacyExamInfo[]>('src/lib/exam-index.json');
-  const extra = json<Record<string, LegacyExercise[]>>('web/pau-exercises-extra.json');
+  const extra = json<Record<string, LegacyExercise[]>>('src/data/pau-exercises-extra.json');
   const history = json<Record<string, LegacyExercise[]>>('src/lib/history-short.json');
   const worked = json<Record<string, LegacyExercise[]>>('src/lib/worked-answers.json');
   const links = json<{ exam: Record<string, string>; exercise: Record<string, string> }>('src/lib/solved-links.json');
@@ -92,6 +106,7 @@ export async function loadLegacy(root: string): Promise<{ catalog: LegacyExam[];
     examLinks: links.exam,
     exerciseLinks: links.exercise,
     educaia: json<Record<string, string>>('src/lib/educaia-links.json'),
+    texts: textFiles(join(root, 'web'), '/pau'),
   };
   return { catalog, extras };
 }

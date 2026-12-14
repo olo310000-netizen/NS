@@ -1,11 +1,14 @@
 import {GET,POST} from './app/api/workspace/route';
+import schema from '../schema.sql';
+import {ensureSchema} from './lib/migrations';
+import {chooseProvider,handleAi} from './lib/ai/api';
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
 async function hash(value:string){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,'0')).join('')}
 function cookie(req:Request,key:string){return (req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(key+'='))?.slice(key.length+1)||''}
 function redirect(url:string,cookies:string[]=[]){const h=new Headers({'Location':url,'Cache-Control':'no-store','Referrer-Policy':'no-referrer'});for(const c of cookies)h.append('Set-Cookie',c);return new Response(null,{status:302,headers:h})}
 const settings='; Secure; HttpOnly; SameSite=Lax; Path=/';
 const login='__Host-norte-login',session='__Host-norte-session';
-export default {async fetch(req:Request,env:any){
+export default {async fetch(req:Request,env:any,ctx:ExecutionContext){
  const url=new URL(req.url),path=url.pathname,callback=url.origin+'/auth/callback';
  if(path==='/auth/start'){
   if(!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET)return new Response('Norte Student está instalado. Falta configurar el acceso con Google.',{status:503});
@@ -13,6 +16,8 @@ export default {async fetch(req:Request,env:any){
   u.search=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:callback,response_type:'code',scope:'openid email',state}).toString();
   return redirect(u.href,[login+'='+state+settings+'; Max-Age=600'])
  }
+ // Workers Builds no ejecuta schema.sql: antes de usar D1 por primera vez, el Worker crea lo que falte.
+ try{await ensureSchema(env.DB,schema)}catch(e){console.error('No se pudo aplicar el esquema',e);const text='No se pudo conectar con la base de datos. Inténtalo en un momento.';return path.startsWith('/api/')?Response.json({error:text},{status:503,headers:{'Cache-Control':'no-store'}}):new Response(text,{status:503})}
  if(path==='/auth/callback'){
   const state=cookie(req,login);if(!state||url.searchParams.get('state')!==state||!url.searchParams.get('code'))return new Response('Acceso cancelado. Vuelve al inicio.',{status:403});
   const response=await fetch('https://oauth2.googleapis.com/token',{method:'POST',body:new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,code:url.searchParams.get('code')!,grant_type:'authorization_code',redirect_uri:callback})});
@@ -33,6 +38,10 @@ export default {async fetch(req:Request,env:any){
   if(req.method==='GET')return GET(account);
   if(req.method==='POST')return POST(req,account);
   return new Response(null,{status:405})
+ }
+ if(path==='/api/ai'){
+  if(!account)return Response.json({error:'Inicia sesión.'},{status:401,headers:{'Cache-Control':'no-store'}});
+  return handleAi(req,account,{db:env.DB,provider:chooseProvider(env),assets:file=>env.ASSETS.fetch(new Request(new URL(file,url.origin))),waitUntil:task=>ctx.waitUntil(task)})
  }
  if((path==='/'||path==='/index.html')&&!account)return redirect('/auth/start');
  return env.ASSETS.fetch(req)

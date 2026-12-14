@@ -7,7 +7,7 @@ export const bachTrackLabels: Record<BachTrack, string> = {
   humanistico: 'Humanidades',
 };
 
-import {subjectIds} from './subjects';
+import {subjectIds} from './subjects.ts';
 export const allSubjects=subjectIds.filter(id=>id!=='general');
 const core=['ingles','filosofia','historia','lengua'];
 const presets:Record<BachTrack,string[]>={

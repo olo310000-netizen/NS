@@ -998,8 +998,8 @@ function isValidJWT(jwt, alg) {
     const [header] = jwt.split(".");
     if (!header)
       return false;
-    const base64 = header.replace(/-/g, "+").replace(/_/g, "/").padEnd(header.length + (4 - header.length % 4) % 4, "=");
-    const decoded = JSON.parse(atob(base64));
+    const base642 = header.replace(/-/g, "+").replace(/_/g, "/").padEnd(header.length + (4 - header.length % 4) % 4, "=");
+    const decoded = JSON.parse(atob(base642));
     if (typeof decoded !== "object" || decoded === null)
       return false;
     if ("typ" in decoded && decoded?.typ !== "JWT")
@@ -4050,11 +4050,18 @@ import { env } from "cloudflare:workers";
 
 // src/lib/subjects.ts
 var subjectIds = ["general", "matematicas", "fisica", "tecnologia", "ingles", "filosofia", "historia", "lengua", "biologia", "quimica", "mates-sociales", "empresa", "geografia", "arte", "dibujo"];
+var subjects = { general: "General", matematicas: "Matem\xE1ticas II", fisica: "F\xEDsica", tecnologia: "Tecnolog\xEDa e Ingenier\xEDa II", ingles: "Ingl\xE9s", filosofia: "Historia de la Filosof\xEDa", historia: "Historia de Espa\xF1a", lengua: "Lengua Castellana y Literatura II", biologia: "Biolog\xEDa", quimica: "Qu\xEDmica", "mates-sociales": "Matem\xE1ticas Aplicadas a las Ciencias Sociales II", empresa: "Empresa y Dise\xF1o de Modelos de Negocio", geografia: "Geograf\xEDa", arte: "Historia del Arte", dibujo: "Dibujo T\xE9cnico II" };
 var colors = Object.fromEntries(subjectIds.map((s, i) => [s, ["#e9e5de", "#dce6fb", "#fbe0cb", "#dce9dd", "#eee0f3", "#f3e9c7", "#f1dada", "#dcebea", "#d6eacd", "#d0e8ee", "#e2ddfa", "#f9e3ba", "#d6e6db", "#f4d9e0", "#dfdff2"][i]]));
 
 // src/lib/bach-track.ts
 var bachTracks = ["ciencias", "tecnologico", "sociales", "humanistico"];
-var allSubjects = subjectIds.filter((id) => id !== "general");
+var bachTrackLabels = {
+  ciencias: "Ciencias",
+  tecnologico: "Tecnol\xF3gico",
+  sociales: "Ciencias Sociales",
+  humanistico: "Humanidades"
+};
+var allSubjects = subjectIds.filter((id2) => id2 !== "general");
 var core = ["ingles", "filosofia", "historia", "lengua"];
 var presets = {
   tecnologico: ["matematicas", "fisica", "tecnologia", "ingles", "filosofia", "historia"],
@@ -4062,6 +4069,20 @@ var presets = {
   sociales: ["mates-sociales", "empresa", "geografia", "arte", ...core],
   humanistico: ["arte", "geografia", ...core]
 };
+function suggestedSubjects(track) {
+  return bachTracks.includes(track) ? presets[track] : allSubjects;
+}
+function selectedSubjects(track, stored) {
+  if (stored) try {
+    const ids = JSON.parse(stored);
+    if (Array.isArray(ids)) {
+      const valid = allSubjects.filter((id2) => ids.includes(id2));
+      if (valid.length) return valid;
+    }
+  } catch {
+  }
+  return suggestedSubjects(track);
+}
 
 // src/lib/pau-scenario.ts
 var grade = external_exports.string().max(12);
@@ -4098,9 +4119,9 @@ var FIRST_YEAR_KEY = "grades_first_year";
 var DISMISSED_KEY = "grades_dismissed";
 var MAX_DISMISSED = 300;
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-var pauSubjects = subjectIds.filter((id) => id !== "general");
-var isPauSubject = (id) => pauSubjects.includes(id);
-var isCustomSubject = (id) => id.startsWith(CUSTOM_SUBJECT_PREFIX) && UUID.test(id.slice(CUSTOM_SUBJECT_PREFIX.length));
+var pauSubjects = subjectIds.filter((id2) => id2 !== "general");
+var isPauSubject = (id2) => pauSubjects.includes(id2);
+var isCustomSubject = (id2) => id2.startsWith(CUSTOM_SUBJECT_PREFIX) && UUID.test(id2.slice(CUSTOM_SUBJECT_PREFIX.length));
 var es = (message) => ({ errorMap: () => ({ message }) });
 var hasTwoDecimals = (value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
 var isRealDate = (value) => {
@@ -4110,7 +4131,7 @@ var isRealDate = (value) => {
 function gradeNumber(label) {
   return external_exports.number(es(`${label}: escribe un n\xFAmero del 0 al 10.`)).min(0, `${label}: el m\xEDnimo es 0.`).max(10, `${label}: el m\xE1ximo es 10.`).refine(hasTwoDecimals, `${label}: usa como mucho dos decimales.`);
 }
-var subjectIdSchema = external_exports.string(es("Falta la asignatura.")).refine((id) => isPauSubject(id) || isCustomSubject(id), "Esa asignatura no existe.");
+var subjectIdSchema = external_exports.string(es("Falta la asignatura.")).refine((id2) => isPauSubject(id2) || isCustomSubject(id2), "Esa asignatura no existe.");
 var categorySchema = external_exports.object(
   {
     id: external_exports.string(es("Categor\xEDa no v\xE1lida.")).regex(/^[\w-]{1,40}$/, "Categor\xEDa no v\xE1lida."),
@@ -4200,17 +4221,17 @@ function defaultSubjectConfig(name = "") {
     courseTarget: null
   };
 }
-function parseJson(text) {
-  if (typeof text !== "string") return void 0;
+function parseJson(text3) {
+  if (typeof text3 !== "string") return void 0;
   try {
-    return JSON.parse(text);
+    return JSON.parse(text3);
   } catch {
     return void 0;
   }
 }
-function parseStoredConfig(subject, text) {
+function parseStoredConfig(subject, text3) {
   if (!isPauSubject(subject) && !isCustomSubject(subject)) return null;
-  const result = subjectConfigSchema.safeParse(parseJson(text));
+  const result = subjectConfigSchema.safeParse(parseJson(text3));
   if (!result.success) return null;
   if (isCustomSubject(subject) && !result.data.name) return null;
   return result.data;
@@ -4244,8 +4265,8 @@ function parseStoredGrades(rows, warn = console.warn) {
   return { items, configs, firstYear, dismissed };
 }
 function describeRow(row) {
-  const id = row && typeof row === "object" && "id" in row ? String(row.id) : "";
-  return id ? "id " + id : "sin id";
+  const id2 = row && typeof row === "object" && "id" in row ? String(row.id) : "";
+  return id2 ? "id " + id2 : "sin id";
 }
 
 // src/lib/grades-store.ts
@@ -4298,8 +4319,8 @@ async function gradesAction(db2, userId, body) {
   }
 }
 async function loadConfig(db2, userId, subject) {
-  const text = await db2.prepare("SELECT config FROM subject_grading WHERE user_id = ? AND subject = ?").bind(userId, subject).first("config");
-  const stored = text === null ? null : parseStoredConfig(subject, text);
+  const text3 = await db2.prepare("SELECT config FROM subject_grading WHERE user_id = ? AND subject = ?").bind(userId, subject).first("config");
+  const stored = text3 === null ? null : parseStoredConfig(subject, text3);
   if (stored) return stored;
   return isCustomSubject(subject) ? null : defaultSubjectConfig();
 }
@@ -4356,8 +4377,8 @@ async function saveItem(db2, userId, input) {
   return { saved: true };
 }
 async function deleteItem(db2, userId, input) {
-  const id = uuidSchema.parse(input);
-  await db2.prepare("DELETE FROM grade_items WHERE user_id = ? AND id = ?").bind(userId, id).run();
+  const id2 = uuidSchema.parse(input);
+  await db2.prepare("DELETE FROM grade_items WHERE user_id = ? AND id = ?").bind(userId, id2).run();
   return { deleted: true };
 }
 async function saveSubject(db2, userId, subjectInput, configInput) {
@@ -4439,14 +4460,14 @@ async function readWorkspace(userId) {
   ]);
   return { entries: tasks.results, progress: Object.fromEntries(records.results.map((r) => [r.id, r.status])), settings: Object.fromEntries(config.results.map((r) => [r.key, r.value])), grades };
 }
-function entryStatement(userId, e, id, source = "web", externalId = "") {
-  return db().prepare(`INSERT INTO entries (user_id,id,title,subject,date,start,end,end_date,notes,kind,status,source,external_id,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,'pending',?,?,?) ON CONFLICT(user_id,id) DO UPDATE SET title=excluded.title,subject=excluded.subject,date=excluded.date,start=excluded.start,end=excluded.end,end_date=excluded.end_date,notes=excluded.notes,kind=excluded.kind,source=excluded.source,external_id=excluded.external_id,updated_at=excluded.updated_at`).bind(userId, id, e.title, e.subject, e.date, e.start, e.end, e.endDate, e.notes, e.kind, source, externalId, (/* @__PURE__ */ new Date()).toISOString());
+function entryStatement(userId, e, id2, source = "web", externalId = "") {
+  return db().prepare(`INSERT INTO entries (user_id,id,title,subject,date,start,end,end_date,notes,kind,status,source,external_id,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,'pending',?,?,?) ON CONFLICT(user_id,id) DO UPDATE SET title=excluded.title,subject=excluded.subject,date=excluded.date,start=excluded.start,end=excluded.end,end_date=excluded.end_date,notes=excluded.notes,kind=excluded.kind,source=excluded.source,external_id=excluded.external_id,updated_at=excluded.updated_at`).bind(userId, id2, e.title, e.subject, e.date, e.start, e.end, e.endDate, e.notes, e.kind, source, externalId, (/* @__PURE__ */ new Date()).toISOString());
 }
 async function saveEntry(userId, input) {
   const e = entrySchema.parse(input);
-  const id = e.id || crypto.randomUUID();
-  await entryStatement(userId, e, id).run();
-  return id;
+  const id2 = e.id || crypto.randomUUID();
+  await entryStatement(userId, e, id2).run();
+  return id2;
 }
 async function statusEntry(userId, input) {
   const a = external_exports.object({ id: external_exports.string().max(180), status: external_exports.enum(["pending", "done"]) }).parse(input);
@@ -4490,7 +4511,7 @@ async function POST(req, userId) {
     const body = await req.json();
     if (body.action === "subject_preferences") {
       const track = external_exports.union([external_exports.enum(bachTracks), external_exports.literal("skipped")]).parse(body.track);
-      const ids = external_exports.array(external_exports.enum(subjectIds).refine((id) => id !== "general")).min(1).max(subjectIds.length - 1).parse(body.ids);
+      const ids = external_exports.array(external_exports.enum(subjectIds).refine((id2) => id2 !== "general")).min(1).max(subjectIds.length - 1).parse(body.ids);
       const stmt = "INSERT INTO settings(user_id,key,value) VALUES (?,?,?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value";
       await db().batch([["bach_track", track], ["selected_subjects", JSON.stringify([...new Set(ids)])]].map(([key, value]) => db().prepare(stmt).bind(u.userId, key, value)));
       return reply({ saved: true });
@@ -4502,14 +4523,865 @@ async function POST(req, userId) {
     if (body.action === "bach_track") return reply(await saveBachTrack(u.userId, body.value));
     if (body.action === "pau_scenario") return reply(await savePauScenario(u.userId, body.value));
     if (body.action === "delete") {
-      const id = external_exports.string().min(1).max(180).parse(body.id);
-      await db().batch([db().prepare("DELETE FROM entries WHERE user_id=? AND id=?").bind(u.userId, id), db().prepare("UPDATE grade_items SET entry_id='' WHERE user_id=? AND entry_id=?").bind(u.userId, id)]);
+      const id2 = external_exports.string().min(1).max(180).parse(body.id);
+      await db().batch([db().prepare("DELETE FROM entries WHERE user_id=? AND id=?").bind(u.userId, id2), db().prepare("UPDATE grade_items SET entry_id='' WHERE user_id=? AND entry_id=?").bind(u.userId, id2)]);
       return reply({ deleted: true });
     }
     return reply({ error: "Acci\xF3n no admitida" }, 400);
   } catch (e) {
     return reply({ error: e instanceof GradesError ? e.message : e instanceof external_exports.ZodError ? e.issues[0]?.message : "No se pudo guardar. Comprueba la conexi\xF3n y vuelve a intentarlo." }, 400);
   }
+}
+
+// schema.sql
+var schema_default = "CREATE TABLE IF NOT EXISTS `entries` (\n	`id` text NOT NULL,\n	`user_id` text NOT NULL,\n	`title` text NOT NULL,\n	`subject` text NOT NULL,\n	`date` text NOT NULL,\n	`start` text DEFAULT '' NOT NULL,\n	`end` text DEFAULT '' NOT NULL,\n	`end_date` text DEFAULT '' NOT NULL,\n	`notes` text DEFAULT '' NOT NULL,\n	`kind` text DEFAULT 'study' NOT NULL,\n	`status` text DEFAULT 'pending' NOT NULL,\n	`source` text DEFAULT 'web' NOT NULL,\n	`external_id` text DEFAULT '' NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `progress` (\n	`user_id` text NOT NULL,\n	`id` text NOT NULL,\n	`status` text NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `settings` (\n	`user_id` text NOT NULL,\n	`key` text NOT NULL,\n	`value` text NOT NULL,\n	PRIMARY KEY(`user_id`, `key`)\n);\nCREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, account TEXT NOT NULL, expires INTEGER NOT NULL);\nCREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);\n-- Notas: cada nota o recuperaci\xF3n es una fila. kind: nota, recuperacion_trimestre o\n-- recuperacion_final (esta con term = 0). entry_id enlaza la nota con un examen de la\n-- Agenda (id de entries); vac\xEDo si no est\xE1 enlazada. Al borrar el examen, la nota se\n-- queda y solo se vac\xEDa entry_id.\nCREATE TABLE IF NOT EXISTS grade_items (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	kind TEXT DEFAULT 'nota' NOT NULL,\n	term INTEGER NOT NULL,\n	category TEXT DEFAULT '' NOT NULL,\n	title TEXT NOT NULL,\n	date TEXT NOT NULL,\n	mark REAL NOT NULL,\n	weight REAL DEFAULT 1 NOT NULL,\n	entry_id TEXT DEFAULT '' NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\n-- Notas: configuraci\xF3n de cada asignatura (categor\xEDas, modo, recuperaciones,\n-- objetivos) en JSON validado con zod. Las asignaturas propias (id \"propia-<uuid>\")\n-- existen porque tienen fila aqu\xED.\nCREATE TABLE IF NOT EXISTS subject_grading (\n	user_id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	config TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, subject)\n);\n-- Migraciones que no se pueden repetir (ALTER\u2026): el Worker apunta aqu\xED las que ya ha\n-- aplicado. Ver src/lib/migrations.ts. Este archivo solo puede tener CREATE \u2026 IF NOT EXISTS.\nCREATE TABLE IF NOT EXISTS migrations (\n	id TEXT PRIMARY KEY,\n	applied_at TEXT NOT NULL\n);\n-- IA: uso por d\xEDa (UTC, como el contador de neuronas de Workers AI). Una fila por alumno\n-- y d\xEDa; la fila con user_id '*' es el total del d\xEDa. neurons es una estimaci\xF3n.\nCREATE TABLE IF NOT EXISTS ai_usage (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	messages INTEGER DEFAULT 0 NOT NULL,\n	neurons REAL DEFAULT 0 NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- IA: conversaciones del apartado Pregunta y sus mensajes (role: user o assistant).\nCREATE TABLE IF NOT EXISTS ai_conversations (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	title TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE TABLE IF NOT EXISTS ai_messages (\n	user_id TEXT NOT NULL,\n	conversation_id TEXT NOT NULL,\n	seq INTEGER NOT NULL,\n	role TEXT NOT NULL,\n	content TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, conversation_id, seq)\n);\n";
+
+// src/lib/migrations.ts
+var MIGRATIONS = [];
+function schemaStatements(sql) {
+  return sql.split("\n").map((line) => line.replace(/--.*$/, "")).join("\n").split(";").map((statement) => statement.trim().replace(/\s+/g, " ")).filter(Boolean);
+}
+function isIdempotent(statement) {
+  return /^CREATE (TABLE|(UNIQUE )?INDEX|TRIGGER|VIEW) IF NOT EXISTS /i.test(statement);
+}
+async function migrate(db2, schema, migrations = MIGRATIONS) {
+  const statements = schemaStatements(schema);
+  const unsafe = statements.find((statement) => !isIdempotent(statement));
+  if (unsafe) throw new Error("schema.sql solo puede tener CREATE \u2026 IF NOT EXISTS: " + unsafe.slice(0, 80));
+  await db2.batch(statements.map((statement) => db2.prepare(statement)));
+  if (!migrations.length) return;
+  const applied = async () => new Set((await db2.prepare("SELECT id FROM migrations").all()).results.map((row) => row.id));
+  const done = await applied();
+  for (const migration of migrations) {
+    if (done.has(migration.id)) continue;
+    try {
+      await db2.batch([
+        db2.prepare("INSERT INTO migrations (id, applied_at) VALUES (?, ?)").bind(migration.id, (/* @__PURE__ */ new Date()).toISOString()),
+        ...migration.statements.map((statement) => db2.prepare(statement))
+      ]);
+    } catch (error) {
+      if (!(await applied()).has(migration.id)) throw error;
+    }
+  }
+}
+var ready;
+function ensureSchema(db2, schema) {
+  ready ??= migrate(db2, schema).catch((error) => {
+    ready = void 0;
+    throw error;
+  });
+  return ready;
+}
+
+// src/lib/ai/config.ts
+var gemma4 = {
+  id: "@cf/google/gemma-4-26b-a4b-it",
+  // Sin razonamiento interno: responde antes y gasta menos.
+  options: { chat_template_kwargs: { enable_thinking: false } },
+  // 0,10 $ y 0,30 $ por millón de tokens.
+  neuronsPerMillion: { input: 9091, output: 27273 }
+};
+var AI_MODELS = { text: gemma4, vision: gemma4 };
+var AI_LIMITS = {
+  /** Mensajes al día por alumno (cada respuesta de la IA cuenta uno). */
+  studentDailyMessages: 15,
+  /** Tope de neuronas al día para toda la app. El plan gratuito de Workers AI da 10.000. */
+  globalDailyNeurons: 9e3,
+  /** Neuronas que se apartan al empezar cada respuesta; al terminar se ajustan a lo gastado. */
+  reserveNeurons: 40,
+  /** Tokens máximos de cada respuesta. */
+  maxOutputTokens: { explain: 1400, hint: 450, ask: 900, chat: 900 },
+  /** Conversaciones guardadas por alumno en Pregunta. */
+  conversationsPerStudent: 30,
+  /** Mensajes (del alumno y de la IA) por conversación. */
+  messagesPerConversation: 40,
+  /** Caracteres de cada mensaje del alumno. */
+  messageChars: 2e3,
+  /** Mensajes anteriores que se le mandan a la IA en cada pregunta. */
+  historyMessages: 12,
+  /** Imágenes como mucho por ejercicio (enunciado, solución y criterios). */
+  exerciseImages: 4,
+  /** Caracteres como mucho de cada texto de contexto (enunciado, solución, criterios). */
+  contextChars: 7e3
+};
+
+// src/lib/ai/chat-store.ts
+var ChatError = class extends Error {
+};
+async function listConversations(db2, userId) {
+  const rows = await db2.prepare("SELECT id, title, updated_at AS updatedAt FROM ai_conversations WHERE user_id = ? ORDER BY updated_at DESC, created_at DESC").bind(userId).all();
+  return rows.results;
+}
+async function messages(db2, userId, id2) {
+  const rows = await db2.prepare("SELECT seq, role, content FROM ai_messages WHERE user_id = ? AND conversation_id = ? ORDER BY seq").bind(userId, id2).all();
+  return rows.results;
+}
+async function readConversation(db2, userId, id2) {
+  const conversation = await db2.prepare("SELECT id, title FROM ai_conversations WHERE user_id = ? AND id = ?").bind(userId, id2).first();
+  if (!conversation) return null;
+  return { ...conversation, messages: (await messages(db2, userId, id2)).map(({ role, content }) => ({ role, content })) };
+}
+function titleOf(message) {
+  const line = message.replace(/\s+/g, " ").trim();
+  if (line.length <= 60) return line;
+  return line.slice(0, 60).replace(/\s+\S*$/, "") + "\u2026";
+}
+async function startTurn(db2, userId, conversationId, message, now = /* @__PURE__ */ new Date(), limits = AI_LIMITS) {
+  const time2 = now.toISOString();
+  let id2 = conversationId;
+  let title;
+  let history = [];
+  if (id2) {
+    const existing = await db2.prepare("SELECT title FROM ai_conversations WHERE user_id = ? AND id = ?").bind(userId, id2).first("title");
+    if (!existing) throw new ChatError("Esa conversaci\xF3n ya no existe.");
+    title = existing;
+    history = await messages(db2, userId, id2);
+    if (history.length + 2 > limits.messagesPerConversation) throw new ChatError("Esta conversaci\xF3n ya es muy larga. Empieza otra.");
+  } else {
+    const count = await db2.prepare("SELECT COUNT(*) AS n FROM ai_conversations WHERE user_id = ?").bind(userId).first("n") ?? 0;
+    if (count >= limits.conversationsPerStudent) {
+      throw new ChatError(`Tienes ${count} conversaciones guardadas. Borra alguna para empezar otra.`);
+    }
+    id2 = crypto.randomUUID();
+    title = titleOf(message);
+    await db2.prepare("INSERT INTO ai_conversations (user_id, id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)").bind(userId, id2, title, time2, time2).run();
+  }
+  const seq = (history.at(-1)?.seq ?? 0) + 1;
+  await db2.batch([
+    db2.prepare("INSERT INTO ai_messages (user_id, conversation_id, seq, role, content, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(userId, id2, seq, "user", message.trim(), time2),
+    db2.prepare("UPDATE ai_conversations SET updated_at = ? WHERE user_id = ? AND id = ?").bind(time2, userId, id2)
+  ]);
+  return { conversationId: id2, title, created: !conversationId, seq, history: history.map(({ role, content }) => ({ role, content })) };
+}
+async function saveAnswer(db2, userId, conversationId, content, now = /* @__PURE__ */ new Date()) {
+  const time2 = now.toISOString();
+  await db2.batch([
+    db2.prepare(
+      `INSERT INTO ai_messages (user_id, conversation_id, seq, role, content, created_at)
+SELECT ?, ?, next, 'assistant', ?, ? FROM (SELECT COALESCE(MAX(seq), 0) + 1 AS next FROM ai_messages WHERE user_id = ? AND conversation_id = ?)
+WHERE EXISTS (SELECT 1 FROM ai_conversations WHERE user_id = ? AND id = ?)`
+    ).bind(userId, conversationId, content, time2, userId, conversationId, userId, conversationId),
+    db2.prepare("UPDATE ai_conversations SET updated_at = ? WHERE user_id = ? AND id = ?").bind(time2, userId, conversationId)
+  ]);
+}
+async function undoTurn(db2, userId, turn2) {
+  if (turn2.created) return deleteConversation(db2, userId, turn2.conversationId);
+  await db2.prepare("DELETE FROM ai_messages WHERE user_id = ? AND conversation_id = ? AND seq = ?").bind(userId, turn2.conversationId, turn2.seq).run();
+}
+async function deleteConversation(db2, userId, id2) {
+  await db2.batch([
+    db2.prepare("DELETE FROM ai_messages WHERE user_id = ? AND conversation_id = ?").bind(userId, id2),
+    db2.prepare("DELETE FROM ai_conversations WHERE user_id = ? AND id = ?").bind(userId, id2)
+  ]);
+}
+async function deleteAllConversations(db2, userId) {
+  await db2.batch([db2.prepare("DELETE FROM ai_messages WHERE user_id = ?").bind(userId), db2.prepare("DELETE FROM ai_conversations WHERE user_id = ?").bind(userId)]);
+}
+
+// src/lib/pau-model.ts
+var PAU_DATA_VERSION = 1;
+var PAU_DATA_PATH = "/pau-data";
+var pauSubjectFile = (subject) => `${PAU_DATA_PATH}/${subject}.json`;
+var PAU_CALLS = ["ordinaria", "extraordinaria"];
+var PAU_VARIANTS = ["titular", "suplente", "reserva", "incidencias", "incompatibilidad", "modelo"];
+var PAU_PHASES = ["acceso", "admision"];
+var PAU_CUTS = ["ejercicio", "bloque", "pagina"];
+var PAU_STATEMENT_ORIGINS = ["literal", "resumen", "automatica"];
+var PAU_KEYS = ["reading", "grammar"];
+var text = external_exports.string().min(1);
+var fileRef = external_exports.string().regex(/^(\/|https:\/\/)\S+$/, "Ruta o enlace no v\xE1lido");
+var localFile = external_exports.string().regex(/^\/\S+$/, "Ruta local no v\xE1lida");
+var link = external_exports.string().regex(/^https:\/\/\S+$/, "Enlace no v\xE1lido");
+var id = external_exports.string().regex(/^[^\s].{0,198}[^\s]$/, "Id no v\xE1lido");
+var pauAnswerKeySchema = external_exports.object({
+  answers: external_exports.record(external_exports.string(), text),
+  url: fileRef
+}).strict();
+var pauExamSchema = external_exports.object({
+  id,
+  subject: text,
+  year: external_exports.number().int().min(2e3).max(2100),
+  /** Convocatoria tal como se publicó (es lo que ve el alumno). */
+  session: text,
+  call: external_exports.enum(PAU_CALLS).optional(),
+  variant: external_exports.enum(PAU_VARIANTS).optional(),
+  phase: external_exports.enum(PAU_PHASES).optional(),
+  /** PDF del examen completo. */
+  pdf: fileRef,
+  /** PDF de los criterios oficiales de corrección. */
+  criteria: fileRef.optional(),
+  /** Texto sacado del PDF del examen (.txt al lado del PDF). Lo usa la IA. */
+  text: localFile.optional(),
+  /** Texto sacado del PDF de los criterios. Lo usa la IA. */
+  criteriaText: localFile.optional(),
+  /** Procedencia: página donde se publica y, si se sabe, el archivo concreto. */
+  source: external_exports.object({
+    page: link,
+    file: link.optional(),
+    member: text.optional(),
+    verifiedAt: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()
+  }).strict(),
+  /** Temas del examen según el archivo oficial. */
+  topics: external_exports.array(text).optional(),
+  keys: external_exports.object({ reading: pauAnswerKeySchema.optional(), grammar: pauAnswerKeySchema.optional() }).strict().optional(),
+  /** Solucionario externo de la convocatoria. */
+  solvedLink: link.optional(),
+  /** Soluciones por ejercicio en EducaIA. */
+  educaiaLink: link.optional()
+}).strict();
+var pauSolutionSchema = external_exports.object({
+  /** Resultado. Puede estar vacío si solo hay pasos. */
+  text: external_exports.string(),
+  steps: external_exports.array(text),
+  images: external_exports.array(external_exports.object({ src: localFile, alt: text }).strict()).optional(),
+  /** PDF con la figura resuelta (Dibujo). */
+  pdf: fileRef.optional(),
+  /** Quién la ha hecho: «IA», «Clave oficial de Andalucía», una academia… */
+  source: text,
+  review: external_exports.string(),
+  /** Solución original completa. */
+  link: fileRef.optional()
+}).strict();
+var pauExerciseSchema = external_exports.object({
+  /** Id estable: la tabla progress guarda el avance con él. */
+  id,
+  examId: id,
+  subject: text,
+  year: external_exports.number().int().min(2e3).max(2100),
+  session: text,
+  /** Número tal como sale en el examen: «Ejercicio 3», «A.1», «Bloque B», «Página 2»… */
+  number: text,
+  /** Bloque u opción, si el número lo indica («A», «B», «I»…). */
+  block: text.optional(),
+  topics: external_exports.array(text),
+  /** Los temas se pusieron buscando palabras del enunciado: conviene revisarlos. */
+  topicsAuto: external_exports.literal(true).optional(),
+  cut: external_exports.enum(PAU_CUTS),
+  page: external_exports.number().int().positive().optional(),
+  /** Enlace al original (PDF, normalmente con #page=N). */
+  original: fileRef,
+  /** Recortes del enunciado. */
+  images: external_exports.array(localFile),
+  /** Enunciado en PDF (láminas de Dibujo). */
+  pdf: fileRef.optional(),
+  /** Aviso para consultar un texto o mapa que está en el original. */
+  context: text.optional(),
+  statement: external_exports.object({ text, origin: external_exports.enum(PAU_STATEMENT_ORIGINS) }).strict().optional(),
+  /** Puntuación máxima, si se sabe. */
+  points: external_exports.number().positive().max(10).optional(),
+  solution: pauSolutionSchema.optional(),
+  /** Recortes de los criterios oficiales de corrección de este ejercicio. */
+  criteriaImages: external_exports.array(localFile).optional(),
+  /** Este ejercicio se corrige con la clave oficial de inglés de su examen. */
+  officialKey: external_exports.enum(PAU_KEYS).optional(),
+  /** Solución externa de este ejercicio. */
+  solvedLink: link.optional(),
+  /** Solución revisada para la app: sale primero en las listas por tema. */
+  featured: external_exports.literal(true).optional()
+}).strict();
+var pauSubjectDataSchema = external_exports.object({
+  version: external_exports.literal(PAU_DATA_VERSION),
+  subject: text,
+  exams: external_exports.array(pauExamSchema),
+  exercises: external_exports.array(pauExerciseSchema)
+}).strict();
+var pauSubjectSummarySchema = external_exports.object({
+  subject: text,
+  file: external_exports.string().regex(/^\/pau-data\/[\w-]+\.json$/),
+  exams: external_exports.number().int().nonnegative(),
+  exercises: external_exports.number().int().nonnegative(),
+  years: external_exports.tuple([external_exports.number().int(), external_exports.number().int()]),
+  topics: external_exports.array(text)
+}).strict();
+var pauIndexSchema = external_exports.object({
+  version: external_exports.literal(PAU_DATA_VERSION),
+  subjects: external_exports.array(pauSubjectSummarySchema)
+}).strict();
+
+// src/lib/ai/exercise.ts
+var IMAGE_TYPES = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
+var MAX_IMAGE_BYTES = 15e5;
+var OFFICIAL_SOURCE = /oficial|comisi[oó]n/i;
+var cache = /* @__PURE__ */ new Map();
+function subjectData(assets, subject) {
+  let data = cache.get(subject);
+  if (!data) {
+    data = assets(pauSubjectFile(subject)).then(async (response) => {
+      if (!response.ok) throw new Error(`No se pudo leer ${pauSubjectFile(subject)} (${response.status})`);
+      return await response.json();
+    });
+    data.catch(() => cache.delete(subject));
+    cache.set(subject, data);
+  }
+  return data;
+}
+function base64(bytes) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 32768) binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(binary);
+}
+async function image(assets, path, kind) {
+  try {
+    const response = await assets(path);
+    if (!response.ok) return null;
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) return null;
+    return { kind, url: `data:${IMAGE_TYPES[extension(path)]};base64,${base64(bytes)}` };
+  } catch {
+    return null;
+  }
+}
+async function text2(assets, path) {
+  if (!path) return void 0;
+  try {
+    const response = await assets(path);
+    const body = response.ok ? (await response.text()).trim() : "";
+    return body || void 0;
+  } catch {
+    return void 0;
+  }
+}
+var extension = (path) => path.split(".").pop().toLowerCase();
+function imagePaths(exercise2) {
+  return [
+    ...exercise2.images.map((path) => ({ path, kind: "enunciado" })),
+    ...(exercise2.solution?.images ?? []).map((image2) => ({ path: image2.src, kind: "solucion" })),
+    ...(exercise2.criteriaImages ?? []).map((path) => ({ path, kind: "criterios" }))
+  ].filter(({ path }) => extension(path) in IMAGE_TYPES).slice(0, AI_LIMITS.exerciseImages);
+}
+function officialKey(exercise2, exam) {
+  const key = exercise2.officialKey && exam.keys?.[exercise2.officialKey];
+  if (!key) return void 0;
+  return Object.entries(key.answers).map(([question2, answer]) => `${question2}: ${answer}`).join("\n");
+}
+var isSubject = (subject) => subject !== "general" && subjectIds.includes(subject);
+async function loadExerciseContext(assets, subject, exerciseId) {
+  if (!isSubject(subject)) return null;
+  const data = await subjectData(assets, subject);
+  const exercise2 = data?.exercises.find((e) => e.id === exerciseId);
+  const exam = exercise2 && data.exams.find((e) => e.id === exercise2.examId);
+  if (!exercise2 || !exam) return null;
+  const [images, examText, criteriaText] = await Promise.all([
+    Promise.all(imagePaths(exercise2).map(({ path, kind }) => image(assets, path, kind))),
+    text2(assets, exam.text),
+    text2(assets, exam.criteriaText)
+  ]);
+  const solution = exercise2.solution;
+  return {
+    subjectName: subjects[subject],
+    year: exercise2.year,
+    session: exercise2.session,
+    number: exercise2.number,
+    wholePage: exercise2.cut !== "ejercicio",
+    statement: exercise2.statement,
+    examText,
+    solution: solution && {
+      text: solution.text,
+      steps: solution.steps,
+      source: solution.source,
+      official: OFFICIAL_SOURCE.test(solution.source)
+    },
+    officialKey: officialKey(exercise2, exam),
+    criteriaText,
+    images: images.filter((image2) => image2 !== null)
+  };
+}
+
+// src/lib/ai/shared.ts
+var MODE_TEXT = {
+  explain: "Expl\xEDcame este ejercicio paso a paso.",
+  hint: "Quiero intentarlo yo: dame solo una pista para empezar, sin la soluci\xF3n ni los resultados."
+};
+var LIMIT_MESSAGES = {
+  student: "Has usado tus preguntas de hoy. Vuelve ma\xF1ana.",
+  global: "Hoy ya se han hecho muchas preguntas en Norte y la IA necesita descansar. Vuelve ma\xF1ana."
+};
+
+// src/lib/ai/prompts.ts
+var SYSTEM_PROMPT = `Eres el tutor de Norte Student, una app para estudiantes de 2.\xBA de Bachillerato en Andaluc\xEDa que preparan la PAU.
+
+C\xF3mo hablas:
+- En espa\xF1ol de Espa\xF1a, tratando al alumno de t\xFA.
+- Claro y paso a paso, con frases cortas. Ve al grano.
+- Usa listas y **negritas** cuando ayuden. Escribe las f\xF3rmulas en LaTeX: $...$ dentro del texto y $$...$$ en su propia l\xEDnea.
+
+C\xF3mo ayudas:
+- Si el alumno quiere intentarlo por su cuenta, dale primero pistas y no la soluci\xF3n de golpe.
+- No inventes. Si no est\xE1s seguro de algo, dilo y sugiere comprobarlo con su profesor o su libro.
+- Solo ayudas con el estudio: asignaturas de Bachillerato, la PAU, organizarse y t\xE9cnicas de estudio. Si te piden otra cosa, di con amabilidad que solo puedes ayudar con el estudio.
+
+Cuidado:
+- Muchos alumnos son menores de edad. Nada de contenido inapropiado, violento o sexual, ni consejos peligrosos.
+- Si alguien cuenta que est\xE1 muy mal o en peligro, responde con cari\xF1o y an\xEDmale a hablar con un adulto de confianza. En Espa\xF1a puede llamar gratis al 024 y, si es una emergencia, al 112.
+- No pidas datos personales (nombre completo, direcci\xF3n, tel\xE9fono, correo, centro\u2026). Si el alumno escribe alguno, no lo repitas.`;
+var MARKERS = {
+  exercise: "EJERCICIO DE LA PAU DE ANDALUC\xCDA",
+  official: "SOLUCI\xD3N OFICIAL",
+  reference: "RESOLUCI\xD3N DE REFERENCIA (NO OFICIAL)",
+  explain: MODE_TEXT.explain,
+  hint: MODE_TEXT.hint
+};
+var IMAGE_NAMES = {
+  enunciado: "enunciado original",
+  solucion: "soluci\xF3n",
+  criterios: "criterios oficiales de correcci\xF3n"
+};
+var clip = (text3) => text3.length > AI_LIMITS.contextChars ? text3.slice(0, AI_LIMITS.contextChars) + "\n[\u2026recortado]" : text3.trim();
+function hasOfficialSolution(context) {
+  return !!context.solution?.official || !!context.officialKey;
+}
+function exerciseContextText(context) {
+  const parts = [
+    `${MARKERS.exercise}
+Asignatura: ${context.subjectName} \xB7 Examen: ${context.year}, ${context.session} \xB7 ${context.number}`
+  ];
+  if (context.images.length) {
+    parts.push("Im\xE1genes, en este orden: " + context.images.map((image2, i) => `${i + 1}) ${IMAGE_NAMES[image2.kind]}`).join("; ") + ".");
+  }
+  if (context.wholePage) parts.push("El recorte es una p\xE1gina o un bloque con varias preguntas. Si el alumno no dice cu\xE1l, preg\xFAntale.");
+  if (context.statement) {
+    const origin = {
+      literal: "copia literal",
+      resumen: "resumen; manda la imagen",
+      automatica: "sacado autom\xE1ticamente del PDF; puede tener fallos en f\xF3rmulas, manda la imagen"
+    }[context.statement.origin];
+    parts.push(`ENUNCIADO EN TEXTO (${origin}):
+${clip(context.statement.text)}`);
+  }
+  if (context.examText) parts.push(`TEXTO DEL EXAMEN COMPLETO (sacado del PDF):
+${clip(context.examText)}`);
+  if (context.officialKey) parts.push(`${MARKERS.official} (clave de respuestas del examen):
+${clip(context.officialKey)}`);
+  if (context.solution) {
+    const title = context.solution.official ? `${MARKERS.official} (${context.solution.source})` : `${MARKERS.reference}; origen: ${context.solution.source}`;
+    const steps = context.solution.steps.length ? "\nPasos:\n" + context.solution.steps.map((step, i) => `${i + 1}. ${step}`).join("\n") : "";
+    parts.push(`${title}:
+${clip(context.solution.text + steps)}`);
+  }
+  if (context.criteriaText) parts.push(`CRITERIOS OFICIALES DE CORRECCI\xD3N (sacados del PDF):
+${clip(context.criteriaText)}`);
+  const criteria = context.criteriaText || context.images.some((image2) => image2.kind === "criterios");
+  const rules = ["C\xF3mo usarlo:"];
+  if (hasOfficialSolution(context)) {
+    rules.push("- Basa tu explicaci\xF3n en la soluci\xF3n oficial" + (criteria ? " y en los criterios" : "") + ". No resuelvas el ejercicio por tu cuenta ni cambies sus resultados.");
+  } else if (context.solution) {
+    rules.push("- Este ejercicio no tiene soluci\xF3n oficial. Empieza avis\xE1ndolo en una frase.");
+    rules.push("- Ap\xF3yate en la resoluci\xF3n de referencia" + (criteria ? " y en los criterios oficiales" : "") + ", sin cambiar sus resultados. Si ves algo que no cuadra, dilo.");
+  } else {
+    rules.push("- Este ejercicio no tiene soluci\xF3n oficial. Empieza avis\xE1ndolo en una frase y di que tu explicaci\xF3n puede tener errores y conviene comprobarla.");
+    if (criteria) rules.push("- Usa los criterios oficiales para guiarte.");
+  }
+  rules.push("- Si pide una pista, no des la soluci\xF3n ni los resultados.");
+  parts.push(rules.join("\n"));
+  return parts.join("\n\n");
+}
+function trimHistory(history) {
+  const recent = history.slice(-AI_LIMITS.historyMessages);
+  return recent[0]?.role === "assistant" ? recent.slice(1) : recent;
+}
+function exerciseMessages(context, history, mode, question2 = "") {
+  const ask = mode === "ask" ? question2.trim() : MODE_TEXT[mode];
+  const turns = [...trimHistory(history), { role: "user", content: ask }];
+  const [first, ...rest] = turns;
+  const firstContent = [
+    { type: "text", text: exerciseContextText(context) + "\n\nPregunta del alumno:\n" + first.content },
+    ...context.images.map((image2) => ({ type: "image_url", image_url: { url: image2.url } }))
+  ];
+  return [{ role: "system", content: SYSTEM_PROMPT }, { role: "user", content: firstContent }, ...rest];
+}
+function chatMessages(profile, history, message) {
+  const about = [
+    profile.track ? `Modalidad del alumno: ${profile.track}.` : "",
+    profile.subjects.length ? `Asignaturas del alumno: ${profile.subjects.join(", ")}.` : ""
+  ].filter(Boolean).join("\n");
+  const system = SYSTEM_PROMPT + (about ? `
+
+${about}
+Tenlo en cuenta en los ejemplos y en c\xF3mo se eval\xFAa en la PAU.` : "");
+  return [{ role: "system", content: system }, ...trimHistory(history), { role: "user", content: message.trim() }];
+}
+
+// src/lib/ai/fake.ts
+var textOf = (message) => !message ? "" : typeof message.content === "string" ? message.content : message.content.map((part) => part.type === "text" ? part.text : "").join("\n");
+var NOTE = "\n\n_Respuesta de prueba: en local la IA no est\xE1 conectada._";
+function fakeAnswer(request) {
+  const all = request.messages.map(textOf).join("\n");
+  const last = textOf([...request.messages].reverse().find((message) => message.role === "user"));
+  const images = request.messages.reduce((n, m) => n + (typeof m.content === "string" ? 0 : m.content.filter((part) => part.type === "image_url").length), 0);
+  if (!all.includes(MARKERS.exercise)) {
+    const profile = /Asignaturas del alumno: ([^\n.]+)/.exec(all)?.[1];
+    return `Sobre tu pregunta, \xAB${last.trim().slice(0, 80)}\xBB:
+
+1. **Primero**, separa lo que sabes de lo que te piden.
+2. **Despu\xE9s**, aplica la idea clave. Por ejemplo, el teorema de Pit\xE1goras: $a^2 + b^2 = c^2$.
+3. **Por \xFAltimo**, repasa el resultado:
+
+$$c = \\sqrt{a^2 + b^2}$$` + (profile ? `
+
+Tengo en cuenta tus asignaturas: ${profile}.` : "") + NOTE;
+  }
+  const official = all.includes(MARKERS.official);
+  const reference = all.includes(MARKERS.reference);
+  const opening = official ? "Me baso en la **soluci\xF3n oficial**." : reference ? "Este ejercicio **no tiene soluci\xF3n oficial**: me apoyo en una resoluci\xF3n de referencia." : "Este ejercicio **no tiene soluci\xF3n oficial** ni de referencia: comprueba lo que te diga.";
+  const seen = `
+
+_He recibido ${images} ${images === 1 ? "imagen" : "im\xE1genes"}._`;
+  if (last.includes(MARKERS.hint)) {
+    return `${opening}
+
+**Pista:** f\xEDjate en qu\xE9 te piden exactamente y en qu\xE9 datos te dan. \xBFQu\xE9 f\xF3rmula los relaciona? Int\xE9ntalo y cu\xE9ntame qu\xE9 te sale.${seen}${NOTE}`;
+  }
+  if (last.includes(MARKERS.explain)) {
+    return `${opening}
+
+1. **Lee el enunciado** y apunta los datos.
+2. **Plantea** el c\xE1lculo. Por ejemplo, si $f(x) = \\dfrac{\\cos x}{2 + \\cos x}$:
+
+$$f'(x) = \\frac{-2\\,\\operatorname{sen} x}{(2 + \\cos x)^2}$$
+
+3. **Comprueba** el resultado con los criterios de correcci\xF3n.` + seen + NOTE;
+  }
+  return `Sobre tu duda, \xAB${last.trim().slice(0, 80)}\xBB: vuelve al paso 2 y revisa el signo de cada t\xE9rmino.${NOTE}`;
+}
+function fakeProvider({ delayMs = 0 } = {}) {
+  return {
+    name: "fake",
+    async *stream(request) {
+      const last = textOf([...request.messages].reverse().find((message) => message.role === "user"));
+      if (last.includes("#fallo")) throw new Error("Fallo de prueba");
+      const answer = fakeAnswer(request);
+      const pieces = answer.match(/\S+\s*|\s+/g) ?? [];
+      for (let i = 0; i < pieces.length; i += 3) {
+        if (delayMs) await new Promise((resolve) => setTimeout(resolve, delayMs));
+        yield { type: "text", text: pieces.slice(i, i + 3).join("") };
+      }
+      const prompt = request.messages.map(textOf).join("").length;
+      yield { type: "usage", usage: { promptTokens: Math.ceil(prompt / 4), completionTokens: Math.ceil(answer.length / 4) } };
+    }
+  };
+}
+
+// src/lib/ai/limits.ts
+var GLOBAL = "*";
+var utcDay = (now) => now.toISOString().slice(0, 10);
+var ADD = `INSERT INTO ai_usage (user_id, day, messages, neurons) VALUES (?, ?, 1, ?)
+ON CONFLICT(user_id, day) DO UPDATE SET messages = messages + 1, neurons = neurons + excluded.neurons`;
+async function reserve(db2, userId, now = /* @__PURE__ */ new Date(), limits = AI_LIMITS) {
+  const day2 = utcDay(now);
+  const reserved = limits.reserveNeurons;
+  const student = await db2.prepare(ADD + " WHERE messages < ? RETURNING messages").bind(userId, day2, reserved, limits.studentDailyMessages).first();
+  if (!student) return { ok: false, reason: "student" };
+  const global = await db2.prepare(ADD + " WHERE neurons < ? RETURNING neurons").bind(GLOBAL, day2, reserved, limits.globalDailyNeurons).first();
+  if (!global) {
+    await db2.prepare("UPDATE ai_usage SET messages = MAX(0, messages - 1), neurons = MAX(0, neurons - ?) WHERE user_id = ? AND day = ?").bind(reserved, userId, day2).run();
+    return { ok: false, reason: "global" };
+  }
+  return { ok: true, remaining: Math.max(0, limits.studentDailyMessages - student.messages), day: day2, reserved };
+}
+async function settle(db2, userId, reservation, neurons) {
+  await db2.prepare("UPDATE ai_usage SET neurons = MAX(0, neurons + ?) WHERE day = ? AND user_id IN (?, ?)").bind(neurons - reservation.reserved, reservation.day, userId, GLOBAL).run();
+}
+async function refund(db2, userId, reservation) {
+  await db2.prepare("UPDATE ai_usage SET messages = MAX(0, messages - 1), neurons = MAX(0, neurons - ?) WHERE day = ? AND user_id IN (?, ?)").bind(reservation.reserved, reservation.day, userId, GLOBAL).run();
+}
+async function readUsage(db2, userId, now = /* @__PURE__ */ new Date(), limits = AI_LIMITS) {
+  const used = await db2.prepare("SELECT messages FROM ai_usage WHERE user_id = ? AND day = ?").bind(userId, utcDay(now)).first("messages") ?? 0;
+  return { remaining: Math.max(0, limits.studentDailyMessages - used), limit: limits.studentDailyMessages };
+}
+function estimateNeurons(model, usage) {
+  if (typeof usage.neurons === "number") return usage.neurons;
+  return (usage.promptTokens * model.neuronsPerMillion.input + usage.completionTokens * model.neuronsPerMillion.output) / 1e6;
+}
+
+// src/lib/ai/sse.ts
+var number = (value) => typeof value === "number" && Number.isFinite(value) ? value : 0;
+async function* readSse(stream2) {
+  const reader = stream2.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let usage = null;
+  let cut = false;
+  const handle = function* (line) {
+    if (!line.startsWith("data:")) return;
+    const data = line.slice(5).trim();
+    if (!data || data === "[DONE]") return;
+    let raw;
+    try {
+      raw = JSON.parse(data);
+    } catch {
+      return;
+    }
+    if (typeof raw.response === "string" && raw.response) yield { type: "text", text: raw.response };
+    for (const choice of raw.choices ?? []) {
+      const content = choice?.delta?.content;
+      if (typeof content === "string" && content) yield { type: "text", text: content };
+      if (choice?.finish_reason === "length") cut = true;
+    }
+    if (raw.usage) {
+      const next = { promptTokens: number(raw.usage.prompt_tokens), completionTokens: number(raw.usage.completion_tokens) };
+      if (typeof raw.usage.neurons === "number") next.neurons = raw.usage.neurons;
+      const total = (u) => u.promptTokens + u.completionTokens;
+      if (!usage || total(next) >= total(usage)) usage = next;
+    }
+  };
+  try {
+    for (; ; ) {
+      const { done, value } = await reader.read();
+      buffer += decoder.decode(value, { stream: !done });
+      const lines = buffer.split("\n");
+      buffer = done ? "" : lines.pop();
+      for (const line of lines) yield* handle(line.replace(/\r$/, ""));
+      if (done) break;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  if (cut) yield { type: "cut" };
+  if (usage) yield { type: "usage", usage };
+}
+
+// src/lib/ai/workers-ai.ts
+function workersAiProvider(ai) {
+  return {
+    name: "workers-ai",
+    async *stream(request) {
+      const output = await ai.run(request.model, {
+        ...request.options,
+        messages: request.messages,
+        max_tokens: request.maxTokens,
+        temperature: request.temperature ?? 0.3,
+        stream: true,
+        stream_options: { include_usage: true }
+      });
+      if (!(output instanceof ReadableStream)) throw new Error("Workers AI no ha devuelto un streaming.");
+      yield* readSse(output);
+    }
+  };
+}
+
+// src/lib/ai/api.ts
+function chooseProvider(env2) {
+  if (env2.AI_PROVIDER === "fake") return fakeProvider({ delayMs: 25 });
+  return env2.AI ? workersAiProvider(env2.AI) : null;
+}
+var MAX_BODY = 3e4;
+var TEXT = {
+  noProvider: "La IA no est\xE1 disponible ahora mismo. Int\xE9ntalo m\xE1s tarde.",
+  noExercise: "No encuentro ese ejercicio.",
+  noConversation: "Esa conversaci\xF3n ya no existe.",
+  empty: "Escribe tu pregunta.",
+  long: `Tu pregunta es demasiado larga (m\xE1ximo ${AI_LIMITS.messageChars} caracteres).`,
+  invalid: "Petici\xF3n no v\xE1lida.",
+  failed: "La IA no ha podido responder. Int\xE9ntalo otra vez: esta pregunta no cuenta.",
+  broken: "La respuesta se ha cortado por un error. Si quieres, p\xEDdeme que siga.",
+  tooLong: "La respuesta era larga y se ha cortado. P\xEDdeme que siga.",
+  server: "Algo ha fallado. Int\xE9ntalo otra vez en un momento."
+};
+var reply2 = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "private, no-store" } });
+var question = external_exports.string().max(AI_LIMITS.messageChars, TEXT.long);
+var turn = external_exports.object({ role: external_exports.enum(["user", "assistant"]), content: external_exports.string().min(1).max(8e3) }).strict();
+var bodySchema = external_exports.discriminatedUnion("action", [
+  external_exports.object({
+    action: external_exports.literal("exercise"),
+    subject: external_exports.string().min(1).max(40),
+    exerciseId: external_exports.string().min(1).max(200),
+    mode: external_exports.enum(["explain", "hint", "ask"]),
+    question: question.optional(),
+    history: external_exports.array(turn).max(AI_LIMITS.historyMessages).default([])
+  }).strict(),
+  external_exports.object({ action: external_exports.literal("chat"), conversationId: external_exports.string().uuid().optional(), message: question }).strict(),
+  external_exports.object({ action: external_exports.literal("delete"), id: external_exports.string().min(1).max(100) }).strict(),
+  external_exports.object({ action: external_exports.literal("delete_all") }).strict()
+]);
+var USER_MESSAGES = new Set(Object.values(TEXT));
+async function readBody(req) {
+  if (Number(req.headers.get("content-length") || 0) > MAX_BODY) return null;
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (; ; ) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY) {
+      await reader.cancel().catch(() => {
+      });
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+async function handleAi(req, userId, deps) {
+  const now = deps.now?.() ?? /* @__PURE__ */ new Date();
+  try {
+    if (req.method === "GET") {
+      const id2 = new URL(req.url).searchParams.get("conversation");
+      if (id2) {
+        const conversation = await readConversation(deps.db, userId, id2.slice(0, 100));
+        return conversation ? reply2({ conversation }) : reply2({ error: TEXT.noConversation }, 404);
+      }
+      const [conversations, usage] = await Promise.all([listConversations(deps.db, userId), readUsage(deps.db, userId, now)]);
+      return reply2({ conversations, ...usage });
+    }
+    if (req.method !== "POST") return new Response(null, { status: 405 });
+    if (req.headers.get("origin") !== new URL(req.url).origin) return reply2({ error: "Origen no autorizado" }, 403);
+    const raw = await readBody(req);
+    if (raw === null) return reply2({ error: "Solicitud demasiado grande" }, 413);
+    let body;
+    try {
+      body = bodySchema.parse(JSON.parse(raw));
+    } catch (error) {
+      const message = error instanceof external_exports.ZodError ? error.issues[0]?.message : void 0;
+      return reply2({ error: message && USER_MESSAGES.has(message) ? message : TEXT.invalid }, 400);
+    }
+    if (body.action === "delete") {
+      await deleteConversation(deps.db, userId, body.id);
+      return reply2({ deleted: true });
+    }
+    if (body.action === "delete_all") {
+      await deleteAllConversations(deps.db, userId);
+      return reply2({ deleted: true });
+    }
+    if (!deps.provider) return reply2({ error: TEXT.noProvider }, 503);
+    if (body.action === "exercise") return await exercise(body, userId, deps, deps.provider, now);
+    return await chat(body, userId, deps, deps.provider, now);
+  } catch (error) {
+    if (error instanceof ChatError) return reply2({ error: error.message }, 400);
+    console.error("Error en /api/ai", error);
+    return reply2({ error: TEXT.server }, 500);
+  }
+}
+async function exercise(body, userId, deps, provider, now) {
+  if (body.mode === "ask" && !body.question?.trim()) return reply2({ error: TEXT.empty }, 400);
+  const context = await loadExerciseContext(deps.assets, body.subject, body.exerciseId);
+  if (!context) return reply2({ error: TEXT.noExercise }, 404);
+  const reservation = await reserve(deps.db, userId, now);
+  if (!reservation.ok) return reply2({ error: LIMIT_MESSAGES[reservation.reason], limit: true }, 429);
+  const model = AI_MODELS.vision;
+  const request = {
+    model: model.id,
+    options: model.options,
+    messages: exerciseMessages(context, body.history, body.mode, body.question),
+    maxTokens: AI_LIMITS.maxOutputTokens[body.mode]
+  };
+  return stream(deps, provider, model, request, { type: "start", remaining: reservation.remaining }, {
+    done: async () => {
+    },
+    failed: () => refund(deps.db, userId, reservation),
+    spent: (neurons) => settle(deps.db, userId, reservation, neurons)
+  });
+}
+async function profileOf(db2, userId) {
+  const rows = await db2.prepare("SELECT key, value FROM settings WHERE user_id = ? AND key IN ('bach_track', 'selected_subjects')").bind(userId).all();
+  const settings2 = Object.fromEntries(rows.results.map((row) => [row.key, row.value]));
+  const track = settings2.bach_track ?? "";
+  const label = bachTrackLabels[track];
+  const ids = label || settings2.selected_subjects ? selectedSubjects(track, settings2.selected_subjects) : [];
+  return { track: label, subjects: ids.map((id2) => subjects[id2]).filter(Boolean) };
+}
+async function chat(body, userId, deps, provider, now) {
+  const message = body.message.trim();
+  if (!message) return reply2({ error: TEXT.empty }, 400);
+  const reservation = await reserve(deps.db, userId, now);
+  if (!reservation.ok) return reply2({ error: LIMIT_MESSAGES[reservation.reason], limit: true }, 429);
+  let turn2;
+  let profile;
+  try {
+    [turn2, profile] = await Promise.all([startTurn(deps.db, userId, body.conversationId, message, now), profileOf(deps.db, userId)]);
+  } catch (error) {
+    await refund(deps.db, userId, reservation);
+    throw error;
+  }
+  const model = AI_MODELS.text;
+  const request = {
+    model: model.id,
+    options: model.options,
+    messages: chatMessages(profile, turn2.history, message),
+    maxTokens: AI_LIMITS.maxOutputTokens.chat
+  };
+  const start = { type: "start", remaining: reservation.remaining, conversationId: turn2.conversationId, title: turn2.title };
+  return stream(deps, provider, model, request, start, {
+    done: (answer) => saveAnswer(deps.db, userId, turn2.conversationId, answer, deps.now?.() ?? /* @__PURE__ */ new Date()),
+    failed: async () => {
+      await refund(deps.db, userId, reservation);
+      await undoTurn(deps.db, userId, turn2);
+    },
+    spent: (neurons) => settle(deps.db, userId, reservation, neurons)
+  });
+}
+function promptTokens(messages2) {
+  let tokens = 0;
+  for (const message of messages2) {
+    for (const part of typeof message.content === "string" ? [{ type: "text", text: message.content }] : message.content) {
+      tokens += part.type === "text" ? Math.ceil(part.text.length / 4) : 300;
+    }
+  }
+  return tokens;
+}
+function stream(deps, provider, model, request, start, hooks) {
+  const { readable, writable } = new TransformStream();
+  const writer = writable.getWriter();
+  const encoder = new TextEncoder();
+  let open = true;
+  const send = (event) => {
+    if (!open) return;
+    writer.write(encoder.encode(JSON.stringify(event) + "\n")).catch(() => {
+      open = false;
+    });
+  };
+  const work = (async () => {
+    send(start);
+    let answer = "";
+    let cut = false;
+    let broken = false;
+    let usage = null;
+    try {
+      for await (const event of provider.stream(request)) {
+        if (event.type === "text") {
+          answer += event.text;
+          send(event);
+        } else if (event.type === "cut") cut = true;
+        else usage = event.usage;
+      }
+    } catch (error) {
+      console.error("La IA ha fallado", error);
+      broken = true;
+    }
+    try {
+      if (!answer.trim()) {
+        await hooks.failed();
+        send({ type: "error", message: TEXT.failed });
+      } else {
+        if (broken || cut) {
+          const note = `
+
+_${broken ? TEXT.broken : TEXT.tooLong}_`;
+          answer += note;
+          send({ type: "text", text: note });
+        }
+        usage ??= { promptTokens: promptTokens(request.messages), completionTokens: Math.ceil(answer.length / 4) };
+        await Promise.all([hooks.done(answer), hooks.spent(estimateNeurons(model, usage))]);
+        send({ type: "done", cut: broken || cut });
+      }
+    } catch (error) {
+      console.error("No se pudo guardar la respuesta de la IA", error);
+      send({ type: "error", message: TEXT.server });
+    }
+    await writer.close().catch(() => {
+    });
+  })();
+  deps.waitUntil(work);
+  return new Response(readable, {
+    headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" }
+  });
 }
 
 // src/cloud-worker.ts
@@ -4528,13 +5400,20 @@ function redirect(url, cookies = []) {
 var settings = "; Secure; HttpOnly; SameSite=Lax; Path=/";
 var login = "__Host-norte-login";
 var session = "__Host-norte-session";
-var cloud_worker_default = { async fetch(req, env2) {
+var cloud_worker_default = { async fetch(req, env2, ctx) {
   const url = new URL(req.url), path = url.pathname, callback = url.origin + "/auth/callback";
   if (path === "/auth/start") {
     if (!env2.GOOGLE_CLIENT_ID || !env2.GOOGLE_CLIENT_SECRET) return new Response("Norte Student est\xE1 instalado. Falta configurar el acceso con Google.", { status: 503 });
     const state = token(), u = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     u.search = new URLSearchParams({ client_id: env2.GOOGLE_CLIENT_ID, redirect_uri: callback, response_type: "code", scope: "openid email", state }).toString();
     return redirect(u.href, [login + "=" + state + settings + "; Max-Age=600"]);
+  }
+  try {
+    await ensureSchema(env2.DB, schema_default);
+  } catch (e) {
+    console.error("No se pudo aplicar el esquema", e);
+    const text3 = "No se pudo conectar con la base de datos. Int\xE9ntalo en un momento.";
+    return path.startsWith("/api/") ? Response.json({ error: text3 }, { status: 503, headers: { "Cache-Control": "no-store" } }) : new Response(text3, { status: 503 });
   }
   if (path === "/auth/callback") {
     const state = cookie(req, login);
@@ -4561,6 +5440,10 @@ var cloud_worker_default = { async fetch(req, env2) {
     if (req.method === "GET") return GET(account);
     if (req.method === "POST") return POST(req, account);
     return new Response(null, { status: 405 });
+  }
+  if (path === "/api/ai") {
+    if (!account) return Response.json({ error: "Inicia sesi\xF3n." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+    return handleAi(req, account, { db: env2.DB, provider: chooseProvider(env2), assets: (file) => env2.ASSETS.fetch(new Request(new URL(file, url.origin))), waitUntil: (task) => ctx.waitUntil(task) });
   }
   if ((path === "/" || path === "/index.html") && !account) return redirect("/auth/start");
   return env2.ASSETS.fetch(req);
