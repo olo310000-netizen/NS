@@ -130,7 +130,7 @@
 }
 
 /* Fondos pastel de asignatura (van en línea; el !important gana al «background» en línea). */
-:root[data-theme='dark'] :is(.subject-card, .cal-event, .exercise-index, .task-time span, .exam-meta span, .ai-card-subject) {
+:root[data-theme='dark'] :is(.subject-card, .cal-event, .drag-ghost, .exercise-index, .task-time span, .exam-meta span, .ai-card-subject) {
   background-image: linear-gradient(var(--subject-veil), var(--subject-veil)) !important;
 }
 

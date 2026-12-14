@@ -7328,6 +7328,35 @@ async function dismissAlert(db2, userId, input) {
   return { saved: true };
 }
 
+// src/lib/http.ts
+async function readBody(req, max) {
+  if (Number(req.headers.get("content-length") || 0) > max) return null;
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (; ; ) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel().catch(() => {
+      });
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+var UserError = class extends Error {
+};
+
 // src/lib/planner.ts
 var day = string2().regex(/^\d{4}-\d{2}-\d{2}$/).refine((s) => !isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s, "Fecha inv\xE1lida");
 var time2 = string2().regex(/^(|([01]\d|2[0-3]):[0-5]\d)$/);
@@ -7359,10 +7388,17 @@ async function saveEntry(userId, input) {
   await entryStatement(userId, e, id2).run();
   return id2;
 }
+var moveSchema = object({ id: string2().min(1).max(180), date: day, endDate: union([day, literal("")]).default("") }).refine((m) => !m.endDate || m.endDate >= m.date, { message: "El \xFAltimo d\xEDa no puede ser antes que el primero." });
+async function moveEntry(userId, input) {
+  const m = moveSchema.parse(input);
+  const r = await db().prepare("UPDATE entries SET date=?,end_date=?,updated_at=? WHERE user_id=? AND id=? AND source!='google'").bind(m.date, m.endDate, (/* @__PURE__ */ new Date()).toISOString(), userId, m.id).run();
+  if (!r.meta.changes) throw new UserError("No se ha podido mover: ese bloque ya no est\xE1 o no se puede cambiar.");
+  return m;
+}
 async function statusEntry(userId, input) {
   const a = object({ id: string2().max(180), status: _enum(["pending", "done"]) }).parse(input);
   const r = await db().prepare("UPDATE entries SET status=?,updated_at=? WHERE user_id=? AND id=?").bind(a.status, (/* @__PURE__ */ new Date()).toISOString(), userId, a.id).run();
-  if (!r.meta.changes) throw new Error("No se encontr\xF3 la tarea.");
+  if (!r.meta.changes) throw new UserError("No se encontr\xF3 la tarea.");
   return a;
 }
 async function setProgress(userId, input) {
@@ -7384,33 +7420,6 @@ async function savePauScenario(userId, input) {
   const value = JSON.stringify(scenarioSchema.parse(input));
   await db().prepare("INSERT INTO settings (user_id,key,value) VALUES (?,'pau_scenario',?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value").bind(userId, value).run();
   return { saved: true };
-}
-
-// src/lib/http.ts
-async function readBody(req, max) {
-  if (Number(req.headers.get("content-length") || 0) > max) return null;
-  if (!req.body) return "";
-  const reader = req.body.getReader();
-  const chunks = [];
-  let size = 0;
-  for (; ; ) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > max) {
-      await reader.cancel().catch(() => {
-      });
-      return null;
-    }
-    chunks.push(value);
-  }
-  const bytes = new Uint8Array(size);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return new TextDecoder().decode(bytes);
 }
 
 // src/app/api/workspace/route.ts
@@ -7451,6 +7460,7 @@ async function POST(req, userId) {
     }
     if (isGradesAction(body.action)) return reply(await gradesAction(db(), u.userId, body));
     if (body.action === "save") return reply({ id: await saveEntry(u.userId, body.entry) });
+    if (body.action === "move") return reply(await moveEntry(u.userId, body));
     if (body.action === "status") return reply(await statusEntry(u.userId, body));
     if (body.action === "progress") return reply(await setProgress(u.userId, body));
     if (body.action === "bach_track") return reply(await saveBachTrack(u.userId, body.value));
@@ -7463,7 +7473,7 @@ async function POST(req, userId) {
     }
     return reply({ error: "Acci\xF3n no admitida" }, 400);
   } catch (e) {
-    return reply({ error: e instanceof GradesError ? e.message : e instanceof ZodError ? e.issues[0]?.message : "No se pudo guardar. Comprueba la conexi\xF3n y vuelve a intentarlo." }, 400);
+    return reply({ error: e instanceof GradesError || e instanceof UserError ? e.message : e instanceof ZodError ? e.issues[0]?.message : "No se pudo guardar. Comprueba la conexi\xF3n y vuelve a intentarlo." }, 400);
   }
 }
 

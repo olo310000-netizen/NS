@@ -1,0 +1,273 @@
+/* Agenda (src/app/agenda.tsx). Los estilos base están en globals.css; aquí van la versión
+ * que cabe en la ventana, el arrastre de bloques y el aviso «Movido… · Deshacer».
+ *
+ * Las alturas fijas de los bloques (.v2-task, .cal-event, .week-add) tienen que coincidir
+ * con las constantes de agenda.tsx (TASK_HEIGHT, MONTH_EVENT, WEEK_EVENT, WEEK_ADD). */
+
+.cell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+}
+
+.day-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.day-foot .add-block {
+  flex: 1;
+}
+.day-foot .grades-pager {
+  margin-right: 14px;
+}
+
+/* ---------- Cabe en la ventana (misma consulta que FIT_QUERY) ---------- */
+@media (min-width: 761px) and (min-height: 560px) {
+  .v2 main.fit-screen > .agenda-v2 {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .agenda-v2.fit {
+    align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .agenda-v2.fit > .panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .agenda-v2.fit > .panel > .panel-head {
+    flex: none;
+  }
+
+  /* Planning del día: tarjetas de alto fijo, paginadas. */
+  .agenda-v2.fit .day-list {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .agenda-v2.fit .day-list.two-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+  }
+  .agenda-v2.fit .day-list.two-columns .v2-task:nth-child(odd) {
+    border-right: 1px solid var(--line);
+  }
+  .agenda-v2.fit .v2-task {
+    height: 124px;
+    padding: 16px 22px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .agenda-v2.fit .task-title {
+    margin: 10px 0 2px;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .agenda-v2.fit .task-notes {
+    min-height: 19px;
+    font-size: 12px;
+    line-height: 19px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .agenda-v2.fit .task-actions {
+    margin-top: auto;
+  }
+  .agenda-v2.fit .day-plan .empty {
+    padding: 28px 20px;
+  }
+  .agenda-v2.fit .day-foot {
+    flex: none;
+  }
+  .agenda-v2.fit .add-block {
+    padding: 14px;
+  }
+
+  /* Calendario: las semanas se reparten el alto. */
+  .agenda-v2.fit .calendar-body {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .agenda-v2.fit .weekdays {
+    flex: none;
+    padding-top: 14px;
+  }
+  .agenda-v2.fit .calendar-grid,
+  .agenda-v2.fit .week-grid {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .agenda-v2.fit .calendar-grid {
+    grid-template-rows: repeat(6, minmax(0, 1fr));
+  }
+  .agenda-v2.fit .week-grid {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .agenda-v2.fit .calendar-cell {
+    min-height: 0;
+    overflow: hidden;
+    padding: 5px 4px 3px;
+  }
+  .agenda-v2.fit .date-button {
+    width: 25px;
+    height: 25px;
+  }
+  .agenda-v2.fit .calendar-grid .cal-event {
+    height: 18px;
+    margin: 0 0 2px;
+    padding: 0 5px;
+    line-height: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .agenda-v2.fit .cell-head {
+    margin-bottom: 3px;
+  }
+  .agenda-v2.fit .cell-head .date-button {
+    flex: none;
+    margin-bottom: 0;
+  }
+  .agenda-v2.fit .overflow-events {
+    min-width: 0;
+    padding: 4px 3px;
+    border-radius: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .agenda-v2.fit .overflow-events:hover {
+    background: var(--accent-soft);
+  }
+  .agenda-v2.fit .week-cell .cal-event {
+    flex: none;
+    height: 38px;
+    margin: 0 0 4px;
+    padding: 5px 6px;
+    overflow: hidden;
+  }
+  .agenda-v2.fit .week-cell .cal-event > * {
+    display: block;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .agenda-v2.fit .week-cell .cal-event small {
+    margin-bottom: 2px;
+  }
+  .agenda-v2.fit .week-add {
+    flex: none;
+    height: 36px;
+    margin-top: 8px;
+    padding: 0;
+  }
+  .agenda-v2.fit .week-scroll {
+    overflow: visible;
+  }
+  .agenda-v2.fit .week-scroll > .weekdays,
+  .agenda-v2.fit .week-grid {
+    min-width: 0;
+  }
+}
+
+/* iPad en vertical: el calendario arriba y el planning debajo. */
+@media (min-width: 761px) and (max-width: 900px) and (min-height: 560px) {
+  .agenda-v2.fit {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+}
+
+/* ---------- Arrastrar ---------- */
+.agenda-v2 .movable {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.agenda-v2 .dragging {
+  opacity: 0.35;
+}
+.calendar-cell.drop-target {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent-line);
+  border-radius: 6px;
+}
+body.agenda-dragging,
+body.agenda-dragging * {
+  cursor: grabbing !important;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.drag-ghost {
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 14px));
+  max-width: 220px;
+  padding: 8px 11px;
+  border-radius: 7px;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 10px 26px var(--shadow);
+}
+
+/* ---------- Aviso «Movido al jueves 17 · Deshacer» ---------- */
+.agenda-toast-slot {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 30;
+  transform: translateX(-50%);
+}
+.agenda-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 18px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  white-space: nowrap;
+  box-shadow: 0 12px 30px var(--shadow);
+  animation: agenda-toast-in 0.18s ease-out;
+}
+.agenda-toast > span[aria-hidden] {
+  opacity: 0.5;
+}
+.agenda-toast button {
+  padding: 4px 6px;
+  border-radius: 6px;
+  color: inherit;
+  font-weight: 700;
+}
+.agenda-toast button:hover {
+  text-decoration: underline;
+}
+@keyframes agenda-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agenda-toast {
+    animation: none;
+  }
+}

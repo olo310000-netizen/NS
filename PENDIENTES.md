@@ -4,18 +4,16 @@ Cosas vistas al trabajar en una tarea que quedan para otra. Cuando se haga una, 
 
 ## Pantallas que aún hacen scroll (principio de diseño de CLAUDE.md)
 
-Medido con datos de ejemplo: lo que sobra de la página por debajo de la ventana, en píxeles. Notas, Ajustes y la portada de la Biblioteca ya caben en los cuatro tamaños.
+Medido con datos de ejemplo: lo que sobra de la página por debajo de la ventana, en píxeles. Agenda, Notas, Ajustes y la portada de la Biblioteca ya caben en los cuatro tamaños.
 
 | Pantalla | 1366×768 | 1920×1080 | iPad horizontal | iPad vertical |
 |---|---|---|---|---|
-| Agenda (mes) | 71 | 0 | 40 | 122 |
 | Calculadora PAU | 998 | 648 | 956 | 1151 |
 | Biblioteca: una asignatura (temas) | 802 | 490 | — | — |
 | Biblioteca: exámenes completos | 2342 | 1868 | — | — |
 | Biblioteca: ejercicios de un tema | 8979 | 8907 | — | — |
 | Biblioteca: un ejercicio (desde el chat) | 63 | 0 | 0 | 0 |
 
-- **Agenda**: el calendario y el plan del día van uno debajo del otro; sobra poco. Ajustar el alto de las celdas al de la ventana o poner el plan del día en un panel lateral.
 - **Calculadora PAU**: es un formulario largo (fase de acceso, fase de admisión, resultado). Pasarlo a pasos o pestañas, con el resultado siempre a la vista.
 - **Biblioteca PAU**: las listas crecen con "Cargar 25 más". Paginar las tarjetas de temas y de exámenes, y mostrar los ejercicios de uno en uno ("3 de 25" con flechas).
 - Al adaptarlas, sacar `useFitScreen`, `useElementSize`, `usePages`, `Pager` y `Modal` de `src/app/grades-ui.tsx` a un archivo común, y la regla `main.fit-screen` de `grades.css` a `globals.css`.
@@ -25,6 +23,7 @@ Medido con datos de ejemplo: lo que sobra de la página por debajo de la ventana
 - **`savePlan` sin usar** en `src/lib/planner.ts`: solo lo usa `src/app/mcp/`, que no se compila (planes de ChatGPT de la versión anterior). Borrarlo junto con los archivos que no se usan.
 - **Filas antiguas `grade:*`** en la tabla `settings`: eran notas de prueba del sistema anterior. La app ya no las lee ni las envía, pero siguen en D1. Borrarlas cuando se decida (`DELETE FROM settings WHERE key LIKE 'grade:%'`).
 - **Exámenes de varios días** en la Agenda: para los avisos y para "Poner nota" cuenta el día en que empiezan.
+- **Arrastrar en la Agenda**: solo se puede soltar en un día del mes o la semana que se ven. Para llevar un bloque a otro mes, «Editar / mover».
 - **Fechas en los formularios**: el `<input type="date">` sale con el formato del idioma del navegador (en un navegador en inglés, mes/día/año).
 
 ## Datos PAU

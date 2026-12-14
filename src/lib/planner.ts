@@ -5,6 +5,7 @@ import { scenarioSchema } from "./pau-scenario";
 import { themes } from "./theme";
 import {agendaSubjectIds,subjectIds} from './subjects';
 import {readGrades} from './grades-store';
+import {UserError} from './http';
 export {subjectIds};
 const day=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>!isNaN(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s,"Fecha inválida");
 const time=z.string().regex(/^(|([01]\d|2[0-3]):[0-5]\d)$/);
@@ -24,7 +25,10 @@ export async function readWorkspace(userId:string){const [tasks,records,config,g
 export function entryStatement(userId:string,e:EntryInput,id:string,source="web",externalId=""){return db().prepare(`INSERT INTO entries (user_id,id,title,subject,date,start,end,end_date,notes,kind,status,source,external_id,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,'pending',?,?,?) ON CONFLICT(user_id,id) DO UPDATE SET title=excluded.title,subject=excluded.subject,date=excluded.date,start=excluded.start,end=excluded.end,end_date=excluded.end_date,notes=excluded.notes,kind=excluded.kind,source=excluded.source,external_id=excluded.external_id,updated_at=excluded.updated_at`).bind(userId,id,e.title,e.subject,e.date,e.start,e.end,e.endDate,e.notes,e.kind,source,externalId,new Date().toISOString());}
 export async function saveEntry(userId:string,input:unknown){const e=entrySchema.parse(input);const id=e.id||crypto.randomUUID();await entryStatement(userId,e,id).run();return id;}
 export async function savePlan(userId:string,input:unknown){const plan=z.object({planId:z.string().regex(/^[\w-]{1,80}$/),entries:z.array(entrySchema).min(1).max(100)}).parse(input);await db().batch(plan.entries.map((e,i)=>entryStatement(userId,e,e.id||`plan-${plan.planId}-${i}`,"chatgpt")));return {saved:plan.entries.length,planId:plan.planId};}
-export async function statusEntry(userId:string,input:unknown){const a=z.object({id:z.string().max(180),status:z.enum(["pending","done"])}).parse(input);const r=await db().prepare('UPDATE entries SET status=?,updated_at=? WHERE user_id=? AND id=?').bind(a.status,new Date().toISOString(),userId,a.id).run();if(!r.meta.changes)throw new Error("No se encontró la tarea.");return a;}
+// Arrastrar a otro día: solo cambian las fechas. Los eventos importados de Google no se mueven.
+export const moveSchema=z.object({id:z.string().min(1).max(180),date:day,endDate:z.union([day,z.literal("")]).default("")}).refine(m=>!m.endDate||m.endDate>=m.date,{message:"El último día no puede ser antes que el primero."});
+export async function moveEntry(userId:string,input:unknown){const m=moveSchema.parse(input);const r=await db().prepare("UPDATE entries SET date=?,end_date=?,updated_at=? WHERE user_id=? AND id=? AND source!='google'").bind(m.date,m.endDate,new Date().toISOString(),userId,m.id).run();if(!r.meta.changes)throw new UserError("No se ha podido mover: ese bloque ya no está o no se puede cambiar.");return m;}
+export async function statusEntry(userId:string,input:unknown){const a=z.object({id:z.string().max(180),status:z.enum(["pending","done"])}).parse(input);const r=await db().prepare('UPDATE entries SET status=?,updated_at=? WHERE user_id=? AND id=?').bind(a.status,new Date().toISOString(),userId,a.id).run();if(!r.meta.changes)throw new UserError("No se encontró la tarea.");return a;}
 export async function setProgress(userId:string,input:unknown){const a=z.object({id:z.string().min(1).max(200),status:z.enum(["pending","done","review","saved"])}).parse(input);await db().prepare('INSERT INTO progress (user_id,id,status,updated_at) VALUES (?,?,?,?) ON CONFLICT(user_id,id) DO UPDATE SET status=excluded.status,updated_at=excluded.updated_at').bind(userId,a.id,a.status,new Date().toISOString()).run();return a;}
 export async function saveBachTrack(userId:string,input:unknown){
  const value=z.union([z.enum(bachTracks),z.literal("skipped")]).parse(input);

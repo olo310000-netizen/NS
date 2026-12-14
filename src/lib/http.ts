@@ -25,3 +25,6 @@ export async function readBody(req: Request, max: number): Promise<string | null
   }
   return new TextDecoder().decode(bytes);
 }
+
+/** Error con un mensaje pensado para el alumno: la API lo devuelve tal cual (400). */
+export class UserError extends Error {}
