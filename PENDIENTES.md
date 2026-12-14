@@ -74,6 +74,14 @@ El detalle, con números, está en `docs/PAU-DATOS.md`.
 - **La búsqueda por tema depende de la clasificación de temas** (ver «Temas» en Datos PAU): con cajones genéricos («Cuestiones de química»), «dame un ejercicio de X» encuentra menos de lo que hay. Si no hay un tema con ese nombre, busca en el enunciado en texto.
 - **`temas_frecuentes` de Matemáticas II** devuelve unos 1.000 tokens (muchos temas y años): unas 10 neuronas más que en otras asignaturas. Se puede recortar a los 10 temas que más salen si hace falta.
 
+## Calendario (Google Calendar por iCal)
+
+- **Google tarda en ver los cambios de la app**: Google Calendar vuelve a leer los calendarios añadidos «Desde URL» cuando quiere (suele ser cada pocas horas, a veces un día). No se puede forzar desde la app.
+- **8 calendarios por pasada del cron** (`CALENDAR_LIMITS.usersPerRun` en `src/lib/calendar.ts`), por el límite de subpeticiones del plan gratuito. Con más de 8 calendarios conectados, cada uno se revisa cada ⌈N/8⌉ × 30 minutos. En Workers Paid se puede subir.
+- **CPU del plan gratuito** (10 ms por invocación): leer un calendario muy grande puede pasarse. Mirar en producción los registros de «cron calendarios»; si fallan por CPU, hace falta Workers Paid o bajar `maxEvents`.
+- **Repeticiones poco comunes**: de las reglas de repetición se entienden frecuencia, intervalo, número de veces, fecha final, días de la semana (también «el segundo martes»), días del mes y meses. Con otras partes (`BYSETPOS`, `BYWEEKNO`, `BYYEARDAY`, horas) solo se importa la primera fecha.
+- Los eventos de Google entran como «personal», sin asignatura.
+
 ## Modo claro
 
 - **Texto blanco sobre naranja** (botones principales): en claro el contraste es 3,2 (vale para texto grande y en negrita). En oscuro ya usa `--accent-fill`, más hondo (4,7). Si se quiere igual en claro, basta con oscurecer `--accent-fill` en `:root` de `src/app/theme.css`.

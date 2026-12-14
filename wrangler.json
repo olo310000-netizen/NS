@@ -11,7 +11,8 @@
       "/index.html",
       "/auth/*",
       "/api/*",
-      "/oauth2/*"
+      "/oauth2/*",
+      "/ical/*"
     ]
   },
   "ai": {
@@ -23,5 +24,10 @@
       "database_name": "norte-student",
       "database_id": "288e47ff-3dc1-4ddd-b9b3-99ab6f6c31f6"
     }
-  ]
+  ],
+  "triggers": {
+    "crons": [
+      "*/30 * * * *"
+    ]
+  }
 }

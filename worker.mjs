@@ -7380,12 +7380,14 @@ async function readWorkspace(userId) {
   return { entries: tasks.results, progress: Object.fromEntries(records.results.map((r) => [r.id, r.status])), settings: Object.fromEntries(config2.results.map((r) => [r.key, r.value])), grades };
 }
 function entryStatement(userId, e, id2, source = "web", externalId = "") {
-  return db().prepare(`INSERT INTO entries (user_id,id,title,subject,date,start,end,end_date,notes,kind,status,source,external_id,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,'pending',?,?,?) ON CONFLICT(user_id,id) DO UPDATE SET title=excluded.title,subject=excluded.subject,date=excluded.date,start=excluded.start,end=excluded.end,end_date=excluded.end_date,notes=excluded.notes,kind=excluded.kind,source=excluded.source,external_id=excluded.external_id,updated_at=excluded.updated_at`).bind(userId, id2, e.title, e.subject, e.date, e.start, e.end, e.endDate, e.notes, e.kind, source, externalId, (/* @__PURE__ */ new Date()).toISOString());
+  return db().prepare(`INSERT INTO entries (user_id,id,title,subject,date,start,end,end_date,notes,kind,status,source,external_id,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,'pending',?,?,?) ON CONFLICT(user_id,id) DO UPDATE SET title=excluded.title,subject=excluded.subject,date=excluded.date,start=excluded.start,end=excluded.end,end_date=excluded.end_date,notes=excluded.notes,kind=excluded.kind,source=excluded.source,external_id=excluded.external_id,updated_at=excluded.updated_at WHERE entries.source!='google'`).bind(userId, id2, e.title, e.subject, e.date, e.start, e.end, e.endDate, e.notes, e.kind, source, externalId, (/* @__PURE__ */ new Date()).toISOString());
 }
+var GOOGLE_READ_ONLY = "Este evento viene de tu Google Calendar: c\xE1mbialo all\xED.";
 async function saveEntry(userId, input) {
   const e = entrySchema.parse(input);
   const id2 = e.id || crypto.randomUUID();
-  await entryStatement(userId, e, id2).run();
+  const r = await entryStatement(userId, e, id2).run();
+  if (!r.meta.changes) throw new UserError(GOOGLE_READ_ONLY);
   return id2;
 }
 var moveSchema = object({ id: string2().min(1).max(180), date: day, endDate: union([day, literal("")]).default("") }).refine((m) => !m.endDate || m.endDate >= m.date, { message: "El \xFAltimo d\xEDa no puede ser antes que el primero." });
@@ -7397,7 +7399,7 @@ async function moveEntry(userId, input) {
 }
 async function statusEntry(userId, input) {
   const a = object({ id: string2().max(180), status: _enum(["pending", "done"]) }).parse(input);
-  const r = await db().prepare("UPDATE entries SET status=?,updated_at=? WHERE user_id=? AND id=?").bind(a.status, (/* @__PURE__ */ new Date()).toISOString(), userId, a.id).run();
+  const r = await db().prepare("UPDATE entries SET status=?,updated_at=? WHERE user_id=? AND id=? AND source!='google'").bind(a.status, (/* @__PURE__ */ new Date()).toISOString(), userId, a.id).run();
   if (!r.meta.changes) throw new UserError("No se encontr\xF3 la tarea.");
   return a;
 }
@@ -7423,12 +7425,749 @@ async function savePauScenario(userId, input) {
 }
 
 // src/app/api/workspace/route.ts
+import { env as env2 } from "cloudflare:workers";
+
+// src/lib/agenda-move.ts
+var DAY = 864e5;
+function utc(day2) {
+  const [year, month, date3] = day2.split("-").map(Number);
+  return Date.UTC(year, month - 1, date3);
+}
+function shiftDay(day2, n) {
+  return new Date(utc(day2) + n * DAY).toISOString().slice(0, 10);
+}
+function dayDiff(from, to) {
+  return Math.round((utc(to) - utc(from)) / DAY);
+}
+
+// src/lib/ical-export.ts
+var KINDS = { exam: "Examen", task: "Tarea", study: "Estudio", personal: "Personal" };
+var MADRID_TZ = [
+  "BEGIN:VTIMEZONE",
+  "TZID:Europe/Madrid",
+  "BEGIN:DAYLIGHT",
+  "TZOFFSETFROM:+0100",
+  "TZOFFSETTO:+0200",
+  "TZNAME:CEST",
+  "DTSTART:19700329T020000",
+  "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU",
+  "END:DAYLIGHT",
+  "BEGIN:STANDARD",
+  "TZOFFSETFROM:+0200",
+  "TZOFFSETTO:+0100",
+  "TZNAME:CET",
+  "DTSTART:19701025T030000",
+  "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU",
+  "END:STANDARD",
+  "END:VTIMEZONE"
+];
+var escapeText = (text3) => text3.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+var compactDay = (day2) => day2.replace(/-/g, "");
+var utcStamp = (date3) => date3.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+function nextDay(day2) {
+  const [y, m, d] = day2.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+}
+function fold(line) {
+  const encoder2 = new TextEncoder();
+  const out = [];
+  let current = "";
+  let size = 0;
+  for (const char of line) {
+    const bytes = encoder2.encode(char).length;
+    const max = out.length ? 74 : 75;
+    if (size + bytes > max) {
+      out.push(current);
+      current = "";
+      size = 0;
+    }
+    current += char;
+    size += bytes;
+  }
+  out.push(current);
+  return out.join("\r\n ");
+}
+function eventLines(entry, stamp2) {
+  const lines = ["BEGIN:VEVENT", `UID:${entry.id}@norte-student`, `DTSTAMP:${stamp2}`];
+  const modified = Date.parse(entry.updatedAt);
+  if (!Number.isNaN(modified)) lines.push(`LAST-MODIFIED:${utcStamp(new Date(modified))}`);
+  if (!entry.start) {
+    lines.push(`DTSTART;VALUE=DATE:${compactDay(entry.date)}`, `DTEND;VALUE=DATE:${compactDay(nextDay(entry.endDate || entry.date))}`);
+  } else {
+    lines.push(`DTSTART;TZID=Europe/Madrid:${compactDay(entry.date)}T${entry.start.replace(":", "")}00`);
+    const lastDay = entry.endDate || entry.date;
+    const endsLater = entry.end && (lastDay > entry.date || entry.end > entry.start);
+    lines.push(endsLater ? `DTEND;TZID=Europe/Madrid:${compactDay(lastDay)}T${entry.end.replace(":", "")}00` : "DURATION:PT1H");
+  }
+  lines.push(`SUMMARY:${escapeText(entry.title)}`);
+  const kind = KINDS[entry.kind] ?? "Bloque";
+  const head = entry.subject && entry.subject !== "General" ? `${kind} \xB7 ${entry.subject}` : kind;
+  lines.push(`DESCRIPTION:${escapeText(entry.notes ? `${head}
+
+${entry.notes}` : head)}`);
+  lines.push(`CATEGORIES:${escapeText(kind)}`, "END:VEVENT");
+  return lines;
+}
+function buildIcs(entries, now) {
+  const stamp2 = utcStamp(now);
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Norte Student//Agenda//ES",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "X-WR-CALNAME:Norte Student",
+    "X-WR-TIMEZONE:Europe/Madrid",
+    "REFRESH-INTERVAL;VALUE=DURATION:PT1H",
+    "X-PUBLISHED-TTL:PT1H",
+    ...MADRID_TZ,
+    ...entries.flatMap((entry) => eventLines(entry, stamp2)),
+    "END:VCALENDAR"
+  ];
+  return lines.map(fold).join("\r\n") + "\r\n";
+}
+
+// src/lib/tz.ts
+var MADRID = "Europe/Madrid";
+var formatters = /* @__PURE__ */ new Map();
+function formatter(zone) {
+  let format = formatters.get(zone);
+  if (!format) {
+    format = new Intl.DateTimeFormat("en-US", {
+      timeZone: zone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+      second: "numeric"
+    });
+    formatters.set(zone, format);
+  }
+  return format;
+}
+function isTimeZone(zone) {
+  try {
+    formatter(zone);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function zonedParts(ms, zone) {
+  const parts = {};
+  for (const part of formatter(zone).formatToParts(new Date(ms))) {
+    if (part.type !== "literal") parts[part.type] = Number(part.value);
+  }
+  return { year: parts.year, month: parts.month, day: parts.day, hour: parts.hour % 24, minute: parts.minute, second: parts.second };
+}
+function offsetAt(ms, zone) {
+  const p = zonedParts(ms, zone);
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1e3) * 1e3;
+}
+function zonedToUtc(year, month, day2, hour, minute, second, zone) {
+  const wall = Date.UTC(year, month - 1, day2, hour, minute, second);
+  let utc2 = wall - offsetAt(wall, zone);
+  const again = offsetAt(utc2, zone);
+  if (wall - again !== utc2) utc2 = wall - again;
+  return utc2;
+}
+var pad = (n) => String(n).padStart(2, "0");
+function madridDayTime(ms) {
+  const p = zonedParts(ms, MADRID);
+  return { day: `${p.year}-${pad(p.month)}-${pad(p.day)}`, time: `${pad(p.hour)}:${pad(p.minute)}` };
+}
+
+// src/lib/ical-parse.ts
+var MAX_TITLE = 180;
+var MAX_NOTES = 1e3;
+var DAY_MS = 864e5;
+function splitOutside(text3, separator) {
+  const out = [];
+  let quoted = false;
+  let current = "";
+  for (const char of text3) {
+    if (char === '"') quoted = !quoted;
+    if (char === separator && !quoted) {
+      out.push(current);
+      current = "";
+    } else current += char;
+  }
+  out.push(current);
+  return out;
+}
+function parseLine(line) {
+  let quoted = false;
+  let colon = -1;
+  for (let i = 0; i < line.length; i++) {
+    if (line[i] === '"') quoted = !quoted;
+    else if (line[i] === ":" && !quoted) {
+      colon = i;
+      break;
+    }
+  }
+  if (colon <= 0) return null;
+  const [name, ...rest] = splitOutside(line.slice(0, colon), ";");
+  const params = {};
+  for (const piece of rest) {
+    const eq = piece.indexOf("=");
+    if (eq > 0) params[piece.slice(0, eq).toUpperCase()] = piece.slice(eq + 1).replace(/^"|"$/g, "");
+  }
+  return { name: name.toUpperCase(), params, value: line.slice(colon + 1) };
+}
+function zoneOf(tzid) {
+  if (!tzid) return MADRID;
+  if (isTimeZone(tzid)) return tzid;
+  const tail = tzid.split("/").slice(-2).join("/");
+  return isTimeZone(tail) ? tail : MADRID;
+}
+function parseTime(value, params) {
+  const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/.exec(value.trim());
+  if (!m) return null;
+  const date3 = `${m[1]}-${m[2]}-${m[3]}`;
+  if (!m[4] || params.VALUE === "DATE") return { date: date3, time: "", zone: "" };
+  return { date: date3, time: `${m[4]}:${m[5]}:${m[6]}`, zone: m[7] ? "UTC" : zoneOf(params.TZID) };
+}
+function parseDuration(value) {
+  const m = /^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(value.trim());
+  if (!m) return null;
+  const [w, d, h, min, s] = m.slice(2).map((n) => Number(n || 0));
+  const ms = ((((w * 7 + d) * 24 + h) * 60 + min) * 60 + s) * 1e3;
+  return m[1] === "-" ? 0 : ms;
+}
+function unescapeText(text3) {
+  return text3.replace(/\\([\\;,nN])/g, (_, char) => char === "n" || char === "N" ? "\n" : char);
+}
+function plainText(text3) {
+  return text3.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li)>/gi, "\n").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+function parseIcs(text3) {
+  if (!/BEGIN:VCALENDAR/i.test(text3)) return [];
+  const events = [];
+  let current = null;
+  let nested = 0;
+  for (const raw of text3.replace(/\r?\n[ \t]/g, "").split(/\r?\n/)) {
+    const line = parseLine(raw);
+    if (!line) continue;
+    if (line.name === "BEGIN") {
+      if (current) nested++;
+      else if (line.value.trim().toUpperCase() === "VEVENT")
+        current = {
+          uid: "",
+          summary: "",
+          description: "",
+          start: { date: "", time: "", zone: "" },
+          end: null,
+          duration: null,
+          rrule: "",
+          exdates: [],
+          recurrenceId: null,
+          cancelled: false
+        };
+      continue;
+    }
+    if (line.name === "END") {
+      if (nested) nested--;
+      else if (current && line.value.trim().toUpperCase() === "VEVENT") {
+        if (current.uid && current.start.date) events.push(current);
+        current = null;
+      }
+      continue;
+    }
+    if (!current || nested) continue;
+    const value = line.value;
+    switch (line.name) {
+      case "UID":
+        current.uid = value.trim();
+        break;
+      case "SUMMARY":
+        current.summary = unescapeText(value);
+        break;
+      case "DESCRIPTION":
+        current.description = unescapeText(value);
+        break;
+      case "DTSTART":
+        current.start = parseTime(value, line.params) ?? current.start;
+        break;
+      case "DTEND":
+        current.end = parseTime(value, line.params);
+        break;
+      case "DURATION":
+        current.duration = parseDuration(value);
+        break;
+      case "RRULE":
+        current.rrule = value.trim();
+        break;
+      case "EXDATE":
+        for (const piece of value.split(",")) {
+          const time3 = parseTime(piece, line.params);
+          if (time3) current.exdates.push(time3);
+        }
+        break;
+      case "RECURRENCE-ID":
+        current.recurrenceId = parseTime(value, line.params);
+        break;
+      case "STATUS":
+        current.cancelled = value.trim().toUpperCase() === "CANCELLED";
+        break;
+    }
+  }
+  return events;
+}
+var pad2 = (n) => String(n).padStart(2, "0");
+var ymd = (year, month, day2) => `${year}-${pad2(month)}-${pad2(day2)}`;
+var splitDay = (day2) => day2.split("-").map(Number);
+var weekday = (day2) => {
+  const [y, m, d] = splitDay(day2);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+};
+var daysInMonth = (year, month) => new Date(Date.UTC(year, month, 0)).getUTCDate();
+function instant(time3) {
+  const [y, m, d] = splitDay(time3.date);
+  if (!time3.time) return Date.UTC(y, m - 1, d);
+  const [hh, mm, ss] = time3.time.split(":").map(Number);
+  return time3.zone === "UTC" ? Date.UTC(y, m - 1, d, hh, mm, ss) : zonedToUtc(y, m, d, hh, mm, ss, time3.zone || MADRID);
+}
+var keyOf = (time3) => time3.time ? "t" + instant(time3) : "d" + time3.date;
+var stamp = (time3) => time3.date.replace(/-/g, "") + (time3.time ? "T" + time3.time.replace(/:/g, "") : "");
+var WEEKDAYS = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
+var SUPPORTED = /* @__PURE__ */ new Set(["FREQ", "INTERVAL", "COUNT", "UNTIL", "BYDAY", "BYMONTHDAY", "BYMONTH", "WKST"]);
+var numbers = (text3) => text3 ? text3.split(",").map(Number) : [];
+function parseRule(text3) {
+  const parts = {};
+  for (const piece of text3.split(";")) {
+    const [key, value = ""] = piece.split("=");
+    if (key) parts[key.toUpperCase()] = value.toUpperCase();
+  }
+  if (Object.keys(parts).some((key) => !SUPPORTED.has(key))) return null;
+  const freq = parts.FREQ;
+  if (freq !== "DAILY" && freq !== "WEEKLY" && freq !== "MONTHLY" && freq !== "YEARLY") return null;
+  const byDay = [];
+  for (const piece of parts.BYDAY ? parts.BYDAY.split(",") : []) {
+    const m = /^([+-]?\d{1,2})?(MO|TU|WE|TH|FR|SA|SU)$/.exec(piece);
+    if (!m) return null;
+    byDay.push({ n: Number(m[1] || 0), day: WEEKDAYS[m[2]] });
+  }
+  const byMonthDay = numbers(parts.BYMONTHDAY);
+  const byMonth = numbers(parts.BYMONTH);
+  if ([...byMonthDay, ...byMonth].some((n) => !Number.isInteger(n) || n === 0)) return null;
+  const interval = Math.max(1, Number(parts.INTERVAL || 1) || 1);
+  const count = parts.COUNT ? Math.max(1, Number(parts.COUNT) || 1) : null;
+  const until = parts.UNTIL ? parseTime(parts.UNTIL, {}) : null;
+  return { freq, interval, count, until, byDay, byMonthDay, byMonth, wkst: WEEKDAYS[parts.WKST] ?? 1 };
+}
+function monthDays(year, month, rule, startDay) {
+  const total = daysInMonth(year, month);
+  let days = null;
+  if (rule.byMonthDay.length) days = rule.byMonthDay.map((n) => n > 0 ? n : total + n + 1).filter((n) => n >= 1 && n <= total);
+  if (rule.byDay.length) {
+    const matching = /* @__PURE__ */ new Set();
+    for (const { n, day: day2 } of rule.byDay) {
+      const all = [];
+      for (let d = 1; d <= total; d++) if (weekday(ymd(year, month, d)) === day2) all.push(d);
+      if (!n) all.forEach((d) => matching.add(d));
+      else {
+        const pick3 = n > 0 ? all[n - 1] : all[all.length + n];
+        if (pick3) matching.add(pick3);
+      }
+    }
+    days = days ? days.filter((d) => matching.has(d)) : [...matching];
+  }
+  if (!days) days = startDay <= total ? [startDay] : [];
+  return [...new Set(days)].sort((a, b) => a - b);
+}
+function* ruleDays(rule, start, from) {
+  const [y0, m0, d0] = splitDay(start);
+  const monthOk = (day2) => !rule.byMonth.length || rule.byMonth.includes(splitDay(day2)[1]);
+  const ahead = (periods) => rule.count === null ? Math.max(0, Math.floor(periods / rule.interval) - 1) : 0;
+  let steps = 0;
+  const tooMany = () => ++steps > 2e4;
+  if (rule.freq === "DAILY") {
+    for (let k = ahead(dayDiff(start, from)); !tooMany(); k++) {
+      const day2 = shiftDay(start, k * rule.interval);
+      const [, , d] = splitDay(day2);
+      if (!monthOk(day2)) continue;
+      if (rule.byMonthDay.length && !rule.byMonthDay.includes(d) && !rule.byMonthDay.includes(d - daysInMonth(splitDay(day2)[0], splitDay(day2)[1]) - 1))
+        continue;
+      if (rule.byDay.length && !rule.byDay.some((b) => b.day === weekday(day2))) continue;
+      yield day2;
+    }
+  } else if (rule.freq === "WEEKLY") {
+    const weekStart = shiftDay(start, -((weekday(start) - rule.wkst + 7) % 7));
+    const offsets = [...new Set((rule.byDay.length ? rule.byDay.map((b) => b.day) : [weekday(start)]).map((day2) => (day2 - rule.wkst + 7) % 7))].sort(
+      (a, b) => a - b
+    );
+    for (let k = ahead(Math.floor(dayDiff(weekStart, from) / 7)); !tooMany(); k++) {
+      const week = shiftDay(weekStart, k * 7 * rule.interval);
+      for (const offset of offsets) {
+        const day2 = shiftDay(week, offset);
+        if (day2 >= start && monthOk(day2)) yield day2;
+      }
+    }
+  } else if (rule.freq === "MONTHLY") {
+    const [fy, fm] = splitDay(from);
+    for (let k = ahead((fy - y0) * 12 + fm - m0); !tooMany(); k++) {
+      const index = m0 - 1 + k * rule.interval;
+      const year = y0 + Math.floor(index / 12);
+      const month = index % 12 + 1;
+      if (rule.byMonth.length && !rule.byMonth.includes(month)) continue;
+      for (const d of monthDays(year, month, rule, d0)) {
+        const day2 = ymd(year, month, d);
+        if (day2 >= start) yield day2;
+      }
+    }
+  } else {
+    for (let k = ahead(splitDay(from)[0] - y0); !tooMany(); k++) {
+      const year = y0 + k * rule.interval;
+      for (const month of rule.byMonth.length ? [...rule.byMonth].sort((a, b) => a - b) : [m0]) {
+        const days = rule.byDay.length || rule.byMonthDay.length ? monthDays(year, month, rule, d0) : d0 <= daysInMonth(year, month) ? [d0] : [];
+        for (const d of days) {
+          const day2 = ymd(year, month, d);
+          if (day2 >= start) yield day2;
+        }
+      }
+    }
+  }
+}
+function occurrences(event, window) {
+  const rule = event.rrule ? parseRule(event.rrule) : null;
+  if (!rule) return [event.start];
+  const out = [];
+  const last = shiftDay(window.to, 2);
+  const untilMs = rule.until ? rule.until.time ? instant(rule.until) : null : null;
+  let produced = 0;
+  for (const day2 of ruleDays(rule, event.start.date, shiftDay(window.from, -2))) {
+    if (day2 > last) break;
+    const time3 = { ...event.start, date: day2 };
+    if (rule.until && (untilMs === null || !event.start.time ? day2 > rule.until.date : instant(time3) > untilMs)) break;
+    out.push(time3);
+    produced++;
+    if (rule.count !== null && produced >= rule.count) break;
+    if (out.length > 5e3) break;
+  }
+  return out;
+}
+function lengthOf(event) {
+  if (!event.start.time) {
+    const days = event.end ? dayDiff(event.start.date, event.end.date) : event.duration ? Math.ceil(event.duration / DAY_MS) : 1;
+    return { days: Math.max(1, days), ms: 0 };
+  }
+  const ms = event.end ? instant(event.end) - instant(event.start) : event.duration ?? 0;
+  return { days: 0, ms: Math.max(0, ms) };
+}
+function toEntry(event, start, externalId) {
+  const title = event.summary.replace(/\s+/g, " ").trim().slice(0, MAX_TITLE) || "(Sin t\xEDtulo)";
+  const notes = plainText(event.description).slice(0, MAX_NOTES);
+  const length = lengthOf(event);
+  if (!start.time) {
+    const lastDay = shiftDay(start.date, length.days - 1);
+    return { externalId, title, date: start.date, endDate: lastDay > start.date ? lastDay : "", start: "", end: "", notes };
+  }
+  const begin = instant(start);
+  const from = madridDayTime(begin);
+  const to = madridDayTime(begin + length.ms);
+  const nextMidnight = to.time === "00:00" && dayDiff(from.day, to.day) === 1;
+  return { externalId, title, date: from.day, endDate: to.day > from.day && !nextMidnight ? to.day : "", start: from.time, end: to.time, notes };
+}
+function expandEvents(events, window, limit = 1500) {
+  const masters = /* @__PURE__ */ new Map();
+  const overrides = /* @__PURE__ */ new Map();
+  for (const event of events) {
+    if (event.recurrenceId) {
+      if (!overrides.has(event.uid)) overrides.set(event.uid, /* @__PURE__ */ new Map());
+      overrides.get(event.uid).set(keyOf(event.recurrenceId), event);
+    } else masters.set(event.uid, event);
+  }
+  const found = /* @__PURE__ */ new Map();
+  const add = (entry) => {
+    if ((entry.endDate || entry.date) >= window.from && entry.date <= window.to) found.set(entry.externalId, entry);
+  };
+  for (const [uid, event] of masters) {
+    const changed = overrides.get(uid);
+    if (event.cancelled) {
+      overrides.delete(uid);
+      continue;
+    }
+    if (!event.rrule) {
+      add(toEntry(event, event.start, uid));
+      continue;
+    }
+    const excluded = new Set(event.exdates.map(keyOf));
+    const excludedDays = new Set(event.exdates.filter((time3) => !time3.time).map((time3) => time3.date));
+    for (const start of occurrences(event, window)) {
+      const key = keyOf(start);
+      if (excluded.has(key) || excludedDays.has(start.date)) continue;
+      const id2 = `${uid}/${stamp(start)}`;
+      const override = changed?.get(key);
+      if (override) {
+        changed.delete(key);
+        if (!override.cancelled) add(toEntry(override, override.start, id2));
+      } else add(toEntry(event, start, id2));
+    }
+  }
+  for (const [uid, changed] of overrides) {
+    for (const override of changed.values()) {
+      if (!override.cancelled) add(toEntry(override, override.start, `${uid}/${stamp(override.recurrenceId)}`));
+    }
+  }
+  return [...found.values()].sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start) || a.title.localeCompare(b.title)).slice(0, limit);
+}
+
+// src/lib/secret-box.ts
+var encoder = new TextEncoder();
+function toBase64(bytes) {
+  let text3 = "";
+  for (const byte of bytes) text3 += String.fromCharCode(byte);
+  return btoa(text3);
+}
+function fromBase64(text3) {
+  const raw = atob(text3);
+  const bytes = new Uint8Array(new ArrayBuffer(raw.length));
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
+async function importKey(keyBase64) {
+  let raw;
+  try {
+    raw = fromBase64(keyBase64.trim());
+  } catch {
+    raw = new Uint8Array();
+  }
+  if (raw.length !== 32) throw new Error("La clave tiene que ser de 32 bytes en base64 (openssl rand -base64 32).");
+  return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+}
+async function sealBox(text3, keyBase64, context) {
+  const key = await importKey(keyBase64);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const sealed = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: encoder.encode(context) }, key, encoder.encode(text3));
+  return `v1.${toBase64(iv)}.${toBase64(new Uint8Array(sealed))}`;
+}
+async function openBox(box, keyBase64, context) {
+  const [version2, iv, data] = box.split(".");
+  if (version2 !== "v1" || !iv || !data) throw new Error("Formato cifrado desconocido.");
+  const key = await importKey(keyBase64);
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromBase64(iv), additionalData: encoder.encode(context) }, key, fromBase64(data));
+  return new TextDecoder().decode(plain);
+}
+function randomToken() {
+  return toBase64(crypto.getRandomValues(new Uint8Array(32))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+// src/lib/calendar.ts
+var CALENDAR_LIMITS = {
+  /** Tamaño máximo del .ics de Google. */
+  maxBytes: 3e6,
+  /** Tiempo máximo para descargarlo. */
+  timeoutMs: 15e3,
+  /** Ventana que se importa: días atrás y adelante (unos 6 meses). */
+  pastDays: 30,
+  futureDays: 183,
+  /** Eventos importados como mucho por alumno. */
+  maxEvents: 1500,
+  /** Alumnos que revisa cada ejecución del cron (cada uno es una descarga y unas pocas consultas). */
+  usersPerRun: 8,
+  /** Cada cuánto se revisa el calendario de cada alumno (el cron va cada 30 minutos). */
+  syncEveryMinutes: 28,
+  /** Espera mínima entre dos «Sincronizar ahora». */
+  manualSeconds: 60,
+  /** El enlace iCal lleva lo de los últimos 90 días en adelante, como mucho 2000 bloques. */
+  feedPastDays: 90,
+  feedMax: 2e3
+};
+function calendarFetcher(devOrigin) {
+  return (input, init) => fetch(devOrigin ? input.replace("https://calendar.google.com", devOrigin) : input, init);
+}
+var MESSAGES = {
+  badUrl: "Pega la \xABDirecci\xF3n secreta en formato iCal\xBB de tu Google Calendar: empieza por https://calendar.google.com/calendar/ical/ y acaba en .ics.",
+  notFound: "Google Calendar no reconoce esa direcci\xF3n. Si la has restablecido, copia la nueva.",
+  timeout: "Google Calendar no ha respondido a tiempo. Vuelve a intentarlo en un rato.",
+  network: "No se ha podido conectar con Google Calendar. Vuelve a intentarlo en un rato.",
+  tooBig: "Tu calendario es demasiado grande para importarlo.",
+  notCalendar: "Esa direcci\xF3n no devuelve un calendario.",
+  disabled: "La importaci\xF3n desde Google Calendar a\xFAn no est\xE1 activada.",
+  tooSoon: "Acabas de sincronizar. Espera un minuto.",
+  notConnected: "No tienes ning\xFAn Google Calendar conectado.",
+  reconnect: "No se ha podido leer la direcci\xF3n guardada. Desconecta y vuelve a conectar tu Google Calendar.",
+  failed: "No se ha podido importar tu calendario. Se volver\xE1 a intentar en un rato."
+};
+async function ensureFeed(db2, userId, now, regenerate = false) {
+  if (!regenerate) {
+    const token3 = await db2.prepare("SELECT token FROM calendar_feeds WHERE user_id=?").bind(userId).first("token");
+    if (token3) return token3;
+  }
+  const token2 = randomToken();
+  await db2.prepare(
+    "INSERT INTO calendar_feeds (user_id,token,created_at) VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET token=excluded.token,created_at=excluded.created_at"
+  ).bind(userId, token2, now.toISOString()).run();
+  return token2;
+}
+async function feedFor(db2, token2, now, limits = CALENDAR_LIMITS) {
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token2)) return null;
+  const userId = await db2.prepare("SELECT user_id FROM calendar_feeds WHERE token=?").bind(token2).first("user_id");
+  if (!userId) return null;
+  const since = shiftDay(madridDayTime(now.getTime()).day, -limits.feedPastDays);
+  const { results } = await db2.prepare(
+    `SELECT id,title,subject,date,start,end,end_date AS endDate,notes,kind,updated_at AS updatedAt FROM entries
+       WHERE user_id=? AND kind IN ('exam','task') AND source!='google' AND (CASE WHEN end_date!='' THEN end_date ELSE date END)>=?
+       ORDER BY date,start LIMIT ?`
+  ).bind(userId, since, limits.feedMax).all();
+  return buildIcs(
+    results.map((row) => ({ ...row, subject: subjects[row.subject] ?? "" })),
+    now
+  );
+}
+function checkGoogleUrl(text3) {
+  let url;
+  try {
+    url = new URL(text3.trim());
+  } catch {
+    throw new UserError(MESSAGES.badUrl);
+  }
+  const ok = url.protocol === "https:" && url.hostname === "calendar.google.com" && !url.port && !url.username && !url.password && !url.search && !url.hash && /^\/calendar\/ical\/[^/]+\/[^/]+\/basic\.ics$/.test(url.pathname);
+  if (!ok) throw new UserError(MESSAGES.badUrl);
+  return url.href;
+}
+async function downloadCalendar(url, fetcher, limits = CALENDAR_LIMITS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), limits.timeoutMs);
+  try {
+    let response;
+    try {
+      response = await fetcher(url, { signal: controller.signal, redirect: "manual", headers: { Accept: "text/calendar" } });
+    } catch {
+      throw new UserError(controller.signal.aborted ? MESSAGES.timeout : MESSAGES.network);
+    }
+    if (response.status >= 300 && response.status < 400 || [401, 403, 404, 410].includes(response.status)) throw new UserError(MESSAGES.notFound);
+    if (!response.ok) throw new UserError(MESSAGES.network);
+    let text3;
+    try {
+      text3 = await readBody(response, limits.maxBytes);
+    } catch {
+      throw new UserError(controller.signal.aborted ? MESSAGES.timeout : MESSAGES.network);
+    }
+    if (text3 === null) throw new UserError(MESSAGES.tooBig);
+    if (!/BEGIN:VCALENDAR/i.test(text3)) throw new UserError(MESSAGES.notCalendar);
+    return text3;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function importWindow(now, limits) {
+  const today = madridDayTime(now.getTime()).day;
+  return { from: shiftDay(today, -limits.pastDays), to: shiftDay(today, limits.futureDays) };
+}
+async function entryId(externalId) {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(externalId)));
+  return "google-" + Array.from(digest.slice(0, 20), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+var UPSERT = `INSERT INTO entries (user_id,id,title,subject,date,start,end,end_date,notes,kind,status,source,external_id,updated_at)
+  SELECT ?1, json_extract(value,'$.id'), json_extract(value,'$.title'), 'general', json_extract(value,'$.date'), json_extract(value,'$.start'),
+         json_extract(value,'$.end'), json_extract(value,'$.endDate'), json_extract(value,'$.notes'), 'personal', 'pending', 'google',
+         json_extract(value,'$.externalId'), ?2
+  FROM json_each(?3) WHERE true
+  ON CONFLICT(user_id,id) DO UPDATE SET title=excluded.title,date=excluded.date,start=excluded.start,end=excluded.end,end_date=excluded.end_date,
+    notes=excluded.notes,external_id=excluded.external_id,updated_at=excluded.updated_at
+  WHERE entries.source='google'`;
+async function applyImport(db2, userId, entries, now, before = []) {
+  const rows = await Promise.all(entries.map(async (entry) => ({ id: await entryId(entry.externalId), ...entry })));
+  const stamp2 = now.toISOString();
+  const statements = [...before];
+  let chunk = [];
+  let size = 0;
+  const flush = () => {
+    if (chunk.length) statements.push(db2.prepare(UPSERT).bind(userId, stamp2, JSON.stringify(chunk)));
+    chunk = [];
+    size = 0;
+  };
+  for (const row of rows) {
+    const length = JSON.stringify(row).length;
+    if (size + length > 9e4) flush();
+    chunk.push(row);
+    size += length;
+  }
+  flush();
+  statements.push(
+    db2.prepare("DELETE FROM entries WHERE user_id=?1 AND source='google' AND id NOT IN (SELECT value FROM json_each(?2))").bind(userId, JSON.stringify(rows.map((row) => row.id))),
+    db2.prepare("UPDATE calendar_imports SET status='ok',error='',events=?,synced_at=? WHERE user_id=?").bind(rows.length, stamp2, userId)
+  );
+  await db2.batch(statements);
+}
+async function calendarStatus(db2, userId, importEnabled) {
+  const [feed, google] = await Promise.all([
+    db2.prepare("SELECT token FROM calendar_feeds WHERE user_id=?").bind(userId).first("token"),
+    db2.prepare("SELECT status,error,events,synced_at AS syncedAt FROM calendar_imports WHERE user_id=?").bind(userId).first()
+  ]);
+  return { feed: feed ?? null, importEnabled, google: google ?? null };
+}
+async function connectGoogle(db2, userId, rawUrl, key, fetcher, now, limits = CALENDAR_LIMITS) {
+  if (!key) throw new UserError(MESSAGES.disabled);
+  const url = checkGoogleUrl(rawUrl);
+  const text3 = await downloadCalendar(url, fetcher, limits);
+  const entries = expandEvents(parseIcs(text3), importWindow(now, limits), limits.maxEvents);
+  const sealed = await sealBox(url, key, userId);
+  await applyImport(db2, userId, entries, now, [
+    db2.prepare(
+      "INSERT INTO calendar_imports (user_id,url,status,error,events,synced_at,created_at) VALUES (?,?,'ok','',0,'',?) ON CONFLICT(user_id) DO UPDATE SET url=excluded.url,created_at=excluded.created_at"
+    ).bind(userId, sealed, now.toISOString())
+  ]);
+  return calendarStatus(db2, userId, true);
+}
+async function syncUser(db2, userId, sealed, key, fetcher, now, limits) {
+  let message = MESSAGES.failed;
+  try {
+    let url;
+    try {
+      url = await openBox(sealed, key, userId);
+    } catch {
+      throw new UserError(MESSAGES.reconnect);
+    }
+    const text3 = await downloadCalendar(url, fetcher, limits);
+    await applyImport(db2, userId, expandEvents(parseIcs(text3), importWindow(now, limits), limits.maxEvents), now);
+    return true;
+  } catch (error2) {
+    if (error2 instanceof UserError) message = error2.message;
+    else console.error("Error al importar un calendario", error2);
+  }
+  await db2.prepare("UPDATE calendar_imports SET status='error',error=?,synced_at=? WHERE user_id=?").bind(message, now.toISOString(), userId).run();
+  return false;
+}
+async function manualSync(db2, userId, key, fetcher, now, limits = CALENDAR_LIMITS) {
+  if (!key) throw new UserError(MESSAGES.disabled);
+  const row = await db2.prepare("SELECT url,synced_at AS syncedAt FROM calendar_imports WHERE user_id=?").bind(userId).first();
+  if (!row) throw new UserError(MESSAGES.notConnected);
+  if (row.syncedAt && now.getTime() - Date.parse(row.syncedAt) < limits.manualSeconds * 1e3) throw new UserError(MESSAGES.tooSoon);
+  await syncUser(db2, userId, row.url, key, fetcher, now, limits);
+  return calendarStatus(db2, userId, true);
+}
+async function disconnectGoogle(db2, userId) {
+  await db2.batch([
+    db2.prepare("DELETE FROM calendar_imports WHERE user_id=?").bind(userId),
+    db2.prepare("DELETE FROM entries WHERE user_id=? AND source='google'").bind(userId)
+  ]);
+}
+async function syncDueCalendars(db2, key, fetcher, now, limits = CALENDAR_LIMITS) {
+  const result = { synced: 0, failed: 0 };
+  if (!key) return result;
+  const cutoff = new Date(now.getTime() - limits.syncEveryMinutes * 6e4).toISOString();
+  const { results } = await db2.prepare("SELECT user_id AS userId,url FROM calendar_imports WHERE synced_at<? ORDER BY synced_at LIMIT ?").bind(cutoff, limits.usersPerRun).all();
+  for (const row of results) {
+    if (await syncUser(db2, row.userId, row.url, key, fetcher, now, limits)) result.synced++;
+    else result.failed++;
+  }
+  return result;
+}
+
+// src/app/api/workspace/route.ts
+var calendarKey = () => (env2.CALENDAR_KEY ?? "").trim();
+var download = (input, init) => calendarFetcher(env2.CALENDAR_DEV_ORIGIN)(input, init);
 var reply = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "private, no-store" } });
 async function GET(userId) {
   const u = userId ? { userId } : null;
   if (!u) return reply({ error: "Inicia sesi\xF3n para cargar tu espacio." }, 401);
   try {
-    return reply(await readWorkspace(u.userId));
+    const [workspace, calendar] = await Promise.all([readWorkspace(u.userId), calendarStatus(db(), u.userId, !!calendarKey())]);
+    return reply({ ...workspace, calendar });
   } catch {
     return reply({ error: "No se pudo cargar tu espacio. Tus datos no se han cambiado." }, 503);
   }
@@ -7460,6 +8199,13 @@ async function POST(req, userId) {
     }
     if (isGradesAction(body.action)) return reply(await gradesAction(db(), u.userId, body));
     if (body.action === "save") return reply({ id: await saveEntry(u.userId, body.entry) });
+    if (body.action === "calendar_feed") return reply({ token: await ensureFeed(db(), u.userId, /* @__PURE__ */ new Date(), body.regenerate === true) });
+    if (body.action === "calendar_connect") return reply(await connectGoogle(db(), u.userId, string2().max(1e3).parse(body.url), calendarKey(), download, /* @__PURE__ */ new Date()));
+    if (body.action === "calendar_sync") return reply(await manualSync(db(), u.userId, calendarKey(), download, /* @__PURE__ */ new Date()));
+    if (body.action === "calendar_disconnect") {
+      await disconnectGoogle(db(), u.userId);
+      return reply(await calendarStatus(db(), u.userId, !!calendarKey()));
+    }
     if (body.action === "move") return reply(await moveEntry(u.userId, body));
     if (body.action === "status") return reply(await statusEntry(u.userId, body));
     if (body.action === "progress") return reply(await setProgress(u.userId, body));
@@ -7468,7 +8214,8 @@ async function POST(req, userId) {
     if (body.action === "theme") return reply(await saveTheme(u.userId, body.value));
     if (body.action === "delete") {
       const id2 = string2().min(1).max(180).parse(body.id);
-      await db().batch([db().prepare("DELETE FROM entries WHERE user_id=? AND id=?").bind(u.userId, id2), db().prepare("UPDATE grade_items SET entry_id='' WHERE user_id=? AND entry_id=?").bind(u.userId, id2)]);
+      const r = await db().batch([db().prepare("DELETE FROM entries WHERE user_id=? AND id=? AND source!='google'").bind(u.userId, id2), db().prepare("UPDATE grade_items SET entry_id='' WHERE user_id=? AND entry_id=?").bind(u.userId, id2)]);
+      if (!r[0].meta.changes) throw new UserError("No se ha podido eliminar: ese bloque ya no est\xE1 o viene de Google Calendar.");
       return reply({ deleted: true });
     }
     return reply({ error: "Acci\xF3n no admitida" }, 400);
@@ -7478,7 +8225,7 @@ async function POST(req, userId) {
 }
 
 // schema.sql
-var schema_default = "CREATE TABLE IF NOT EXISTS `entries` (\n	`id` text NOT NULL,\n	`user_id` text NOT NULL,\n	`title` text NOT NULL,\n	`subject` text NOT NULL,\n	`date` text NOT NULL,\n	`start` text DEFAULT '' NOT NULL,\n	`end` text DEFAULT '' NOT NULL,\n	`end_date` text DEFAULT '' NOT NULL,\n	`notes` text DEFAULT '' NOT NULL,\n	`kind` text DEFAULT 'study' NOT NULL,\n	`status` text DEFAULT 'pending' NOT NULL,\n	`source` text DEFAULT 'web' NOT NULL,\n	`external_id` text DEFAULT '' NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `progress` (\n	`user_id` text NOT NULL,\n	`id` text NOT NULL,\n	`status` text NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `settings` (\n	`user_id` text NOT NULL,\n	`key` text NOT NULL,\n	`value` text NOT NULL,\n	PRIMARY KEY(`user_id`, `key`)\n);\nCREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, account TEXT NOT NULL, expires INTEGER NOT NULL);\nCREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);\n-- Notas: cada nota o recuperaci\xF3n es una fila. kind: nota, recuperacion_trimestre o\n-- recuperacion_final (esta con term = 0). entry_id enlaza la nota con un examen de la\n-- Agenda (id de entries); vac\xEDo si no est\xE1 enlazada. Al borrar el examen, la nota se\n-- queda y solo se vac\xEDa entry_id.\nCREATE TABLE IF NOT EXISTS grade_items (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	kind TEXT DEFAULT 'nota' NOT NULL,\n	term INTEGER NOT NULL,\n	category TEXT DEFAULT '' NOT NULL,\n	title TEXT NOT NULL,\n	date TEXT NOT NULL,\n	mark REAL NOT NULL,\n	weight REAL DEFAULT 1 NOT NULL,\n	entry_id TEXT DEFAULT '' NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\n-- Notas: configuraci\xF3n de cada asignatura (categor\xEDas, modo, recuperaciones,\n-- objetivos) en JSON validado con zod. Las asignaturas propias (id \"propia-<uuid>\")\n-- existen porque tienen fila aqu\xED.\nCREATE TABLE IF NOT EXISTS subject_grading (\n	user_id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	config TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, subject)\n);\n-- Migraciones que no se pueden repetir (ALTER\u2026): el Worker apunta aqu\xED las que ya ha\n-- aplicado. Ver src/lib/migrations.ts. Este archivo solo puede tener CREATE \u2026 IF NOT EXISTS.\nCREATE TABLE IF NOT EXISTS migrations (\n	id TEXT PRIMARY KEY,\n	applied_at TEXT NOT NULL\n);\n-- IA: uso por d\xEDa (UTC, como el contador de neuronas de Workers AI). Una fila por alumno\n-- y d\xEDa; la fila con user_id '*' es el total del d\xEDa. neurons es una estimaci\xF3n.\nCREATE TABLE IF NOT EXISTS ai_usage (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	messages INTEGER DEFAULT 0 NOT NULL,\n	neurons REAL DEFAULT 0 NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- IA: conversaciones del apartado Pregunta y sus mensajes (role: user o assistant).\n-- La migraci\xF3n 2026-12-ia-tarjetas (src/lib/migrations.ts) a\xF1ade ai_conversations.exercise\n-- (tarjeta del ejercicio, en JSON) y ai_messages.cards (tarjetas de la respuesta, en JSON).\nCREATE TABLE IF NOT EXISTS ai_conversations (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	title TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE TABLE IF NOT EXISTS ai_messages (\n	user_id TEXT NOT NULL,\n	conversation_id TEXT NOT NULL,\n	seq INTEGER NOT NULL,\n	role TEXT NOT NULL,\n	content TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, conversation_id, seq)\n);\n";
+var schema_default = "CREATE TABLE IF NOT EXISTS `entries` (\n	`id` text NOT NULL,\n	`user_id` text NOT NULL,\n	`title` text NOT NULL,\n	`subject` text NOT NULL,\n	`date` text NOT NULL,\n	`start` text DEFAULT '' NOT NULL,\n	`end` text DEFAULT '' NOT NULL,\n	`end_date` text DEFAULT '' NOT NULL,\n	`notes` text DEFAULT '' NOT NULL,\n	`kind` text DEFAULT 'study' NOT NULL,\n	`status` text DEFAULT 'pending' NOT NULL,\n	`source` text DEFAULT 'web' NOT NULL,\n	`external_id` text DEFAULT '' NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `progress` (\n	`user_id` text NOT NULL,\n	`id` text NOT NULL,\n	`status` text NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `settings` (\n	`user_id` text NOT NULL,\n	`key` text NOT NULL,\n	`value` text NOT NULL,\n	PRIMARY KEY(`user_id`, `key`)\n);\nCREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, account TEXT NOT NULL, expires INTEGER NOT NULL);\nCREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);\n-- Notas: cada nota o recuperaci\xF3n es una fila. kind: nota, recuperacion_trimestre o\n-- recuperacion_final (esta con term = 0). entry_id enlaza la nota con un examen de la\n-- Agenda (id de entries); vac\xEDo si no est\xE1 enlazada. Al borrar el examen, la nota se\n-- queda y solo se vac\xEDa entry_id.\nCREATE TABLE IF NOT EXISTS grade_items (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	kind TEXT DEFAULT 'nota' NOT NULL,\n	term INTEGER NOT NULL,\n	category TEXT DEFAULT '' NOT NULL,\n	title TEXT NOT NULL,\n	date TEXT NOT NULL,\n	mark REAL NOT NULL,\n	weight REAL DEFAULT 1 NOT NULL,\n	entry_id TEXT DEFAULT '' NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\n-- Notas: configuraci\xF3n de cada asignatura (categor\xEDas, modo, recuperaciones,\n-- objetivos) en JSON validado con zod. Las asignaturas propias (id \"propia-<uuid>\")\n-- existen porque tienen fila aqu\xED.\nCREATE TABLE IF NOT EXISTS subject_grading (\n	user_id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	config TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, subject)\n);\n-- Migraciones que no se pueden repetir (ALTER\u2026): el Worker apunta aqu\xED las que ya ha\n-- aplicado. Ver src/lib/migrations.ts. Este archivo solo puede tener CREATE \u2026 IF NOT EXISTS.\nCREATE TABLE IF NOT EXISTS migrations (\n	id TEXT PRIMARY KEY,\n	applied_at TEXT NOT NULL\n);\n-- IA: uso por d\xEDa (UTC, como el contador de neuronas de Workers AI). Una fila por alumno\n-- y d\xEDa; la fila con user_id '*' es el total del d\xEDa. neurons es una estimaci\xF3n.\nCREATE TABLE IF NOT EXISTS ai_usage (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	messages INTEGER DEFAULT 0 NOT NULL,\n	neurons REAL DEFAULT 0 NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- IA: conversaciones del apartado Pregunta y sus mensajes (role: user o assistant).\n-- La migraci\xF3n 2026-12-ia-tarjetas (src/lib/migrations.ts) a\xF1ade ai_conversations.exercise\n-- (tarjeta del ejercicio, en JSON) y ai_messages.cards (tarjetas de la respuesta, en JSON).\nCREATE TABLE IF NOT EXISTS ai_conversations (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	title TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE TABLE IF NOT EXISTS ai_messages (\n	user_id TEXT NOT NULL,\n	conversation_id TEXT NOT NULL,\n	seq INTEGER NOT NULL,\n	role TEXT NOT NULL,\n	content TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, conversation_id, seq)\n);\n-- Calendario: enlace iCal personal y secreto de cada alumno (/ical/<token>.ics) con sus\n-- ex\xE1menes y tareas. Al regenerarlo cambia el token y el anterior deja de funcionar.\nCREATE TABLE IF NOT EXISTS calendar_feeds (\n	user_id TEXT PRIMARY KEY,\n	token TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE UNIQUE INDEX IF NOT EXISTS calendar_feeds_token ON calendar_feeds(token);\n-- Calendario: \xABDirecci\xF3n secreta en formato iCal\xBB del Google Calendar del alumno, cifrada\n-- (AES-GCM; clave en el secreto CALENDAR_KEY). El cron la revisa cada 30 minutos e importa\n-- los eventos a entries (source 'google', external_id = UID). status: ok o error.\nCREATE TABLE IF NOT EXISTS calendar_imports (\n	user_id TEXT PRIMARY KEY,\n	url TEXT NOT NULL,\n	status TEXT DEFAULT 'ok' NOT NULL,\n	error TEXT DEFAULT '' NOT NULL,\n	events INTEGER DEFAULT 0 NOT NULL,\n	synced_at TEXT DEFAULT '' NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS entries_source ON entries(user_id, source);\n";
 
 // src/lib/migrations.ts
 var MIGRATIONS = [
@@ -8744,9 +9491,9 @@ function workersAiProvider(ai) {
 }
 
 // src/lib/ai/api.ts
-function chooseProvider(env2) {
-  if (env2.AI_PROVIDER === "fake") return fakeProvider({ delayMs: 25 });
-  return env2.AI ? workersAiProvider(env2.AI) : null;
+function chooseProvider(env3) {
+  if (env3.AI_PROVIDER === "fake") return fakeProvider({ delayMs: 25 });
+  return env3.AI ? workersAiProvider(env3.AI) : null;
 }
 var MAX_BODY = 3e4;
 var TEXT = {
@@ -9040,11 +9787,11 @@ function promptTokens(messages2) {
 function stream(deps, steps, start, hooks) {
   const { readable, writable } = new TransformStream();
   const writer = writable.getWriter();
-  const encoder = new TextEncoder();
+  const encoder2 = new TextEncoder();
   let open2 = true;
   const send = (event) => {
     if (!open2) return;
-    writer.write(encoder.encode(JSON.stringify(event) + "\n")).catch(() => {
+    writer.write(encoder2.encode(JSON.stringify(event) + "\n")).catch(() => {
       open2 = false;
     });
   };
@@ -9115,54 +9862,74 @@ function redirect(url, cookies = []) {
 var settings = "; Secure; HttpOnly; SameSite=Lax; Path=/";
 var login = "__Host-norte-login";
 var session = "__Host-norte-session";
-var cloud_worker_default = { async fetch(req, env2, ctx) {
-  const url = new URL(req.url), path = url.pathname, callback = url.origin + "/auth/callback";
-  if (path === "/auth/start") {
-    if (!env2.GOOGLE_CLIENT_ID || !env2.GOOGLE_CLIENT_SECRET) return new Response("Norte Student est\xE1 instalado. Falta configurar el acceso con Google.", { status: 503 });
-    const state = token(), u = new URL("https://accounts.google.com/o/oauth2/v2/auth");
-    u.search = new URLSearchParams({ client_id: env2.GOOGLE_CLIENT_ID, redirect_uri: callback, response_type: "code", scope: "openid email", state }).toString();
-    return redirect(u.href, [login + "=" + state + settings + "; Max-Age=600"]);
-  }
+async function cron(env3, now) {
+  await ensureSchema(env3.DB, schema_default);
   try {
-    await ensureSchema(env2.DB, schema_default);
+    const calendars = await syncDueCalendars(env3.DB, (env3.CALENDAR_KEY || "").trim(), calendarFetcher(env3.CALENDAR_DEV_ORIGIN), now);
+    console.log("cron calendarios", JSON.stringify(calendars));
   } catch (e) {
-    console.error("No se pudo aplicar el esquema", e);
-    const text3 = "No se pudo conectar con la base de datos. Int\xE9ntalo en un momento.";
-    return path.startsWith("/api/") ? Response.json({ error: text3 }, { status: 503, headers: { "Cache-Control": "no-store" } }) : new Response(text3, { status: 503 });
+    console.error("cron calendarios", e);
   }
-  if (path === "/auth/callback") {
-    const state = cookie(req, login);
-    if (!state || url.searchParams.get("state") !== state || !url.searchParams.get("code")) return new Response("Acceso cancelado. Vuelve al inicio.", { status: 403 });
-    const response = await fetch("https://oauth2.googleapis.com/token", { method: "POST", body: new URLSearchParams({ client_id: env2.GOOGLE_CLIENT_ID, client_secret: env2.GOOGLE_CLIENT_SECRET, code: url.searchParams.get("code"), grant_type: "authorization_code", redirect_uri: callback }) });
-    if (!response.ok) return new Response("Google no ha confirmado el acceso.", { status: 403 });
-    const grant = await response.json();
-    const identity = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: "Bearer " + grant.access_token } });
-    if (!identity.ok) return new Response("No se pudo confirmar la cuenta.", { status: 403 });
-    const user = await identity.json();
-    if (typeof user.sub !== "string" || !user.sub || user.email_verified !== true) return new Response("Cuenta sin verificar.", { status: 403 });
-    const key = token(), now = Date.now();
-    await env2.DB.batch([env2.DB.prepare("DELETE FROM sessions WHERE expires<=?").bind(now), env2.DB.prepare("INSERT INTO sessions VALUES (?,?,?)").bind(await hash(key), user.sub, now + 6048e5)]);
-    return redirect("/", [session + "=" + key + settings + "; Max-Age=604800", login + "=" + settings + "; Max-Age=0"]);
+}
+var cloud_worker_default = {
+  async scheduled(controller, env3, ctx) {
+    ctx.waitUntil(cron(env3, new Date(controller.scheduledTime)));
+  },
+  async fetch(req, env3, ctx) {
+    const url = new URL(req.url), path = url.pathname, callback = url.origin + "/auth/callback";
+    if (path === "/auth/start") {
+      if (!env3.GOOGLE_CLIENT_ID || !env3.GOOGLE_CLIENT_SECRET) return new Response("Norte Student est\xE1 instalado. Falta configurar el acceso con Google.", { status: 503 });
+      const state = token(), u = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+      u.search = new URLSearchParams({ client_id: env3.GOOGLE_CLIENT_ID, redirect_uri: callback, response_type: "code", scope: "openid email", state }).toString();
+      return redirect(u.href, [login + "=" + state + settings + "; Max-Age=600"]);
+    }
+    try {
+      await ensureSchema(env3.DB, schema_default);
+    } catch (e) {
+      console.error("No se pudo aplicar el esquema", e);
+      const text3 = "No se pudo conectar con la base de datos. Int\xE9ntalo en un momento.";
+      return path.startsWith("/api/") ? Response.json({ error: text3 }, { status: 503, headers: { "Cache-Control": "no-store" } }) : new Response(text3, { status: 503 });
+    }
+    if (path.startsWith("/ical/")) {
+      const token2 = /^\/ical\/([A-Za-z0-9_-]{43})\.ics$/.exec(path)?.[1];
+      const ics = token2 && req.method === "GET" ? await feedFor(env3.DB, token2, /* @__PURE__ */ new Date()) : null;
+      if (!ics) return new Response("No existe ese calendario.", { status: 404, headers: { "Cache-Control": "no-store" } });
+      return new Response(ics, { headers: { "Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "private, max-age=300", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" } });
+    }
+    if (path === "/auth/callback") {
+      const state = cookie(req, login);
+      if (!state || url.searchParams.get("state") !== state || !url.searchParams.get("code")) return new Response("Acceso cancelado. Vuelve al inicio.", { status: 403 });
+      const response = await fetch("https://oauth2.googleapis.com/token", { method: "POST", body: new URLSearchParams({ client_id: env3.GOOGLE_CLIENT_ID, client_secret: env3.GOOGLE_CLIENT_SECRET, code: url.searchParams.get("code"), grant_type: "authorization_code", redirect_uri: callback }) });
+      if (!response.ok) return new Response("Google no ha confirmado el acceso.", { status: 403 });
+      const grant = await response.json();
+      const identity = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: "Bearer " + grant.access_token } });
+      if (!identity.ok) return new Response("No se pudo confirmar la cuenta.", { status: 403 });
+      const user = await identity.json();
+      if (typeof user.sub !== "string" || !user.sub || user.email_verified !== true) return new Response("Cuenta sin verificar.", { status: 403 });
+      const key = token(), now = Date.now();
+      await env3.DB.batch([env3.DB.prepare("DELETE FROM sessions WHERE expires<=?").bind(now), env3.DB.prepare("INSERT INTO sessions VALUES (?,?,?)").bind(await hash(key), user.sub, now + 6048e5)]);
+      return redirect("/", [session + "=" + key + settings + "; Max-Age=604800", login + "=" + settings + "; Max-Age=0"]);
+    }
+    const raw = cookie(req, session);
+    if (path === "/oauth2/sign_out") {
+      if (raw) await env3.DB.prepare("DELETE FROM sessions WHERE digest=?").bind(await hash(raw)).run();
+      return redirect("/", [session + "=" + settings + "; Max-Age=0"]);
+    }
+    const account = raw && await env3.DB.prepare("SELECT account FROM sessions WHERE digest=? AND expires>?").bind(await hash(raw), Date.now()).first("account");
+    if (path === "/api/workspace") {
+      if (!account) return Response.json({ error: "Inicia sesi\xF3n." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+      if (req.method === "GET") return GET(account);
+      if (req.method === "POST") return POST(req, account);
+      return new Response(null, { status: 405 });
+    }
+    if (path === "/api/ai") {
+      if (!account) return Response.json({ error: "Inicia sesi\xF3n." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+      return handleAi(req, account, { db: env3.DB, provider: chooseProvider(env3), assets: (file) => env3.ASSETS.fetch(new Request(new URL(file, url.origin))), waitUntil: (task) => ctx.waitUntil(task) });
+    }
+    if ((path === "/" || path === "/index.html") && !account) return redirect("/auth/start");
+    return env3.ASSETS.fetch(req);
   }
-  const raw = cookie(req, session);
-  if (path === "/oauth2/sign_out") {
-    if (raw) await env2.DB.prepare("DELETE FROM sessions WHERE digest=?").bind(await hash(raw)).run();
-    return redirect("/", [session + "=" + settings + "; Max-Age=0"]);
-  }
-  const account = raw && await env2.DB.prepare("SELECT account FROM sessions WHERE digest=? AND expires>?").bind(await hash(raw), Date.now()).first("account");
-  if (path === "/api/workspace") {
-    if (!account) return Response.json({ error: "Inicia sesi\xF3n." }, { status: 401, headers: { "Cache-Control": "no-store" } });
-    if (req.method === "GET") return GET(account);
-    if (req.method === "POST") return POST(req, account);
-    return new Response(null, { status: 405 });
-  }
-  if (path === "/api/ai") {
-    if (!account) return Response.json({ error: "Inicia sesi\xF3n." }, { status: 401, headers: { "Cache-Control": "no-store" } });
-    return handleAi(req, account, { db: env2.DB, provider: chooseProvider(env2), assets: (file) => env2.ASSETS.fetch(new Request(new URL(file, url.origin))), waitUntil: (task) => ctx.waitUntil(task) });
-  }
-  if ((path === "/" || path === "/index.html") && !account) return redirect("/auth/start");
-  return env2.ASSETS.fetch(req);
-} };
+};
 export {
   cloud_worker_default as default
 };

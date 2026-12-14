@@ -271,3 +271,31 @@ body.agenda-dragging * {
     animation: none;
   }
 }
+
+/* ---------- Eventos importados de Google Calendar (no se cambian en la app) ---------- */
+.cal-event.from-google {
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--ink-2);
+}
+.google-mark {
+  display: inline;
+  margin-right: 4px;
+  vertical-align: -1px;
+  opacity: 0.75;
+}
+.task-time .google-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--soft);
+  color: var(--ink-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.v2-task.from-google .task-title {
+  cursor: default;
+}
+.google-note {
+  font-size: 10px;
+  color: var(--faint);
+}

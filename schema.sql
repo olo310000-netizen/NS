@@ -96,3 +96,24 @@ CREATE TABLE IF NOT EXISTS ai_messages (
 	created_at TEXT NOT NULL,
 	PRIMARY KEY(user_id, conversation_id, seq)
 );
+-- Calendario: enlace iCal personal y secreto de cada alumno (/ical/<token>.ics) con sus
+-- exámenes y tareas. Al regenerarlo cambia el token y el anterior deja de funcionar.
+CREATE TABLE IF NOT EXISTS calendar_feeds (
+	user_id TEXT PRIMARY KEY,
+	token TEXT NOT NULL,
+	created_at TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS calendar_feeds_token ON calendar_feeds(token);
+-- Calendario: «Dirección secreta en formato iCal» del Google Calendar del alumno, cifrada
+-- (AES-GCM; clave en el secreto CALENDAR_KEY). El cron la revisa cada 30 minutos e importa
+-- los eventos a entries (source 'google', external_id = UID). status: ok o error.
+CREATE TABLE IF NOT EXISTS calendar_imports (
+	user_id TEXT PRIMARY KEY,
+	url TEXT NOT NULL,
+	status TEXT DEFAULT 'ok' NOT NULL,
+	error TEXT DEFAULT '' NOT NULL,
+	events INTEGER DEFAULT 0 NOT NULL,
+	synced_at TEXT DEFAULT '' NOT NULL,
+	created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS entries_source ON entries(user_id, source);

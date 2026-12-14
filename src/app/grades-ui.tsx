@@ -72,12 +72,14 @@ export function ConfirmButton({
   disabled,
   onConfirm,
   className = 'small',
+  confirmLabel = 'Sí, borrar',
 }: {
   label: string;
   question: string;
   disabled?: boolean;
   onConfirm: () => Promise<unknown>;
   className?: string;
+  confirmLabel?: string;
 }) {
   const [asking, setAsking] = useState(false);
   if (!asking) {
@@ -99,7 +101,7 @@ export function ConfirmButton({
           setAsking(false);
         }}
       >
-        Sí, borrar
+        {confirmLabel}
       </button>
       <button type="button" className="small" autoFocus onClick={() => setAsking(false)}>
         Cancelar

@@ -9,6 +9,10 @@ declare namespace Cloudflare {
     AI?: Ai;
     /** "fake": respuestas fijas en vez de la IA real (wrangler dev en local). */
     AI_PROVIDER?: string;
+    /** Secreto: clave AES de 32 bytes en base64 para cifrar la dirección de Google Calendar. */
+    CALENDAR_KEY?: string;
+    /** Solo en local (config temporal): descarga los calendarios de este origen en vez de calendar.google.com. */
+    CALENDAR_DEV_ORIGIN?: string;
   }
 }
 

@@ -4,9 +4,14 @@ import {firstYearSubjectIds,subjectIds} from '../../../lib/subjects';
 import {GradesError,gradesAction,isGradesAction} from '../../../lib/grades-store';
 import * as z from "../../../lib/zod-es.ts";
 import {readBody,UserError} from "../../../lib/http.ts";
+import {env} from "cloudflare:workers";
+import {calendarFetcher,calendarStatus,connectGoogle,disconnectGoogle,ensureFeed,manualSync} from "../../../lib/calendar.ts";
+// Clave para cifrar la dirección de Google Calendar (secreto CALENDAR_KEY); sin ella no se puede importar.
+const calendarKey=()=>((env as {CALENDAR_KEY?:string}).CALENDAR_KEY??"").trim();
+const download=(input:string,init?:RequestInit)=>calendarFetcher((env as {CALENDAR_DEV_ORIGIN?:string}).CALENDAR_DEV_ORIGIN)(input,init);
 export const dynamic="force-dynamic";
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
-export async function GET(userId:string){const u=userId ? {userId} : null;if(!u)return reply({error:"Inicia sesión para cargar tu espacio."},401);try{return reply(await readWorkspace(u.userId));}catch{return reply({error:"No se pudo cargar tu espacio. Tus datos no se han cambiado."},503);}}
+export async function GET(userId:string){const u=userId ? {userId} : null;if(!u)return reply({error:"Inicia sesión para cargar tu espacio."},401);try{const [workspace,calendar]=await Promise.all([readWorkspace(u.userId),calendarStatus(db(),u.userId,!!calendarKey())]);return reply({...workspace,calendar});}catch{return reply({error:"No se pudo cargar tu espacio. Tus datos no se han cambiado."},503);}}
 export async function POST(req:Request,userId:string){const u=userId ? {userId} : null;if(!u)return reply({error:"Inicia sesión para guardar."},401);if(req.headers.get("origin")!==new URL(req.url).origin)return reply({error:"Origen no autorizado"},403);try{
  // Tope de 30 KB aunque la petición no diga su tamaño (Content-Length).
  const raw=await readBody(req,30000);if(raw===null)return reply({error:"Demasiados datos de una vez."},413);let body:any;try{body=JSON.parse(raw);}catch{return reply({error:"Los datos no son válidos. Recarga la página y vuelve a intentarlo."},400);}
@@ -25,6 +30,11 @@ export async function POST(req:Request,userId:string){const u=userId ? {userId} 
  }
  if(isGradesAction(body.action))return reply(await gradesAction(db(),u.userId,body));
  if(body.action==="save")return reply({id:await saveEntry(u.userId,body.entry)});
+ // Calendario: enlace iCal personal e importación de Google Calendar (src/lib/calendar.ts).
+ if(body.action==="calendar_feed")return reply({token:await ensureFeed(db(),u.userId,new Date(),body.regenerate===true)});
+ if(body.action==="calendar_connect")return reply(await connectGoogle(db(),u.userId,z.string().max(1000).parse(body.url),calendarKey(),download,new Date()));
+ if(body.action==="calendar_sync")return reply(await manualSync(db(),u.userId,calendarKey(),download,new Date()));
+ if(body.action==="calendar_disconnect"){await disconnectGoogle(db(),u.userId);return reply(await calendarStatus(db(),u.userId,!!calendarKey()));}
  if(body.action==="move")return reply(await moveEntry(u.userId,body));
  if(body.action==="status")return reply(await statusEntry(u.userId,body));
  if(body.action==="progress")return reply(await setProgress(u.userId,body));
@@ -33,5 +43,5 @@ export async function POST(req:Request,userId:string){const u=userId ? {userId} 
  if(body.action==="theme")return reply(await saveTheme(u.userId,body.value));
  if(body.action==="delete"){const id=z.string().min(1).max(180).parse(body.id);
    // La nota de un examen borrado se queda en Notas: solo se desenlaza.
-   await db().batch([db().prepare('DELETE FROM entries WHERE user_id=? AND id=?').bind(u.userId,id),db().prepare("UPDATE grade_items SET entry_id='' WHERE user_id=? AND entry_id=?").bind(u.userId,id)]);return reply({deleted:true});}return reply({error:"Acción no admitida"},400);
+   const r=await db().batch([db().prepare("DELETE FROM entries WHERE user_id=? AND id=? AND source!='google'").bind(u.userId,id),db().prepare("UPDATE grade_items SET entry_id='' WHERE user_id=? AND entry_id=?").bind(u.userId,id)]);if(!r[0].meta.changes)throw new UserError("No se ha podido eliminar: ese bloque ya no está o viene de Google Calendar.");return reply({deleted:true});}return reply({error:"Acción no admitida"},400);
  }catch(e){return reply({error:e instanceof GradesError||e instanceof UserError?e.message:e instanceof z.ZodError?e.issues[0]?.message:"No se pudo guardar. Comprueba la conexión y vuelve a intentarlo."},400);}}

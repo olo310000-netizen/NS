@@ -117,13 +117,16 @@
 .settings-status.error {
   color: var(--danger-ink);
 }
-.settings-link {
+.settings-status[role='alert'] {
+  margin-top: 10px;
+}
+.feed-link {
   display: flex;
   gap: 8px;
   align-items: center;
   margin-top: 10px;
 }
-.settings-link input {
+.feed-link input {
   flex: 1;
   min-width: 0;
   font-family: ui-monospace, Menlo, Consolas, monospace;
@@ -164,5 +167,31 @@
   }
   .settings-row > * {
     flex: 1 1 100%;
+  }
+}
+.small.with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.calendar-settings .calendar-url {
+  margin-top: 12px;
+}
+.calendar-settings .calendar-url input {
+  width: 100%;
+  max-width: 560px;
+}
+.spin {
+  animation: settings-spin 0.9s linear infinite;
+}
+@keyframes settings-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
   }
 }

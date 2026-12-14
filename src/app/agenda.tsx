@@ -6,7 +6,7 @@
 // - En ordenador e iPad cabe en la ventana: el planning se pagina y cada día del calendario
 //   enseña los bloques que caben («+2 más» abre ese día en el planning).
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { CalendarDays, Check, ChevronLeft, ChevronRight, Plus, RefreshCw } from 'lucide-react';
+import { CalendarDays, CalendarSync, Check, ChevronLeft, ChevronRight, Plus, RefreshCw } from 'lucide-react';
 import { colors, subjects } from '../lib/subjects';
 import { canMove, movedDates, movedText, shiftDay } from '../lib/agenda-move';
 import type { GradesSummary } from '../lib/grades-model';
@@ -31,12 +31,24 @@ export type MoveDates = { date: string; endDate: string };
 
 /** Día 'AAAA-MM-DD' en hora de Madrid. */
 export const isoDay = (date: Date) =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Madrid',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
 const parse = (day: string) => new Date(day + 'T12:00:00');
-const dayLabel = (day: string) => parse(day).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+const dayLabel = (day: string) =>
+  parse(day).toLocaleDateString('es-ES', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
 const shortLabel = (day: string) => `${parse(day).getDate()} ${parse(day).toLocaleDateString('es', { month: 'short' })}`;
 const covers = (item: AgendaItem, day: string) => item.date <= day && (item.endDate || item.date) >= day;
 const timeText = (item: AgendaItem) => (item.start ? `${item.start}–${item.end}` : 'Sin hora');
+/** Importado de Google Calendar: se ve con una marca y no se cambia en la app. */
+const fromGoogle = (item: AgendaItem) => item.source === 'google';
 const WEEKDAYS = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
 
 // Alturas fijas de agenda.css (en px) para saber cuántos bloques caben en la ventana.
@@ -48,7 +60,13 @@ const WEEK_ADD = 44; // botón «+» de la semana
 
 // ---------- Arrastrar ----------
 
-type Drag = { item: AgendaItem; from: string; x: number; y: number; over: string | null };
+type Drag = {
+  item: AgendaItem;
+  from: string;
+  x: number;
+  y: number;
+  over: string | null;
+};
 
 /** El día (data-day) que hay debajo del puntero. */
 function dayAt(x: number, y: number): string | null {
@@ -253,23 +271,54 @@ export default function Agenda({
         <div className={'day-list' + (columns === 2 ? ' two-columns' : '')} ref={listRef}>
           {shownItems.length ? (
             shownItems.map(item => (
-              <article key={item.id} className={'v2-task' + (item.status === 'done' ? ' done' : '') + dragClass(item)} {...dragProps(item, date)}>
+              <article
+                key={item.id}
+                className={'v2-task' + (item.status === 'done' ? ' done' : '') + (fromGoogle(item) ? ' from-google' : '') + dragClass(item)}
+                {...dragProps(item, date)}
+              >
                 <div className="task-time">
                   {timeText(item)}
-                  <span style={{ background: colors[item.subject] }}>{subjects[item.subject]}</span>
+                  {fromGoogle(item) ? (
+                    <span className="google-pill">
+                      <CalendarSync size={10} aria-hidden="true" /> Google Calendar
+                    </span>
+                  ) : (
+                    <span style={{ background: colors[item.subject] }}>{subjects[item.subject]}</span>
+                  )}
                 </div>
-                <button className="task-title" title={fit ? item.title : undefined} onClick={() => onEdit(item)}>
-                  {item.title}
-                </button>
-                {(item.notes || fit) && <p className="task-notes">{item.notes}</p>}
-                <div className="task-actions">
-                  <button disabled={busy} onClick={() => mutate({ action: 'status', id: item.id, status: item.status === 'done' ? 'pending' : 'done' })}>
-                    <Check size={15} />
-                    {item.status === 'done' ? 'Hecho' : 'Marcar hecho'}
+                {fromGoogle(item) ? (
+                  <p className="task-title" title={fit ? item.title : undefined}>
+                    {item.title}
+                  </p>
+                ) : (
+                  <button className="task-title" title={fit ? item.title : undefined} onClick={() => onEdit(item)}>
+                    {item.title}
                   </button>
-                  {item.kind === 'exam' && <ExamGrade entry={item} summary={summary} busy={busy} mutate={mutate} />}
-                  <button onClick={() => onEdit(item)}>Editar / mover</button>
-                </div>
+                )}
+                {(item.notes || fit) && <p className="task-notes">{item.notes}</p>}
+                {fromGoogle(item) ? (
+                  <div className="task-actions">
+                    <span className="google-note">Se cambia en Google Calendar</span>
+                  </div>
+                ) : (
+                  <div className="task-actions">
+                    <button
+                      disabled={busy}
+                      onClick={() =>
+                        mutate({
+                          action: 'status',
+                          id: item.id,
+                          status: item.status === 'done' ? 'pending' : 'done',
+                        })
+                      }
+                    >
+                      <Check size={15} />
+                      {item.status === 'done' ? 'Hecho' : 'Marcar hecho'}
+                    </button>
+                    {item.kind === 'exam' && <ExamGrade entry={item} summary={summary} busy={busy} mutate={mutate} />}
+                    <button onClick={() => onEdit(item)}>Editar / mover</button>
+                  </div>
+                )}
               </article>
             ))
           ) : (
@@ -295,7 +344,12 @@ export default function Agenda({
               <ChevronLeft size={18} />
             </button>
             <h3 className="capitalize">
-              {view === 'month' ? current.toLocaleDateString('es', { month: 'long', year: 'numeric' }) : `${shortLabel(monday)} – ${shortLabel(shiftDay(monday, 6))}`}
+              {view === 'month'
+                ? current.toLocaleDateString('es', {
+                    month: 'long',
+                    year: 'numeric',
+                  })
+                : `${shortLabel(monday)} – ${shortLabel(shiftDay(monday, 6))}`}
             </h3>
             <button className="icon" onClick={() => moveCalendar(1)} aria-label="Periodo siguiente">
               <ChevronRight size={18} />
@@ -343,7 +397,13 @@ export default function Agenda({
                 <div
                   key={day}
                   data-day={day}
-                  className={'calendar-cell' + (view === 'week' ? ' week-cell' : '') + (day === date ? ' selected' : '') + (muted ? ' muted' : '') + (target ? ' drop-target' : '')}
+                  className={
+                    'calendar-cell' +
+                    (view === 'week' ? ' week-cell' : '') +
+                    (day === date ? ' selected' : '') +
+                    (muted ? ' muted' : '') +
+                    (target ? ' drop-target' : '')
+                  }
                 >
                   <div className="cell-head">
                     <button className={'date-button' + (day === today ? ' is-today' : '')} onClick={() => onSelect(day)} aria-label={dayLabel(day)}>
@@ -354,17 +414,20 @@ export default function Agenda({
                   {entries.slice(0, limit).map(item => (
                     <button
                       key={item.id}
-                      className={'cal-event' + (item.status === 'done' ? ' done' : '') + dragClass(item)}
-                      style={{ background: colors[item.subject] }}
-                      title={fit ? item.title : undefined}
+                      className={'cal-event' + (item.status === 'done' ? ' done' : '') + (fromGoogle(item) ? ' from-google' : '') + dragClass(item)}
+                      style={fromGoogle(item) ? undefined : { background: colors[item.subject] }}
+                      title={fromGoogle(item) ? `${item.title} · Google Calendar` : fit ? item.title : undefined}
                       onClick={() => {
                         onSelect(day);
-                        onEdit(item);
+                        if (!fromGoogle(item)) onEdit(item);
                       }}
                       {...dragProps(item, day)}
                     >
                       {view === 'week' && <small>{timeText(item)}</small>}
-                      <span>{item.title}</span>
+                      <span>
+                        {fromGoogle(item) && <CalendarSync size={10} aria-label="Google Calendar" className="google-mark" />}
+                        {item.title}
+                      </span>
                     </button>
                   ))}
                   {!fit && more}
@@ -381,7 +444,15 @@ export default function Agenda({
       </section>
 
       {drag && (
-        <div className="drag-ghost" style={{ left: drag.x, top: drag.y, background: colors[drag.item.subject] }} aria-hidden="true">
+        <div
+          className="drag-ghost"
+          style={{
+            left: drag.x,
+            top: drag.y,
+            background: colors[drag.item.subject],
+          }}
+          aria-hidden="true"
+        >
           {drag.item.title}
         </div>
       )}

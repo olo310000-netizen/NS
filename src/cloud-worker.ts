@@ -2,13 +2,21 @@ import {GET,POST} from './app/api/workspace/route';
 import schema from '../schema.sql';
 import {ensureSchema} from './lib/migrations';
 import {chooseProvider,handleAi} from './lib/ai/api';
+import {calendarFetcher,feedFor,syncDueCalendars} from './lib/calendar';
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
 async function hash(value:string){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,'0')).join('')}
 function cookie(req:Request,key:string){return (req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(key+'='))?.slice(key.length+1)||''}
 function redirect(url:string,cookies:string[]=[]){const h=new Headers({'Location':url,'Cache-Control':'no-store','Referrer-Policy':'no-referrer'});for(const c of cookies)h.append('Set-Cookie',c);return new Response(null,{status:302,headers:h})}
 const settings='; Secure; HttpOnly; SameSite=Lax; Path=/';
 const login='__Host-norte-login',session='__Host-norte-session';
-export default {async fetch(req:Request,env:any,ctx:ExecutionContext){
+// Cron (wrangler.json, cada 30 minutos): importa los Google Calendar que toca. Cada parte va
+// por separado para que, si una falla, las demás sigan.
+async function cron(env:any,now:Date){
+ await ensureSchema(env.DB,schema);
+ try{const calendars=await syncDueCalendars(env.DB,(env.CALENDAR_KEY||'').trim(),calendarFetcher(env.CALENDAR_DEV_ORIGIN),now);console.log('cron calendarios',JSON.stringify(calendars))}catch(e){console.error('cron calendarios',e)}
+}
+export default {async scheduled(controller:ScheduledController,env:any,ctx:ExecutionContext){ctx.waitUntil(cron(env,new Date(controller.scheduledTime)))},
+async fetch(req:Request,env:any,ctx:ExecutionContext){
  const url=new URL(req.url),path=url.pathname,callback=url.origin+'/auth/callback';
  if(path==='/auth/start'){
   if(!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET)return new Response('Norte Student está instalado. Falta configurar el acceso con Google.',{status:503});
@@ -18,6 +26,13 @@ export default {async fetch(req:Request,env:any,ctx:ExecutionContext){
  }
  // Workers Builds no ejecuta schema.sql: antes de usar D1 por primera vez, el Worker crea lo que falte.
  try{await ensureSchema(env.DB,schema)}catch(e){console.error('No se pudo aplicar el esquema',e);const text='No se pudo conectar con la base de datos. Inténtalo en un momento.';return path.startsWith('/api/')?Response.json({error:text},{status:503,headers:{'Cache-Control':'no-store'}}):new Response(text,{status:503})}
+ // Enlace iCal personal y secreto (sin sesión: el token es la llave). Ver src/lib/calendar.ts.
+ if(path.startsWith('/ical/')){
+  const token=/^\/ical\/([A-Za-z0-9_-]{43})\.ics$/.exec(path)?.[1];
+  const ics=token&&req.method==='GET'?await feedFor(env.DB,token,new Date()):null;
+  if(!ics)return new Response('No existe ese calendario.',{status:404,headers:{'Cache-Control':'no-store'}});
+  return new Response(ics,{headers:{'Content-Type':'text/calendar; charset=utf-8','Cache-Control':'private, max-age=300','X-Robots-Tag':'noindex','Referrer-Policy':'no-referrer'}})
+ }
  if(path==='/auth/callback'){
   const state=cookie(req,login);if(!state||url.searchParams.get('state')!==state||!url.searchParams.get('code'))return new Response('Acceso cancelado. Vuelve al inicio.',{status:403});
   const response=await fetch('https://oauth2.googleapis.com/token',{method:'POST',body:new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,code:url.searchParams.get('code')!,grant_type:'authorization_code',redirect_uri:callback})});
