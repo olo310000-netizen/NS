@@ -4,19 +4,20 @@ Cosas vistas al trabajar en una tarea que quedan para otra. Cuando se haga una, 
 
 ## Pantallas que aún hacen scroll (principio de diseño de CLAUDE.md)
 
-Medido con datos de ejemplo: lo que sobra de la página por debajo de la ventana, en píxeles. Agenda, Notas, Ajustes y la portada de la Biblioteca ya caben en los cuatro tamaños.
+Medido con datos de ejemplo: lo que sobra de la página por debajo de la ventana, en píxeles. Agenda, Notas, Ajustes, Pregunta y la Biblioteca ya caben en los cuatro tamaños.
 
 | Pantalla | 1366×768 | 1920×1080 | iPad horizontal | iPad vertical |
 |---|---|---|---|---|
 | Calculadora PAU | 998 | 648 | 956 | 1151 |
-| Biblioteca: una asignatura (temas) | 802 | 490 | — | — |
-| Biblioteca: exámenes completos | 2342 | 1868 | — | — |
-| Biblioteca: ejercicios de un tema | 8979 | 8907 | — | — |
-| Biblioteca: un ejercicio (desde el chat) | 63 | 0 | 0 | 0 |
 
 - **Calculadora PAU**: es un formulario largo (fase de acceso, fase de admisión, resultado). Pasarlo a pasos o pestañas, con el resultado siempre a la vista.
-- **Biblioteca PAU**: las listas crecen con "Cargar 25 más". Paginar las tarjetas de temas y de exámenes, y mostrar los ejercicios de uno en uno ("3 de 25" con flechas).
-- Al adaptarlas, sacar `useFitScreen`, `useElementSize`, `usePages`, `Pager` y `Modal` de `src/app/grades-ui.tsx` a un archivo común, y la regla `main.fit-screen` de `grades.css` a `globals.css`.
+- La regla `main.fit-screen` sigue en `grades.css` aunque la usan Notas, la Agenda, Pregunta y la Biblioteca: pasarla a `globals.css` (escrito en unas pocas líneas muy largas) cuando se ordene ese archivo.
+
+## Biblioteca
+
+- **Enunciados largos**: las páginas enteras (Filosofía, Historia, Inglés) y algunos ejercicios de Física no caben en el recuadro: se desplazan dentro de él, como un visor. Al separarlas en ejercicios sueltos se verán enteras.
+- **«Qué cae más» solo cuenta lo que hay en la Biblioteca**: si faltan exámenes de algún año (ver docs/PAU-DATOS.md), los porcentajes son de los que hay. En Matemáticas II, Física, Tecnología, Inglés y Dibujo no hay porcentajes hasta limpiar los temas.
+- La etiqueta «Este tema ha salido en el …» usa el primer tema del ejercicio con datos cuando no se entra por un tema (desde un examen o desde el chat).
 
 ## Resto de la app
 

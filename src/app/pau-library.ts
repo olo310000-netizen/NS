@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PAU_DATA_PATH, pauSubjectFile, type PauExam, type PauExercise, type PauIndex, type PauSubjectData } from '../lib/pau-model';
 
 const LOAD_ERROR = 'No se pudo cargar la biblioteca.';
@@ -9,28 +9,51 @@ async function getJson<T>(url: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+// Lo ya descargado se guarda mientras la app está abierta: al volver a la Biblioteca no se pide otra vez.
+let indexCache: PauIndex | null = null;
+let indexRequest: Promise<PauIndex> | null = null;
+const subjectCache = new Map<string, PauSubjectData>();
+const requested = new Set<string>();
+
 /**
- * Datos de la Biblioteca PAU (web/pau-data): el índice al abrir la app y los
- * exámenes y ejercicios de cada asignatura la primera vez que se entra en ella.
+ * Datos de la Biblioteca PAU (web/pau-data): el índice al entrar y los exámenes y
+ * ejercicios de cada asignatura la primera vez que se entra en ella.
  */
 export function usePauLibrary(subject: string, onError: (message: string) => void) {
-  const [index, setIndex] = useState<PauIndex | null>(null);
-  const [loaded, setLoaded] = useState<Record<string, PauSubjectData>>({});
-  const requested = useRef(new Set<string>());
+  const [index, setIndex] = useState<PauIndex | null>(indexCache);
+  const [loaded, setLoaded] = useState<Record<string, PauSubjectData>>(() => Object.fromEntries(subjectCache));
 
   useEffect(() => {
-    getJson<PauIndex>(`${PAU_DATA_PATH}/index.json`).then(setIndex).catch(() => onError(LOAD_ERROR));
-    // Solo al abrir la app.
+    if (indexCache) return;
+    indexRequest ??= getJson<PauIndex>(`${PAU_DATA_PATH}/index.json`);
+    indexRequest
+      .then(data => {
+        indexCache = data;
+        setIndex(data);
+      })
+      .catch(() => {
+        indexRequest = null;
+        onError(LOAD_ERROR);
+      });
   }, []);
 
   const listed = !!subject && !!index?.subjects.some(summary => summary.subject === subject);
   useEffect(() => {
-    if (!listed || requested.current.has(subject)) return;
-    requested.current.add(subject);
+    if (!listed) return;
+    const cached = subjectCache.get(subject);
+    if (cached) {
+      setLoaded(previous => (previous[subject] ? previous : { ...previous, [subject]: cached }));
+      return;
+    }
+    if (requested.has(subject)) return;
+    requested.add(subject);
     getJson<PauSubjectData>(pauSubjectFile(subject))
-      .then(data => setLoaded(previous => ({ ...previous, [subject]: data })))
+      .then(data => {
+        subjectCache.set(subject, data);
+        setLoaded(previous => ({ ...previous, [subject]: data }));
+      })
       .catch(() => {
-        requested.current.delete(subject);
+        requested.delete(subject);
         onError(LOAD_ERROR);
       });
   }, [subject, listed]);
@@ -46,14 +69,16 @@ export function usePauLibrary(subject: string, onError: (message: string) => voi
       else byExam.set(exercise.examId, [exercise]);
     }
     return {
-      /** Nº de exámenes de una asignatura, para las tarjetas de la portada. */
-      examCount: (id: string) => index?.subjects.find(summary => summary.subject === id)?.exams ?? 0,
+      /** Resumen de una asignatura (nº de exámenes y años), para las tarjetas de la portada. */
+      summary: (id: string) => index?.subjects.find(summary => summary.subject === id),
+      indexLoaded: !!index,
       loading: listed && !data,
       exams,
       exercises,
       examById: new Map(exams.map(exam => [exam.id, exam])),
       byExam,
       topics: Array.from(new Set(exercises.flatMap(exercise => exercise.topics))).sort(),
+      frequency: data?.frequency,
     };
   }, [index, data, listed]);
 }

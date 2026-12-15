@@ -4,8 +4,8 @@ App web para estudiantes de **Bachillerato en Andalucía** (sobre todo de 2.º, 
 
 Secciones (barra lateral):
 
-- **Agenda**: tareas, estudio y exámenes en un calendario, con la cuenta atrás de la PAU. Los bloques se arrastran a otro día; los eventos importados de Google Calendar se ven pero no se editan.
-- **Biblioteca PAU**: exámenes completos de la PAU de Andalucía y ejercicios por tema, con soluciones. En cada ejercicio, «Explícame» abre un chat con la IA.
+- **Agenda**: tareas, estudio y exámenes en un calendario, con la cuenta atrás de la PAU. Los bloques se arrastran a otro día; los eventos importados de Google Calendar se ven pero no se editan. «Añadir por voz» (micrófono): se dicta y la IA propone un borrador que se revisa antes de guardar.
+- **Biblioteca PAU**: por asignatura, temas, exámenes completos y «Qué cae más» (en cuántos exámenes ha salido cada tema). Los ejercicios se ven de uno en uno, con flechas (y ← → en el teclado) y soluciones. En cada ejercicio, «Explícame» abre un chat con la IA.
 - **Calculadora PAU**: nota de acceso y de admisión.
 - **Notas**: notas del curso por asignatura (de la PAU y propias), con categorías y porcentajes, trimestres, recuperaciones, objetivos y medias de 2.º y de Bachillerato. Las notas de 1.º van aparte (sus asignaturas tienen ids propios, `…-1`) y dan la media de 1.º.
 - **Pregunta**: chat con la IA para dudas de estudio, con historial de conversaciones.
@@ -23,8 +23,11 @@ Secciones (barra lateral):
 
 ```
 src/client.tsx              entrada del frontend → monta src/app/study-v2.tsx
-src/app/study-v2.tsx        pantalla principal: navegación, Biblioteca PAU y apartados de Ajustes
+src/app/study-v2.tsx        pantalla principal: navegación y apartados de Ajustes
+src/app/library.tsx         Biblioteca PAU: asignaturas, temas, exámenes, «Qué cae más» y ejercicios de uno en uno (library.css)
 src/app/agenda.tsx          Agenda: planning del día, calendario (mes o semana), cuenta atrás PAU, arrastrar con Deshacer, eventos de Google (agenda.css)
+src/app/agenda-voice.tsx    Agenda: añadir por voz (grabar con MediaRecorder y borrador editable)
+src/app/fit-screen.tsx      piezas para que la pantalla quepa en la ventana: FIT_QUERY, useFitScreen, useElementSize, usePages, Pager, Tabs
 src/app/api-client.ts       peticiones a la API desde el navegador: errores siempre en español (errorText)
 src/app/grades.tsx          sección Notas: vista general y avisos (grades-subject.tsx asignatura, grades-config.tsx configuración, grades-charts.tsx gráficas SVG, grades-agenda.tsx botón de nota en la Agenda, grades-ui.tsx piezas: ventanas, pestañas, paginador)
 src/app/pau-calculator.tsx  Calculadora PAU
@@ -34,18 +37,19 @@ src/app/calendar-settings.tsx   Ajustes > Calendario: enlace iCal propio y conec
 src/app/notification-settings.tsx   Ajustes > Notificaciones: activar en este dispositivo y qué recibir
 src/app/my-data-settings.tsx   Ajustes > Mis datos: descargar (/api/export) y borrar todo (escribir BORRAR)
 src/app/theme-settings.tsx, theme.ts   apariencia (Claro, Oscuro o Automático): selector de Ajustes y cómo se aplica
-src/app/pau-library.ts      carga los datos de la Biblioteca (índice al abrir, asignatura al entrar)
+src/app/pau-library.ts      carga los datos de la Biblioteca (índice y asignatura al entrar; se quedan en memoria mientras la app está abierta)
 src/app/exam-answers.tsx    respuestas de la Biblioteca (claves oficiales, enlaces a soluciones)
 src/app/ai-exercise.tsx     «Explícame este ejercicio» (ejercicio y chat a pantalla completa)
 src/app/ai-ask.tsx          apartado Pregunta (conversaciones y chat); ai-photo.ts reduce las fotos en el navegador
 src/app/ai-chat.tsx, ai-markdown.tsx   piezas de los chats: streaming, mensajes, caja de texto; markdown y KaTeX
 src/app/ai-cards.tsx        tarjetas de ejercicios en Pregunta («Abrir en la Biblioteca») y franja del ejercicio de la conversación
-src/lib/ai/                 IA: config.ts (modelos y límites), prompts.ts (instrucciones), api.ts (/api/ai), exercise.ts (contexto del ejercicio), tools.ts (herramientas del chat), photo.ts (fotos de Pregunta), limits.ts, chat-store.ts, markdown.ts, workers-ai.ts y fake.ts (proveedores)
+src/lib/ai/                 IA: config.ts (modelos y límites), prompts.ts (instrucciones), api.ts (/api/ai), exercise.ts (contexto del ejercicio), tools.ts (herramientas del chat), photo.ts (fotos de Pregunta), voice.ts (Agenda por voz: instrucciones y borrador), limits.ts, chat-store.ts, markdown.ts, workers-ai.ts y fake.ts (proveedores)
 src/lib/migrations.ts       aplica schema.sql y las migraciones al arrancar el Worker
 src/lib/zod-es.ts           zod 4 con mensajes en español: importa siempre `* as z from './zod-es.ts'`, no de 'zod'
 src/lib/http.ts             UserError (mensaje que ve el alumno) y readBody (lee el cuerpo con tope, aunque no haya Content-Length)
 src/lib/pau-dates.ts        fechas de la PAU por curso (BOJA) y cuenta atrás; para un curso nuevo, añade una entrada
 src/lib/agenda-move.ts      mover bloques de la Agenda a otro día (puro)
+src/lib/spoken-dates.ts     fechas y horas dichas («mañana», «el jueves», «el 20», «a las 9») a fecha real (puro)
 src/lib/calendar.ts         enlace iCal propio (feed) e importación de Google Calendar (conectar, sincronizar, cron); ical-parse.ts lee .ics (con RRULE), ical-export.ts escribe el feed, tz.ts zonas horarias, secret-box.ts cifra la URL de Google (AES-GCM)
 src/lib/web-push.ts         Web Push: cifrado aes128gcm (RFC 8291) y firma VAPID con Web Crypto
 src/lib/notifications.ts    notificaciones: suscripciones, qué recibir, qué toca enviar (hora de Madrid) y envío desde el cron
@@ -55,6 +59,7 @@ src/lib/planner.ts          acceso a D1 (readWorkspace, saveEntry…)
 src/lib/grades-math.ts      cálculos de Notas (puro, sin dependencias), también «¿qué nota necesito?»; grades-alerts.ts avisos; grades-format.ts formato de notas; grades-schema.ts zod; grades-store.ts D1; grades-model.ts une datos y asignaturas
 src/lib/pau-scenario.ts     escenario guardado de la Calculadora PAU (clave pau_scenario de settings)
 src/lib/pau-model.ts        modelo único de exámenes y ejercicios PAU (tipos + zod)
+src/lib/pau-frequency.ts    «Qué cae más»: qué exámenes cuentan, temas por frecuencia y cuándo no hay porcentajes (lo usa build:pau)
 src/lib/subjects.ts         ids, nombres y colores de las asignaturas
 src/lib/bach-track.ts       modalidades y asignaturas por defecto
 src/lib/theme.ts            apariencias y cuál toca (puro)
@@ -125,6 +130,7 @@ Publicar: cada push a `main` se publica solo (Workers Builds ejecuta `npm run bu
 - Después de tocar datos: `npm run build:pau` y `npm run check:pau` (tiene que decir «todo correcto»). Comprueba que todo cumple el esquema, que los ids no se repiten, que todas las rutas a archivos existen, que no hay ejercicios duplicados y que cada ejercicio es de un examen.
 - Archivos: PDFs en `web/pau/` (y subcarpetas), recortes en `web/exercises/` e imágenes en `web/pau-practice/`.
 - Los `.txt` de `web/pau/humanities/` (Filosofía e Historia) son el texto de los PDF de examen y de criterios: están enlazados en los campos `text` y `criteriaText` del examen y los usa la IA.
+- **«Qué cae más»**: `build:pau` calcula, por asignatura y tema, en cuántos exámenes reales ha salido (sin modelos) y la última vez (`src/lib/pau-frequency.ts`, campo `frequency` de cada asignatura). Si los temas no son fiables (pocos exámenes, temas automáticos, errores conocidos en `TOPICS_UNDER_REVIEW`…), la Biblioteca lo dice en vez de enseñar porcentajes. La herramienta `temas_frecuentes` de la IA usa los mismos números. Reglas y qué falta limpiar: `docs/PAU-DATOS.md`.
 - Qué datos hay y qué falta (simulacros, enunciados en texto, enlaces externos): `docs/PAU-DATOS.md`.
 - Por ahora todo es de la PAU de Andalucía. Las asignaturas están en `src/lib/subjects.ts`.
 
@@ -135,6 +141,7 @@ Publicar: cada push a `main` se publica solo (Workers Builds ejecuta `npm run bu
 - **Instrucciones de sistema** en `src/lib/ai/prompts.ts` (tutor de 2.º de Bachillerato en Andalucía, de tú, pistas antes que soluciones, no inventar, solo estudio, usuarios menores).
 - «Explícame» manda a la IA la imagen del ejercicio, el enunciado en texto, la solución (marcando si es oficial o no), la clave oficial de Inglés y los criterios oficiales (recortes y `.txt`). Solo son oficiales las soluciones de la «Comisión de Biología de Andalucía» y la «Clave oficial de Andalucía»; las de «IA» o de academias no.
 - Dos proveedores con la misma interfaz: Workers AI (`workers-ai.ts`) y uno falso con respuestas fijas (`fake.ts`) para los tests y para `wrangler dev` (`AI_PROVIDER=fake`). **Los tests nunca llaman a la IA real.**
+- **Agenda por voz** (`action: 'voice'` en `/api/ai`): el audio (máx. 60 s, `AI_LIMITS.voice`) va en base64 en el campo `audio` y **no se guarda**. Whisper large v3 turbo (`AI_MODELS.speech`) lo pasa a texto y Gemma lo convierte en una lista (JSON con esquema, validado con zod); las fechas dichas se resuelven en el servidor en hora de Madrid (`spoken-dates.ts`). Devuelve un borrador: **nunca se guarda nada sin que el alumno pulse «Añadir»** (se guarda con la acción `save` de `/api/workspace`). Cuenta como 1 pregunta; un silencio también cuenta y un fallo de Gemma no. Coste: unas 47 neuronas por minuto de audio más 5–8 de Gemma.
 - **Fotos en Pregunta**: una por mensaje. El navegador la reduce (máx. 1600 px, JPEG) y va en el campo `photo` con su propio límite de tamaño (`AI_LIMITS.photo` en `config.ts`; el resto de la petición sigue con 30 KB). Cuenta como 2 preguntas. La foto no se guarda: en el historial queda una descripción breve que hace el modelo (`[Foto: …]` al principio del mensaje).
 - **Herramientas de Pregunta** (`src/lib/ai/tools.ts`, function calling de Workers AI): `buscar_ejercicios`, `temas_frecuentes`, `mi_progreso` y `abrir_ejercicio`. Las ejecuta el servidor con los datos reales (`web/pau-data` y D1); **solo leen** y solo ven los datos del alumno que pregunta (`user_id`). Las tarjetas de ejercicios (máx. 3 por respuesta) las construye el servidor, nunca el modelo. Una respuesta que usa herramientas cuenta como 1 pregunta más (`AI_LIMITS.tools` en `config.ts`); si al alumno no le queda margen, no se le ofrecen.
 - **«Seguir en el chat»** (panel «Explícame»): crea una conversación de Pregunta con la tarjeta del ejercicio y lo hablado. En esa conversación, cada pregunta lleva el contexto del ejercicio (enunciado, imágenes, solución y criterios), como «Explícame».
@@ -162,7 +169,7 @@ Publicar: cada push a `main` se publica solo (Workers Builds ejecuta `npm run bu
 - Si algo no cabe, no se alarga la página: se divide en pestañas o pasos, o se pagina (por ejemplo, "1 de 3" con flechas).
 - El diseño se adapta al **alto** de la ventana, no solo al ancho. Pruébalo en 1366×768, 1920×1080 e iPad horizontal (1080×810) y vertical (810×1080).
 - En móvil se permite scroll, pero con la misma navegación por clics.
-- Cómo lo hace Notas: `main.fit-screen` ocupa el alto de la ventana con `@media (min-width: 761px) and (min-height: 560px)` (`src/app/grades.css`); la misma consulta está en `FIT_QUERY` de `src/app/grades-ui.tsx` (tienen que coincidir). Las listas miden su hueco con `useElementSize` y reparten en páginas con `usePages` y `Pager`; los formularios van en ventanas (`Modal`).
+- Cómo se hace (Notas, Agenda, Pregunta, Biblioteca): `main.fit-screen` ocupa el alto de la ventana con `@media (min-width: 761px) and (min-height: 560px)` (`src/app/grades.css`); la misma consulta está en `FIT_QUERY` de `src/app/fit-screen.tsx` (tienen que coincidir). Las listas miden su hueco con `useElementSize` y reparten en páginas con `usePages` y `Pager`; los formularios van en ventanas (`Modal` de `grades-ui.tsx`). Un contenido largo que no se puede partir (el enunciado de un ejercicio) se desplaza dentro de su recuadro, como un visor, sin mover la página.
 - Las secciones que aún no lo cumplen están en `PENDIENTES.md`.
 
 ## Forma de trabajar
