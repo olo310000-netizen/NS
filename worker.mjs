@@ -7274,8 +7274,8 @@ async function deleteItem(db2, userId, input) {
 async function saveSubject(db2, userId, subjectInput, configInput) {
   const subject = subjectSchema.parse(subjectInput);
   const custom = isCustomSubject(subject);
-  const parsed = subjectConfigSchema.parse(configInput);
-  const config2 = { ...parsed, name: custom ? parsed.name : "" };
+  const parsed2 = subjectConfigSchema.parse(configInput);
+  const config2 = { ...parsed2, name: custom ? parsed2.name : "" };
   if (parseStoredConfig(subject, JSON.stringify(config2)) === null) {
     throw new GradesError(custom ? "Ponle nombre a la asignatura." : "Esa asignatura no existe.");
   }
@@ -8301,8 +8301,8 @@ var MESSAGES2 = {
 function parseNotificationSettings(raw) {
   let value = {};
   try {
-    const parsed = JSON.parse(raw ?? "");
-    if (parsed && typeof parsed === "object") value = parsed;
+    const parsed2 = JSON.parse(raw ?? "");
+    if (parsed2 && typeof parsed2 === "object") value = parsed2;
   } catch {
   }
   const settings2 = { ...NOTIFICATION_DEFAULTS };
@@ -8512,6 +8512,84 @@ function pushFetcher(devOrigin) {
   };
 }
 
+// src/lib/my-data.ts
+var USER_TABLES = [
+  ["entries", "user_id"],
+  ["progress", "user_id"],
+  ["settings", "user_id"],
+  ["grade_items", "user_id"],
+  ["subject_grading", "user_id"],
+  ["ai_usage", "user_id"],
+  ["ai_conversations", "user_id"],
+  ["ai_messages", "user_id"],
+  ["calendar_feeds", "user_id"],
+  ["calendar_imports", "user_id"],
+  ["push_subscriptions", "user_id"],
+  ["push_sent", "user_id"],
+  ["sessions", "account"]
+];
+var DELETE_WORD = "BORRAR";
+function parsed(value) {
+  if (typeof value !== "string" || value === "") return value === "" ? null : value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
+  }
+}
+function withoutUser(row) {
+  const { user_id: _user, ...rest } = row;
+  return rest;
+}
+async function exportUserData(db2, userId, now) {
+  const rows = async (sql) => (await db2.prepare(sql).bind(userId).all()).results.map(withoutUser);
+  const [agenda, notas, grading, settings2, progreso, conversations, messages2, usage, feed, google, devices, sent] = await Promise.all([
+    rows("SELECT * FROM entries WHERE user_id=? ORDER BY date,start"),
+    rows("SELECT * FROM grade_items WHERE user_id=? ORDER BY subject,date"),
+    rows("SELECT * FROM subject_grading WHERE user_id=? ORDER BY subject"),
+    rows("SELECT key,value FROM settings WHERE user_id=? ORDER BY key"),
+    rows("SELECT * FROM progress WHERE user_id=? ORDER BY id"),
+    rows("SELECT * FROM ai_conversations WHERE user_id=? ORDER BY created_at"),
+    rows("SELECT * FROM ai_messages WHERE user_id=? ORDER BY conversation_id,seq"),
+    rows("SELECT * FROM ai_usage WHERE user_id=? ORDER BY day"),
+    rows("SELECT created_at FROM calendar_feeds WHERE user_id=?"),
+    rows("SELECT status,error,events,synced_at,created_at FROM calendar_imports WHERE user_id=?"),
+    rows("SELECT endpoint,created_at FROM push_subscriptions WHERE user_id=? ORDER BY created_at"),
+    rows("SELECT kind,ref,sent_at FROM push_sent WHERE user_id=? ORDER BY sent_at")
+  ]);
+  const chats = conversations.map((conversation) => ({
+    ...conversation,
+    exercise: parsed(conversation.exercise),
+    mensajes: messages2.filter((message) => message.conversation_id === conversation.id).map(({ conversation_id: _conversation, cards, ...message }) => ({ ...message, cards: parsed(cards) }))
+  }));
+  const g = google[0];
+  return {
+    app: "Norte Student",
+    exportado: now.toISOString(),
+    agenda,
+    notas,
+    configuracion_de_notas: grading.map((row) => ({ ...row, config: parsed(row.config) })),
+    ajustes: Object.fromEntries(settings2.map((row) => [row.key, parsed(row.value)])),
+    progreso,
+    chats,
+    uso_de_la_ia: usage,
+    // Sin el enlace iCal ni la dirección de Google: son secretos (se ven en Ajustes → Calendario).
+    calendario: {
+      enlace_ical_creado: feed[0]?.created_at ?? null,
+      google: g ? { estado: g.status, error: g.error, eventos: g.events, sincronizado: g.synced_at, conectado_desde: g.created_at } : null
+    },
+    notificaciones: {
+      dispositivos: devices.map((row) => ({ servicio: new URL(String(row.endpoint)).hostname, activadas: row.created_at })),
+      enviadas: sent
+    }
+  };
+}
+async function deleteUserData(db2, userId) {
+  if (!userId || userId === "*") throw new Error("Alumno no v\xE1lido.");
+  const results = await db2.batch(USER_TABLES.map(([table, column]) => db2.prepare(`DELETE FROM ${table} WHERE ${column}=?`).bind(userId)));
+  return { deleted: results.reduce((sum, result) => sum + (result.meta.changes ?? 0), 0) };
+}
+
 // src/app/api/workspace/route.ts
 var calendarKey = () => (env2.CALENDAR_KEY ?? "").trim();
 var download = (input, init) => calendarFetcher(env2.CALENDAR_DEV_ORIGIN)(input, init);
@@ -8568,6 +8646,10 @@ async function POST(req, userId) {
     }
     if (body.action === "push_unsubscribe") return reply(await unsubscribePush(db(), u.userId, body.endpoint));
     if (body.action === "notifications") return reply(await saveNotificationSettings(db(), u.userId, body.value));
+    if (body.action === "delete_my_data") {
+      if (body.confirm !== DELETE_WORD) throw new UserError(`Escribe ${DELETE_WORD} para confirmar.`);
+      return reply(await deleteUserData(db(), u.userId));
+    }
     if (body.action === "move") return reply(await moveEntry(u.userId, body));
     if (body.action === "status") return reply(await statusEntry(u.userId, body));
     if (body.action === "progress") return reply(await setProgress(u.userId, body));
@@ -9763,10 +9845,10 @@ async function runTool(name, rawArgs, ctx) {
   } catch {
     return fail("Los argumentos no son un JSON v\xE1lido.");
   }
-  const parsed = ARGS[name].safeParse(args);
-  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Argumentos no v\xE1lidos.");
+  const parsed2 = ARGS[name].safeParse(args);
+  if (!parsed2.success) return fail(parsed2.error.issues[0]?.message ?? "Argumentos no v\xE1lidos.");
   try {
-    return await RUN[name](parsed.data, ctx);
+    return await RUN[name](parsed2.data, ctx);
   } catch (error2) {
     console.error(`Herramienta ${name}: ha fallado`, error2);
     return fail("No se han podido leer los datos ahora mismo.");
@@ -10289,6 +10371,12 @@ var cloud_worker_default = {
       if (req.method === "GET") return GET(account);
       if (req.method === "POST") return POST(req, account);
       return new Response(null, { status: 405 });
+    }
+    if (path === "/api/export") {
+      if (!account) return Response.json({ error: "Inicia sesi\xF3n." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+      if (req.method !== "GET") return new Response(null, { status: 405 });
+      const now = /* @__PURE__ */ new Date(), data = await exportUserData(env3.DB, account, now);
+      return new Response(JSON.stringify(data, null, 2), { headers: { "Content-Type": "application/json; charset=utf-8", "Content-Disposition": `attachment; filename="norte-student-mis-datos-${now.toISOString().slice(0, 10)}.json"`, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });
     }
     if (path === "/api/ai") {
       if (!account) return Response.json({ error: "Inicia sesi\xF3n." }, { status: 401, headers: { "Cache-Control": "no-store" } });

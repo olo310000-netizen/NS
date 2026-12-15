@@ -4,6 +4,7 @@ import {ensureSchema} from './lib/migrations';
 import {chooseProvider,handleAi} from './lib/ai/api';
 import {calendarFetcher,feedFor,syncDueCalendars} from './lib/calendar';
 import {pushFetcher,sendDueNotifications,vapidFromEnv} from './lib/notifications';
+import {exportUserData} from './lib/my-data';
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
 async function hash(value:string){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,'0')).join('')}
 function cookie(req:Request,key:string){return (req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(key+'='))?.slice(key.length+1)||''}
@@ -55,6 +56,13 @@ async fetch(req:Request,env:any,ctx:ExecutionContext){
   if(req.method==='GET')return GET(account);
   if(req.method==='POST')return POST(req,account);
   return new Response(null,{status:405})
+ }
+ // Ajustes → Mis datos → Descargar: todo lo del alumno en un JSON (src/lib/my-data.ts).
+ if(path==='/api/export'){
+  if(!account)return Response.json({error:'Inicia sesión.'},{status:401,headers:{'Cache-Control':'no-store'}});
+  if(req.method!=='GET')return new Response(null,{status:405});
+  const now=new Date(),data=await exportUserData(env.DB,account,now);
+  return new Response(JSON.stringify(data,null,2),{headers:{'Content-Type':'application/json; charset=utf-8','Content-Disposition':`attachment; filename="norte-student-mis-datos-${now.toISOString().slice(0,10)}.json"`,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}})
  }
  if(path==='/api/ai'){
   if(!account)return Response.json({error:'Inicia sesión.'},{status:401,headers:{'Cache-Control':'no-store'}});

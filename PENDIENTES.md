@@ -92,6 +92,11 @@ El detalle, con números, está en `docs/PAU-DATOS.md`.
 - **Iniciar sesión desde la app instalada en iPhone** (el acceso con Google sale de la app y vuelve): sin probar. La sesión dura 7 días, también en la app instalada.
 - **Colores de arranque**: el manifest solo admite uno (el claro); la barra de la app sí sigue al tema elegido.
 
+## Mis datos
+
+- **Borrar los datos también borra el contador de preguntas a la IA de ese día** (tabla `ai_usage`), así que quien borra todo puede volver a preguntar ese día. El tope diario de toda la app (fila `*`) se mantiene.
+- **La descarga no lleva el enlace iCal ni la dirección de Google Calendar** (son secretos; se ven en Ajustes → Calendario) ni las claves de las suscripciones de notificaciones.
+
 ## Modo claro
 
 - **Texto blanco sobre naranja** (botones principales): en claro el contraste es 3,2 (vale para texto grande y en negrita). En oscuro ya usa `--accent-fill`, más hondo (4,7). Si se quiere igual en claro, basta con oscurecer `--accent-fill` en `:root` de `src/app/theme.css`.

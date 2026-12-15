@@ -7,6 +7,7 @@ import {readBody,UserError} from "../../../lib/http.ts";
 import {env} from "cloudflare:workers";
 import {calendarFetcher,calendarStatus,connectGoogle,disconnectGoogle,ensureFeed,manualSync} from "../../../lib/calendar.ts";
 import {pushFetcher,pushStatus,saveNotificationSettings,subscribePush,unsubscribePush,vapidFromEnv} from "../../../lib/notifications.ts";
+import {DELETE_WORD,deleteUserData} from "../../../lib/my-data.ts";
 // Clave para cifrar la dirección de Google Calendar (secreto CALENDAR_KEY); sin ella no se puede importar.
 const calendarKey=()=>((env as {CALENDAR_KEY?:string}).CALENDAR_KEY??"").trim();
 const download=(input:string,init?:RequestInit)=>calendarFetcher((env as {CALENDAR_DEV_ORIGIN?:string}).CALENDAR_DEV_ORIGIN)(input,init);
@@ -43,6 +44,8 @@ export async function POST(req:Request,userId:string){const u=userId ? {userId} 
  if(body.action==="push_subscribe"){if(typeof body.replaces==="string")await unsubscribePush(db(),u.userId,body.replaces);return reply(await subscribePush(db(),u.userId,body.subscription,new Date(),vapid(),push));}
  if(body.action==="push_unsubscribe")return reply(await unsubscribePush(db(),u.userId,body.endpoint));
  if(body.action==="notifications")return reply(await saveNotificationSettings(db(),u.userId,body.value));
+ // Mis datos → Borrar: todo lo del alumno de todas las tablas, también sus sesiones (src/lib/my-data.ts).
+ if(body.action==="delete_my_data"){if(body.confirm!==DELETE_WORD)throw new UserError(`Escribe ${DELETE_WORD} para confirmar.`);return reply(await deleteUserData(db(),u.userId));}
  if(body.action==="move")return reply(await moveEntry(u.userId,body));
  if(body.action==="status")return reply(await statusEntry(u.userId,body));
  if(body.action==="progress")return reply(await setProgress(u.userId,body));
