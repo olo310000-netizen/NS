@@ -20,12 +20,32 @@ const gemma4: AiModel = {
   neuronsPerMillion: { input: 9091, output: 27273 },
 };
 
+/** Modelo de voz (audio a texto). */
+export type SpeechModel = {
+  id: string;
+  options: Record<string, unknown>;
+  /** Precio en neuronas por minuto de audio. */
+  neuronsPerAudioMinute: number;
+};
+
+/**
+ * Whisper large v3 turbo: el mejor del catálogo para español a buen precio (0,000513 $ por
+ * minuto de audio, unas 47 neuronas). Entiende el audio de Safari (mp4) y de Chrome (webm)
+ * tal cual. vad_filter quita los silencios (y con ellos las frases que se inventa en ellos).
+ * Deepgram Nova-3 cuesta 10 veces más y Flux solo entiende inglés.
+ */
+const whisperTurbo: SpeechModel = {
+  id: '@cf/openai/whisper-large-v3-turbo',
+  options: { language: 'es', vad_filter: true },
+  neuronsPerAudioMinute: 46.64,
+};
+
 /**
  * text: chat de Pregunta. vision: «Explícame este ejercicio» (lee las imágenes del
  * enunciado, la solución y los criterios). Hoy los dos son Gemma 4 26B: es el más barato
  * de los que se probaron, escribe bien en español y lee fórmulas de imágenes.
  */
-export const AI_MODELS: { text: AiModel; vision: AiModel } = { text: gemma4, vision: gemma4 };
+export const AI_MODELS: { text: AiModel; vision: AiModel; speech: SpeechModel } = { text: gemma4, vision: gemma4, speech: whisperTurbo };
 
 export const AI_LIMITS = {
   /** Mensajes al día por alumno (cada respuesta de la IA cuenta uno). */
@@ -71,5 +91,19 @@ export const AI_LIMITS = {
     maxChars: 1_000_000,
     /** Tokens de la descripción breve que se guarda en el historial. */
     describeTokens: 60,
+  },
+  /**
+   * Añadir a la Agenda por voz: el audio pasa a texto (AI_MODELS.speech) y el modelo de
+   * texto saca la lista de exámenes y tareas. El audio no se guarda en ningún sitio.
+   */
+  voice: {
+    /** Preguntas del límite diario que gasta cada grabación. */
+    cost: 1,
+    /** Segundos como mucho de cada grabación (el navegador para solo). */
+    maxSeconds: 60,
+    /** Tamaño máximo del audio en la petición (base64; 60 s de audio comprimido caben de sobra). */
+    maxChars: 1_500_000,
+    /** Tokens de la lista que devuelve el modelo de texto. */
+    maxTokens: 700,
   },
 };

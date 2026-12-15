@@ -8,6 +8,8 @@
  *   chat       Pregunta. El historial se guarda en D1. Puede llevar una foto (no se guarda: queda una descripción).
  *              La IA puede consultar herramientas (tools.ts): la Biblioteca y el progreso del alumno.
  *   exercise_chat  «Seguir en el chat»: conversación de Pregunta con un ejercicio cargado. No gasta.
+ *   voice      Añadir a la Agenda por voz: audio → texto → lista de exámenes y tareas (borrador, no
+ *              guarda nada). El audio no se guarda. Responde con JSON, sin streaming.
  *   delete     borra una conversación.  delete_all  borra todas.
  *
  * exercise y chat responden en streaming: una línea JSON por evento (StreamEvent).
@@ -15,7 +17,8 @@
  */
 import * as z from '../zod-es.ts';
 import { readBody } from '../http.ts';
-import { bachTrackLabels, selectedSubjects, type BachTrack } from '../bach-track.ts';
+import { bachTrackLabels, parseCourse, selectedFirstYear, selectedSubjects, type BachTrack } from '../bach-track.ts';
+import { madridDayTime } from '../tz.ts';
 import { subjects } from '../subjects.ts';
 import {
   ChatError,
@@ -37,9 +40,10 @@ import { fakeProvider } from './fake.ts';
 import { estimateNeurons, readUsage, refund, reserve, settle, type Reservation } from './limits.ts';
 import { cleanDescription, isJpegDataUrl, withPhoto } from './photo.ts';
 import { chatMessages, describeMessages, exerciseMessages, MARKERS, type StudentProfile } from './prompts.ts';
-import type { AiMessage, AiProvider, AiRequest, AiUsage } from './provider.ts';
+import type { AiMessage, AiProvider, AiRequest, AiUsage, SpeechResult } from './provider.ts';
 import { LIMIT_MESSAGES, MAX_CARDS, type ExerciseCard, type StreamEvent, type ToolName } from './shared.ts';
 import { TOOL_DEFS, exerciseCard, isToolName, runTool, type ToolContext } from './tools.ts';
+import { cleanTranscript, parseModelJson, toDraft, voiceMessages, VOICE_SCHEMA, type VoiceSubject } from './voice.ts';
 import { workersAiProvider, type AiBinding } from './workers-ai.ts';
 
 export type AiDeps = {
@@ -59,7 +63,7 @@ export function chooseProvider(env: { AI?: AiBinding; AI_PROVIDER?: string }): A
   return env.AI ? workersAiProvider(env.AI) : null;
 }
 
-/** 30 KB por petición, sin contar la foto, que tiene su propio límite (AI_LIMITS.photo.maxChars). */
+/** 30 KB por petición, sin contar la foto ni el audio, que tienen su propio límite (AI_LIMITS.photo y AI_LIMITS.voice). */
 const MAX_BODY = 30_000;
 const TEXT = {
   noProvider: 'La IA no está disponible ahora mismo. Inténtalo más tarde.',
@@ -74,6 +78,11 @@ const TEXT = {
   server: 'Algo ha fallado. Inténtalo otra vez en un momento.',
   photoBig: 'La foto es demasiado grande.',
   photoInvalid: 'No se ha podido leer la foto. Prueba con otra.',
+  audioBig: 'La grabación es demasiado larga (máximo 1 minuto).',
+  audioInvalid: 'No se ha podido leer la grabación. Vuelve a grabar.',
+  voiceEmpty: 'No te he entendido. Habla cerca del micrófono y vuelve a intentarlo.',
+  voiceNothing: 'No he encontrado exámenes ni tareas en lo que has dicho. Prueba otra vez, por ejemplo: «Mañana examen de Química».',
+  voiceFailed: 'No he podido entender la grabación. Inténtalo otra vez: esta vez no cuenta.',
 };
 
 const reply = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } });
@@ -107,6 +116,16 @@ const bodySchema = z.discriminatedUnion('action', [
       history: z.array(turn).max(AI_LIMITS.historyMessages).default([]),
     })
     .strict(),
+  z
+    .object({
+      action: z.literal('voice'),
+      audio: z
+        .string()
+        .min(1, TEXT.audioInvalid)
+        .max(AI_LIMITS.voice.maxChars, TEXT.audioBig)
+        .regex(/^[A-Za-z0-9+/]+={0,2}$/, TEXT.audioInvalid),
+    })
+    .strict(),
   z.object({ action: z.literal('delete'), id: z.string().min(1).max(100) }).strict(),
   z.object({ action: z.literal('delete_all') }).strict(),
 ]);
@@ -127,7 +146,7 @@ export async function handleAi(req: Request, userId: string, deps: AiDeps): Prom
     if (req.method !== 'POST') return new Response(null, { status: 405 });
     if (req.headers.get('origin') !== new URL(req.url).origin) return reply({ error: 'Origen no autorizado' }, 403);
     const tooBig = () => reply({ error: 'Solicitud demasiado grande' }, 413);
-    const raw = await readBody(req, MAX_BODY + AI_LIMITS.photo.maxChars + 1000);
+    const raw = await readBody(req, MAX_BODY + Math.max(AI_LIMITS.photo.maxChars, AI_LIMITS.voice.maxChars) + 1000);
     if (raw === null) return tooBig();
     let data: unknown;
     try {
@@ -135,9 +154,10 @@ export async function handleAi(req: Request, userId: string, deps: AiDeps): Prom
     } catch {
       return reply({ error: TEXT.invalid }, 400);
     }
-    // Solo la foto puede pasar de 30 KB.
-    const photo = (data as { photo?: unknown } | null)?.photo;
-    if (raw.length - (typeof photo === 'string' ? photo.length : 0) > MAX_BODY) return tooBig();
+    // Solo la foto y el audio pueden pasar de 30 KB.
+    const { photo, audio } = (data ?? {}) as { photo?: unknown; audio?: unknown };
+    const big = (typeof photo === 'string' ? photo.length : 0) + (typeof audio === 'string' ? audio.length : 0);
+    if (raw.length - big > MAX_BODY) return tooBig();
     let body: z.infer<typeof bodySchema>;
     try {
       body = bodySchema.parse(data);
@@ -160,6 +180,7 @@ export async function handleAi(req: Request, userId: string, deps: AiDeps): Prom
     }
     if (!deps.provider) return reply({ error: TEXT.noProvider }, 503);
     if (body.action === 'exercise') return await exercise(body, userId, deps, deps.provider, now);
+    if (body.action === 'voice') return await voice(body, userId, deps, deps.provider, now);
     return await chat(body, userId, deps, deps.provider, now);
   } catch (error) {
     if (error instanceof ChatError) return reply({ error: error.message }, 400);
@@ -170,6 +191,81 @@ export async function handleAi(req: Request, userId: string, deps: AiDeps): Prom
 
 type ExerciseBody = Extract<z.infer<typeof bodySchema>, { action: 'exercise' }>;
 type ChatBody = Extract<z.infer<typeof bodySchema>, { action: 'chat' }>;
+type VoiceBody = Extract<z.infer<typeof bodySchema>, { action: 'voice' }>;
+
+/** Las asignaturas del curso que tiene puesto en Ajustes (como la Agenda). */
+async function courseSubjects(db: D1Database, userId: string): Promise<VoiceSubject[]> {
+  const rows = await db
+    .prepare("SELECT key, value FROM settings WHERE user_id = ? AND key IN ('bach_track', 'selected_subjects', 'first_year_subjects', 'course')")
+    .bind(userId)
+    .all<{ key: string; value: string }>();
+  const settings: Record<string, string | undefined> = Object.fromEntries(rows.results.map(row => [row.key, row.value]));
+  const track = settings.bach_track ?? '';
+  const ids = parseCourse(settings.course) === 1 ? selectedFirstYear(track, settings.first_year_subjects) : selectedSubjects(track, settings.selected_subjects);
+  return ids.flatMap(id => (subjects[id] ? [{ id, name: subjects[id] }] : []));
+}
+
+/**
+ * Añadir por voz: el audio pasa a texto y el modelo de texto saca la lista (JSON Schema).
+ * Cuenta AI_LIMITS.voice.cost preguntas, también si no se entiende nada; si falla la IA, no.
+ * Las neuronas gastadas se apuntan siempre. No se guarda nada: el alumno revisa el borrador.
+ */
+async function voice(body: VoiceBody, userId: string, deps: AiDeps, provider: AiProvider, now: Date): Promise<Response> {
+  if (!provider.transcribe) return reply({ error: TEXT.noProvider }, 503);
+  const reservation = await reserve(deps.db, userId, now, AI_LIMITS, AI_LIMITS.voice.cost);
+  if (!reservation.ok) return reply({ error: LIMIT_MESSAGES[reservation.reason], limit: true }, 429);
+  const speech = AI_MODELS.speech;
+  let neurons = 0;
+  const failed = async (error: unknown) => {
+    console.error('Añadir por voz ha fallado', error);
+    await refund(deps.db, userId, reservation);
+    if (neurons) await settle(deps.db, userId, { day: reservation.day, reserved: 0 }, neurons);
+    return reply({ error: TEXT.voiceFailed }, 502);
+  };
+
+  let heard: SpeechResult;
+  try {
+    heard = await provider.transcribe({ model: speech.id, options: speech.options, audio: body.audio });
+  } catch (error) {
+    return failed(error);
+  }
+  // Si el modelo no dice lo que dura, se cuenta como el máximo.
+  const seconds = Math.min(heard.seconds ?? AI_LIMITS.voice.maxSeconds, AI_LIMITS.voice.maxSeconds * 2);
+  neurons += (seconds / 60) * speech.neuronsPerAudioMinute;
+  const transcript = cleanTranscript(heard.text).slice(0, AI_LIMITS.messageChars);
+  if (!transcript) {
+    await settle(deps.db, userId, reservation, neurons);
+    return reply({ error: TEXT.voiceEmpty, remaining: reservation.remaining }, 422);
+  }
+
+  const context = { today: madridDayTime(now.getTime()).day, subjects: await courseSubjects(deps.db, userId) };
+  const model = AI_MODELS.text;
+  const request: AiRequest = {
+    model: model.id,
+    options: { ...model.options, response_format: { type: 'json_schema', json_schema: { name: 'agenda', schema: VOICE_SCHEMA } } },
+    messages: voiceMessages(transcript, context),
+    maxTokens: AI_LIMITS.voice.maxTokens,
+    temperature: 0,
+  };
+  let text = '';
+  let usage: AiUsage | null = null;
+  try {
+    for await (const event of provider.stream(request)) {
+      if (event.type === 'text') text += event.text;
+      else if (event.type === 'usage') usage = event.usage;
+    }
+  } catch (error) {
+    neurons += estimateNeurons(model, { promptTokens: promptTokens(request.messages), completionTokens: Math.ceil(text.length / 4) });
+    return failed(error);
+  }
+  neurons += estimateNeurons(model, usage ?? { promptTokens: promptTokens(request.messages), completionTokens: Math.ceil(text.length / 4) });
+  const output = parseModelJson(text);
+  if (output === null) return failed(new Error('La lista no es JSON: ' + text.slice(0, 200)));
+  await settle(deps.db, userId, reservation, neurons);
+  const items = toDraft(output, context);
+  if (!items.length) return reply({ error: TEXT.voiceNothing, transcript, remaining: reservation.remaining }, 422);
+  return reply({ items, transcript, remaining: reservation.remaining });
+}
 
 async function exercise(body: ExerciseBody, userId: string, deps: AiDeps, provider: AiProvider, now: Date): Promise<Response> {
   if (body.mode === 'ask' && !body.question?.trim()) return reply({ error: TEXT.empty }, 400);
@@ -185,11 +281,16 @@ async function exercise(body: ExerciseBody, userId: string, deps: AiDeps, provid
     messages: exerciseMessages(context, body.history, body.mode, body.question),
     maxTokens: AI_LIMITS.maxOutputTokens[body.mode],
   };
-  return stream(deps, round(provider, model, request), { type: 'start', remaining: reservation.remaining }, {
-    done: async () => {},
-    failed: () => refund(deps.db, userId, reservation),
-    spent: neurons => settle(deps.db, userId, reservation, neurons),
-  });
+  return stream(
+    deps,
+    round(provider, model, request),
+    { type: 'start', remaining: reservation.remaining },
+    {
+      done: async () => {},
+      failed: () => refund(deps.db, userId, reservation),
+      spent: neurons => settle(deps.db, userId, reservation, neurons),
+    },
+  );
 }
 
 async function profileOf(db: D1Database, userId: string): Promise<StudentProfile> {
@@ -210,7 +311,13 @@ type Description = { text: string | null; neurons: number };
 /** Pide a la IA una descripción breve de la foto, para guardarla en el historial en su lugar. Nunca falla. */
 async function describePhoto(provider: AiProvider, photo: string): Promise<Description> {
   const model = AI_MODELS.vision;
-  const request: AiRequest = { model: model.id, options: model.options, messages: describeMessages(photo), maxTokens: AI_LIMITS.photo.describeTokens, temperature: 0.2 };
+  const request: AiRequest = {
+    model: model.id,
+    options: model.options,
+    messages: describeMessages(photo),
+    maxTokens: AI_LIMITS.photo.describeTokens,
+    temperature: 0.2,
+  };
   let text = '';
   let usage: AiUsage | null = null;
   try {
@@ -403,7 +510,10 @@ async function* toolRounds(o: {
     if (images.length && o.model.id === AI_MODELS.vision.id) {
       const urls = (await Promise.all(images.slice(0, 2).map(path => imageDataUrl(o.deps.assets, path)))).filter((url): url is string => !!url);
       if (urls.length) {
-        messages.push({ role: 'user', content: [{ type: 'text', text: MARKERS.toolImages }, ...urls.map(url => ({ type: 'image_url' as const, image_url: { url } }))] });
+        messages.push({
+          role: 'user',
+          content: [{ type: 'text', text: MARKERS.toolImages }, ...urls.map(url => ({ type: 'image_url' as const, image_url: { url } }))],
+        });
       }
     }
   }

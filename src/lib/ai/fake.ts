@@ -5,9 +5,12 @@
  * Con herramientas, hace como el modelo: si la pregunta pide ejercicios, temas o progreso,
  * pide la herramienta; cuando le llegan los resultados, responde con esos datos.
  * Si el mensaje del alumno contiene «#fallo», falla sin responder nada.
+ * Voz: el audio «dice» FAKE_TRANSCRIPT; si es muy corto, nada; y si lleva «#dicho:» dentro,
+ * lo que va detrás (para los tests). La lista de la Agenda la saca con reglas sencillas.
  */
-import type { AiEvent, AiMessage, AiProvider, AiRequest } from './provider.ts';
+import type { AiEvent, AiMessage, AiProvider, AiRequest, SpeechRequest, SpeechResult } from './provider.ts';
 import { MARKERS } from './prompts.ts';
+import { VOICE_MARKER } from './voice.ts';
 
 const textOf = (message: AiMessage | undefined) =>
   !message ? '' : typeof message.content === 'string' ? message.content : message.content.map(part => (part.type === 'text' ? part.text : '')).join('\n');
@@ -43,8 +46,10 @@ const subjectIn = (text: string) => SUBJECTS.find(([pattern]) => pattern.test(te
 export function fakeToolCall(question: string): { name: string; arguments: string } | null {
   const id = /\b((?:[a-z]+-)+\d{4}-[\w-]+)/.exec(question)?.[1];
   if (id) return { name: 'abrir_ejercicio', arguments: JSON.stringify({ id }) };
-  if (/\btemas?\b.*\b(caen|salen|m[aá]s|frecuentes)/i.test(question)) return { name: 'temas_frecuentes', arguments: JSON.stringify({ asignatura: subjectIn(question) }) };
-  if (/llevo mal|flojo|qu[eé] practico|mi progreso|c[oó]mo voy/i.test(question)) return { name: 'mi_progreso', arguments: JSON.stringify({ asignatura: subjectIn(question) }) };
+  if (/\btemas?\b.*\b(caen|salen|m[aá]s|frecuentes)/i.test(question))
+    return { name: 'temas_frecuentes', arguments: JSON.stringify({ asignatura: subjectIn(question) }) };
+  if (/llevo mal|flojo|qu[eé] practico|mi progreso|c[oó]mo voy/i.test(question))
+    return { name: 'mi_progreso', arguments: JSON.stringify({ asignatura: subjectIn(question) }) };
   if (/ejercicio|practicar/i.test(question)) {
     const topic = /\bde ([\p{L} ]+?)(?:[?.!,]|$)/iu.exec(question)?.[1]?.trim();
     return { name: 'buscar_ejercicios', arguments: JSON.stringify({ asignatura: subjectIn(question), ...(topic ? { tema: topic } : {}) }) };
@@ -90,10 +95,63 @@ function toolAnswer(results: string[]): string {
 
 const NOTE = '\n\n_Respuesta de prueba: en local la IA no está conectada._';
 
+/** Lo que «se oye» en cualquier audio de prueba. */
+export const FAKE_TRANSCRIPT = 'Mañana tengo examen de Química a las nueve y el jueves tengo que entregar el trabajo de Biología.';
+/** Un audio más corto que esto es silencio: no se entiende nada. */
+export const FAKE_SILENCE_BYTES = 3000;
+
+export function fakeTranscribe(request: SpeechRequest): SpeechResult {
+  let binary: string;
+  try {
+    binary = atob(request.audio);
+  } catch {
+    return { text: '', seconds: 0 };
+  }
+  const seconds = Math.max(1, Math.round(binary.length / 4000));
+  const marker = binary.indexOf('#dicho:');
+  if (marker >= 0) {
+    const bytes = Uint8Array.from(binary.slice(marker + 7), char => char.charCodeAt(0));
+    return { text: new TextDecoder().decode(bytes).trim(), seconds };
+  }
+  return { text: binary.length < FAKE_SILENCE_BYTES ? '' : FAKE_TRANSCRIPT, seconds };
+}
+
+const plain = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+/** La lista de la Agenda a partir de lo dicho, con reglas sencillas (lo que haría el modelo). */
+function fakeVoiceAnswer(request: AiRequest): string {
+  const system = textOf(request.messages[0]);
+  const said = /«([\s\S]*)»/.exec(textOf(request.messages.at(-1)))?.[1] ?? '';
+  const subjects = [...system.matchAll(/^- ([\w-]+): (.+)$/gm)].map(([, id, name]) => ({ id, name }));
+  const pieces = said.split(/(?<=[.;])\s+|,?\s+y\s+(?=(?:el|la|mañana|pasado|hoy|tengo|hay|para)\b)/i).filter(piece => piece.trim());
+  const elementos = pieces.flatMap(piece => {
+    const text = plain(piece);
+    const exam = /examen|control|prueba|parcial|recuperacion/.test(text);
+    if (!exam && !/entregar|hacer|estudiar|repasar|trabajo|deberes|tarea|ejercicios|leer/.test(text)) return [];
+    const subject = subjects.find(s => text.includes(plain(s.name).split(/[ ,]/)[0]) || text.includes(s.id));
+    const what = piece
+      .replace(/\b(pasado mañana|mañana|hoy)\b/gi, '')
+      .replace(/\b(el|este|el próximo) (lunes|martes|miércoles|jueves|viernes|sábado|domingo)\b/gi, '')
+      .replace(/\bel (día )?\d{1,2}( de \w+)?\b/gi, '')
+      .replace(/\ba las? [^,.]*$/i, '')
+      .replace(/\b(tengo que|tengo|hay que|hay)\b/gi, '')
+      .replace(/[.,;]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return [{ tipo: exam ? 'examen' : 'tarea', titulo: what, asignatura: subject?.id ?? null, cuando: piece, fecha: null, hora: null }];
+  });
+  return JSON.stringify({ elementos });
+}
+
 /** Lo que contesta cuando se le pide describir una foto. */
 export const FAKE_DESCRIPTION = 'Ejercicio de derivadas de una función racional';
 
 export function fakeAnswer(request: AiRequest): string {
+  if (textOf(request.messages[0]).startsWith(VOICE_MARKER)) return fakeVoiceAnswer(request);
   const all = request.messages.map(textOf).join('\n');
   const last = textOf(lastQuestion(request.messages));
   const images = request.messages.reduce((n, m) => n + (typeof m.content === 'string' ? 0 : m.content.filter(part => part.type === 'image_url').length), 0);
@@ -130,7 +188,7 @@ export function fakeAnswer(request: AiRequest): string {
       `${opening}\n\n` +
       '1. **Lee el enunciado** y apunta los datos.\n' +
       '2. **Plantea** el cálculo. Por ejemplo, si $f(x) = \\dfrac{\\cos x}{2 + \\cos x}$:\n\n' +
-      '$$f\'(x) = \\frac{-2\\,\\operatorname{sen} x}{(2 + \\cos x)^2}$$\n\n' +
+      "$$f'(x) = \\frac{-2\\,\\operatorname{sen} x}{(2 + \\cos x)^2}$$\n\n" +
       '3. **Comprueba** el resultado con los criterios de corrección.' +
       seen +
       NOTE
@@ -142,6 +200,10 @@ export function fakeAnswer(request: AiRequest): string {
 export function fakeProvider({ delayMs = 0 }: { delayMs?: number } = {}): AiProvider {
   return {
     name: 'fake',
+    async transcribe(request: SpeechRequest): Promise<SpeechResult> {
+      if (delayMs) await new Promise(resolve => setTimeout(resolve, delayMs * 20));
+      return fakeTranscribe(request);
+    },
     async *stream(request: AiRequest): AsyncGenerator<AiEvent> {
       const question = lastQuestion(request.messages);
       const last = textOf(question);

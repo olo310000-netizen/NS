@@ -37,7 +37,13 @@ export type AiEvent =
   | { type: 'usage'; usage: AiUsage }
   | { type: 'cut' };
 
+/** Audio a texto (Añadir por voz). audio: el archivo en base64 (webm, mp4, ogg…). */
+export type SpeechRequest = { model: string; options?: Record<string, unknown>; audio: string };
+/** seconds: lo que dura el audio según el modelo (null si no lo dice). */
+export type SpeechResult = { text: string; seconds: number | null };
+
 export interface AiProvider {
   readonly name: string;
   stream(request: AiRequest): AsyncIterable<AiEvent>;
+  transcribe?(request: SpeechRequest): Promise<SpeechResult>;
 }

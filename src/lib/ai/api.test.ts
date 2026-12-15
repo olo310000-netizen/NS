@@ -36,7 +36,11 @@ async function setup(provider: AiProvider | null = fakeProvider()) {
 }
 
 const post = (body: unknown, origin = ORIGIN) =>
-  new Request(ORIGIN + '/api/ai', { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+  new Request(ORIGIN + '/api/ai', {
+    method: 'POST',
+    headers: { origin, 'content-type': 'application/json' },
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  });
 const get = (query = '') => new Request(ORIGIN + '/api/ai' + query);
 
 async function events(response: Response): Promise<StreamEvent[]> {
@@ -99,7 +103,11 @@ test('pregunta de seguimiento: lleva el historial y la duda del alumno', async (
 
 test('modo «ask» sin pregunta: error y no gasta', async () => {
   const { db, deps } = await setup();
-  const response = await handleAi(post({ action: 'exercise', subject: 'biologia', exerciseId: OFFICIAL, mode: 'ask', question: '  ', history: [] }), 'ana', deps);
+  const response = await handleAi(
+    post({ action: 'exercise', subject: 'biologia', exerciseId: OFFICIAL, mode: 'ask', question: '  ', history: [] }),
+    'ana',
+    deps,
+  );
   assert.equal(response.status, 400);
   assert.equal(await usage(db, 'ana'), null);
 });
@@ -137,7 +145,10 @@ test('chat: crea la conversación, sabe las asignaturas del alumno y guarda las 
   const { db, deps, settled } = await setup();
   const save = 'INSERT INTO settings (user_id, key, value) VALUES (?, ?, ?)';
   await db.prepare(save).bind('ana', 'bach_track', 'ciencias').run();
-  await db.prepare(save).bind('ana', 'selected_subjects', JSON.stringify(['matematicas', 'quimica'])).run();
+  await db
+    .prepare(save)
+    .bind('ana', 'selected_subjects', JSON.stringify(['matematicas', 'quimica']))
+    .run();
   const list = await events(await handleAi(post({ action: 'chat', message: '¿Cómo ajusto una reacción redox?' }), 'ana', deps));
   await settled();
   const start = list[0];
@@ -200,7 +211,12 @@ test('respuesta demasiado larga: avisa de que se ha cortado', async () => {
 });
 
 test('las neuronas que dice la IA son las que se apuntan', async () => {
-  const { db, deps, settled } = await setup(scripted([{ type: 'text', text: 'Hola' }, { type: 'usage', usage: { promptTokens: 10, completionTokens: 5, neurons: 12.5 } }]));
+  const { db, deps, settled } = await setup(
+    scripted([
+      { type: 'text', text: 'Hola' },
+      { type: 'usage', usage: { promptTokens: 10, completionTokens: 5, neurons: 12.5 } },
+    ]),
+  );
   await events(await handleAi(post({ action: 'chat', message: 'Hola' }), 'ana', deps));
   await settled();
   assert.equal((await usage(db, 'ana'))?.neurons, 12.5);
@@ -245,7 +261,10 @@ test('borrar una conversación o todas (solo las tuyas)', async () => {
 test('demasiadas conversaciones: mensaje claro y no gasta', async () => {
   const { db, deps } = await setup();
   for (let i = 0; i < AI_LIMITS.conversationsPerStudent; i++) {
-    await db.prepare("INSERT INTO ai_conversations (user_id, id, title, created_at, updated_at) VALUES ('ana', ?, 'x', '2027-01-01', '2027-01-01')").bind('c' + i).run();
+    await db
+      .prepare("INSERT INTO ai_conversations (user_id, id, title, created_at, updated_at) VALUES ('ana', ?, 'x', '2027-01-01', '2027-01-01')")
+      .bind('c' + i)
+      .run();
   }
   const response = await handleAi(post({ action: 'chat', message: 'Hola' }), 'ana', deps);
   assert.equal(response.status, 400);
@@ -260,7 +279,11 @@ test('peticiones no válidas', async () => {
   assert.equal((await handleAi(post({ action: 'chat', message: 'x'.repeat(AI_LIMITS.messageChars + 1) }), 'ana', deps)).status, 400);
   assert.equal((await handleAi(post({ action: 'otra' }), 'ana', deps)).status, 400);
   // Más de 30 KB, aunque no diga su tamaño.
-  const big = new Request(ORIGIN + '/api/ai', { method: 'POST', headers: { origin: ORIGIN }, body: JSON.stringify({ action: 'chat', message: 'x'.repeat(40_000) }) });
+  const big = new Request(ORIGIN + '/api/ai', {
+    method: 'POST',
+    headers: { origin: ORIGIN },
+    body: JSON.stringify({ action: 'chat', message: 'x'.repeat(40_000) }),
+  });
   assert.equal((await handleAi(big, 'ana', deps)).status, 413);
   assert.equal((await handleAi(new Request(ORIGIN + '/api/ai', { method: 'PUT' }), 'ana', deps)).status, 405);
 });
@@ -280,7 +303,8 @@ test('elegir proveedor: falso con AI_PROVIDER=fake, Workers AI con el binding, s
 });
 
 // Una foto JPEG pequeña y otra de unos 300 KB (más que los 30 KB del resto de peticiones).
-const PHOTO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=';
+const PHOTO =
+  'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=';
 const BIG_PHOTO = 'data:image/jpeg;base64,/9j/' + 'A'.repeat(300_000);
 
 /** Proveedor falso que apunta lo que recibe. */
@@ -345,7 +369,10 @@ test('si no se puede describir la foto, se guarda la nota sin descripción', asy
 
 test('si solo le queda una pregunta, la foto no entra: aviso claro, sin bloquear el chat', async () => {
   const { db, deps } = await setup();
-  await db.prepare('INSERT INTO ai_usage (user_id, day, messages, neurons) VALUES (?, ?, ?, 0)').bind('ana', DAY, AI_LIMITS.studentDailyMessages - 1).run();
+  await db
+    .prepare('INSERT INTO ai_usage (user_id, day, messages, neurons) VALUES (?, ?, ?, 0)')
+    .bind('ana', DAY, AI_LIMITS.studentDailyMessages - 1)
+    .run();
   const response = await handleAi(post({ action: 'chat', message: 'Hola', photo: PHOTO }), 'ana', deps);
   assert.equal(response.status, 429);
   assert.deepEqual(await json(response), { error: LIMIT_MESSAGES.photo, limit: false });
@@ -454,7 +481,10 @@ test('«llevo mal Química, ¿qué practico?»: mira su progreso y le propone ej
 test('si solo le queda una pregunta: no hay herramientas, se le dice a la IA y cuenta 1', async () => {
   const { provider, requests } = recording();
   const { db, deps } = await setup(provider);
-  await db.prepare('INSERT INTO ai_usage (user_id, day, messages, neurons) VALUES (?, ?, ?, 0)').bind('ana', DAY, AI_LIMITS.studentDailyMessages - 1).run();
+  await db
+    .prepare('INSERT INTO ai_usage (user_id, day, messages, neurons) VALUES (?, ?, ?, 0)')
+    .bind('ana', DAY, AI_LIMITS.studentDailyMessages - 1)
+    .run();
   const list = await events(await handleAi(post({ action: 'chat', message: 'Dame un ejercicio de integrales' }), 'ana', deps));
   assert.ok(!list.some(event => event.type === 'tool'));
   assert.equal(requests.length, 1);
@@ -531,4 +561,91 @@ test('«Seguir en el chat»: crea la conversación del ejercicio sin gastar, y l
 
   const missing = await handleAi(post({ action: 'exercise_chat', subject: 'biologia', exerciseId: 'no-existe', history: [] }), 'ana', deps);
   assert.equal(missing.status, 404);
+});
+
+// ---------- Añadir a la Agenda por voz ----------
+
+/** Audio de prueba: `size` bytes y, si se da, lo que «dice» (el proveedor falso lo lee tras «#dicho:»). */
+const audio = (said?: string, size = 8000) => Buffer.concat([Buffer.alloc(size, 7), Buffer.from(said ? '#dicho:' + said : '')]).toString('base64');
+
+async function withSubjects(db: D1Database, user: string, values: Record<string, string>) {
+  for (const [key, value] of Object.entries(values)) {
+    await db.prepare('INSERT INTO settings (user_id, key, value) VALUES (?, ?, ?)').bind(user, key, value).run();
+  }
+}
+
+test('voz: el audio pasa a una lista de exámenes y tareas con fechas en hora de Madrid, y gasta una pregunta', async () => {
+  const { db, deps } = await setup();
+  await withSubjects(db, 'ana', { bach_track: 'ciencias', selected_subjects: JSON.stringify(['quimica', 'biologia', 'matematicas']) });
+  // 10 de enero de 2027, domingo.
+  const result = await json(handleAi(post({ action: 'voice', audio: audio() }), 'ana', deps));
+  assert.match(result.transcript, /examen de Química/);
+  assert.deepEqual(result.items, [
+    { kind: 'exam', title: 'Examen de Química', subject: 'quimica', date: '2027-01-11', time: '09:00', dateSure: true },
+    { kind: 'task', title: 'Entregar el trabajo de Biología', subject: 'biologia', date: '2027-01-14', time: '', dateSure: true },
+  ]);
+  assert.equal(result.remaining, AI_LIMITS.studentDailyMessages - 1);
+  const used = await usage(db, 'ana');
+  assert.equal(used?.messages, 1);
+  assert.ok(used!.neurons > 0 && used!.neurons < AI_LIMITS.reserveNeurons, 'la reserva se cambia por lo gastado');
+  const saved = await db.prepare('SELECT COUNT(*) AS n FROM entries').first<number>('n');
+  assert.equal(saved, 0, 'no se guarda nada sin confirmar');
+});
+
+test('voz: en 1.º salen las asignaturas de 1.º', async () => {
+  const { db, deps } = await setup();
+  await withSubjects(db, 'ana', { bach_track: 'ciencias', course: '1', first_year_subjects: JSON.stringify(['biologia-1', 'fisica-quimica-1']) });
+  const result = await json(handleAi(post({ action: 'voice', audio: audio('El viernes examen de Biología.') }), 'ana', deps));
+  assert.equal(result.items[0].subject, 'biologia-1');
+  assert.equal(result.items[0].date, '2027-01-15');
+});
+
+test('voz: si no se oye nada, lo dice y la pregunta cuenta', async () => {
+  const { db, deps } = await setup();
+  const response = await handleAi(post({ action: 'voice', audio: audio(undefined, 500) }), 'ana', deps);
+  assert.equal(response.status, 422);
+  assert.match(((await response.json()) as any).error, /No te he entendido/);
+  assert.equal((await usage(db, 'ana'))?.messages, 1);
+});
+
+test('voz: si lo dicho no tiene exámenes ni tareas, lo dice', async () => {
+  const { deps } = await setup();
+  const response = await handleAi(post({ action: 'voice', audio: audio('Hola, ¿qué tal estás?') }), 'ana', deps);
+  assert.equal(response.status, 422);
+  const result: any = await response.json();
+  assert.match(result.error, /No he encontrado exámenes ni tareas/);
+  assert.equal(result.transcript, 'Hola, ¿qué tal estás?');
+});
+
+test('voz: si falla la IA, la pregunta no cuenta pero lo gastado se apunta', async () => {
+  const { db, deps } = await setup();
+  const response = await handleAi(post({ action: 'voice', audio: audio('Mañana examen #fallo') }), 'ana', deps);
+  assert.equal(response.status, 502);
+  assert.match(((await response.json()) as any).error, /esta vez no cuenta/);
+  const used = await usage(db, 'ana');
+  assert.equal(used?.messages, 0);
+  assert.ok(used!.neurons > 0, 'la transcripción se ha gastado');
+});
+
+test('voz: audio demasiado grande, roto o sin IA de voz', async () => {
+  const { deps } = await setup();
+  const big = await handleAi(post({ action: 'voice', audio: 'A'.repeat(AI_LIMITS.voice.maxChars + 4) }), 'ana', deps);
+  assert.equal(big.status, 400);
+  assert.match(((await big.json()) as any).error, /demasiado larga/);
+  const broken = await handleAi(post({ action: 'voice', audio: 'no es base64!' }), 'ana', deps);
+  assert.equal(broken.status, 400);
+  assert.match(((await broken.json()) as any).error, /Vuelve a grabar/);
+  const extra = await handleAi(post({ action: 'voice', audio: audio(), x: 'a'.repeat(31_000) }), 'ana', deps);
+  assert.equal(extra.status, 413, 'solo el audio puede pasar de 30 KB');
+  const textOnly: AiProvider = { name: 'sin voz', stream: fakeProvider().stream };
+  const { deps: noSpeech } = await setup(textOnly);
+  assert.equal((await handleAi(post({ action: 'voice', audio: audio() }), 'ana', noSpeech)).status, 503);
+});
+
+test('voz: con las preguntas de hoy gastadas no se graba', async () => {
+  const { db, deps } = await setup();
+  await db.prepare('INSERT INTO ai_usage (user_id, day, messages, neurons) VALUES (?, ?, ?, 0)').bind('ana', DAY, AI_LIMITS.studentDailyMessages).run();
+  const response = await handleAi(post({ action: 'voice', audio: audio() }), 'ana', deps);
+  assert.equal(response.status, 429);
+  assert.equal(((await response.json()) as any).error, LIMIT_MESSAGES.student);
 });

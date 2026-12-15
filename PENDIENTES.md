@@ -74,6 +74,14 @@ El detalle, con números, está en `docs/PAU-DATOS.md`.
 - **La búsqueda por tema depende de la clasificación de temas** (ver «Temas» en Datos PAU): con cajones genéricos («Cuestiones de química»), «dame un ejercicio de X» encuentra menos de lo que hay. Si no hay un tema con ese nombre, busca en el enunciado en texto.
 - **`temas_frecuentes` de Matemáticas II** devuelve unos 1.000 tokens (muchos temas y años): unas 10 neuronas más que en otras asignaturas. Se puede recortar a los 10 temas que más salen si hace falta.
 
+## Agenda por voz
+
+- **Sin probar en Safari de iPad o iPhone**: aquí solo hay Chromium. El código graba en `audio/mp4` cuando no hay `webm` (Safari), sin trozos (`start()` sin intervalo), y Whisper entiende ese formato (probado por la API REST con un `.mp4` AAC). Falta probar en un iPad de verdad que pide el micrófono, graba, para a los 60 s y que la transcripción es buena.
+- **Sin probar con la IA real en la app**: por la API REST, Whisper turbo transcribió bien los audios de prueba (`webm` y `mp4`) y Gemma con `response_format` sacó bien la lista. Falta en producción: el binding `AI` con audio en base64, acentos y ruido de clase, y cuánto tarda.
+- **Una grabación en silencio cuenta como pregunta** (Whisper ya ha gastado neuronas). Si falla Gemma, no cuenta.
+- **Coste**: unas 47 neuronas por minuto de audio más 5–8 de Gemma (≈20 una frase de 15 s; ≈57 un minuto entero). Cuenta como 1 pregunta (`AI_LIMITS.voice` en `config.ts`).
+- **Fechas dudosas**: si no se entiende el día, se pone hoy con «Fecha (revísala)». El alumno siempre revisa antes de añadir.
+
 ## Calendario (Google Calendar por iCal)
 
 - **Google tarda en ver los cambios de la app**: Google Calendar vuelve a leer los calendarios añadidos «Desde URL» cuando quiere (suele ser cada pocas horas, a veces un día). No se puede forzar desde la app.
