@@ -45,7 +45,13 @@ const whisperTurbo: SpeechModel = {
  * enunciado, la solución y los criterios). Hoy los dos son Gemma 4 26B: es el más barato
  * de los que se probaron, escribe bien en español y lee fórmulas de imágenes.
  */
-export const AI_MODELS: { text: AiModel; vision: AiModel; speech: SpeechModel } = { text: gemma4, vision: gemma4, speech: whisperTurbo };
+/** transcribe: pasa a texto, de madrugada, los ejercicios que solo tienen imagen (ver AI_LIMITS.transcribe). */
+export const AI_MODELS: { text: AiModel; vision: AiModel; speech: SpeechModel; transcribe: AiModel } = {
+  text: gemma4,
+  vision: gemma4,
+  speech: whisperTurbo,
+  transcribe: gemma4,
+};
 
 export const AI_LIMITS = {
   /** Mensajes al día por alumno (cada respuesta de la IA cuenta uno). */
@@ -105,5 +111,36 @@ export const AI_LIMITS = {
     maxChars: 1_500_000,
     /** Tokens de la lista que devuelve el modelo de texto. */
     maxTokens: 700,
+  },
+  /**
+   * Transcripción nocturna (src/lib/ai/transcribe.ts): de madrugada, la IA pasa a texto los
+   * ejercicios de la Biblioteca que solo tienen imagen. Gasta de las mismas neuronas del día
+   * que los alumnos, así que cuenta en el tope de la app (globalDailyNeurons).
+   */
+  transcribe: {
+    /** Franja, en hora de Madrid (de from incluida a to sin incluir). El cron la cubre en invierno y en verano. */
+    window: { from: '03:00', to: '05:00' },
+    /** Neuronas como mucho cada noche, contadas con los tokens que devuelve la IA en cada ejercicio. */
+    nightlyNeurons: 5000,
+    /** Neuronas del día que quedan siempre para los alumnos (de globalDailyNeurons). */
+    keepForStudents: 4000,
+    /**
+     * Neuronas que se apartan al empezar cada ejercicio; al terminar se ajustan a lo gastado.
+     * Es lo que puede gastar como mucho uno largo (1.500 tokens de respuesta son unas 41 más
+     * las imágenes), así el tope de la noche no se pasa.
+     */
+    reserveNeurons: 60,
+    /** Intentos como mucho por ejercicio: si falla, se reintenta una vez, la noche siguiente. */
+    attempts: 2,
+    /** Ejercicios como mucho en cada pasada del cron (el plan gratuito da 10 ms de CPU por pasada). */
+    perRun: 6,
+    /** Tokens máximos de cada transcripción (un texto largo de Lengua cabe de sobra). */
+    maxTokens: 1500,
+    /** Imágenes como mucho por ejercicio. */
+    maxImages: 4,
+    /** Por debajo de estos caracteres (sin las instrucciones del examen), la transcripción queda como dudosa. */
+    minChars: 40,
+    /** Un ejercicio que se queda «en curso» más de estos minutos (la pasada se cortó) pasa a error. */
+    staleMinutes: 15,
   },
 };

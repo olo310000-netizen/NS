@@ -8,8 +8,9 @@
  * Voz: el audio «dice» FAKE_TRANSCRIPT; si es muy corto, nada; y si lleva «#dicho:» dentro,
  * lo que va detrás (para los tests). La lista de la Agenda la saca con reglas sencillas.
  */
-import type { AiEvent, AiMessage, AiProvider, AiRequest, SpeechRequest, SpeechResult } from './provider.ts';
+import type { AiCompletion, AiEvent, AiMessage, AiProvider, AiRequest, SpeechRequest, SpeechResult } from './provider.ts';
 import { MARKERS } from './prompts.ts';
+import { TRANSCRIBE_MARKER } from './transcribe.ts';
 import { VOICE_MARKER } from './voice.ts';
 
 const textOf = (message: AiMessage | undefined) =>
@@ -150,11 +151,32 @@ function fakeVoiceAnswer(request: AiRequest): string {
 /** Lo que contesta cuando se le pide describir una foto. */
 export const FAKE_DESCRIPTION = 'Ejercicio de derivadas de una función racional';
 
+/** Cuántas imágenes llevan los mensajes. */
+const imageCount = (messages: AiMessage[]) =>
+  messages.reduce((n, m) => n + (typeof m.content === 'string' ? 0 : m.content.filter(part => part.type === 'image_url').length), 0);
+
+/** Transcripción nocturna: un ejercicio de mentira con todo lo que piden las reglas. */
+function fakeTranscription(request: AiRequest): string {
+  const images = imageCount(request.messages);
+  const drawing = textOf(request.messages[0]).includes('Dibujo Técnico');
+  return (
+    'INSTRUCCIONES: Elige una de las dos opciones y contesta a sus preguntas.\n\n' +
+    'Ejercicio 1 (2 puntos)\n' +
+    'a) Explica qué representa la figura. (1 punto)\n' +
+    'b) Calcula $x$ si $x^2 - 4 = 0$. (1 punto)\n\n' +
+    '| Año | Valor |\n| --- | --- |\n| 2023 | 12 |\n\n' +
+    (drawing
+      ? '[FIGURA: lámina con dos rectas r y s que se cortan en el punto A (30, 40); escala 1:2]'
+      : `[FIGURA: gráfica con ${images} ${images === 1 ? 'imagen' : 'imágenes'} de prueba; eje x de 0 a 10]`)
+  );
+}
+
 export function fakeAnswer(request: AiRequest): string {
   if (textOf(request.messages[0]).startsWith(VOICE_MARKER)) return fakeVoiceAnswer(request);
+  if (textOf(request.messages[0]).startsWith(TRANSCRIBE_MARKER)) return fakeTranscription(request);
   const all = request.messages.map(textOf).join('\n');
   const last = textOf(lastQuestion(request.messages));
-  const images = request.messages.reduce((n, m) => n + (typeof m.content === 'string' ? 0 : m.content.filter(part => part.type === 'image_url').length), 0);
+  const images = imageCount(request.messages);
   const seen = `\n\n_He recibido ${images} ${images === 1 ? 'imagen' : 'imágenes'}._`;
   if (last.includes(MARKERS.describe)) return FAKE_DESCRIPTION + '.';
   // Resultados de herramientas después de la última pregunta: se responde con ellos.
@@ -203,6 +225,14 @@ export function fakeProvider({ delayMs = 0 }: { delayMs?: number } = {}): AiProv
     async transcribe(request: SpeechRequest): Promise<SpeechResult> {
       if (delayMs) await new Promise(resolve => setTimeout(resolve, delayMs * 20));
       return fakeTranscribe(request);
+    },
+    async complete(request: AiRequest): Promise<AiCompletion> {
+      if (textOf(lastQuestion(request.messages)).includes('#fallo')) throw new Error('Fallo de prueba');
+      if (delayMs) await new Promise(resolve => setTimeout(resolve, delayMs * 4));
+      const answer = fakeAnswer(request);
+      // Como Gemma: cada imagen cuenta unos 280 tokens de entrada.
+      const prompt = Math.ceil(request.messages.map(textOf).join('').length / 4) + 280 * imageCount(request.messages);
+      return { text: answer, usage: { promptTokens: prompt, completionTokens: Math.ceil(answer.length / 4) }, cut: false };
     },
     async *stream(request: AiRequest): AsyncGenerator<AiEvent> {
       const question = lastQuestion(request.messages);

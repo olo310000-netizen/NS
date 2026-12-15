@@ -86,6 +86,15 @@ El detalle, con números, está en `docs/PAU-DATOS.md`.
 - **La búsqueda por tema depende de la clasificación de temas** (ver «Temas» en Datos PAU): con cajones genéricos («Cuestiones de química»), «dame un ejercicio de X» encuentra menos de lo que hay. Si no hay un tema con ese nombre, busca en el enunciado en texto.
 - **`temas_frecuentes` de Matemáticas II** devuelve unos 1.000 tokens (muchos temas y años): unas 10 neuronas más que en otras asignaturas. Se puede recortar a los 10 temas que más salen si hace falta.
 
+## Transcripción nocturna
+
+- **Los alumnos aún no ven los textos**: quedan en `exercise_transcriptions`. Falta revisarlos (sobre todo los dudosos) y decidir cómo pasan a la Biblioteca (por ejemplo, a `src/data/` como `statement` con su origen y `build:pau`).
+- **Mirar la primera noche con la IA real** en `/api/transcripciones`: neuronas por ejercicio, cuántos dudosos y algunos textos de cada asignatura. Si salen muchos `[ILEGIBLE]`, probar más resolución de imagen o un modelo mayor solo para estos.
+- **La CPU se ha medido en local** (Node, con la D1 de prueba): unos 2 ms por pasada de 6 en caliente y 3–5 ms si prepara una asignatura; la primera pasada de un aislado en frío cuesta más. Si en el panel de Cloudflare salen errores de límite de CPU en el cron, bajar `perRun`.
+- **Las neuronas salen de los tokens** que devuelve Workers AI (con el precio del modelo de `config.ts`); si algún día la respuesta trae las neuronas, se usan esas.
+- **Dibujo**: 24 láminas solo tienen PDF (sin imagen) y no entran.
+- Integrar el progreso en `/admin` cuando exista.
+
 ## Agenda por voz
 
 - **Sin probar en Safari de iPad o iPhone**: aquí solo hay Chromium. El código graba en `audio/mp4` cuando no hay `webm` (Safari), sin trozos (`start()` sin intervalo), y Whisper entiende ese formato (probado por la API REST con un `.mp4` AAC). Falta probar en un iPad de verdad que pide el micrófono, graba, para a los 60 s y que la transcripción es buena.

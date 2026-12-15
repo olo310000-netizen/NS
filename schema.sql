@@ -158,3 +158,29 @@ CREATE TABLE IF NOT EXISTS activity_days (
 	first_at TEXT NOT NULL,
 	PRIMARY KEY(user_id, day)
 );
+-- Transcripción nocturna de los ejercicios que solo tienen imagen (src/lib/ai/transcribe-store.ts).
+-- No son datos de alumnos. status: pendiente, en_curso, hecho, dudoso o error; queue, el orden
+-- (asignatura y Biblioteca); images, las rutas en JSON; night, el día del último intento (de
+-- madrugada, el de UTC es el de Madrid); note, por qué es dudosa o el error.
+CREATE TABLE IF NOT EXISTS exercise_transcriptions (
+	exercise_id TEXT PRIMARY KEY,
+	subject TEXT NOT NULL,
+	queue INTEGER NOT NULL,
+	images TEXT NOT NULL,
+	status TEXT NOT NULL,
+	text TEXT,
+	model TEXT,
+	neurons REAL DEFAULT 0 NOT NULL,
+	attempts INTEGER DEFAULT 0 NOT NULL,
+	night TEXT,
+	note TEXT,
+	updated_at TEXT
+);
+CREATE INDEX IF NOT EXISTS exercise_transcriptions_queue ON exercise_transcriptions(status, queue);
+-- Asignaturas ya en la cola: exercises es el número de ejercicios de index.json al prepararla.
+CREATE TABLE IF NOT EXISTS transcription_subjects (
+	subject TEXT PRIMARY KEY,
+	exercises INTEGER NOT NULL,
+	candidates INTEGER NOT NULL,
+	prepared_at TEXT NOT NULL
+);

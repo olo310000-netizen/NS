@@ -39,10 +39,33 @@ export function subjectData(assets: AssetFetcher, subject: string): Promise<PauS
   return data;
 }
 
-function base64(bytes: Uint8Array): string {
-  let binary = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(binary);
+const BASE64 = new TextEncoder().encode('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/');
+const LATIN1 = new TextDecoder('latin1');
+
+/**
+ * Bytes a base64. Con una tabla en vez de String.fromCharCode + btoa: unas 15 veces menos CPU
+ * (cuenta: el plan gratuito da 10 ms por petición y por pasada del cron).
+ */
+export function base64(bytes: Uint8Array): string {
+  const out = new Uint8Array(Math.ceil(bytes.length / 3) * 4);
+  let i = 0;
+  let j = 0;
+  for (; i + 2 < bytes.length; i += 3) {
+    const v = (bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2];
+    out[j++] = BASE64[v >> 18];
+    out[j++] = BASE64[(v >> 12) & 63];
+    out[j++] = BASE64[(v >> 6) & 63];
+    out[j++] = BASE64[v & 63];
+  }
+  if (i < bytes.length) {
+    const two = i + 1 < bytes.length;
+    const v = (bytes[i] << 16) | (two ? bytes[i + 1] << 8 : 0);
+    out[j++] = BASE64[v >> 18];
+    out[j++] = BASE64[(v >> 12) & 63];
+    out[j++] = two ? BASE64[(v >> 6) & 63] : 61;
+    out[j++] = 61;
+  }
+  return LATIN1.decode(out);
 }
 
 async function image(assets: AssetFetcher, path: string, kind: ContextImage['kind']): Promise<ContextImage | null> {

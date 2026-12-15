@@ -5,6 +5,8 @@ import {chooseProvider,handleAi} from './lib/ai/api';
 import {calendarFetcher,feedFor,syncDueCalendars} from './lib/calendar';
 import {pushFetcher,sendDueNotifications,vapidFromEnv} from './lib/notifications';
 import {exportUserData} from './lib/my-data';
+import {TRANSCRIBE_CRON,inTranscribeWindow} from './lib/ai/transcribe';
+import {handleTranscriptions,runTranscription} from './lib/ai/transcribe-store';
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
 async function hash(value:string){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,'0')).join('')}
 function cookie(req:Request,key:string){return (req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(key+'='))?.slice(key.length+1)||''}
@@ -18,7 +20,15 @@ async function cron(env:any,now:Date){
  try{const calendars=await syncDueCalendars(env.DB,(env.CALENDAR_KEY||'').trim(),calendarFetcher(env.CALENDAR_DEV_ORIGIN),now);console.log('cron calendarios',JSON.stringify(calendars))}catch(e){console.error('cron calendarios',e)}
  try{const sent=await sendDueNotifications(env.DB,vapidFromEnv(env),pushFetcher(env.PUSH_DEV_ORIGIN),now);console.log('cron notificaciones',JSON.stringify(sent))}catch(e){console.error('cron notificaciones',e)}
 }
-export default {async scheduled(controller:ScheduledController,env:any,ctx:ExecutionContext){ctx.waitUntil(cron(env,new Date(controller.scheduledTime)))},
+// Cron de madrugada (TRANSCRIBE_CRON, cada 2 minutos): transcripción nocturna de ejercicios.
+// Solo trabaja de 03:00 a 05:00 en Madrid; fuera de esa franja sale enseguida.
+async function transcribe(env:any,now:Date){
+ if(!inTranscribeWindow(now))return;
+ await ensureSchema(env.DB,schema);
+ try{const result=await runTranscription({db:env.DB,provider:chooseProvider(env),assets:file=>env.ASSETS.fetch(new Request(new URL(file,'https://assets.local'))),now});console.log('cron transcripción',JSON.stringify(result))}catch(e){console.error('cron transcripción',e)}
+}
+// TRANSCRIBE_DEV_NOW (solo en local, p. ej. 2026-12-15T02:10:00Z): la transcripción cree que es esa hora, para probarla de día.
+export default {async scheduled(controller:ScheduledController,env:any,ctx:ExecutionContext){const now=new Date(controller.scheduledTime);ctx.waitUntil(controller.cron===TRANSCRIBE_CRON?transcribe(env,env.TRANSCRIBE_DEV_NOW?new Date(env.TRANSCRIBE_DEV_NOW):now):cron(env,now))},
 async fetch(req:Request,env:any,ctx:ExecutionContext){
  const url=new URL(req.url),path=url.pathname,callback=url.origin+'/auth/callback';
  if(path==='/auth/start'){
@@ -29,6 +39,8 @@ async fetch(req:Request,env:any,ctx:ExecutionContext){
  }
  // Workers Builds no ejecuta schema.sql: antes de usar D1 por primera vez, el Worker crea lo que falte.
  try{await ensureSchema(env.DB,schema)}catch(e){console.error('No se pudo aplicar el esquema',e);const text='No se pudo conectar con la base de datos. Inténtalo en un momento.';return path.startsWith('/api/')?Response.json({error:text},{status:503,headers:{'Cache-Control':'no-store'}}):new Response(text,{status:503})}
+ // Transcripción nocturna: progreso y descarga, con el secreto TRANSCRIBE_TOKEN (sin sesión). Ver src/lib/ai/transcribe-store.ts.
+ if(path==='/api/transcripciones')return handleTranscriptions(req,env.DB,env.TRANSCRIBE_TOKEN,new Date());
  // Enlace iCal personal y secreto (sin sesión: el token es la llave). Ver src/lib/calendar.ts.
  if(path.startsWith('/ical/')){
   const token=/^\/ical\/([A-Za-z0-9_-]{43})\.ics$/.exec(path)?.[1];

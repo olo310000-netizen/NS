@@ -651,14 +651,14 @@ function codePointLength(str) {
   const units = str.length;
   if (!highSurrogate.test(str))
     return units;
-  let count2 = units;
+  let count3 = units;
   for (let i = 0; i < units - 1; i++) {
     if ((str.charCodeAt(i) & 64512) === 55296 && (str.charCodeAt(i + 1) & 64512) === 56320) {
-      count2--;
+      count3--;
       i++;
     }
   }
-  return count2;
+  return count3;
 }
 function getLengthableOrigin(input) {
   if (Array.isArray(input))
@@ -7849,9 +7849,9 @@ function parseRule(text3) {
   const byMonth = numbers(parts.BYMONTH);
   if ([...byMonthDay, ...byMonth].some((n) => !Number.isInteger(n) || n === 0)) return null;
   const interval = Math.max(1, Number(parts.INTERVAL || 1) || 1);
-  const count2 = parts.COUNT ? Math.max(1, Number(parts.COUNT) || 1) : null;
+  const count3 = parts.COUNT ? Math.max(1, Number(parts.COUNT) || 1) : null;
   const until = parts.UNTIL ? parseTime(parts.UNTIL, {}) : null;
-  return { freq, interval, count: count2, until, byDay, byMonthDay, byMonth, wkst: WEEKDAYS[parts.WKST] ?? 1 };
+  return { freq, interval, count: count3, until, byDay, byMonthDay, byMonth, wkst: WEEKDAYS[parts.WKST] ?? 1 };
 }
 function monthDays(year2, month, rule, startDay) {
   const total = daysInMonth(year2, month);
@@ -8154,8 +8154,8 @@ function importWindow(now, limits) {
   return { from: shiftDay(today, -limits.pastDays), to: shiftDay(today, limits.futureDays) };
 }
 async function entryId(externalId) {
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(externalId)));
-  return "google-" + Array.from(digest.slice(0, 20), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const digest2 = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(externalId)));
+  return "google-" + Array.from(digest2.slice(0, 20), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 var UPSERT = `INSERT INTO entries (user_id,id,title,subject,date,start,end,end_date,notes,kind,status,source,external_id,updated_at)
   SELECT ?1, json_extract(value,'$.id'), json_extract(value,'$.title'), 'general', json_extract(value,'$.date'), json_extract(value,'$.start'),
@@ -8421,8 +8421,8 @@ function parseNotificationSettings(raw) {
 var weekday2 = (day2) => (/* @__PURE__ */ new Date(day2 + "T12:00:00Z")).getUTCDay();
 function dueNotifications(settings2, now) {
   const { day: day2, time: time4 } = madridDayTime(now.getTime());
-  const minutes = toMinutes(time4);
-  const inWindow = (at) => minutes >= toMinutes(at) && minutes - toMinutes(at) < PUSH_LIMITS.windowMinutes;
+  const minutes2 = toMinutes(time4);
+  const inWindow = (at) => minutes2 >= toMinutes(at) && minutes2 - toMinutes(at) < PUSH_LIMITS.windowMinutes;
   const due = [];
   if (settings2.tasksToday && inWindow(settings2.tasksTime)) due.push({ kind: "tasks", ref: day2 });
   if (settings2.examTomorrow && inWindow(settings2.examTime)) due.push({ kind: "exam", ref: shiftDay(day2, 1) });
@@ -8872,7 +8872,7 @@ async function POST(req, userId) {
 }
 
 // schema.sql
-var schema_default = "CREATE TABLE IF NOT EXISTS `entries` (\n	`id` text NOT NULL,\n	`user_id` text NOT NULL,\n	`title` text NOT NULL,\n	`subject` text NOT NULL,\n	`date` text NOT NULL,\n	`start` text DEFAULT '' NOT NULL,\n	`end` text DEFAULT '' NOT NULL,\n	`end_date` text DEFAULT '' NOT NULL,\n	`notes` text DEFAULT '' NOT NULL,\n	`kind` text DEFAULT 'study' NOT NULL,\n	`status` text DEFAULT 'pending' NOT NULL,\n	`source` text DEFAULT 'web' NOT NULL,\n	`external_id` text DEFAULT '' NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `progress` (\n	`user_id` text NOT NULL,\n	`id` text NOT NULL,\n	`status` text NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `settings` (\n	`user_id` text NOT NULL,\n	`key` text NOT NULL,\n	`value` text NOT NULL,\n	PRIMARY KEY(`user_id`, `key`)\n);\nCREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, account TEXT NOT NULL, expires INTEGER NOT NULL);\nCREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);\n-- Notas: cada nota o recuperaci\xF3n es una fila. kind: nota, recuperacion_trimestre o\n-- recuperacion_final (esta con term = 0). entry_id enlaza la nota con un examen de la\n-- Agenda (id de entries); vac\xEDo si no est\xE1 enlazada. Al borrar el examen, la nota se\n-- queda y solo se vac\xEDa entry_id.\nCREATE TABLE IF NOT EXISTS grade_items (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	kind TEXT DEFAULT 'nota' NOT NULL,\n	term INTEGER NOT NULL,\n	category TEXT DEFAULT '' NOT NULL,\n	title TEXT NOT NULL,\n	date TEXT NOT NULL,\n	mark REAL NOT NULL,\n	weight REAL DEFAULT 1 NOT NULL,\n	entry_id TEXT DEFAULT '' NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\n-- Notas: configuraci\xF3n de cada asignatura (categor\xEDas, modo, recuperaciones,\n-- objetivos) en JSON validado con zod. Las asignaturas propias (id \"propia-<uuid>\")\n-- existen porque tienen fila aqu\xED.\nCREATE TABLE IF NOT EXISTS subject_grading (\n	user_id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	config TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, subject)\n);\n-- Migraciones que no se pueden repetir (ALTER\u2026): el Worker apunta aqu\xED las que ya ha\n-- aplicado. Ver src/lib/migrations.ts. Este archivo solo puede tener CREATE \u2026 IF NOT EXISTS.\nCREATE TABLE IF NOT EXISTS migrations (\n	id TEXT PRIMARY KEY,\n	applied_at TEXT NOT NULL\n);\n-- IA: uso por d\xEDa (UTC, como el contador de neuronas de Workers AI). Una fila por alumno\n-- y d\xEDa; la fila con user_id '*' es el total del d\xEDa. neurons es una estimaci\xF3n.\nCREATE TABLE IF NOT EXISTS ai_usage (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	messages INTEGER DEFAULT 0 NOT NULL,\n	neurons REAL DEFAULT 0 NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- IA: conversaciones del apartado Pregunta y sus mensajes (role: user o assistant).\n-- La migraci\xF3n 2026-12-ia-tarjetas (src/lib/migrations.ts) a\xF1ade ai_conversations.exercise\n-- (tarjeta del ejercicio, en JSON) y ai_messages.cards (tarjetas de la respuesta, en JSON).\nCREATE TABLE IF NOT EXISTS ai_conversations (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	title TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE TABLE IF NOT EXISTS ai_messages (\n	user_id TEXT NOT NULL,\n	conversation_id TEXT NOT NULL,\n	seq INTEGER NOT NULL,\n	role TEXT NOT NULL,\n	content TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, conversation_id, seq)\n);\n-- Calendario: enlace iCal personal y secreto de cada alumno (/ical/<token>.ics) con sus\n-- ex\xE1menes y tareas. Al regenerarlo cambia el token y el anterior deja de funcionar.\nCREATE TABLE IF NOT EXISTS calendar_feeds (\n	user_id TEXT PRIMARY KEY,\n	token TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE UNIQUE INDEX IF NOT EXISTS calendar_feeds_token ON calendar_feeds(token);\n-- Calendario: \xABDirecci\xF3n secreta en formato iCal\xBB del Google Calendar del alumno, cifrada\n-- (AES-GCM; clave en el secreto CALENDAR_KEY). El cron la revisa cada 30 minutos e importa\n-- los eventos a entries (source 'google', external_id = UID). status: ok o error.\nCREATE TABLE IF NOT EXISTS calendar_imports (\n	user_id TEXT PRIMARY KEY,\n	url TEXT NOT NULL,\n	status TEXT DEFAULT 'ok' NOT NULL,\n	error TEXT DEFAULT '' NOT NULL,\n	events INTEGER DEFAULT 0 NOT NULL,\n	synced_at TEXT DEFAULT '' NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS entries_source ON entries(user_id, source);\n-- Notificaciones Web Push: una fila por navegador o dispositivo en el que el alumno las ha\n-- activado (endpoint y claves de la suscripci\xF3n). Se borran si el servicio dice que caduc\xF3.\nCREATE TABLE IF NOT EXISTS push_subscriptions (\n	endpoint TEXT PRIMARY KEY,\n	user_id TEXT NOT NULL,\n	p256dh TEXT NOT NULL,\n	auth TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS push_subscriptions_user ON push_subscriptions(user_id);\n-- Notificaciones ya enviadas (para no repetir): kind exam, tasks, weekly o streak; ref es el d\xEDa al\n-- que se refiere. Se borran a las dos semanas. Lo que elige el alumno va en settings (notifications).\nCREATE TABLE IF NOT EXISTS push_sent (\n	user_id TEXT NOT NULL,\n	kind TEXT NOT NULL,\n	ref TEXT NOT NULL,\n	sent_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, kind, ref)\n);\n-- Modo concentraci\xF3n: cada bloque de estudio completado (src/lib/focus-store.ts). day es el\n-- d\xEDa en hora de Madrid en que acab\xF3; minutes, los minutos de estudio (sin pausas ni descanso).\nCREATE TABLE IF NOT EXISTS focus_sessions (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	minutes INTEGER NOT NULL,\n	started_at TEXT NOT NULL,\n	ended_at TEXT NOT NULL,\n	day TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE INDEX IF NOT EXISTS focus_sessions_day ON focus_sessions(user_id, day);\n-- Racha: d\xEDas (hora de Madrid) en que el alumno ha hecho algo que cuenta: una sesi\xF3n de\n-- concentraci\xF3n completa, marcar un ejercicio como hecho o completar una tarea (src/lib/streak.ts).\nCREATE TABLE IF NOT EXISTS activity_days (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	first_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n";
+var schema_default = "CREATE TABLE IF NOT EXISTS `entries` (\n	`id` text NOT NULL,\n	`user_id` text NOT NULL,\n	`title` text NOT NULL,\n	`subject` text NOT NULL,\n	`date` text NOT NULL,\n	`start` text DEFAULT '' NOT NULL,\n	`end` text DEFAULT '' NOT NULL,\n	`end_date` text DEFAULT '' NOT NULL,\n	`notes` text DEFAULT '' NOT NULL,\n	`kind` text DEFAULT 'study' NOT NULL,\n	`status` text DEFAULT 'pending' NOT NULL,\n	`source` text DEFAULT 'web' NOT NULL,\n	`external_id` text DEFAULT '' NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `progress` (\n	`user_id` text NOT NULL,\n	`id` text NOT NULL,\n	`status` text NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `settings` (\n	`user_id` text NOT NULL,\n	`key` text NOT NULL,\n	`value` text NOT NULL,\n	PRIMARY KEY(`user_id`, `key`)\n);\nCREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, account TEXT NOT NULL, expires INTEGER NOT NULL);\nCREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);\n-- Notas: cada nota o recuperaci\xF3n es una fila. kind: nota, recuperacion_trimestre o\n-- recuperacion_final (esta con term = 0). entry_id enlaza la nota con un examen de la\n-- Agenda (id de entries); vac\xEDo si no est\xE1 enlazada. Al borrar el examen, la nota se\n-- queda y solo se vac\xEDa entry_id.\nCREATE TABLE IF NOT EXISTS grade_items (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	kind TEXT DEFAULT 'nota' NOT NULL,\n	term INTEGER NOT NULL,\n	category TEXT DEFAULT '' NOT NULL,\n	title TEXT NOT NULL,\n	date TEXT NOT NULL,\n	mark REAL NOT NULL,\n	weight REAL DEFAULT 1 NOT NULL,\n	entry_id TEXT DEFAULT '' NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\n-- Notas: configuraci\xF3n de cada asignatura (categor\xEDas, modo, recuperaciones,\n-- objetivos) en JSON validado con zod. Las asignaturas propias (id \"propia-<uuid>\")\n-- existen porque tienen fila aqu\xED.\nCREATE TABLE IF NOT EXISTS subject_grading (\n	user_id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	config TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, subject)\n);\n-- Migraciones que no se pueden repetir (ALTER\u2026): el Worker apunta aqu\xED las que ya ha\n-- aplicado. Ver src/lib/migrations.ts. Este archivo solo puede tener CREATE \u2026 IF NOT EXISTS.\nCREATE TABLE IF NOT EXISTS migrations (\n	id TEXT PRIMARY KEY,\n	applied_at TEXT NOT NULL\n);\n-- IA: uso por d\xEDa (UTC, como el contador de neuronas de Workers AI). Una fila por alumno\n-- y d\xEDa; la fila con user_id '*' es el total del d\xEDa. neurons es una estimaci\xF3n.\nCREATE TABLE IF NOT EXISTS ai_usage (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	messages INTEGER DEFAULT 0 NOT NULL,\n	neurons REAL DEFAULT 0 NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- IA: conversaciones del apartado Pregunta y sus mensajes (role: user o assistant).\n-- La migraci\xF3n 2026-12-ia-tarjetas (src/lib/migrations.ts) a\xF1ade ai_conversations.exercise\n-- (tarjeta del ejercicio, en JSON) y ai_messages.cards (tarjetas de la respuesta, en JSON).\nCREATE TABLE IF NOT EXISTS ai_conversations (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	title TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE TABLE IF NOT EXISTS ai_messages (\n	user_id TEXT NOT NULL,\n	conversation_id TEXT NOT NULL,\n	seq INTEGER NOT NULL,\n	role TEXT NOT NULL,\n	content TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, conversation_id, seq)\n);\n-- Calendario: enlace iCal personal y secreto de cada alumno (/ical/<token>.ics) con sus\n-- ex\xE1menes y tareas. Al regenerarlo cambia el token y el anterior deja de funcionar.\nCREATE TABLE IF NOT EXISTS calendar_feeds (\n	user_id TEXT PRIMARY KEY,\n	token TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE UNIQUE INDEX IF NOT EXISTS calendar_feeds_token ON calendar_feeds(token);\n-- Calendario: \xABDirecci\xF3n secreta en formato iCal\xBB del Google Calendar del alumno, cifrada\n-- (AES-GCM; clave en el secreto CALENDAR_KEY). El cron la revisa cada 30 minutos e importa\n-- los eventos a entries (source 'google', external_id = UID). status: ok o error.\nCREATE TABLE IF NOT EXISTS calendar_imports (\n	user_id TEXT PRIMARY KEY,\n	url TEXT NOT NULL,\n	status TEXT DEFAULT 'ok' NOT NULL,\n	error TEXT DEFAULT '' NOT NULL,\n	events INTEGER DEFAULT 0 NOT NULL,\n	synced_at TEXT DEFAULT '' NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS entries_source ON entries(user_id, source);\n-- Notificaciones Web Push: una fila por navegador o dispositivo en el que el alumno las ha\n-- activado (endpoint y claves de la suscripci\xF3n). Se borran si el servicio dice que caduc\xF3.\nCREATE TABLE IF NOT EXISTS push_subscriptions (\n	endpoint TEXT PRIMARY KEY,\n	user_id TEXT NOT NULL,\n	p256dh TEXT NOT NULL,\n	auth TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS push_subscriptions_user ON push_subscriptions(user_id);\n-- Notificaciones ya enviadas (para no repetir): kind exam, tasks, weekly o streak; ref es el d\xEDa al\n-- que se refiere. Se borran a las dos semanas. Lo que elige el alumno va en settings (notifications).\nCREATE TABLE IF NOT EXISTS push_sent (\n	user_id TEXT NOT NULL,\n	kind TEXT NOT NULL,\n	ref TEXT NOT NULL,\n	sent_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, kind, ref)\n);\n-- Modo concentraci\xF3n: cada bloque de estudio completado (src/lib/focus-store.ts). day es el\n-- d\xEDa en hora de Madrid en que acab\xF3; minutes, los minutos de estudio (sin pausas ni descanso).\nCREATE TABLE IF NOT EXISTS focus_sessions (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	minutes INTEGER NOT NULL,\n	started_at TEXT NOT NULL,\n	ended_at TEXT NOT NULL,\n	day TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE INDEX IF NOT EXISTS focus_sessions_day ON focus_sessions(user_id, day);\n-- Racha: d\xEDas (hora de Madrid) en que el alumno ha hecho algo que cuenta: una sesi\xF3n de\n-- concentraci\xF3n completa, marcar un ejercicio como hecho o completar una tarea (src/lib/streak.ts).\nCREATE TABLE IF NOT EXISTS activity_days (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	first_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- Transcripci\xF3n nocturna de los ejercicios que solo tienen imagen (src/lib/ai/transcribe-store.ts).\n-- No son datos de alumnos. status: pendiente, en_curso, hecho, dudoso o error; queue, el orden\n-- (asignatura y Biblioteca); images, las rutas en JSON; night, el d\xEDa del \xFAltimo intento (de\n-- madrugada, el de UTC es el de Madrid); note, por qu\xE9 es dudosa o el error.\nCREATE TABLE IF NOT EXISTS exercise_transcriptions (\n	exercise_id TEXT PRIMARY KEY,\n	subject TEXT NOT NULL,\n	queue INTEGER NOT NULL,\n	images TEXT NOT NULL,\n	status TEXT NOT NULL,\n	text TEXT,\n	model TEXT,\n	neurons REAL DEFAULT 0 NOT NULL,\n	attempts INTEGER DEFAULT 0 NOT NULL,\n	night TEXT,\n	note TEXT,\n	updated_at TEXT\n);\nCREATE INDEX IF NOT EXISTS exercise_transcriptions_queue ON exercise_transcriptions(status, queue);\n-- Asignaturas ya en la cola: exercises es el n\xFAmero de ejercicios de index.json al prepararla.\nCREATE TABLE IF NOT EXISTS transcription_subjects (\n	subject TEXT PRIMARY KEY,\n	exercises INTEGER NOT NULL,\n	candidates INTEGER NOT NULL,\n	prepared_at TEXT NOT NULL\n);\n";
 
 // src/lib/migrations.ts
 var MIGRATIONS = [
@@ -8933,7 +8933,12 @@ var whisperTurbo = {
   options: { language: "es", vad_filter: true },
   neuronsPerAudioMinute: 46.64
 };
-var AI_MODELS = { text: gemma4, vision: gemma4, speech: whisperTurbo };
+var AI_MODELS = {
+  text: gemma4,
+  vision: gemma4,
+  speech: whisperTurbo,
+  transcribe: gemma4
+};
 var AI_LIMITS = {
   /** Mensajes al día por alumno (cada respuesta de la IA cuenta uno). */
   studentDailyMessages: 15,
@@ -8992,6 +8997,37 @@ var AI_LIMITS = {
     maxChars: 15e5,
     /** Tokens de la lista que devuelve el modelo de texto. */
     maxTokens: 700
+  },
+  /**
+   * Transcripción nocturna (src/lib/ai/transcribe.ts): de madrugada, la IA pasa a texto los
+   * ejercicios de la Biblioteca que solo tienen imagen. Gasta de las mismas neuronas del día
+   * que los alumnos, así que cuenta en el tope de la app (globalDailyNeurons).
+   */
+  transcribe: {
+    /** Franja, en hora de Madrid (de from incluida a to sin incluir). El cron la cubre en invierno y en verano. */
+    window: { from: "03:00", to: "05:00" },
+    /** Neuronas como mucho cada noche, contadas con los tokens que devuelve la IA en cada ejercicio. */
+    nightlyNeurons: 5e3,
+    /** Neuronas del día que quedan siempre para los alumnos (de globalDailyNeurons). */
+    keepForStudents: 4e3,
+    /**
+     * Neuronas que se apartan al empezar cada ejercicio; al terminar se ajustan a lo gastado.
+     * Es lo que puede gastar como mucho uno largo (1.500 tokens de respuesta son unas 41 más
+     * las imágenes), así el tope de la noche no se pasa.
+     */
+    reserveNeurons: 60,
+    /** Intentos como mucho por ejercicio: si falla, se reintenta una vez, la noche siguiente. */
+    attempts: 2,
+    /** Ejercicios como mucho en cada pasada del cron (el plan gratuito da 10 ms de CPU por pasada). */
+    perRun: 6,
+    /** Tokens máximos de cada transcripción (un texto largo de Lengua cabe de sobra). */
+    maxTokens: 1500,
+    /** Imágenes como mucho por ejercicio. */
+    maxImages: 4,
+    /** Por debajo de estos caracteres (sin las instrucciones del examen), la transcripción queda como dudosa. */
+    minChars: 40,
+    /** Un ejercicio que se queda «en curso» más de estos minutos (la pasada se cortó) pasa a error. */
+    staleMinutes: 15
   }
 };
 
@@ -9031,9 +9067,9 @@ function titleOf(message) {
   return line.slice(0, 60).replace(/\s+\S*$/, "") + "\u2026";
 }
 async function checkRoom(db2, userId, limits) {
-  const count2 = await db2.prepare("SELECT COUNT(*) AS n FROM ai_conversations WHERE user_id = ?").bind(userId).first("n") ?? 0;
-  if (count2 >= limits.conversationsPerStudent) {
-    throw new ChatError(`Tienes ${count2} conversaciones guardadas. Borra alguna para empezar otra.`);
+  const count3 = await db2.prepare("SELECT COUNT(*) AS n FROM ai_conversations WHERE user_id = ?").bind(userId).first("n") ?? 0;
+  if (count3 >= limits.conversationsPerStudent) {
+    throw new ChatError(`Tienes ${count3} conversaciones guardadas. Borra alguna para empezar otra.`);
   }
 }
 async function startTurn(db2, userId, conversationId, message, now = /* @__PURE__ */ new Date(), limits = AI_LIMITS, newTitle = titleOf(message)) {
@@ -9268,10 +9304,28 @@ function subjectData(assets, subject) {
   }
   return data;
 }
+var BASE64 = new TextEncoder().encode("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/");
+var LATIN1 = new TextDecoder("latin1");
 function base642(bytes) {
-  let binary = "";
-  for (let i = 0; i < bytes.length; i += 32768) binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
-  return btoa(binary);
+  const out = new Uint8Array(Math.ceil(bytes.length / 3) * 4);
+  let i = 0;
+  let j = 0;
+  for (; i + 2 < bytes.length; i += 3) {
+    const v = bytes[i] << 16 | bytes[i + 1] << 8 | bytes[i + 2];
+    out[j++] = BASE64[v >> 18];
+    out[j++] = BASE64[v >> 12 & 63];
+    out[j++] = BASE64[v >> 6 & 63];
+    out[j++] = BASE64[v & 63];
+  }
+  if (i < bytes.length) {
+    const two = i + 1 < bytes.length;
+    const v = bytes[i] << 16 | (two ? bytes[i + 1] << 8 : 0);
+    out[j++] = BASE64[v >> 18];
+    out[j++] = BASE64[v >> 12 & 63];
+    out[j++] = two ? BASE64[v >> 6 & 63] : 61;
+    out[j++] = 61;
+  }
+  return LATIN1.decode(out);
 }
 async function image(assets, path, kind) {
   try {
@@ -9552,6 +9606,66 @@ function describeMessages(photo) {
   return [{ role: "user", content: [{ type: "text", text: DESCRIBE }, { type: "image_url", image_url: { url: photo } }] }];
 }
 
+// src/lib/ai/transcribe.ts
+var TRANSCRIBE_SUBJECTS = ["lengua", "arte", "geografia", "biologia", "empresa", "quimica", "mates-sociales", "dibujo"];
+var TRANSCRIBE_CRON = "*/2 1-3 * * *";
+var TRANSCRIBE_MARKER = "TRANSCRIPCI\xD3N DE EXAMEN";
+var READABLE = /\.(png|jpe?g|webp)$/i;
+function transcribeCandidates(data) {
+  return data.exercises.filter((exercise2) => !exercise2.statement?.text && exercise2.images.length > 0 && exercise2.images.every((path) => READABLE.test(path))).map((exercise2) => ({ id: exercise2.id, images: exercise2.images }));
+}
+var minutes = (time4) => Number(time4.slice(0, 2)) * 60 + Number(time4.slice(3, 5));
+function inTranscribeWindow(now, window = AI_LIMITS.transcribe.window) {
+  const time4 = minutes(madridDayTime(now.getTime()).time);
+  return time4 >= minutes(window.from) && time4 < minutes(window.to);
+}
+function runsPerNight(window = AI_LIMITS.transcribe.window, cron2 = TRANSCRIBE_CRON) {
+  const step = Number(/^\*\/(\d+)\s/.exec(cron2)?.[1] ?? 1);
+  return Math.floor((minutes(window.to) - minutes(window.from)) / step);
+}
+var RULES = [
+  "Copia el texto de las im\xE1genes tal cual, palabra por palabra y en el mismo orden. No resuelvas nada, no expliques, no corrijas faltas ni erratas y no a\xF1adas nada tuyo.",
+  "Respeta la numeraci\xF3n, los apartados a), b), c)\u2026 y las puntuaciones tal como aparecen (por ejemplo, \xAB(1 punto)\xBB).",
+  "F\xF3rmulas, ecuaciones, reacciones y s\xEDmbolos matem\xE1ticos o qu\xEDmicos en LaTeX: $...$ dentro de una l\xEDnea y $$...$$ en una l\xEDnea aparte.",
+  "Tablas en Markdown.",
+  "Cada figura, gr\xE1fica, mapa, dibujo o foto: [FIGURA: descripci\xF3n breve con todos los datos que se ven (n\xFAmeros, etiquetas, ejes, cotas, unidades)].",
+  "Lo que no se lea bien: [ILEGIBLE]. No lo adivines.",
+  "Si hay instrucciones generales del examen (tiempo, c\xF3mo elegir las preguntas, materiales\u2026), ponlas al principio en un p\xE1rrafo que empiece por \xABINSTRUCCIONES:\xBB, separadas del ejercicio.",
+  "Responde solo con la transcripci\xF3n: sin presentaci\xF3n, sin comentarios y sin bloques de c\xF3digo."
+];
+var DRAWING = "Es una l\xE1mina de Dibujo T\xE9cnico: lo m\xE1s importante es describirla con precisi\xF3n en [FIGURA: \u2026]: qu\xE9 elementos hay (puntos, rectas, planos, vistas, piezas, circunferencias\u2026), d\xF3nde est\xE1n, sus medidas, cotas, escalas y \xE1ngulos, y cualquier dato escrito en ella.";
+function transcribeMessages(subject, images) {
+  const name = subjects[subject] ?? subject;
+  const system = `${TRANSCRIBE_MARKER}. Pasas a texto ejercicios de ex\xE1menes de la PAU de Andaluc\xEDa (${name}) para una biblioteca de estudio.
+
+Reglas:
+${RULES.map((rule) => `- ${rule}`).join("\n")}` + (subject === "dibujo" ? `
+
+${DRAWING}` : "");
+  const ask = images.length === 1 ? "Transcribe este ejercicio." : `Transcribe este ejercicio: son ${images.length} im\xE1genes, en orden.`;
+  const content = [{ type: "text", text: ask }, ...images.map((url) => ({ type: "image_url", image_url: { url } }))];
+  return [
+    { role: "system", content: system },
+    { role: "user", content }
+  ];
+}
+function cleanTranscription(text3) {
+  return text3.trim().replace(/^```[a-z]*\n([\s\S]*?)\n?```$/i, "$1").trim();
+}
+var REFUSAL = /^(lo siento|no puedo|no es posible|no se puede|no hay (ningún )?texto|i'?m sorry|i can'?t|i cannot|sorry)/i;
+var INSTRUCTIONS = /^\W*INSTRUCCIONES\W*:/i;
+function classifyTranscription(text3, cut, minChars = AI_LIMITS.transcribe.minChars) {
+  const clean = cleanTranscription(text3);
+  if (REFUSAL.test(clean)) return { status: "dudoso", note: "no parece un ejercicio" };
+  if (/\[\s*ILEGIBLE\s*\]/i.test(clean)) return { status: "dudoso", note: "tiene partes ilegibles" };
+  if (cut) return { status: "dudoso", note: "se cort\xF3: es m\xE1s larga de lo que cabe" };
+  const body = clean.split(/\n\s*\n/).filter((paragraph) => !INSTRUCTIONS.test(paragraph.trim())).join("\n\n").trim();
+  if (!body) return { status: "dudoso", note: "solo trae instrucciones: no parece un ejercicio" };
+  if (body.replace(/\s+/g, " ").length < minChars) return { status: "dudoso", note: "muy corta" };
+  if (!/\p{L}{3}/u.test(body)) return { status: "dudoso", note: "no parece un ejercicio" };
+  return { status: "hecho" };
+}
+
 // src/lib/spoken-dates.ts
 var WEEKDAYS2 = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
 var MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -9627,8 +9741,8 @@ function resolveSpokenDate(text3, today) {
   if (/\bhoy\b/.test(said)) return today;
   const ahead = new RegExp(`\\b(?:dentro de|en|de aqui a) ${NUMBER} (dias?|semanas?)\\b`).exec(said);
   if (ahead) {
-    const count2 = spokenNumber(ahead[1]);
-    if (count2) return addDays(today, count2 * (ahead[2].startsWith("semana") ? 7 : 1));
+    const count3 = spokenNumber(ahead[1]);
+    if (count3) return addDays(today, count3 * (ahead[2].startsWith("semana") ? 7 : 1));
   }
   const dayMonth = new RegExp(`\\b${NUMBER} de (${MONTHS.join("|")}|setiembre)\\b`).exec(said);
   const slash = /\b(\d{1,2})\/(\d{1,2})\b/.exec(said);
@@ -9918,11 +10032,18 @@ function fakeVoiceAnswer(request) {
   return JSON.stringify({ elementos });
 }
 var FAKE_DESCRIPTION = "Ejercicio de derivadas de una funci\xF3n racional";
+var imageCount = (messages2) => messages2.reduce((n, m) => n + (typeof m.content === "string" ? 0 : m.content.filter((part) => part.type === "image_url").length), 0);
+function fakeTranscription(request) {
+  const images = imageCount(request.messages);
+  const drawing = textOf(request.messages[0]).includes("Dibujo T\xE9cnico");
+  return "INSTRUCCIONES: Elige una de las dos opciones y contesta a sus preguntas.\n\nEjercicio 1 (2 puntos)\na) Explica qu\xE9 representa la figura. (1 punto)\nb) Calcula $x$ si $x^2 - 4 = 0$. (1 punto)\n\n| A\xF1o | Valor |\n| --- | --- |\n| 2023 | 12 |\n\n" + (drawing ? "[FIGURA: l\xE1mina con dos rectas r y s que se cortan en el punto A (30, 40); escala 1:2]" : `[FIGURA: gr\xE1fica con ${images} ${images === 1 ? "imagen" : "im\xE1genes"} de prueba; eje x de 0 a 10]`);
+}
 function fakeAnswer(request) {
   if (textOf(request.messages[0]).startsWith(VOICE_MARKER)) return fakeVoiceAnswer(request);
+  if (textOf(request.messages[0]).startsWith(TRANSCRIBE_MARKER)) return fakeTranscription(request);
   const all = request.messages.map(textOf).join("\n");
   const last = textOf(lastQuestion(request.messages));
-  const images = request.messages.reduce((n, m) => n + (typeof m.content === "string" ? 0 : m.content.filter((part) => part.type === "image_url").length), 0);
+  const images = imageCount(request.messages);
   const seen = `
 
 _He recibido ${images} ${images === 1 ? "imagen" : "im\xE1genes"}._`;
@@ -9969,6 +10090,13 @@ function fakeProvider({ delayMs = 0 } = {}) {
       if (delayMs) await new Promise((resolve) => setTimeout(resolve, delayMs * 20));
       return fakeTranscribe(request);
     },
+    async complete(request) {
+      if (textOf(lastQuestion(request.messages)).includes("#fallo")) throw new Error("Fallo de prueba");
+      if (delayMs) await new Promise((resolve) => setTimeout(resolve, delayMs * 4));
+      const answer = fakeAnswer(request);
+      const prompt = Math.ceil(request.messages.map(textOf).join("").length / 4) + 280 * imageCount(request.messages);
+      return { text: answer, usage: { promptTokens: prompt, completionTokens: Math.ceil(answer.length / 4) }, cut: false };
+    },
     async *stream(request) {
       const question2 = lastQuestion(request.messages);
       const last = textOf(question2);
@@ -9998,20 +10126,20 @@ var GLOBAL = "*";
 var utcDay = (now) => now.toISOString().slice(0, 10);
 var ADD = `INSERT INTO ai_usage (user_id, day, messages, neurons) VALUES (?, ?, ?, ?)
 ON CONFLICT(user_id, day) DO UPDATE SET messages = messages + excluded.messages, neurons = neurons + excluded.neurons`;
-async function reserve(db2, userId, now = /* @__PURE__ */ new Date(), limits = AI_LIMITS, count2 = 1) {
+async function reserve(db2, userId, now = /* @__PURE__ */ new Date(), limits = AI_LIMITS, count3 = 1) {
   const day2 = utcDay(now);
-  const reserved = limits.reserveNeurons * count2;
-  const student = await db2.prepare(ADD + " WHERE messages + excluded.messages <= ? RETURNING messages").bind(userId, day2, count2, reserved, limits.studentDailyMessages).first();
+  const reserved = limits.reserveNeurons * count3;
+  const student = await db2.prepare(ADD + " WHERE messages + excluded.messages <= ? RETURNING messages").bind(userId, day2, count3, reserved, limits.studentDailyMessages).first();
   if (!student) {
     const used = await db2.prepare("SELECT messages FROM ai_usage WHERE user_id = ? AND day = ?").bind(userId, day2).first("messages") ?? 0;
     return { ok: false, reason: used < limits.studentDailyMessages ? "photo" : "student" };
   }
-  const global = await db2.prepare(ADD + " WHERE neurons < ? RETURNING neurons").bind(GLOBAL, day2, count2, reserved, limits.globalDailyNeurons).first();
+  const global = await db2.prepare(ADD + " WHERE neurons < ? RETURNING neurons").bind(GLOBAL, day2, count3, reserved, limits.globalDailyNeurons).first();
   if (!global) {
-    await db2.prepare("UPDATE ai_usage SET messages = MAX(0, messages - ?), neurons = MAX(0, neurons - ?) WHERE user_id = ? AND day = ?").bind(count2, reserved, userId, day2).run();
+    await db2.prepare("UPDATE ai_usage SET messages = MAX(0, messages - ?), neurons = MAX(0, neurons - ?) WHERE user_id = ? AND day = ?").bind(count3, reserved, userId, day2).run();
     return { ok: false, reason: "global" };
   }
-  return { ok: true, remaining: Math.max(0, limits.studentDailyMessages - student.messages), day: day2, reserved, count: count2 };
+  return { ok: true, remaining: Math.max(0, limits.studentDailyMessages - student.messages), day: day2, reserved, count: count3 };
 }
 async function settle2(db2, userId, reservation, neurons) {
   await db2.prepare("UPDATE ai_usage SET neurons = MAX(0, neurons + ?) WHERE day = ? AND user_id IN (?, ?)").bind(neurons - reservation.reserved, reservation.day, userId, GLOBAL).run();
@@ -10227,18 +10355,18 @@ function ranked(list3, progress, shown) {
     return a.index - b.index;
   }).map((item) => item.exercise);
 }
-function pick2(list3, count2) {
+function pick2(list3, count3) {
   const chosen = [];
   const exams = /* @__PURE__ */ new Set();
   for (const exercise2 of list3) {
-    if (chosen.length >= count2) break;
+    if (chosen.length >= count3) break;
     if (!exams.has(exercise2.examId)) {
       chosen.push(exercise2);
       exams.add(exercise2.examId);
     }
   }
   for (const exercise2 of list3) {
-    if (chosen.length >= count2) break;
+    if (chosen.length >= count3) break;
     if (!chosen.includes(exercise2)) chosen.push(exercise2);
   }
   return chosen;
@@ -10288,15 +10416,15 @@ function topicCounts(data) {
   const byTopic = examsByTopic(data);
   return [...byTopic.keys()].map((topic) => {
     const perYear = {};
-    let count2 = 0;
+    let count3 = 0;
     for (const exercise2 of data.exercises) {
       if (!exercise2.topics.includes(topic)) continue;
-      count2++;
+      count3++;
       const call = callOf(exams.get(exercise2.examId));
       const year2 = perYear[exercise2.year] ??= {};
       year2[call] = (year2[call] ?? 0) + 1;
     }
-    return { tema: pauTopicName(topic), id: topic, examenes: byTopic.get(topic).size, ejercicios: count2, por_anio: perYear };
+    return { tema: pauTopicName(topic), id: topic, examenes: byTopic.get(topic).size, ejercicios: count3, por_anio: perYear };
   }).sort((a, b) => b.examenes - a.examenes || b.ejercicios - a.ejercicios);
 }
 async function frequentTopics(args, ctx) {
@@ -10528,12 +10656,35 @@ function workersAiProvider(ai) {
       if (!(output2 instanceof ReadableStream)) throw new Error("Workers AI no ha devuelto un streaming.");
       yield* readSse(output2);
     },
+    async complete(request) {
+      const output2 = await ai.run(request.model, {
+        ...request.options,
+        messages: request.messages,
+        max_tokens: request.maxTokens,
+        temperature: request.temperature ?? 0.3
+      });
+      return readCompletion(output2, request.maxTokens);
+    },
     async transcribe(request) {
       const output2 = await ai.run(request.model, { ...request.options, audio: request.audio });
       const seconds = output2?.transcription_info?.duration;
       return { text: typeof output2?.text === "string" ? output2.text : "", seconds: typeof seconds === "number" ? seconds : null };
     }
   };
+}
+var count2 = (value) => typeof value === "number" && Number.isFinite(value) ? value : 0;
+function readCompletion(output2, maxTokens) {
+  const raw = output2 ?? {};
+  const choice = Array.isArray(raw.choices) ? raw.choices[0] : void 0;
+  const text3 = typeof choice?.message?.content === "string" ? choice.message.content : typeof raw.response === "string" ? raw.response : null;
+  if (text3 === null) throw new Error("Workers AI no ha devuelto texto (" + Object.keys(raw).join(", ") + ")");
+  let usage = null;
+  if (raw.usage) {
+    usage = { promptTokens: count2(raw.usage.prompt_tokens), completionTokens: count2(raw.usage.completion_tokens) };
+    if (typeof raw.usage.neurons === "number") usage.neurons = raw.usage.neurons;
+  }
+  const cut = choice?.finish_reason === "length" || !!usage && usage.completionTokens >= maxTokens;
+  return { text: text3, usage, cut };
 }
 
 // src/lib/ai/api.ts
@@ -10977,6 +11128,223 @@ _${broken ? TEXT.broken : TEXT.tooLong}_`;
   });
 }
 
+// src/lib/ai/transcribe-store.ts
+var TRANSCRIBE_USAGE_ID = "transcripcion";
+var GLOBAL2 = "*";
+var LIMITS = { ...AI_LIMITS.transcribe, globalDailyNeurons: AI_LIMITS.globalDailyNeurons };
+async function releaseStale(db2, now, limits) {
+  const before = new Date(now.getTime() - limits.staleMinutes * 6e4).toISOString();
+  await db2.prepare(
+    "UPDATE exercise_transcriptions SET status = 'error', note = 'La pasada se cort\xF3 sin terminar.', updated_at = ? WHERE status = 'en_curso' AND updated_at < ?"
+  ).bind(now.toISOString(), before).run();
+}
+async function prepareNextSubject(db2, assets, now) {
+  const response = await assets("/pau-data/index.json");
+  if (!response.ok) throw new Error(`No se pudo leer /pau-data/index.json (${response.status})`);
+  const index = await response.json();
+  const counts = new Map(index.subjects.map((summary) => [summary.subject, summary.exercises]));
+  const { results } = await db2.prepare("SELECT subject, exercises FROM transcription_subjects").all();
+  const prepared = new Map(results.map((row) => [row.subject, row.exercises]));
+  const subject = TRANSCRIBE_SUBJECTS.find((id2) => counts.has(id2) && prepared.get(id2) !== counts.get(id2));
+  if (!subject) return null;
+  const file = await assets(pauSubjectFile(subject));
+  if (!file.ok) throw new Error(`No se pudo leer ${pauSubjectFile(subject)} (${file.status})`);
+  const items = transcribeCandidates(await file.json());
+  const base = TRANSCRIBE_SUBJECTS.indexOf(subject) * 1e5;
+  await db2.batch([
+    db2.prepare(
+      `INSERT OR IGNORE INTO exercise_transcriptions (exercise_id, subject, queue, images, status, attempts, neurons)
+         SELECT json_extract(value, '$.id'), ?, ? + key, json_extract(value, '$.images'), 'pendiente', 0, 0 FROM json_each(?)`
+    ).bind(subject, base, JSON.stringify(items)),
+    db2.prepare(
+      `INSERT INTO transcription_subjects (subject, exercises, candidates, prepared_at) VALUES (?, ?, ?, ?)
+         ON CONFLICT(subject) DO UPDATE SET exercises = excluded.exercises, candidates = excluded.candidates, prepared_at = excluded.prepared_at`
+    ).bind(subject, counts.get(subject), items.length, now.toISOString())
+  ]);
+  return subject;
+}
+var ADD2 = `INSERT INTO ai_usage (user_id, day, messages, neurons) VALUES (?, ?, 0, ?)
+ON CONFLICT(user_id, day) DO UPDATE SET neurons = neurons + excluded.neurons WHERE neurons + excluded.neurons <= ? RETURNING neurons`;
+async function reserveRun(db2, day2, limits) {
+  const used = async (user) => await db2.prepare("SELECT neurons FROM ai_usage WHERE user_id = ? AND day = ?").bind(user, day2).first("neurons") ?? 0;
+  const appCap = limits.globalDailyNeurons - limits.keepForStudents;
+  const [night, app] = await Promise.all([used(TRANSCRIBE_USAGE_ID), used(GLOBAL2)]);
+  const count3 = Math.min(
+    limits.perRun,
+    Math.floor((limits.nightlyNeurons - night) / limits.reserveNeurons),
+    Math.floor((appCap - app) / limits.reserveNeurons)
+  );
+  if (count3 <= 0) return 0;
+  const amount = count3 * limits.reserveNeurons;
+  if (!await db2.prepare(ADD2).bind(TRANSCRIBE_USAGE_ID, day2, amount, limits.nightlyNeurons).first()) return 0;
+  if (!await db2.prepare(ADD2).bind(GLOBAL2, day2, amount, appCap).first()) {
+    await giveBack(db2, day2, amount);
+    return 0;
+  }
+  return count3;
+}
+async function giveBack(db2, day2, neurons) {
+  await db2.prepare("UPDATE ai_usage SET neurons = MAX(0, neurons - ?) WHERE day = ? AND user_id IN (?, ?)").bind(neurons, day2, TRANSCRIBE_USAGE_ID, GLOBAL2).run();
+}
+async function claim2(db2, count3, day2, now, limits) {
+  const { results } = await db2.prepare(
+    `UPDATE exercise_transcriptions SET status = 'en_curso', attempts = attempts + 1, night = ?, updated_at = ?
+       WHERE exercise_id IN (
+         SELECT exercise_id FROM exercise_transcriptions
+         WHERE status = 'pendiente' OR (status = 'error' AND attempts < ? AND night < ?)
+         ORDER BY status = 'pendiente', queue LIMIT ?)
+       RETURNING exercise_id AS id, subject, images, queue`
+  ).bind(day2, now.toISOString(), limits.attempts, day2, count3).all();
+  return results.sort((a, b) => a.queue - b.queue);
+}
+var SETTLE = "UPDATE ai_usage SET neurons = MAX(0, neurons + ?), messages = messages + (user_id = ?) WHERE day = ? AND user_id IN (?, ?)";
+async function transcribeOne(deps, item, day2, limits) {
+  const { db: db2, provider, assets, now } = deps;
+  const model = AI_MODELS.transcribe;
+  let usage = null;
+  let status = "error";
+  let text3 = null;
+  let note = null;
+  try {
+    const paths = JSON.parse(item.images).slice(0, limits.maxImages);
+    const images = await Promise.all(paths.map((path) => imageDataUrl(assets, path)));
+    if (!images.length || images.some((image2) => !image2)) throw new Error("No se pudo leer la imagen del ejercicio.");
+    const result = await provider.complete({
+      model: model.id,
+      options: model.options,
+      messages: transcribeMessages(item.subject, images),
+      maxTokens: limits.maxTokens,
+      temperature: 0
+    });
+    usage = result.usage;
+    text3 = cleanTranscription(result.text);
+    if (!text3) throw new Error("La IA ha devuelto una transcripci\xF3n vac\xEDa.");
+    const verdict = classifyTranscription(text3, result.cut, limits.minChars);
+    status = verdict.status;
+    note = verdict.note ?? null;
+  } catch (error2) {
+    status = "error";
+    text3 = null;
+    note = (error2 instanceof Error ? error2.message : String(error2)).slice(0, 300);
+  }
+  const neurons = usage ? estimateNeurons(model, usage) : status === "error" ? 0 : limits.reserveNeurons;
+  await db2.batch([
+    db2.prepare("UPDATE exercise_transcriptions SET status = ?, text = ?, model = ?, neurons = neurons + ?, note = ?, updated_at = ? WHERE exercise_id = ?").bind(status, text3, model.id, neurons, note, now.toISOString(), item.id),
+    db2.prepare(SETTLE).bind(neurons - limits.reserveNeurons, TRANSCRIBE_USAGE_ID, day2, TRANSCRIBE_USAGE_ID, GLOBAL2)
+  ]);
+  return { status, neurons };
+}
+async function runTranscription(deps) {
+  const { db: db2, provider, assets, now } = deps;
+  const limits = deps.limits ?? LIMITS;
+  const summary = { hecho: 0, dudoso: 0, error: 0, neurons: 0 };
+  if (!inTranscribeWindow(now, limits.window)) return { ...summary, skipped: "fuera de la franja" };
+  if (!provider?.complete) return { ...summary, skipped: "sin IA" };
+  await releaseStale(db2, now, limits);
+  const prepared = await prepareNextSubject(db2, assets, now);
+  if (prepared) summary.prepared = prepared;
+  const day2 = utcDay(now);
+  const reserved = await reserveRun(db2, day2, limits);
+  if (!reserved) return { ...summary, skipped: "sin neuronas" };
+  const items = await claim2(db2, reserved, day2, now, limits);
+  if (items.length < reserved) await giveBack(db2, day2, (reserved - items.length) * limits.reserveNeurons);
+  if (!items.length) return { ...summary, skipped: "nada pendiente" };
+  for (const result of await Promise.all(items.map((item) => transcribeOne(deps, item, day2, limits)))) {
+    summary[result.status]++;
+    summary.neurons += result.neurons;
+  }
+  summary.neurons = Math.round(summary.neurons * 10) / 10;
+  return summary;
+}
+async function transcriptionProgress(db2, limits = LIMITS) {
+  const [bySubject, prepared, nights] = await Promise.all([
+    db2.prepare(
+      `SELECT subject, COUNT(*) AS ejercicios, SUM(status = 'hecho') AS hechos, SUM(status = 'dudoso') AS dudosos,
+          SUM(status = 'error') AS errores, SUM(status = 'pendiente') AS pendientes, SUM(status = 'en_curso') AS en_curso,
+          ROUND(SUM(neurons), 1) AS neuronas
+         FROM exercise_transcriptions GROUP BY subject`
+    ).all(),
+    db2.prepare("SELECT subject FROM transcription_subjects").all(),
+    db2.prepare("SELECT day AS noche, messages AS ejercicios, ROUND(neurons, 1) AS neuronas FROM ai_usage WHERE user_id = ? ORDER BY day DESC LIMIT 30").bind(TRANSCRIBE_USAGE_ID).all()
+  ]);
+  const empty = () => ({ ejercicios: 0, hechos: 0, dudosos: 0, errores: 0, pendientes: 0, en_curso: 0, neuronas: 0 });
+  const rows = new Map(bySubject.results.map((row) => [row.subject, row]));
+  const ready2 = new Set(prepared.results.map((row) => row.subject));
+  const asignaturas = TRANSCRIBE_SUBJECTS.map((subject) => {
+    const row = rows.get(subject);
+    const counts = empty();
+    for (const key of Object.keys(counts)) counts[key] = Number(row?.[key] ?? 0);
+    return { asignatura: subject, nombre: subjects[subject], preparada: ready2.has(subject), ...counts };
+  });
+  const total = empty();
+  for (const subject of asignaturas) for (const key of Object.keys(total)) total[key] += subject[key];
+  total.neuronas = Math.round(total.neuronas * 10) / 10;
+  const finished = total.hechos + total.dudosos + total.errores;
+  const perExercise = finished ? total.neuronas / finished : null;
+  const left = total.pendientes + total.en_curso + total.errores;
+  const perNight = perExercise && Math.min(Math.floor(limits.nightlyNeurons / perExercise), runsPerNight(limits.window) * limits.perRun);
+  return {
+    franja: `${limits.window.from}\u2013${limits.window.to} (hora de Madrid)`,
+    tope_por_noche: limits.nightlyNeurons,
+    asignaturas_preparadas: ready2.size,
+    total,
+    asignaturas,
+    noches: nights.results,
+    estimacion: perExercise && perNight && {
+      neuronas_por_ejercicio: Math.round(perExercise * 10) / 10,
+      ejercicios_por_noche: perNight,
+      noches_que_faltan: Math.ceil(left / perNight)
+    }
+  };
+}
+async function transcriptionExport(db2, now, only) {
+  const list3 = only ? TRANSCRIBE_SUBJECTS.filter((subject) => subject === only) : TRANSCRIBE_SUBJECTS;
+  const parts = await Promise.all(
+    list3.map(
+      (subject) => db2.prepare(
+        `SELECT json_group_array(json_object('id', exercise_id, 'estado', status, 'texto', text, 'modelo', model, 'neuronas', ROUND(neurons, 2),
+             'intentos', attempts, 'nota', note, 'fecha', updated_at)) AS data
+           FROM (SELECT * FROM exercise_transcriptions WHERE subject = ? ORDER BY queue)`
+      ).bind(subject).first("data")
+    )
+  );
+  const body = list3.map((subject, i) => `${JSON.stringify(subject)}:${parts[i] ?? "[]"}`).join(",\n");
+  return `{"exportado":${JSON.stringify(now.toISOString())},"asignaturas":{
+${body}
+}}
+`;
+}
+var HEADERS = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" };
+async function digest(value) {
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+}
+async function sameSecret(given, secret) {
+  const [a, b] = await Promise.all([digest(given), digest(secret)]);
+  let difference = 0;
+  for (let i = 0; i < a.length; i++) difference |= a[i] ^ b[i];
+  return difference === 0 && secret.length > 0;
+}
+async function handleTranscriptions(req, db2, secret, now) {
+  const token2 = (secret ?? "").trim();
+  if (!token2) return Response.json({ error: "Falta el secreto TRANSCRIBE_TOKEN." }, { status: 503, headers: HEADERS });
+  if (req.method !== "GET") return new Response(null, { status: 405, headers: HEADERS });
+  const url = new URL(req.url);
+  const header = /^Bearer\s+(.+)$/i.exec(req.headers.get("Authorization") ?? "")?.[1] ?? "";
+  const given = (header || url.searchParams.get("key") || "").trim();
+  if (!given || !await sameSecret(given, token2)) return Response.json({ error: "Falta la clave o no es correcta." }, { status: 401, headers: HEADERS });
+  if (url.searchParams.has("descargar")) {
+    const only = url.searchParams.get("asignatura") || void 0;
+    if (only && !TRANSCRIBE_SUBJECTS.includes(only)) {
+      return Response.json({ error: `Asignatura desconocida. Son: ${TRANSCRIBE_SUBJECTS.join(", ")}.` }, { status: 400, headers: HEADERS });
+    }
+    const name = `transcripciones-${only ? only + "-" : ""}${now.toISOString().slice(0, 10)}.json`;
+    return new Response(await transcriptionExport(db2, now, only), {
+      headers: { ...HEADERS, "Content-Type": "application/json; charset=utf-8", "Content-Disposition": `attachment; filename="${name}"` }
+    });
+  }
+  return new Response(JSON.stringify(await transcriptionProgress(db2), null, 2), { headers: { ...HEADERS, "Content-Type": "application/json; charset=utf-8" } });
+}
+
 // src/cloud-worker.ts
 var token = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), (x) => x.toString(16).padStart(2, "0")).join("");
 async function hash(value) {
@@ -11008,9 +11376,20 @@ async function cron(env3, now) {
     console.error("cron notificaciones", e);
   }
 }
+async function transcribe(env3, now) {
+  if (!inTranscribeWindow(now)) return;
+  await ensureSchema(env3.DB, schema_default);
+  try {
+    const result = await runTranscription({ db: env3.DB, provider: chooseProvider(env3), assets: (file) => env3.ASSETS.fetch(new Request(new URL(file, "https://assets.local"))), now });
+    console.log("cron transcripci\xF3n", JSON.stringify(result));
+  } catch (e) {
+    console.error("cron transcripci\xF3n", e);
+  }
+}
 var cloud_worker_default = {
   async scheduled(controller, env3, ctx) {
-    ctx.waitUntil(cron(env3, new Date(controller.scheduledTime)));
+    const now = new Date(controller.scheduledTime);
+    ctx.waitUntil(controller.cron === TRANSCRIBE_CRON ? transcribe(env3, env3.TRANSCRIBE_DEV_NOW ? new Date(env3.TRANSCRIBE_DEV_NOW) : now) : cron(env3, now));
   },
   async fetch(req, env3, ctx) {
     const url = new URL(req.url), path = url.pathname, callback = url.origin + "/auth/callback";
@@ -11027,6 +11406,7 @@ var cloud_worker_default = {
       const text3 = "No se pudo conectar con la base de datos. Int\xE9ntalo en un momento.";
       return path.startsWith("/api/") ? Response.json({ error: text3 }, { status: 503, headers: { "Cache-Control": "no-store" } }) : new Response(text3, { status: 503 });
     }
+    if (path === "/api/transcripciones") return handleTranscriptions(req, env3.DB, env3.TRANSCRIBE_TOKEN, /* @__PURE__ */ new Date());
     if (path.startsWith("/ical/")) {
       const token2 = /^\/ical\/([A-Za-z0-9_-]{43})\.ics$/.exec(path)?.[1];
       const ics = token2 && req.method === "GET" ? await feedFor(env3.DB, token2, /* @__PURE__ */ new Date()) : null;

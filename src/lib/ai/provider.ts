@@ -42,8 +42,13 @@ export type SpeechRequest = { model: string; options?: Record<string, unknown>; 
 /** seconds: lo que dura el audio según el modelo (null si no lo dice). */
 export type SpeechResult = { text: string; seconds: number | null };
 
+/** Respuesta entera, sin streaming (gasta menos CPU que ir leyendo trozos). cut: se cortó por el límite de tokens. */
+export type AiCompletion = { text: string; usage: AiUsage | null; cut: boolean };
+
 export interface AiProvider {
   readonly name: string;
   stream(request: AiRequest): AsyncIterable<AiEvent>;
+  /** La respuesta de una vez (transcripción nocturna). */
+  complete?(request: AiRequest): Promise<AiCompletion>;
   transcribe?(request: SpeechRequest): Promise<SpeechResult>;
 }
