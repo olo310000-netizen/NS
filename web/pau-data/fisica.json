@@ -5310,5 +5310,50 @@
     "origin": "automatica"
    }
   }
- ]
+ ],
+ "frequency": {
+  "exams": 45,
+  "years": [
+   2019,
+   2026
+  ],
+  "warning": "temas-automaticos",
+  "topics": [
+   {
+    "topic": "Física nuclear y relatividad",
+    "exams": 43,
+    "last": 2026
+   },
+   {
+    "topic": "Ondas y vibraciones",
+    "exams": 43,
+    "last": 2026
+   },
+   {
+    "topic": "Física cuántica",
+    "exams": 39,
+    "last": 2026
+   },
+   {
+    "topic": "Campo magnético e inducción",
+    "exams": 28,
+    "last": 2026
+   },
+   {
+    "topic": "Campo gravitatorio",
+    "exams": 27,
+    "last": 2026
+   },
+   {
+    "topic": "Óptica",
+    "exams": 26,
+    "last": 2026
+   },
+   {
+    "topic": "Campo eléctrico",
+    "exams": 24,
+    "last": 2026
+   }
+  ]
+ }
 }

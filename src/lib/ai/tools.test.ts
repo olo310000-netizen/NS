@@ -120,17 +120,19 @@ test('buscar_ejercicios: un tema que no hay da cero ejercicios y los temas que s
   assert.ok(out.data.temas_disponibles.includes('Óptica'));
 });
 
-test('temas_frecuentes: cuenta en cuántos exámenes reales sale cada tema, por año y convocatoria', async () => {
+test('temas_frecuentes: los mismos números que «Qué cae más» de la Biblioteca, con ejercicios por año y convocatoria', async () => {
   const { ctx } = await setup();
   const out = await run('temas_frecuentes', { asignatura: 'biologia' }, ctx);
   const data = await real('biologia');
-  const exams = new Map<string, Set<string>>();
-  for (const exercise of data.exercises) for (const topic of exercise.topics) exams.set(topic, (exams.get(topic) ?? new Set()).add(exercise.examId));
-  const expected = [...exams].sort((x, y) => y[1].size - x[1].size)[0];
-  assert.equal(out.data.examenes, data.exams.length);
+  const frequency = data.frequency!;
+  assert.equal(out.data.examenes, frequency.exams);
+  assert.equal(out.data.aviso, undefined);
   const top = out.data.temas[0];
-  assert.equal(top.tema, expected[0]);
-  assert.equal(top.examenes, expected[1].size);
+  const expected = frequency.topics.find(t => !t.generic)!;
+  assert.equal(top.tema, expected.topic);
+  assert.equal(top.examenes, expected.exams);
+  assert.equal(top.porcentaje, `${Math.round((expected.exams / frequency.exams) * 100)} %`);
+  assert.equal(top.ultima_vez, expected.last);
   const perYear = Object.values(top.por_anio as Record<string, Record<string, number>>).flatMap(calls => Object.values(calls));
   assert.equal(
     perYear.reduce((sum, n) => sum + n, 0),
@@ -141,6 +143,14 @@ test('temas_frecuentes: cuenta en cuántos exámenes reales sale cada tema, por 
   const row = out.data.temas.find((t: { tema: string }) => t.tema === topicIn2025);
   assert.ok(row.por_anio['2025'].ordinaria >= 1);
   assert.deepEqual(out.cards, []);
+});
+
+test('temas_frecuentes: si los temas no son fiables, lo dice y no da porcentajes', async () => {
+  const { ctx } = await setup();
+  const out = await run('temas_frecuentes', { asignatura: 'fisica' }, ctx);
+  assert.match(out.data.aviso, /no están bien clasificados/);
+  assert.ok(out.data.temas.length > 0);
+  for (const row of out.data.temas) assert.equal(row.porcentaje, undefined);
 });
 
 test('mi_progreso: lo hecho, lo que hay que repetir, temas flojos y notas, solo del alumno que pregunta', async () => {

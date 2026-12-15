@@ -9310,5 +9310,30 @@
     "/exercises/ingles-2019-a5198a1a6f1a5b-original-page-2.png"
    ]
   }
- ]
+ ],
+ "frequency": {
+  "exams": 63,
+  "years": [
+   2019,
+   2026
+  ],
+  "warning": "partes-del-examen",
+  "topics": [
+   {
+    "topic": "comprension-lectora",
+    "exams": 63,
+    "last": 2026
+   },
+   {
+    "topic": "gramatica",
+    "exams": 63,
+    "last": 2026
+   },
+   {
+    "topic": "writing",
+    "exams": 63,
+    "last": 2026
+   }
+  ]
+ }
 }

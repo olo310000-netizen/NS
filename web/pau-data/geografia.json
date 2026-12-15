@@ -2715,5 +2715,46 @@
     "/pau-practice/geografia-2027-modelo/6.webp"
    ]
   }
- ]
+ ],
+ "frequency": {
+  "exams": 23,
+  "years": [
+   2023,
+   2026
+  ],
+  "topics": [
+   {
+    "topic": "Vocabulario geográfico",
+    "exams": 23,
+    "last": 2026
+   },
+   {
+    "topic": "Geografía física",
+    "exams": 17,
+    "last": 2026
+   },
+   {
+    "topic": "Desarrollo de temas",
+    "exams": 12,
+    "last": 2024,
+    "generic": true
+   },
+   {
+    "topic": "Cuestiones de examen",
+    "exams": 8,
+    "last": 2026,
+    "generic": true
+   },
+   {
+    "topic": "Población y ciudades",
+    "exams": 8,
+    "last": 2026
+   },
+   {
+    "topic": "Geografía económica",
+    "exams": 5,
+    "last": 2026
+   }
+  ]
+ }
 }

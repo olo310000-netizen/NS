@@ -147,12 +147,45 @@ export const pauExerciseSchema = z
   })
   .strict();
 
+/**
+ * Por qué no se enseñan porcentajes en «Qué cae más»:
+ * pocos-examenes (no hay bastantes), temas-automaticos (muchos temas puestos por palabras clave),
+ * en-revision (temas con errores conocidos), sin-temas (casi todo en temas genéricos)
+ * o partes-del-examen (los «temas» son las partes fijas del examen).
+ */
+export const PAU_FREQUENCY_WARNINGS = ['pocos-examenes', 'en-revision', 'temas-automaticos', 'sin-temas', 'partes-del-examen'] as const;
+const year = z.number().int().min(2000).max(2100);
+
+/** «Qué cae más»: en cuántos exámenes reales ha salido cada tema (lo calcula build:pau, ver src/lib/pau-frequency.ts). */
+export const pauFrequencySchema = z
+  .object({
+    /** Exámenes que cuentan. */
+    exams: z.number().int().nonnegative(),
+    /** Primer y último año de esos exámenes. */
+    years: z.tuple([year, year]).optional(),
+    warning: z.enum(PAU_FREQUENCY_WARNINGS).optional(),
+    /** Ordenados de más a menos exámenes. */
+    topics: z.array(
+      z
+        .object({
+          topic: text,
+          exams: z.number().int().positive(),
+          last: year,
+          /** Agrupa preguntas de varios temas («Cuestiones de química»): no se ordena. */
+          generic: z.literal(true).optional(),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+
 export const pauSubjectDataSchema = z
   .object({
     version: z.literal(PAU_DATA_VERSION),
     subject: text,
     exams: z.array(pauExamSchema),
     exercises: z.array(pauExerciseSchema),
+    frequency: pauFrequencySchema.optional(),
   })
   .strict();
 
@@ -179,6 +212,8 @@ export type PauExam = z.infer<typeof pauExamSchema>;
 export type PauSolution = z.infer<typeof pauSolutionSchema>;
 export type PauExercise = z.infer<typeof pauExerciseSchema>;
 export type PauSubjectData = z.infer<typeof pauSubjectDataSchema>;
+export type PauFrequency = z.infer<typeof pauFrequencySchema>;
+export type PauFrequencyWarning = (typeof PAU_FREQUENCY_WARNINGS)[number];
 export type PauSubjectSummary = z.infer<typeof pauSubjectSummarySchema>;
 export type PauIndex = z.infer<typeof pauIndexSchema>;
 export type PauCut = (typeof PAU_CUTS)[number];

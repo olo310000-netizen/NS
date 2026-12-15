@@ -10,6 +10,7 @@ import { subjects as names } from '../src/lib/subjects.ts';
 import { PAU_DATA_DIR, ROOT } from './build-pau-data.ts';
 import { localPath } from './pau-check.ts';
 import { PAU_SOURCES } from './pau-sources.ts';
+import { countsAsExam, FREQUENCY_RULES, pauFrequency, topicShare, TOPICS_UNDER_REVIEW } from '../src/lib/pau-frequency.ts';
 
 /** Años que se esperan en la Biblioteca. */
 const FIRST_YEAR = 2019;
@@ -132,6 +133,67 @@ out(
   'Hay nombres que se solapan porque vienen de fuentes distintas (en Matemáticas II, «Integrales» e «Integrales y áreas», o «Geometría», «Geometría espacial» y «Geometría del espacio»), cajones genéricos («Problemas de examen», «Cuestiones de examen», «Cuestiones breves», «Láminas de examen») y errores (ver «Otros problemas»). Para los simulacros hace falta una lista fija de temas por asignatura, sacada del temario oficial, y pasar cada ejercicio a uno de ellos.',
   '',
 );
+
+// ——— Qué cae más ———
+const WARNING_TEXT: Record<string, string> = {
+  'pocos-examenes': `pocos exámenes (menos de ${FREQUENCY_RULES.minExams})`,
+  'en-revision': 'temas con errores conocidos',
+  'temas-automaticos': `temas puestos por palabras clave (${FREQUENCY_RULES.maxAutoShare * 100} % o más de las entradas)`,
+  'sin-temas': `casi todo en temas genéricos (menos de ${FREQUENCY_RULES.minTopics} temas concretos)`,
+  'partes-del-examen': `los «temas» son las partes fijas del examen (todos salen en el ${FREQUENCY_RULES.examPartShare * 100} % o más)`,
+};
+const frequencies = all.map(d => ({ d, f: d.frequency ?? pauFrequency(d.subject, d.exams, d.exercises) }));
+out(
+  '## Qué cae más',
+  '',
+  'La Biblioteca enseña, en cada asignatura, en cuántos exámenes ha salido cada tema y la última vez. Lo calcula `npm run build:pau` (`src/lib/pau-frequency.ts`) y se guarda en el campo `frequency` de cada asignatura, así que cambia solo cuando cambian los datos. Es un dato histórico: no quiere decir que un tema vaya a caer.',
+  '',
+  '- **Qué cuenta como examen**: cada examen que se puso en una convocatoria de la PAU de Andalucía: ordinaria y extraordinaria, con su examen titular, los suplentes, los de reserva, incidencias e incompatibilidad, y también los que el nombre publicado no lo dice («Titular A», «Reserva 2»…). En Inglés, el de la fase de acceso y el de admisión son dos exámenes. En Matemáticas II, Física y Tecnología muchos nombres empiezan por «Modelo oficial» aunque son exámenes de convocatoria: cuentan.',
+  '- **Qué no cuenta**: los modelos (exámenes de muestra publicados para preparar la PAU: «Modelo», «Modelo 1»…), las entradas que son solo criterios de corrección («Criterios …» de Inglés) y los exámenes sin ningún ejercicio con tema en la Biblioteca.',
+  '- **Cuándo ha salido un tema**: si al menos un ejercicio de ese examen tiene ese tema, aunque fuera en una de las opciones a elegir. Cuenta una vez por examen. **Porcentaje**: exámenes con el tema ÷ exámenes que cuentan de la asignatura. **Última vez**: año del último examen que cuenta con ese tema.',
+  '- **Temas genéricos** («Cuestiones de …», «Problemas …», «Láminas de examen», «Desarrollo de temas» o el nombre de la asignatura): agrupan preguntas de varios temas. No se ordenan con los demás.',
+  '- **Cuándo no se enseñan porcentajes** (en su lugar, la Biblioteca lo explica y lista los temas): ' + Object.values(WARNING_TEXT).join('; ') + '. Los números están en `FREQUENCY_RULES` y las asignaturas con errores conocidos en `TOPICS_UNDER_REVIEW`.',
+  '',
+);
+out(
+  table(
+    ['Asignatura', 'Exámenes que cuentan', 'Años', 'No cuentan', 'Porcentajes', 'Temas que más salen'],
+    frequencies.map(({ d, f }) => {
+      const modelos = count(d.exams, e => e.variant === 'modelo');
+      const criterios = count(d.exams, e => !countsAsExam(e)) - modelos;
+      const sinTema = count(d.exams, e => countsAsExam(e)) - f.exams;
+      const excluded = [modelos && `${modelos} modelos`, criterios && `${criterios} de criterios`, sinTema && `${sinTema} sin ejercicios con tema`].filter(Boolean);
+      const top = f.topics.filter(t => !t.generic).slice(0, 3);
+      return [
+        name(d.subject),
+        f.exams,
+        f.years ? `${f.years[0]}–${f.years[1]}` : '—',
+        excluded.join(', ') || '—',
+        f.warning ? `No: ${WARNING_TEXT[f.warning]}` : 'Sí',
+        f.warning ? '—' : top.map(t => `${t.topic} (${topicShare(t.exams, f.exams)} %, ${t.last})`).join(' · '),
+      ];
+    }),
+  ),
+  '',
+  '### Para la limpieza de datos',
+  '',
+  'Lo que hace que una asignatura no tenga porcentajes o que sus porcentajes se queden cortos:',
+  '',
+);
+for (const { d, f } of frequencies) {
+  const notes: string[] = [];
+  if (TOPICS_UNDER_REVIEW[d.subject]) notes.push(TOPICS_UNDER_REVIEW[d.subject]);
+  const counted = d.exercises.filter(e => f.topics.length && e.topics.length && d.exams.some(x => x.id === e.examId && countsAsExam(x)));
+  const auto = count(counted, e => e.topicsAuto);
+  if (auto) notes.push(`${auto} de ${counted.length} entradas con temas puestos por palabras clave (${pct(auto, counted.length)}).`);
+  const generic = f.topics.filter(t => t.generic);
+  if (generic.length) notes.push(`Temas genéricos: ${and(generic.map(t => `«${t.topic}» (${t.exams} exámenes)`))}. Hay que repartir sus preguntas en temas del temario.`);
+  if (f.warning === 'partes-del-examen') notes.push('Los temas son las partes del examen: hace falta clasificar por contenido (por ejemplo, tipo de texto o de redacción).');
+  const old = f.years ? f.topics.filter(t => !t.generic && t.last < f.years![1] - 1) : [];
+  if (old.length) notes.push(`No salen desde hace más de un año: ${and(old.map(t => `«${t.topic}» (${t.last})`))}. Puede ser un cambio de temario o el mismo tema con otro nombre.`);
+  if (notes.length) out(`- **${name(d.subject)}**: ${notes.join(' ')}`);
+}
+out('');
 
 // ——— Simulacros ———
 out(

@@ -3609,5 +3609,55 @@
     "review": "Comentario modelo de Norte Student."
    }
   }
- ]
+ ],
+ "frequency": {
+  "exams": 20,
+  "years": [
+   2023,
+   2026
+  ],
+  "topics": [
+   {
+    "topic": "Comentario de obras",
+    "exams": 15,
+    "last": 2026
+   },
+   {
+    "topic": "Arte clásico",
+    "exams": 10,
+    "last": 2026
+   },
+   {
+    "topic": "Renacimiento",
+    "exams": 9,
+    "last": 2026
+   },
+   {
+    "topic": "Barroco",
+    "exams": 9,
+    "last": 2025
+   },
+   {
+    "topic": "Historia del Arte",
+    "exams": 6,
+    "last": 2025,
+    "generic": true
+   },
+   {
+    "topic": "Siglos XVIII y XIX",
+    "exams": 6,
+    "last": 2025
+   },
+   {
+    "topic": "Arte medieval",
+    "exams": 4,
+    "last": 2026
+   },
+   {
+    "topic": "Arte contemporáneo",
+    "exams": 1,
+    "last": 2024
+   }
+  ]
+ }
 }

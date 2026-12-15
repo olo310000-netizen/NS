@@ -6437,5 +6437,64 @@
     "/exercises/filosofia-2019-0c08f20c22-original-page-2.png"
    ]
   }
- ]
+ ],
+ "frequency": {
+  "exams": 42,
+  "years": [
+   2019,
+   2026
+  ],
+  "topics": [
+   {
+    "topic": "Descartes",
+    "exams": 33,
+    "last": 2026
+   },
+   {
+    "topic": "Kant",
+    "exams": 33,
+    "last": 2026
+   },
+   {
+    "topic": "Platón",
+    "exams": 33,
+    "last": 2026
+   },
+   {
+    "topic": "Tomás de Aquino",
+    "exams": 30,
+    "last": 2024
+   },
+   {
+    "topic": "Disertación",
+    "exams": 12,
+    "last": 2026
+   },
+   {
+    "topic": "Aristóteles",
+    "exams": 6,
+    "last": 2026
+   },
+   {
+    "topic": "Hannah Arendt",
+    "exams": 3,
+    "last": 2026
+   },
+   {
+    "topic": "Locke",
+    "exams": 3,
+    "last": 2026
+   },
+   {
+    "topic": "Nietzsche",
+    "exams": 3,
+    "last": 2026
+   },
+   {
+    "topic": "Ortega y Gasset",
+    "exams": 2,
+    "last": 2026
+   }
+  ]
+ }
 }

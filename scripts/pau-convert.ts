@@ -13,6 +13,7 @@ import {
   type PauSolution,
   type PauSubjectData,
 } from '../src/lib/pau-model.ts';
+import { pauFrequency } from '../src/lib/pau-frequency.ts';
 
 export type LegacySolution = {
   source: string;
@@ -266,13 +267,10 @@ export function buildPauData(catalog: LegacyExam[], extras: Extras, order: reado
   const subjects = order
     .filter(subject => bySubject.has(subject))
     .map(subject => {
-      const exams = bySubject.get(subject)!;
-      return {
-        version: PAU_DATA_VERSION,
-        subject,
-        exams: exams.map(exam => toExam(exam, extras)),
-        exercises: exams.flatMap(exam => exam.exercises.map(exercise => toExercise(exam, exercise, extras))),
-      } satisfies PauSubjectData;
+      const legacy = bySubject.get(subject)!;
+      const exams = legacy.map(exam => toExam(exam, extras));
+      const exercises = legacy.flatMap(exam => exam.exercises.map(exercise => toExercise(exam, exercise, extras)));
+      return { version: PAU_DATA_VERSION, subject, exams, exercises, frequency: pauFrequency(subject, exams, exercises) } satisfies PauSubjectData;
     });
   const index: PauIndex = {
     version: PAU_DATA_VERSION,

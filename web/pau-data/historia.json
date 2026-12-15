@@ -7991,5 +7991,85 @@
     "/exercises/historia-2019-d3a8d6a972-original-page-2.png"
    ]
   }
- ]
+ ],
+ "frequency": {
+  "exams": 40,
+  "years": [
+   2019,
+   2026
+  ],
+  "topics": [
+   {
+    "topic": "Restauración",
+    "exams": 34,
+    "last": 2026
+   },
+   {
+    "topic": "Construcción del Estado liberal",
+    "exams": 33,
+    "last": 2026
+   },
+   {
+    "topic": "Segunda República y Guerra Civil",
+    "exams": 31,
+    "last": 2026
+   },
+   {
+    "topic": "Borbones y siglo XVIII",
+    "exams": 29,
+    "last": 2026
+   },
+   {
+    "topic": "Al-Ándalus",
+    "exams": 21,
+    "last": 2026
+   },
+   {
+    "topic": "Crisis del Antiguo Régimen",
+    "exams": 21,
+    "last": 2026
+   },
+   {
+    "topic": "Franquismo",
+    "exams": 15,
+    "last": 2026
+   },
+   {
+    "topic": "Monarquía Hispánica",
+    "exams": 14,
+    "last": 2026
+   },
+   {
+    "topic": "Cuestiones breves",
+    "exams": 14,
+    "last": 2024,
+    "generic": true
+   },
+   {
+    "topic": "Transición y democracia",
+    "exams": 13,
+    "last": 2026
+   },
+   {
+    "topic": "Edad Media",
+    "exams": 11,
+    "last": 2026
+   },
+   {
+    "topic": "Reyes Católicos",
+    "exams": 5,
+    "last": 2026
+   },
+   {
+    "topic": "Pueblos prerromanos",
+    "exams": 1,
+    "last": 2026
+   },
+   {
+    "topic": "Romanización",
+    "exams": 1,
+    "last": 2026
+   }
+  ]
+ }
 }

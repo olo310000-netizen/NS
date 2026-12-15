@@ -3468,5 +3468,55 @@
     "/pau-practice/mates-sociales-2027-modelo/4-1.webp"
    ]
   }
- ]
+ ],
+ "frequency": {
+  "exams": 24,
+  "years": [
+   2023,
+   2026
+  ],
+  "topics": [
+   {
+    "topic": "Probabilidad",
+    "exams": 24,
+    "last": 2026
+   },
+   {
+    "topic": "Funciones y derivadas",
+    "exams": 23,
+    "last": 2026
+   },
+   {
+    "topic": "Matrices y sistemas",
+    "exams": 18,
+    "last": 2026
+   },
+   {
+    "topic": "Estadística",
+    "exams": 17,
+    "last": 2026
+   },
+   {
+    "topic": "Optimización",
+    "exams": 15,
+    "last": 2026
+   },
+   {
+    "topic": "Problemas",
+    "exams": 6,
+    "last": 2025,
+    "generic": true
+   },
+   {
+    "topic": "Programación lineal",
+    "exams": 4,
+    "last": 2026
+   },
+   {
+    "topic": "Sistemas de ecuaciones",
+    "exams": 1,
+    "last": 2026
+   }
+  ]
+ }
 }

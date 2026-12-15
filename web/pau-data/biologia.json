@@ -6654,5 +6654,60 @@
     "/pau-practice/biologia-2027-modelo/3-1.webp"
    ]
   }
- ]
+ ],
+ "frequency": {
+  "exams": 24,
+  "years": [
+   2023,
+   2026
+  ],
+  "topics": [
+   {
+    "topic": "Biomoléculas",
+    "exams": 24,
+    "last": 2026
+   },
+   {
+    "topic": "Biología celular",
+    "exams": 21,
+    "last": 2026
+   },
+   {
+    "topic": "Inmunología",
+    "exams": 17,
+    "last": 2025
+   },
+   {
+    "topic": "Metabolismo",
+    "exams": 13,
+    "last": 2026
+   },
+   {
+    "topic": "Biología celular y molecular",
+    "exams": 12,
+    "last": 2024
+   },
+   {
+    "topic": "Cuestiones de examen",
+    "exams": 7,
+    "last": 2026,
+    "generic": true
+   },
+   {
+    "topic": "Genética",
+    "exams": 4,
+    "last": 2025
+   },
+   {
+    "topic": "Organización celular",
+    "exams": 1,
+    "last": 2026
+   },
+   {
+    "topic": "Teoría celular",
+    "exams": 1,
+    "last": 2026
+   }
+  ]
+ }
 }

@@ -3596,5 +3596,31 @@
     "link": "https://firebasestorage.googleapis.com/v0/b/mentoor-examenes/o/examenes-resueltos%2FMENTOOR_Examen%20de%20selectividad%20resuelto_dibujo%20t%C3%A9cnico_andalucia_2022_ordinario_1.pdf?alt=media#page=19"
    }
   }
- ]
+ ],
+ "frequency": {
+  "exams": 28,
+  "years": [
+   2021,
+   2026
+  ],
+  "warning": "sin-temas",
+  "topics": [
+   {
+    "topic": "Láminas de examen",
+    "exams": 28,
+    "last": 2026,
+    "generic": true
+   },
+   {
+    "topic": "Eje radical",
+    "exams": 1,
+    "last": 2026
+   },
+   {
+    "topic": "Tangencias",
+    "exams": 1,
+    "last": 2026
+   }
+  ]
+ }
 }

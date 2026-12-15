@@ -5498,5 +5498,60 @@
     "/pau-practice/quimica-2027-modelo/8-1.webp"
    ]
   }
- ]
+ ],
+ "frequency": {
+  "exams": 24,
+  "years": [
+   2023,
+   2026
+  ],
+  "topics": [
+   {
+    "topic": "Ácidos y bases",
+    "exams": 23,
+    "last": 2026
+   },
+   {
+    "topic": "Estructura atómica",
+    "exams": 23,
+    "last": 2026
+   },
+   {
+    "topic": "Equilibrio químico",
+    "exams": 22,
+    "last": 2026
+   },
+   {
+    "topic": "Cuestiones de química",
+    "exams": 21,
+    "last": 2026,
+    "generic": true
+   },
+   {
+    "topic": "Enlace químico",
+    "exams": 14,
+    "last": 2026
+   },
+   {
+    "topic": "Química orgánica",
+    "exams": 12,
+    "last": 2026
+   },
+   {
+    "topic": "Electroquímica",
+    "exams": 11,
+    "last": 2026
+   },
+   {
+    "topic": "Termoquímica y cinética",
+    "exams": 10,
+    "last": 2026
+   },
+   {
+    "topic": "Formulación",
+    "exams": 9,
+    "last": 2026
+   }
+  ]
+ }
 }

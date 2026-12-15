@@ -55,6 +55,51 @@ Entre paréntesis, cuántas entradas tiene cada tema. Los marcados con * se pusi
 
 Hay nombres que se solapan porque vienen de fuentes distintas (en Matemáticas II, «Integrales» e «Integrales y áreas», o «Geometría», «Geometría espacial» y «Geometría del espacio»), cajones genéricos («Problemas de examen», «Cuestiones de examen», «Cuestiones breves», «Láminas de examen») y errores (ver «Otros problemas»). Para los simulacros hace falta una lista fija de temas por asignatura, sacada del temario oficial, y pasar cada ejercicio a uno de ellos.
 
+## Qué cae más
+
+La Biblioteca enseña, en cada asignatura, en cuántos exámenes ha salido cada tema y la última vez. Lo calcula `npm run build:pau` (`src/lib/pau-frequency.ts`) y se guarda en el campo `frequency` de cada asignatura, así que cambia solo cuando cambian los datos. Es un dato histórico: no quiere decir que un tema vaya a caer.
+
+- **Qué cuenta como examen**: cada examen que se puso en una convocatoria de la PAU de Andalucía: ordinaria y extraordinaria, con su examen titular, los suplentes, los de reserva, incidencias e incompatibilidad, y también los que el nombre publicado no lo dice («Titular A», «Reserva 2»…). En Inglés, el de la fase de acceso y el de admisión son dos exámenes. En Matemáticas II, Física y Tecnología muchos nombres empiezan por «Modelo oficial» aunque son exámenes de convocatoria: cuentan.
+- **Qué no cuenta**: los modelos (exámenes de muestra publicados para preparar la PAU: «Modelo», «Modelo 1»…), las entradas que son solo criterios de corrección («Criterios …» de Inglés) y los exámenes sin ningún ejercicio con tema en la Biblioteca.
+- **Cuándo ha salido un tema**: si al menos un ejercicio de ese examen tiene ese tema, aunque fuera en una de las opciones a elegir. Cuenta una vez por examen. **Porcentaje**: exámenes con el tema ÷ exámenes que cuentan de la asignatura. **Última vez**: año del último examen que cuenta con ese tema.
+- **Temas genéricos** («Cuestiones de …», «Problemas …», «Láminas de examen», «Desarrollo de temas» o el nombre de la asignatura): agrupan preguntas de varios temas. No se ordenan con los demás.
+- **Cuándo no se enseñan porcentajes** (en su lugar, la Biblioteca lo explica y lista los temas): pocos exámenes (menos de 10); temas con errores conocidos; temas puestos por palabras clave (25 % o más de las entradas); casi todo en temas genéricos (menos de 3 temas concretos); los «temas» son las partes fijas del examen (todos salen en el 90 % o más). Los números están en `FREQUENCY_RULES` y las asignaturas con errores conocidos en `TOPICS_UNDER_REVIEW`.
+
+| Asignatura | Exámenes que cuentan | Años | No cuentan | Porcentajes | Temas que más salen |
+| --- | ---: | --- | --- | --- | --- |
+| Matemáticas II | 48 | 2019–2026 | 6 sin ejercicios con tema | No: temas puestos por palabras clave (25 % o más de las entradas) | — |
+| Física | 45 | 2019–2026 | 6 sin ejercicios con tema | No: temas puestos por palabras clave (25 % o más de las entradas) | — |
+| Tecnología e Ingeniería II | 17 | 2024–2026 | — | No: temas con errores conocidos | — |
+| Inglés | 63 | 2019–2026 | 8 de criterios | No: los «temas» son las partes fijas del examen (todos salen en el 90 % o más) | — |
+| Historia de la Filosofía | 42 | 2019–2026 | 6 modelos | Sí | Descartes (79 %, 2026) · Kant (79 %, 2026) · Platón (79 %, 2026) |
+| Historia de España | 40 | 2019–2026 | 6 modelos | Sí | Restauración (85 %, 2026) · Construcción del Estado liberal (83 %, 2026) · Segunda República y Guerra Civil (78 %, 2026) |
+| Lengua Castellana y Literatura II | 21 | 2023–2026 | 3 modelos | Sí | Comentario de texto (100 %, 2026) · Literatura (100 %, 2026) · Morfología y léxico (100 %, 2026) |
+| Biología | 24 | 2023–2026 | 3 modelos | Sí | Biomoléculas (100 %, 2026) · Biología celular (88 %, 2026) · Inmunología (71 %, 2025) |
+| Química | 24 | 2023–2026 | 3 modelos | Sí | Ácidos y bases (96 %, 2026) · Estructura atómica (96 %, 2026) · Equilibrio químico (92 %, 2026) |
+| Matemáticas Aplicadas a las Ciencias Sociales II | 24 | 2023–2026 | 3 modelos | Sí | Probabilidad (100 %, 2026) · Funciones y derivadas (96 %, 2026) · Matrices y sistemas (75 %, 2026) |
+| Empresa y Diseño de Modelos de Negocio | 24 | 2023–2026 | 3 modelos | Sí | Finanzas e inversión (100 %, 2026) · Producción y costes (96 %, 2026) · Marketing (67 %, 2026) |
+| Geografía | 23 | 2023–2026 | 3 modelos | Sí | Vocabulario geográfico (100 %, 2026) · Geografía física (74 %, 2026) · Población y ciudades (35 %, 2026) |
+| Historia del Arte | 20 | 2023–2026 | 3 modelos | Sí | Comentario de obras (75 %, 2026) · Arte clásico (50 %, 2026) · Renacimiento (45 %, 2026) |
+| Dibujo Técnico II | 28 | 2021–2026 | 3 modelos | No: casi todo en temas genéricos (menos de 3 temas concretos) | — |
+
+### Para la limpieza de datos
+
+Lo que hace que una asignatura no tenga porcentajes o que sus porcentajes se queden cortos:
+
+- **Matemáticas II**: 154 de 332 entradas con temas puestos por palabras clave (46 %). Temas genéricos: «Problemas de examen» (11 exámenes). Hay que repartir sus preguntas en temas del temario. No salen desde hace más de un año: «Geometría» (2021) y «Funciones y derivadas» (2021). Puede ser un cambio de temario o el mismo tema con otro nombre.
+- **Física**: 162 de 166 entradas con temas puestos por palabras clave (98 %).
+- **Tecnología e Ingeniería II**: En 2024 y 2025 muchos ejercicios tienen temas de Matemáticas II («Funciones y derivadas», «Integrales», «Geometría») y otros nombres que no coinciden con los de 2026. 16 de 93 entradas con temas puestos por palabras clave (17 %). Temas genéricos: «Problemas de examen» (8 exámenes). Hay que repartir sus preguntas en temas del temario. No salen desde hace más de un año: «Circuitos eléctricos» (2024). Puede ser un cambio de temario o el mismo tema con otro nombre.
+- **Inglés**: Los temas son las partes del examen: hace falta clasificar por contenido (por ejemplo, tipo de texto o de redacción).
+- **Historia de la Filosofía**: No salen desde hace más de un año: «Tomás de Aquino» (2024). Puede ser un cambio de temario o el mismo tema con otro nombre.
+- **Historia de España**: Temas genéricos: «Cuestiones breves» (14 exámenes). Hay que repartir sus preguntas en temas del temario.
+- **Biología**: Temas genéricos: «Cuestiones de examen» (7 exámenes). Hay que repartir sus preguntas en temas del temario. No salen desde hace más de un año: «Biología celular y molecular» (2024). Puede ser un cambio de temario o el mismo tema con otro nombre.
+- **Química**: Temas genéricos: «Cuestiones de química» (21 exámenes). Hay que repartir sus preguntas en temas del temario.
+- **Matemáticas Aplicadas a las Ciencias Sociales II**: Temas genéricos: «Problemas» (6 exámenes). Hay que repartir sus preguntas en temas del temario.
+- **Empresa y Diseño de Modelos de Negocio**: Temas genéricos: «Cuestiones de empresa» (24 exámenes). Hay que repartir sus preguntas en temas del temario.
+- **Geografía**: Temas genéricos: «Desarrollo de temas» (12 exámenes) y «Cuestiones de examen» (8 exámenes). Hay que repartir sus preguntas en temas del temario.
+- **Historia del Arte**: Temas genéricos: «Historia del Arte» (6 exámenes). Hay que repartir sus preguntas en temas del temario. No salen desde hace más de un año: «Arte contemporáneo» (2024). Puede ser un cambio de temario o el mismo tema con otro nombre.
+- **Dibujo Técnico II**: Temas genéricos: «Láminas de examen» (28 exámenes). Hay que repartir sus preguntas en temas del temario.
+
 ## Simulacros: qué asignaturas están listas
 
 Un ejercicio es **útil** para un simulacro si es un ejercicio suelto (no un bloque ni una página entera), tiene tema, su enunciado se ve (recorte, PDF o texto literal) y tiene solución en texto. **Simulacros posibles**: cuántos exámenes completos se pueden montar con los útiles sin repetir ejercicio (útiles ÷ ejercicios por examen); solo se calcula si los exámenes de la asignatura están separados del todo en ejercicios sueltos.

@@ -5586,5 +5586,44 @@
    ],
    "context": "Puedes leer el texto de partida en el PDF de la convocatoria."
   }
- ]
+ ],
+ "frequency": {
+  "exams": 21,
+  "years": [
+   2023,
+   2026
+  ],
+  "topics": [
+   {
+    "topic": "Comentario de texto",
+    "exams": 21,
+    "last": 2026
+   },
+   {
+    "topic": "Literatura",
+    "exams": 21,
+    "last": 2026
+   },
+   {
+    "topic": "Morfología y léxico",
+    "exams": 21,
+    "last": 2026
+   },
+   {
+    "topic": "Sintaxis",
+    "exams": 21,
+    "last": 2026
+   },
+   {
+    "topic": "Argumentación",
+    "exams": 20,
+    "last": 2026
+   },
+   {
+    "topic": "Lengua y discurso",
+    "exams": 4,
+    "last": 2026
+   }
+  ]
+ }
 }

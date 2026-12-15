@@ -2358,5 +2358,86 @@
     "/pau-practice/tecnologia-2024-7cfe27a891/8.webp"
    ]
   }
- ]
+ ],
+ "frequency": {
+  "exams": 17,
+  "years": [
+   2024,
+   2026
+  ],
+  "warning": "en-revision",
+  "topics": [
+   {
+    "topic": "Funciones y derivadas",
+    "exams": 12,
+    "last": 2025
+   },
+   {
+    "topic": "Materiales",
+    "exams": 12,
+    "last": 2025
+   },
+   {
+    "topic": "Problemas de examen",
+    "exams": 8,
+    "last": 2025,
+    "generic": true
+   },
+   {
+    "topic": "Control y automatización",
+    "exams": 6,
+    "last": 2026
+   },
+   {
+    "topic": "Máquinas y energía",
+    "exams": 6,
+    "last": 2025
+   },
+   {
+    "topic": "Electricidad y electrónica",
+    "exams": 5,
+    "last": 2026
+   },
+   {
+    "topic": "Lógica digital",
+    "exams": 5,
+    "last": 2026
+   },
+   {
+    "topic": "Máquinas térmicas",
+    "exams": 5,
+    "last": 2026
+   },
+   {
+    "topic": "Materiales y ensayos",
+    "exams": 5,
+    "last": 2026
+   },
+   {
+    "topic": "Estructuras y mecanismos",
+    "exams": 4,
+    "last": 2026
+   },
+   {
+    "topic": "Neumática e hidráulica",
+    "exams": 3,
+    "last": 2026
+   },
+   {
+    "topic": "Geometría",
+    "exams": 2,
+    "last": 2025
+   },
+   {
+    "topic": "Integrales",
+    "exams": 1,
+    "last": 2025
+   },
+   {
+    "topic": "Circuitos eléctricos",
+    "exams": 1,
+    "last": 2024
+   }
+  ]
+ }
 }

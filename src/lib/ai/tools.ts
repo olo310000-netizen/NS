@@ -12,6 +12,7 @@ import { subjectScore } from '../grades-math.ts';
 import { defaultSubjectConfig } from '../grades-schema.ts';
 import { readGrades } from '../grades-store.ts';
 import { pauTopicName, type PauExam, type PauExercise, type PauSubjectData } from '../pau-model.ts';
+import { frequencyWarningText, pauFrequency, topicShare } from '../pau-frequency.ts';
 import { subjectIds, subjects } from '../subjects.ts';
 import { isOfficialSource, subjectData, type AssetFetcher } from './exercise.ts';
 import type { AiTool } from './provider.ts';
@@ -320,14 +321,25 @@ function topicCounts(data: PauSubjectData) {
 
 async function frequentTopics(args: Args<'temas_frecuentes'>, ctx: ToolContext): Promise<ToolOutput> {
   const data = await load(ctx, args.asignatura);
-  const years = data.exams.map(exam => exam.year);
+  const frequency = data.frequency ?? pauFrequency(data.subject, data.exams, data.exercises);
+  const counts = new Map(topicCounts(data).map(row => [row.id, row]));
+  const reliable = !frequency.warning;
+  const rows = [...frequency.topics.filter(topic => !topic.generic), ...frequency.topics.filter(topic => topic.generic)].map(topic => ({
+    tema: pauTopicName(topic.topic),
+    ...(reliable ? { examenes: topic.exams, porcentaje: `${topicShare(topic.exams, frequency.exams)} %` } : {}),
+    ultima_vez: topic.last,
+    ...(topic.generic ? { generico: true } : {}),
+    ejercicios: counts.get(topic.topic)?.ejercicios ?? 0,
+    por_anio: counts.get(topic.topic)?.por_anio ?? {},
+  }));
   return output({
     asignatura: subjects[args.asignatura],
-    examenes: data.exams.length,
-    anios: `${Math.min(...years)}–${Math.max(...years)}`,
+    examenes: frequency.exams,
+    anios: frequency.years ? `${frequency.years[0]}–${frequency.years[1]}` : '',
     explicacion:
-      'examenes: en cuántos exámenes de la Biblioteca sale el tema (convocatorias, reservas y modelos). por_anio: cuántos ejercicios del tema hay cada año, por convocatoria. Los temas se clasificaron de forma orientativa.',
-    temas: topicCounts(data).map(({ id: _, ...row }) => row),
+      'examenes: exámenes reales de la PAU de Andalucía en la Biblioteca (ordinaria y extraordinaria, con suplentes, reservas e incidencias; sin modelos). Por tema, en cuántos ha salido (aunque fuera en una de las opciones), qué porcentaje es y la última vez. Es un dato histórico: no quiere decir que vaya a caer. generico: agrupa preguntas de varios temas. por_anio: ejercicios del tema cada año, por convocatoria.',
+    ...(frequency.warning ? { aviso: frequencyWarningText(frequency.warning, subjects[args.asignatura]) } : {}),
+    temas: rows,
   });
 }
 

@@ -7445,8 +7445,8 @@ import { env as env2 } from "cloudflare:workers";
 // src/lib/agenda-move.ts
 var DAY = 864e5;
 function utc(day2) {
-  const [year, month, date3] = day2.split("-").map(Number);
-  return Date.UTC(year, month - 1, date3);
+  const [year2, month, date3] = day2.split("-").map(Number);
+  return Date.UTC(year2, month - 1, date3);
 }
 function shiftDay(day2, n) {
   return new Date(utc(day2) + n * DAY).toISOString().slice(0, 10);
@@ -7581,8 +7581,8 @@ function offsetAt(ms, zone) {
   const p = zonedParts(ms, zone);
   return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1e3) * 1e3;
 }
-function zonedToUtc(year, month, day2, hour, minute, second, zone) {
-  const wall = Date.UTC(year, month - 1, day2, hour, minute, second);
+function zonedToUtc(year2, month, day2, hour, minute, second, zone) {
+  const wall = Date.UTC(year2, month - 1, day2, hour, minute, second);
   let utc2 = wall - offsetAt(wall, zone);
   const again = offsetAt(utc2, zone);
   if (wall - again !== utc2) utc2 = wall - again;
@@ -7731,13 +7731,13 @@ function parseIcs(text3) {
   return events;
 }
 var pad2 = (n) => String(n).padStart(2, "0");
-var ymd = (year, month, day2) => `${year}-${pad2(month)}-${pad2(day2)}`;
+var ymd = (year2, month, day2) => `${year2}-${pad2(month)}-${pad2(day2)}`;
 var splitDay = (day2) => day2.split("-").map(Number);
 var weekday = (day2) => {
   const [y, m, d] = splitDay(day2);
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 };
-var daysInMonth = (year, month) => new Date(Date.UTC(year, month, 0)).getUTCDate();
+var daysInMonth = (year2, month) => new Date(Date.UTC(year2, month, 0)).getUTCDate();
 function instant(time3) {
   const [y, m, d] = splitDay(time3.date);
   if (!time3.time) return Date.UTC(y, m - 1, d);
@@ -7772,15 +7772,15 @@ function parseRule(text3) {
   const until = parts.UNTIL ? parseTime(parts.UNTIL, {}) : null;
   return { freq, interval, count: count2, until, byDay, byMonthDay, byMonth, wkst: WEEKDAYS[parts.WKST] ?? 1 };
 }
-function monthDays(year, month, rule, startDay) {
-  const total = daysInMonth(year, month);
+function monthDays(year2, month, rule, startDay) {
+  const total = daysInMonth(year2, month);
   let days = null;
   if (rule.byMonthDay.length) days = rule.byMonthDay.map((n) => n > 0 ? n : total + n + 1).filter((n) => n >= 1 && n <= total);
   if (rule.byDay.length) {
     const matching = /* @__PURE__ */ new Set();
     for (const { n, day: day2 } of rule.byDay) {
       const all = [];
-      for (let d = 1; d <= total; d++) if (weekday(ymd(year, month, d)) === day2) all.push(d);
+      for (let d = 1; d <= total; d++) if (weekday(ymd(year2, month, d)) === day2) all.push(d);
       if (!n) all.forEach((d) => matching.add(d));
       else {
         const pick3 = n > 0 ? all[n - 1] : all[all.length + n];
@@ -7824,21 +7824,21 @@ function* ruleDays(rule, start, from) {
     const [fy, fm] = splitDay(from);
     for (let k = ahead((fy - y0) * 12 + fm - m0); !tooMany(); k++) {
       const index = m0 - 1 + k * rule.interval;
-      const year = y0 + Math.floor(index / 12);
+      const year2 = y0 + Math.floor(index / 12);
       const month = index % 12 + 1;
       if (rule.byMonth.length && !rule.byMonth.includes(month)) continue;
-      for (const d of monthDays(year, month, rule, d0)) {
-        const day2 = ymd(year, month, d);
+      for (const d of monthDays(year2, month, rule, d0)) {
+        const day2 = ymd(year2, month, d);
         if (day2 >= start) yield day2;
       }
     }
   } else {
     for (let k = ahead(splitDay(from)[0] - y0); !tooMany(); k++) {
-      const year = y0 + k * rule.interval;
+      const year2 = y0 + k * rule.interval;
       for (const month of rule.byMonth.length ? [...rule.byMonth].sort((a, b) => a - b) : [m0]) {
-        const days = rule.byDay.length || rule.byMonthDay.length ? monthDays(year, month, rule, d0) : d0 <= daysInMonth(year, month) ? [d0] : [];
+        const days = rule.byDay.length || rule.byMonthDay.length ? monthDays(year2, month, rule, d0) : d0 <= daysInMonth(year2, month) ? [d0] : [];
         for (const d of days) {
-          const day2 = ymd(year, month, d);
+          const day2 = ymd(year2, month, d);
           if (day2 >= start) yield day2;
         }
       }
@@ -7962,8 +7962,8 @@ async function openBox(box, keyBase64, context) {
   const [version2, iv, data] = box.split(".");
   if (version2 !== "v1" || !iv || !data) throw new Error("Formato cifrado desconocido.");
   const key = await importKey(keyBase64);
-  const plain4 = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromBase64(iv), additionalData: encoder.encode(context) }, key, fromBase64(data));
-  return new TextDecoder().decode(plain4);
+  const plain5 = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromBase64(iv), additionalData: encoder.encode(context) }, key, fromBase64(data));
+  return new TextDecoder().decode(plain5);
 }
 function randomToken() {
   return toBase64(crypto.getRandomValues(new Uint8Array(32))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -9023,11 +9023,31 @@ var pauExerciseSchema = object({
   /** Solución revisada para la app: sale primero en las listas por tema. */
   featured: literal(true).optional()
 }).strict();
+var PAU_FREQUENCY_WARNINGS = ["pocos-examenes", "en-revision", "temas-automaticos", "sin-temas", "partes-del-examen"];
+var year = number2().int().min(2e3).max(2100);
+var pauFrequencySchema = object({
+  /** Exámenes que cuentan. */
+  exams: number2().int().nonnegative(),
+  /** Primer y último año de esos exámenes. */
+  years: tuple([year, year]).optional(),
+  warning: _enum(PAU_FREQUENCY_WARNINGS).optional(),
+  /** Ordenados de más a menos exámenes. */
+  topics: array(
+    object({
+      topic: text,
+      exams: number2().int().positive(),
+      last: year,
+      /** Agrupa preguntas de varios temas («Cuestiones de química»): no se ordena. */
+      generic: literal(true).optional()
+    }).strict()
+  )
+}).strict();
 var pauSubjectDataSchema = object({
   version: literal(PAU_DATA_VERSION),
   subject: text,
   exams: array(pauExamSchema),
-  exercises: array(pauExerciseSchema)
+  exercises: array(pauExerciseSchema),
+  frequency: pauFrequencySchema.optional()
 }).strict();
 var pauSubjectSummarySchema = object({
   subject: text,
@@ -9398,15 +9418,15 @@ var addDays = (day2, days) => {
   date3.setUTCDate(date3.getUTCDate() + days);
   return toDay(date3);
 };
-function makeDay(year, month, day2) {
-  const date3 = new Date(Date.UTC(year, month - 1, day2, 12));
+function makeDay(year2, month, day2) {
+  const date3 = new Date(Date.UTC(year2, month - 1, day2, 12));
   return date3.getUTCMonth() === month - 1 && date3.getUTCDate() === day2 ? toDay(date3) : null;
 }
 function nextMonthDay(today, day2) {
   if (day2 < 1 || day2 > 31) return null;
-  const [year, month] = today.split("-").map(Number);
+  const [year2, month] = today.split("-").map(Number);
   for (let i = 0; i < 13; i++) {
-    const found = makeDay(year + Math.floor((month - 1 + i) / 12), (month - 1 + i) % 12 + 1, day2);
+    const found = makeDay(year2 + Math.floor((month - 1 + i) / 12), (month - 1 + i) % 12 + 1, day2);
     if (found && found >= today) return found;
   }
   return null;
@@ -9428,10 +9448,10 @@ function resolveSpokenDate(text3, today) {
     const day2 = dayMonth ? spokenNumber(dayMonth[1]) : Number(slash[1]);
     const month = dayMonth ? dayMonth[2] === "setiembre" ? 9 : MONTHS.indexOf(dayMonth[2]) + 1 : Number(slash[2]);
     if (!day2 || month < 1 || month > 12) return null;
-    const year = Number(today.slice(0, 4));
-    const thisYear = makeDay(year, month, day2);
+    const year2 = Number(today.slice(0, 4));
+    const thisYear = makeDay(year2, month, day2);
     if (!thisYear) return null;
-    return thisYear >= today ? thisYear : makeDay(year + 1, month, day2);
+    return thisYear >= today ? thisYear : makeDay(year2 + 1, month, day2);
   }
   for (const number5 of said.matchAll(new RegExp(`\\b(?:el|dia|${WEEKDAYS2.join("|")}) (?:dia )?${NUMBER}\\b`, "g"))) {
     const value = spokenNumber(number5[1]);
@@ -9820,6 +9840,54 @@ function estimateNeurons(model, usage) {
   return (usage.promptTokens * model.neuronsPerMillion.input + usage.completionTokens * model.neuronsPerMillion.output) / 1e6;
 }
 
+// src/lib/pau-frequency.ts
+var FREQUENCY_RULES = {
+  /** Con menos exámenes que cuenten, no se enseñan porcentajes. */
+  minExams: 10,
+  /** Parte de las entradas con temas puestos por palabras clave (topicsAuto) a partir de la cual no son fiables. */
+  maxAutoShare: 0.25,
+  /** Con menos temas concretos (no genéricos), la asignatura está sin clasificar. */
+  minTopics: 3,
+  /** Si todos los temas salen en al menos esta parte de los exámenes, son las partes fijas del examen. */
+  examPartShare: 0.9
+};
+var TOPICS_UNDER_REVIEW = {
+  tecnologia: "En 2024 y 2025 muchos ejercicios tienen temas de Matem\xE1ticas II (\xABFunciones y derivadas\xBB, \xABIntegrales\xBB, \xABGeometr\xEDa\xBB) y otros nombres que no coinciden con los de 2026."
+};
+var countsAsExam = (exam) => exam.variant !== "modelo" && !/^criterios\b/i.test(exam.session.trim());
+var plain4 = (text3 = "") => text3.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+var isGenericTopic = (topic, subjectName) => /^(cuestiones|problemas|laminas|desarrollo de temas)\b/.test(plain4(topic)) || !!subjectName && plain4(topic) === plain4(subjectName);
+function pauFrequency(subject, exams, exercises) {
+  const counted = new Map(exams.filter(countsAsExam).map((exam) => [exam.id, exam]));
+  const entries = exercises.filter((exercise2) => counted.has(exercise2.examId) && exercise2.topics.length > 0);
+  const examIds = new Set(entries.map((exercise2) => exercise2.examId));
+  const total = examIds.size;
+  if (!total) return { exams: 0, warning: "pocos-examenes", topics: [] };
+  const byTopic = /* @__PURE__ */ new Map();
+  for (const exercise2 of entries) {
+    const year2 = counted.get(exercise2.examId).year;
+    for (const topic of exercise2.topics) {
+      const row = byTopic.get(topic) ?? { exams: /* @__PURE__ */ new Set(), last: year2 };
+      row.exams.add(exercise2.examId);
+      row.last = Math.max(row.last, year2);
+      byTopic.set(topic, row);
+    }
+  }
+  const name = subjects[subject];
+  const topics = [...byTopic].map(([topic, row]) => ({ topic, exams: row.exams.size, last: row.last, ...isGenericTopic(topic, name) ? { generic: true } : {} })).sort((a, b) => b.exams - a.exams || b.last - a.last || a.topic.localeCompare(b.topic, "es"));
+  const years = [...examIds].map((id2) => counted.get(id2).year);
+  const specific = topics.filter((topic) => !topic.generic);
+  const autoShare = entries.filter((exercise2) => exercise2.topicsAuto).length / entries.length;
+  const warning = total < FREQUENCY_RULES.minExams ? "pocos-examenes" : TOPICS_UNDER_REVIEW[subject] ? "en-revision" : autoShare >= FREQUENCY_RULES.maxAutoShare ? "temas-automaticos" : specific.length < FREQUENCY_RULES.minTopics ? "sin-temas" : specific.every((topic) => topic.exams / total >= FREQUENCY_RULES.examPartShare) ? "partes-del-examen" : void 0;
+  return { exams: total, years: [Math.min(...years), Math.max(...years)], ...warning ? { warning } : {}, topics };
+}
+var topicShare = (topicExams, total) => total ? Math.round(topicExams / total * 100) : 0;
+function frequencyWarningText(warning, subjectName) {
+  if (warning === "pocos-examenes") return `A\xFAn hay pocos ex\xE1menes de ${subjectName} para sacar porcentajes.`;
+  if (warning === "partes-del-examen") return `Todos los ex\xE1menes de ${subjectName} tienen las mismas partes: por eso no hay porcentajes.`;
+  return `Los temas de ${subjectName} todav\xEDa no est\xE1n bien clasificados: por eso no hay porcentajes.`;
+}
+
 // src/lib/ai/tools.ts
 var PAU_SUBJECTS = subjectIds.filter((id2) => id2 !== "general");
 var subjectParam = { type: "string", enum: PAU_SUBJECTS, description: "Id de la asignatura." };
@@ -10037,21 +10105,32 @@ function topicCounts(data) {
       if (!exercise2.topics.includes(topic)) continue;
       count2++;
       const call = callOf(exams.get(exercise2.examId));
-      const year = perYear[exercise2.year] ??= {};
-      year[call] = (year[call] ?? 0) + 1;
+      const year2 = perYear[exercise2.year] ??= {};
+      year2[call] = (year2[call] ?? 0) + 1;
     }
     return { tema: pauTopicName(topic), id: topic, examenes: byTopic.get(topic).size, ejercicios: count2, por_anio: perYear };
   }).sort((a, b) => b.examenes - a.examenes || b.ejercicios - a.ejercicios);
 }
 async function frequentTopics(args, ctx) {
   const data = await load(ctx, args.asignatura);
-  const years = data.exams.map((exam) => exam.year);
+  const frequency = data.frequency ?? pauFrequency(data.subject, data.exams, data.exercises);
+  const counts = new Map(topicCounts(data).map((row) => [row.id, row]));
+  const reliable = !frequency.warning;
+  const rows = [...frequency.topics.filter((topic) => !topic.generic), ...frequency.topics.filter((topic) => topic.generic)].map((topic) => ({
+    tema: pauTopicName(topic.topic),
+    ...reliable ? { examenes: topic.exams, porcentaje: `${topicShare(topic.exams, frequency.exams)} %` } : {},
+    ultima_vez: topic.last,
+    ...topic.generic ? { generico: true } : {},
+    ejercicios: counts.get(topic.topic)?.ejercicios ?? 0,
+    por_anio: counts.get(topic.topic)?.por_anio ?? {}
+  }));
   return output({
     asignatura: subjects[args.asignatura],
-    examenes: data.exams.length,
-    anios: `${Math.min(...years)}\u2013${Math.max(...years)}`,
-    explicacion: "examenes: en cu\xE1ntos ex\xE1menes de la Biblioteca sale el tema (convocatorias, reservas y modelos). por_anio: cu\xE1ntos ejercicios del tema hay cada a\xF1o, por convocatoria. Los temas se clasificaron de forma orientativa.",
-    temas: topicCounts(data).map(({ id: _, ...row }) => row)
+    examenes: frequency.exams,
+    anios: frequency.years ? `${frequency.years[0]}\u2013${frequency.years[1]}` : "",
+    explicacion: "examenes: ex\xE1menes reales de la PAU de Andaluc\xEDa en la Biblioteca (ordinaria y extraordinaria, con suplentes, reservas e incidencias; sin modelos). Por tema, en cu\xE1ntos ha salido (aunque fuera en una de las opciones), qu\xE9 porcentaje es y la \xFAltima vez. Es un dato hist\xF3rico: no quiere decir que vaya a caer. generico: agrupa preguntas de varios temas. por_anio: ejercicios del tema cada a\xF1o, por convocatoria.",
+    ...frequency.warning ? { aviso: frequencyWarningText(frequency.warning, subjects[args.asignatura]) } : {},
+    temas: rows
   });
 }
 async function myProgress(args, ctx) {

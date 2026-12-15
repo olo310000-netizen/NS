@@ -458,11 +458,11 @@ test('«¿qué temas caen más en Biología?»: cuenta los temas de los exámene
     list.filter(event => event.type === 'tool').map(event => (event as { name: string }).name),
     ['temas_frecuentes'],
   );
-  const data = await realData('biologia');
-  const exams = new Map<string, Set<string>>();
-  for (const e of data.exercises) for (const topic of e.topics) exams.set(topic, (exams.get(topic) ?? new Set()).add(e.examId));
-  const [top, set] = [...exams].sort((a, b) => b[1].size - a[1].size)[0];
-  assert.ok(answer(list).includes(`**${top}**: en ${set.size} exámenes`), answer(list));
+  // Los mismos números que «Qué cae más» de la Biblioteca: solo exámenes reales (sin modelos).
+  const { frequency } = await realData('biologia');
+  const top = frequency!.topics.find(t => !t.generic)!;
+  assert.ok(answer(list).includes(`(${frequency!.exams} exámenes,`), answer(list));
+  assert.ok(answer(list).includes(`**${top.topic}**: en ${top.exams} exámenes`), answer(list));
   assert.deepEqual(cardsOf(list), []);
 });
 

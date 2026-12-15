@@ -11374,5 +11374,101 @@
     "/exercises/matematicas-2019-9b64c023a4-p2-4-7-criteria-1.png"
    ]
   }
- ]
+ ],
+ "frequency": {
+  "exams": 48,
+  "years": [
+   2019,
+   2026
+  ],
+  "warning": "temas-automaticos",
+  "topics": [
+   {
+    "topic": "Matrices y sistemas",
+    "exams": 42,
+    "last": 2026
+   },
+   {
+    "topic": "Derivadas y aplicaciones",
+    "exams": 34,
+    "last": 2026
+   },
+   {
+    "topic": "Geometría espacial",
+    "exams": 30,
+    "last": 2026
+   },
+   {
+    "topic": "Límites y continuidad",
+    "exams": 30,
+    "last": 2026
+   },
+   {
+    "topic": "Integrales y áreas",
+    "exams": 29,
+    "last": 2026
+   },
+   {
+    "topic": "Optimización",
+    "exams": 12,
+    "last": 2026
+   },
+   {
+    "topic": "Geometría",
+    "exams": 12,
+    "last": 2021
+   },
+   {
+    "topic": "Funciones y derivadas",
+    "exams": 11,
+    "last": 2021
+   },
+   {
+    "topic": "Problemas de examen",
+    "exams": 11,
+    "last": 2021,
+    "generic": true
+   },
+   {
+    "topic": "Integrales",
+    "exams": 10,
+    "last": 2025
+   },
+   {
+    "topic": "Probabilidad y estadística",
+    "exams": 7,
+    "last": 2026
+   },
+   {
+    "topic": "Geometría del espacio",
+    "exams": 6,
+    "last": 2025
+   },
+   {
+    "topic": "Probabilidad",
+    "exams": 5,
+    "last": 2025
+   },
+   {
+    "topic": "Matrices y determinantes",
+    "exams": 4,
+    "last": 2025
+   },
+   {
+    "topic": "Áreas entre curvas",
+    "exams": 3,
+    "last": 2025
+   },
+   {
+    "topic": "Límites",
+    "exams": 2,
+    "last": 2025
+   },
+   {
+    "topic": "Sistemas de ecuaciones",
+    "exams": 2,
+    "last": 2025
+   }
+  ]
+ }
 }

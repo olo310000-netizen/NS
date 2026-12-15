@@ -10611,5 +10611,40 @@
     "/pau-practice/empresa-2027-modelo/17-1.webp"
    ]
   }
- ]
+ ],
+ "frequency": {
+  "exams": 24,
+  "years": [
+   2023,
+   2026
+  ],
+  "topics": [
+   {
+    "topic": "Cuestiones de empresa",
+    "exams": 24,
+    "last": 2026,
+    "generic": true
+   },
+   {
+    "topic": "Finanzas e inversión",
+    "exams": 24,
+    "last": 2026
+   },
+   {
+    "topic": "Producción y costes",
+    "exams": 23,
+    "last": 2026
+   },
+   {
+    "topic": "Marketing",
+    "exams": 16,
+    "last": 2026
+   },
+   {
+    "topic": "Organización empresarial",
+    "exams": 9,
+    "last": 2025
+   }
+  ]
+ }
 }
