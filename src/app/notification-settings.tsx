@@ -207,6 +207,11 @@ export default function NotificationSettingsPanel({
               Resumen del domingo
             </label>
             <span className="notification-fixed">19:00</span>
+            <label>
+              <input type="checkbox" checked={choices.streak} onChange={event => choose({ streak: event.target.checked })} />
+              Recordarme mantener la racha
+            </label>
+            <span className="notification-fixed">21:00</span>
           </div>
         </section>
       )}

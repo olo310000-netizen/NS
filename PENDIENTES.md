@@ -17,6 +17,13 @@ Todas las secciones caben ya en 1366×768, 1920×1080 e iPad (horizontal y verti
 - **Sin probar en un iPad de verdad**: el temporizador en segundo plano, el sonido y la notificación con la app en la pantalla de inicio.
 - El resumen de la semana está en la Agenda; en Notas no hay nada todavía.
 
+## Racha
+
+- **Empieza de cero**: solo cuenta lo hecho desde que se publique. Lo de antes no tiene fecha fiable (las tareas completadas y los ejercicios hechos no guardan cuándo se marcaron), así que no se ha rellenado.
+- **Desmarcar no quita el día**: si se marca una tarea o un ejercicio y se desmarca, ese día sigue contando. Es a propósito (sin castigos), pero se podría cambiar.
+- **El recordatorio llega entre las 21:00 y las 21:30**: lo manda el cron de cada 30 minutos.
+- Se ve solo en la Agenda (junto a la cuenta atrás). Una racha de más de 400 días se queda en 400.
+
 ## Biblioteca
 
 - **Enunciados largos**: las páginas enteras (Filosofía, Historia, Inglés) y algunos ejercicios de Física no caben en el recuadro: se desplazan dentro de él, como un visor. Al separarlas en ejercicios sueltos se verán enteras.

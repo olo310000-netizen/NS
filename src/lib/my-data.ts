@@ -19,6 +19,7 @@ export const USER_TABLES = [
   ['push_subscriptions', 'user_id'],
   ['push_sent', 'user_id'],
   ['focus_sessions', 'user_id'],
+  ['activity_days', 'user_id'],
   ['sessions', 'account'],
 ] as const;
 
@@ -44,7 +45,7 @@ function withoutUser(row: Row): Row {
 
 export async function exportUserData(db: D1Database, userId: string, now: Date): Promise<Record<string, unknown>> {
   const rows = async (sql: string) => (await db.prepare(sql).bind(userId).all<Row>()).results.map(withoutUser);
-  const [agenda, notas, grading, settings, progreso, conversations, messages, usage, feed, google, devices, sent, focus] = await Promise.all([
+  const [agenda, notas, grading, settings, progreso, conversations, messages, usage, feed, google, devices, sent, focus, activity] = await Promise.all([
     rows('SELECT * FROM entries WHERE user_id=? ORDER BY date,start'),
     rows('SELECT * FROM grade_items WHERE user_id=? ORDER BY subject,date'),
     rows('SELECT * FROM subject_grading WHERE user_id=? ORDER BY subject'),
@@ -58,6 +59,7 @@ export async function exportUserData(db: D1Database, userId: string, now: Date):
     rows('SELECT endpoint,created_at FROM push_subscriptions WHERE user_id=? ORDER BY created_at'),
     rows('SELECT kind,ref,sent_at FROM push_sent WHERE user_id=? ORDER BY sent_at'),
     rows('SELECT id,subject,minutes,started_at,ended_at,day FROM focus_sessions WHERE user_id=? ORDER BY started_at'),
+    rows('SELECT day FROM activity_days WHERE user_id=? ORDER BY day'),
   ]);
   const chats = conversations.map(conversation => ({
     ...conversation,
@@ -77,6 +79,8 @@ export async function exportUserData(db: D1Database, userId: string, now: Date):
     progreso,
     // Modo concentración: cada bloque de estudio completado.
     concentracion: focus,
+    // Racha: días que han contado (una sesión de concentración, un ejercicio hecho o una tarea completada).
+    dias_de_racha: activity.map(row => row.day),
     chats,
     uso_de_la_ia: usage,
     // Sin el enlace iCal ni la dirección de Google: son secretos (se ven en Ajustes → Calendario).

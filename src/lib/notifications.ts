@@ -1,7 +1,8 @@
 /**
  * Notificaciones de la Agenda (Web Push, ver web-push.ts):
  * - Examen mañana (por defecto a las 19:00), tareas de hoy (por la mañana, a la hora que
- *   elija el alumno) y resumen del domingo a las 19:00. Siempre en hora de Madrid.
+ *   elija el alumno), resumen del domingo a las 19:00 y, si lo activa, recordatorio de la
+ *   racha a las 21:00 (solo si ese día aún no cuenta). Siempre en hora de Madrid.
  * - Lo que elige el alumno va en settings (clave notifications) y vale para todos sus
  *   dispositivos; cada dispositivo es una fila de push_subscriptions.
  * - El cron (cada 30 minutos) manda lo que toca y apunta en push_sent lo ya mirado para no
@@ -11,6 +12,7 @@ import * as z from './zod-es.ts';
 import { UserError } from './http.ts';
 import { madridDayTime } from './tz.ts';
 import { shiftDay } from './agenda-move.ts';
+import { readStreaks, streakText, type Streak } from './streak.ts';
 import {
   b64urlDecode,
   checkPushEndpoint,
@@ -43,6 +45,7 @@ function halfHours(from: number, to: number): [string, ...string[]] {
 export const EXAM_TIMES = halfHours(16, 22);
 export const TASK_TIMES = halfHours(6, 11);
 export const WEEKLY_TIME = '19:00';
+export const STREAK_TIME = '21:00';
 
 export const notificationSettingsSchema = z.object({
   examTomorrow: z.boolean(),
@@ -50,12 +53,21 @@ export const notificationSettingsSchema = z.object({
   tasksToday: z.boolean(),
   tasksTime: z.enum(TASK_TIMES),
   weekly: z.boolean(),
+  /** «Recordarme mantener la racha» (las versiones de antes no lo mandan: apagado). */
+  streak: z.boolean().default(false),
 });
 export type NotificationSettings = z.infer<typeof notificationSettingsSchema>;
-export const NOTIFICATION_DEFAULTS: NotificationSettings = { examTomorrow: true, examTime: '19:00', tasksToday: true, tasksTime: '08:00', weekly: true };
+export const NOTIFICATION_DEFAULTS: NotificationSettings = {
+  examTomorrow: true,
+  examTime: '19:00',
+  tasksToday: true,
+  tasksTime: '08:00',
+  weekly: true,
+  streak: false,
+};
 
 export type PushStatus = { enabled: boolean; publicKey: string; devices: number; settings: NotificationSettings };
-export type DueKind = 'exam' | 'tasks' | 'weekly';
+export type DueKind = 'exam' | 'tasks' | 'weekly' | 'streak';
 export type Due = { kind: DueKind; ref: string };
 export type AgendaRow = { title: string; date: string; endDate: string; start: string; kind: string; status: string };
 
@@ -93,6 +105,7 @@ export function dueNotifications(settings: NotificationSettings, now: Date): Due
   if (settings.tasksToday && inWindow(settings.tasksTime)) due.push({ kind: 'tasks', ref: day });
   if (settings.examTomorrow && inWindow(settings.examTime)) due.push({ kind: 'exam', ref: shiftDay(day, 1) });
   if (settings.weekly && weekday(day) === 0 && inWindow(WEEKLY_TIME)) due.push({ kind: 'weekly', ref: day });
+  if (settings.streak && inWindow(STREAK_TIME)) due.push({ kind: 'streak', ref: day });
   return due;
 }
 
@@ -108,8 +121,14 @@ function list(items: string[]): string {
   return items.length > 1 ? `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}` : (items[0] ?? '');
 }
 
-/** Texto de un aviso con lo de la agenda; null si no hay nada que contar. */
-export function buildMessage(due: Due, rows: AgendaRow[]): PushMessage | null {
+/** Texto de un aviso con lo de la agenda (o la racha); null si no hay nada que contar. */
+export function buildMessage(due: Due, rows: AgendaRow[], streak?: Streak): PushMessage | null {
+  if (due.kind === 'streak') {
+    // Solo si hoy aún no cuenta; sin culpa, aunque no haya racha.
+    if (!streak || streak.today) return null;
+    const body = `Un ejercicio, una tarea o una sesión de concentración y hoy ${streak.days ? 'también cuenta' : 'empieza tu racha'}.`;
+    return { title: streak.days ? `Tu racha: ${streakText(streak.days)}` : '¿Un rato de estudio?', body, tag: `racha-${due.ref}`, url: '/' };
+  }
   if (due.kind === 'exam') {
     const exams = rows.filter(row => row.kind === 'exam' && row.date === due.ref).sort(byStart);
     if (!exams.length) return null;
@@ -271,6 +290,15 @@ export async function sendDueNotifications(
       .all<AgendaRow & { userId: string }>(),
   ]);
   const done = new Set(sentRows.results.map(row => `${row.userId}|${row.kind}|${row.ref}`));
+  // Racha de quien tiene pendiente el recordatorio de las 21:00.
+  const streakUsers = pending.filter(([userId, user]) => user.due.some(due => due.kind === 'streak' && !done.has(`${userId}|streak|${due.ref}`)));
+  const streaks = streakUsers.length
+    ? await readStreaks(
+        db,
+        streakUsers.map(([userId]) => userId),
+        now,
+      )
+    : new Map<string, Streak>();
   const agenda = new Map<string, AgendaRow[]>();
   for (const row of entryRows.results) agenda.set(row.userId, [...(agenda.get(row.userId) ?? []), row]);
 
@@ -288,7 +316,7 @@ export async function sendDueNotifications(
   for (const [userId, user] of pending) {
     for (const due of user.due) {
       if (done.has(`${userId}|${due.kind}|${due.ref}`)) continue;
-      const message = buildMessage(due, agenda.get(userId) ?? []);
+      const message = buildMessage(due, agenda.get(userId) ?? [], streaks.get(userId));
       const devices = user.devices.filter(device => !gone.includes(device.endpoint));
       if (!message || !devices.length) {
         if (!message) handled.push({ u: userId, k: due.kind, r: due.ref });

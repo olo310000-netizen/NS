@@ -26,6 +26,7 @@ import {
   type FocusWeek,
 } from '../lib/focus';
 import { colors, subjects } from '../lib/subjects';
+import type { Streak } from '../lib/streak';
 import { ConfirmButton } from './grades-ui';
 import { errorText, postJson } from './api-client';
 
@@ -65,15 +66,18 @@ function writeQueue(queue: FocusCompleted[]) {
   }
 }
 
+/** Lo que devuelve el servidor al guardar: horas de la semana y racha, ya al día. */
+export type FocusSaved = { week: FocusWeek; streak: Streak };
+
 /** Manda una sesión: 'ok', 'drop' (el servidor no la acepta: no se reintenta) o 'retry'. */
-async function sendSession(session: FocusCompleted): Promise<{ result: 'ok' | 'drop' | 'retry'; week?: FocusWeek }> {
+async function sendSession(session: FocusCompleted): Promise<{ result: 'ok' | 'drop' | 'retry'; saved?: FocusSaved }> {
   try {
     const response = await fetch(API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'focus_session', session }),
     });
-    if (response.ok) return { result: 'ok', week: ((await response.json()) as { week?: FocusWeek }).week };
+    if (response.ok) return { result: 'ok', saved: (await response.json()) as FocusSaved };
     return { result: response.status === 400 ? 'drop' : 'retry' };
   } catch {
     return { result: 'retry' };
@@ -140,13 +144,13 @@ async function notify(title: string, body: string) {
 
 export type Focus = ReturnType<typeof useFocus>;
 
-export function useFocus({ signedIn, settings, onWeek }: { signedIn: boolean; settings: FocusSettings; onWeek: (week: FocusWeek) => void }) {
+export function useFocus({ signedIn, settings, onSaved }: { signedIn: boolean; settings: FocusSettings; onSaved: (saved: FocusSaved) => void }) {
   const [timer, setTimer] = useState<FocusTimer | null>(readTimer);
   const [now, setNow] = useState(() => Date.now());
   const [open, setOpen] = useState(false);
   const [preset, setPreset] = useState<{ subject: string; title: string } | null>(null);
-  const weekRef = useRef(onWeek);
-  weekRef.current = onWeek;
+  const savedRef = useRef(onSaved);
+  savedRef.current = onSaved;
   const sending = useRef(false);
 
   const save = useCallback((next: FocusTimer | null) => {
@@ -161,10 +165,10 @@ export function useFocus({ signedIn, settings, onWeek }: { signedIn: boolean; se
     sending.current = true;
     try {
       for (const session of readQueue()) {
-        const { result, week } = await sendSession(session);
+        const { result, saved } = await sendSession(session);
         if (result === 'retry') break;
         writeQueue(readQueue().filter(item => item.id !== session.id));
-        if (week) weekRef.current(week);
+        if (saved?.week && saved.streak) savedRef.current(saved);
       }
     } finally {
       sending.current = false;

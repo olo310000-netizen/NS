@@ -320,12 +320,43 @@ body.agenda-dragging * {
   }
 }
 
-/* ---------- Añadir por voz ---------- */
+/* ---------- Barra superior ---------- */
+/* Crece si las etiquetas de la Agenda (cuenta atrás, racha, horas) no caben en una línea. */
+.v2-top {
+  height: auto;
+  min-height: 100px;
+  padding: 10px 0;
+  gap: 12px;
+}
+.v2-heading {
+  row-gap: 8px;
+}
 .top-actions {
   display: flex;
   align-items: center;
   gap: 10px;
 }
+@media (max-width: 760px) {
+  /* Título y botones en la primera línea; las etiquetas, debajo. */
+  .v2-top {
+    min-height: 75px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 10px 8px;
+  }
+  .v2-heading {
+    display: contents;
+  }
+  .v2-top h1 {
+    margin-right: auto;
+  }
+  .v2-top .pau-countdown,
+  .v2-top .focus-week {
+    order: 1;
+  }
+}
+
+/* ---------- Añadir por voz ---------- */
 .voice-button {
   height: 40px;
   min-width: 40px;

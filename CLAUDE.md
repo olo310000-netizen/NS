@@ -4,12 +4,12 @@ App web para estudiantes de **Bachillerato en Andalucía** (sobre todo de 2.º, 
 
 Secciones (barra lateral):
 
-- **Agenda**: tareas, estudio y exámenes en un calendario, con la cuenta atrás de la PAU. Los bloques se arrastran a otro día; los eventos importados de Google Calendar se ven pero no se editan. «Añadir por voz» (micrófono): se dicta y la IA propone un borrador que se revisa antes de guardar. «Concentrarme» en cada tarea abre el modo concentración con su asignatura; arriba, las horas de concentración de la semana.
+- **Agenda**: tareas, estudio y exámenes en un calendario, con la cuenta atrás de la PAU y la racha («🔥 5 días»). Los bloques se arrastran a otro día; los eventos importados de Google Calendar se ven pero no se editan. «Añadir por voz» (micrófono): se dicta y la IA propone un borrador que se revisa antes de guardar. «Concentrarme» en cada tarea abre el modo concentración con su asignatura; arriba, las horas de concentración de la semana.
 - **Biblioteca PAU**: por asignatura, temas, exámenes completos y «Qué cae más» (en cuántos exámenes ha salido cada tema). Los ejercicios se ven de uno en uno, con flechas (y ← → en el teclado) y soluciones. En cada ejercicio, «Explícame» abre un chat con la IA.
 - **Calculadora PAU**: nota de acceso y de admisión, por pasos (Bachillerato, fase de acceso, admisión y objetivo) con el resultado siempre a la vista.
 - **Notas**: notas del curso por asignatura (de la PAU y propias), con categorías y porcentajes, trimestres, recuperaciones, objetivos y medias de 2.º y de Bachillerato. Las notas de 1.º van aparte (sus asignaturas tienen ids propios, `…-1`) y dan la media de 1.º.
 - **Pregunta**: chat con la IA para dudas de estudio, con historial de conversaciones.
-- **Ajustes** (un apartado cada vez): curso (1.º o 2.º), modalidad y asignaturas de cada curso; Calendario (Google Calendar por iCal en los dos sentidos); Notificaciones; Concentración (minutos de estudio y de descanso); Mis datos (descargar o borrar todo). Arriba, la apariencia.
+- **Ajustes** (un apartado cada vez): curso (1.º o 2.º), modalidad y asignaturas de cada curso; Calendario (Google Calendar por iCal en los dos sentidos); Notificaciones (también «Recordarme mantener la racha»); Concentración (minutos de estudio y de descanso); Mis datos (descargar o borrar todo). Arriba, la apariencia.
 - **Modo concentración** (pomodoro): icono de temporizador en la barra superior de todas las secciones. Pantalla limpia con el tiempo, la asignatura, pausar y terminar; 25 min de estudio y 5 de descanso por defecto.
 
 ## Tecnología
@@ -51,6 +51,7 @@ src/lib/zod-es.ts           zod 4 con mensajes en español: importa siempre `* a
 src/lib/http.ts             UserError (mensaje que ve el alumno) y readBody (lee el cuerpo con tope, aunque no haya Content-Length)
 src/lib/pau-dates.ts        fechas de la PAU por curso (BOJA) y cuenta atrás; para un curso nuevo, añade una entrada
 src/lib/focus.ts            modo concentración (puro): temporizador por hora de inicio, ajustes y esquemas; focus-store.ts guarda las sesiones en D1 y suma las de la semana
+src/lib/streak.ts           racha: días con actividad (hora de Madrid), días seguidos y qué cuenta
 src/lib/agenda-move.ts      mover bloques de la Agenda a otro día (puro)
 src/lib/spoken-dates.ts     fechas y horas dichas («mañana», «el jueves», «el 20», «a las 9») a fecha real (puro)
 src/lib/calendar.ts         enlace iCal propio (feed) e importación de Google Calendar (conectar, sincronizar, cron); ical-parse.ts lee .ics (con RRULE), ical-export.ts escribe el feed, tz.ts zonas horarias, secret-box.ts cifra la URL de Google (AES-GCM)
@@ -70,7 +71,7 @@ src/lib/*.json, src/data/   fuentes de los datos PAU (catálogo, índices, clave
 scripts/                    datos PAU: build-pau-data.ts (genera), check-pau.ts (valida), report-pau.ts (informe) y sus tests; vapid-keys.ts genera las claves de las notificaciones
 docs/PAU-DATOS.md           informe de los datos PAU (generado con npm run report:pau)
 src/cloud-worker.ts         Worker: login Google, sesiones, API, /api/export, /ical/<token>.ics, cron (scheduled) y archivos estáticos
-src/styles.css              entrada de estilos (importa app/globals.css, theme.css, access.css, grades.css, ai.css, settings.css, agenda.css, library.css y calculator.css)
+src/styles.css              entrada de estilos (importa app/globals.css, theme.css, access.css, grades.css, ai.css, settings.css, agenda.css, library.css, calculator.css y focus.css)
 src/app/theme.css           colores de la app en variables, en claro y en oscuro
 web/                        lo que se publica (estáticos + compilados)
 web/sw.js, web/manifest.webmanifest, web/icons/   app instalable y notificaciones (iconos hechos a partir de norte-compass)
@@ -118,6 +119,7 @@ Publicar: cada push a `main` se publica solo (Workers Builds ejecuta `npm run bu
 - IA: `ai_usage` (preguntas y neuronas por alumno y día; la fila `*` es el total de la app), `ai_conversations` (con `exercise`: la tarjeta del ejercicio si viene de «Seguir en el chat») y `ai_messages` (con `cards`: las tarjetas de ejercicios de la respuesta, en JSON) (historial de Pregunta). El historial de «Explícame» no se guarda, salvo que el alumno pulse «Seguir en el chat».
 - Curso y asignaturas: claves de `settings` `course` (`1` o `2`), `bach_track`, `selected_subjects` (2.º) y `first_year_subjects` (1.º). Qué notificaciones quiere recibir: clave `notifications` (JSON). Minutos de concentración: clave `focus` (JSON `{study, rest}`).
 - Modo concentración: `focus_sessions` (cada bloque de estudio completado: asignatura, minutos, inicio, fin y día en hora de Madrid; el id lo pone el navegador y no se guarda dos veces). El temporizador en marcha va solo en el navegador (`localStorage`, `norte-focus`, con la hora de inicio y las pausas) y las sesiones que no se han podido mandar, en `norte-focus-pending`.
+- Racha: `activity_days` (un día por fila, en hora de Madrid, en cuanto el alumno completa una sesión de concentración, marca un ejercicio como hecho o completa una tarea; los bloques personales y los de Google no cuentan). Se apunta al hacerlo, en el mismo `batch`; desmarcar no quita el día. Los días seguidos se calculan en el servidor (`readStreak`); si hoy aún no cuenta, se enseña la de ayer.
 - Calendario: `calendar_feeds` (token del enlace iCal personal; regenerarlo invalida el anterior) y `calendar_imports` (dirección iCal de Google **cifrada** con AES-GCM y la clave del secreto `CALENDAR_KEY`; estado de la última sincronización). Los eventos importados van en `entries` con `source = 'google'` y `external_id` = UID del evento: la importación solo crea, cambia o borra filas con `source = 'google'`, nunca las de la app.
 - Notificaciones: `push_subscriptions` (una por dispositivo; se borran cuando el servicio responde 404/410) y `push_sent` (qué se ha enviado, para no repetir; se limpia sola a los 14 días).
 - **Mis datos** (`src/lib/my-data.ts`): `USER_TABLES` lista todas las tablas con datos de usuario. **Si añades una tabla con datos de un alumno, añádela ahí** (un test comprueba que no falta ninguna) para que se descargue y se borre con «Borrar mis datos».
@@ -156,7 +158,7 @@ Publicar: cada push a `main` se publica solo (Workers Builds ejecuta `npm run bu
 - **Secretos de Cloudflare** (`npx wrangler secret put NOMBRE` o en el panel del Worker): `CALENDAR_KEY` (32 bytes en base64: `openssl rand -base64 32`; si se cambia, las direcciones de Google guardadas dejan de abrirse y cada alumno tiene que volver a pegarla), `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY` (`npm run vapid:keys`; si se cambian, cada alumno tiene que volver a activar las notificaciones) y `VAPID_SUBJECT` (`mailto:` de contacto). Sin ellos, Ajustes dice que esa parte «aún no está activada» y el cron se la salta.
 - **Enlace iCal propio** (`/ical/<token>.ics`): solo exámenes y tareas de la app (no lo importado de Google), en hora de Europe/Madrid. El token es largo y aleatorio; es lo único que protege el enlace.
 - **Importar de Google**: solo direcciones `https://calendar.google.com/calendar/ical/...`, con tope de tamaño y de tiempo (`CALENDAR_LIMITS` en `calendar.ts`). Solo de 30 días atrás a 6 meses adelante. «Desconectar» borra la dirección y todo lo importado.
-- **Notificaciones**: solo a servicios de push conocidos (`checkPushEndpoint` en `web-push.ts`). Lo que toca enviar se calcula en hora de Madrid (`dueNotifications`). Cada aviso enviado se apunta en `push_sent` y no se repite; si el envío falla, se reintenta en las siguientes pasadas del cron durante 3 horas (`PUSH_LIMITS`).
+- **Notificaciones**: solo a servicios de push conocidos (`checkPushEndpoint` en `web-push.ts`). Lo que toca enviar se calcula en hora de Madrid (`dueNotifications`). Cada aviso enviado se apunta en `push_sent` y no se repite; si el envío falla, se reintenta en las siguientes pasadas del cron durante 3 horas (`PUSH_LIMITS`). El recordatorio de la racha (apagado por defecto) sale a las 21:00 solo si ese día aún no cuenta.
 - En iPhone y iPad solo funcionan con la app en la pantalla de inicio (iOS 16.4 o posterior).
 
 ## Principios de diseño

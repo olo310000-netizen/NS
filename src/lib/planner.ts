@@ -6,6 +6,7 @@ import { themes } from "./theme";
 import {agendaSubjectIds,subjectIds} from './subjects';
 import {readGrades} from './grades-store';
 import {UserError} from './http';
+import {activityDay,activityStatement,entryDoneActivity} from './streak';
 export {subjectIds};
 const day=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>!isNaN(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s,"Fecha inválida");
 const time=z.string().regex(/^(|([01]\d|2[0-3]):[0-5]\d)$/);
@@ -30,8 +31,9 @@ export async function savePlan(userId:string,input:unknown){const plan=z.object(
 // Arrastrar a otro día: solo cambian las fechas. Los eventos importados de Google no se mueven.
 export const moveSchema=z.object({id:z.string().min(1).max(180),date:day,endDate:z.union([day,z.literal("")]).default("")}).refine(m=>!m.endDate||m.endDate>=m.date,{message:"El último día no puede ser antes que el primero."});
 export async function moveEntry(userId:string,input:unknown){const m=moveSchema.parse(input);const r=await db().prepare("UPDATE entries SET date=?,end_date=?,updated_at=? WHERE user_id=? AND id=? AND source!='google'").bind(m.date,m.endDate,new Date().toISOString(),userId,m.id).run();if(!r.meta.changes)throw new UserError("No se ha podido mover: ese bloque ya no está o no se puede cambiar.");return m;}
-export async function statusEntry(userId:string,input:unknown){const a=z.object({id:z.string().max(180),status:z.enum(["pending","done"])}).parse(input);const r=await db().prepare("UPDATE entries SET status=?,updated_at=? WHERE user_id=? AND id=? AND source!='google'").bind(a.status,new Date().toISOString(),userId,a.id).run();if(!r.meta.changes)throw new UserError("No se encontró la tarea.");return a;}
-export async function setProgress(userId:string,input:unknown){const a=z.object({id:z.string().min(1).max(200),status:z.enum(["pending","done","review","saved"])}).parse(input);await db().prepare('INSERT INTO progress (user_id,id,status,updated_at) VALUES (?,?,?,?) ON CONFLICT(user_id,id) DO UPDATE SET status=excluded.status,updated_at=excluded.updated_at').bind(userId,a.id,a.status,new Date().toISOString()).run();return a;}
+// Completar una tarea o marcar un ejercicio como hecho hace que hoy cuente para la racha (src/lib/streak.ts).
+export async function statusEntry(userId:string,input:unknown){const a=z.object({id:z.string().max(180),status:z.enum(["pending","done"])}).parse(input);const now=new Date();const statements=[db().prepare("UPDATE entries SET status=?,updated_at=? WHERE user_id=? AND id=? AND source!='google'").bind(a.status,now.toISOString(),userId,a.id)];if(a.status==="done")statements.push(entryDoneActivity(db(),userId,a.id,activityDay(now.getTime()),now));const [r]=await db().batch(statements);if(!r.meta.changes)throw new UserError("No se encontró la tarea.");return a;}
+export async function setProgress(userId:string,input:unknown){const a=z.object({id:z.string().min(1).max(200),status:z.enum(["pending","done","review","saved"])}).parse(input);const now=new Date();const statements=[db().prepare('INSERT INTO progress (user_id,id,status,updated_at) VALUES (?,?,?,?) ON CONFLICT(user_id,id) DO UPDATE SET status=excluded.status,updated_at=excluded.updated_at').bind(userId,a.id,a.status,now.toISOString())];if(a.status==="done")statements.push(activityStatement(db(),userId,activityDay(now.getTime()),now));await db().batch(statements);return a;}
 export async function saveBachTrack(userId:string,input:unknown){
  const value=z.union([z.enum(bachTracks),z.literal("skipped")]).parse(input);
  await db().prepare("INSERT INTO settings (user_id,key,value) VALUES (?,'bach_track',?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value").bind(userId,value).run();

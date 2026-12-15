@@ -16,6 +16,7 @@ import {
 import { b64urlEncode, generateVapidKeys, type VapidConfig } from './web-push.ts';
 import { migrate } from './migrations.ts';
 import { schemaSql, testDb } from './test-d1.ts';
+import { activityStatement } from './streak.ts';
 
 // 2026-12-14 es lunes; en diciembre Madrid va una hora por delante de UTC.
 const madrid = (day: string, time: string, offset = 1) => new Date(Date.parse(`${day}T${time}:00Z`) - offset * 3600_000);
@@ -79,8 +80,8 @@ async function addEntry(
     .run();
 }
 
-test('ajustes: por defecto todo activado (examen a las 19:00, tareas a las 08:00) y se ignora lo que no vale', () => {
-  assert.deepEqual(NOTIFICATION_DEFAULTS, { examTomorrow: true, examTime: '19:00', tasksToday: true, tasksTime: '08:00', weekly: true });
+test('ajustes: por defecto todo activado (examen a las 19:00, tareas a las 08:00) salvo el recordatorio de la racha; se ignora lo que no vale', () => {
+  assert.deepEqual(NOTIFICATION_DEFAULTS, { examTomorrow: true, examTime: '19:00', tasksToday: true, tasksTime: '08:00', weekly: true, streak: false });
   assert.deepEqual(parseNotificationSettings(null), NOTIFICATION_DEFAULTS);
   assert.deepEqual(parseNotificationSettings('no es json'), NOTIFICATION_DEFAULTS);
   assert.deepEqual(parseNotificationSettings(JSON.stringify({ tasksTime: '07:30', weekly: false })), {
@@ -280,4 +281,54 @@ test('cron: borra el registro de envíos de hace más de dos semanas', async () 
     results.map(r => r.ref),
     ['2026-12-10'],
   );
+});
+
+test('racha: el recordatorio toca a las 21:00 (hora de Madrid) solo si está activado', () => {
+  const s = { ...NOTIFICATION_DEFAULTS, examTomorrow: false, weekly: false, streak: true };
+  assert.deepEqual(dueNotifications(s, madrid('2026-12-14', '20:59')), []);
+  assert.deepEqual(dueNotifications(s, madrid('2026-12-14', '21:00')), [{ kind: 'streak', ref: '2026-12-14' }]);
+  assert.deepEqual(dueNotifications(s, madrid('2026-12-14', '23:30')), [{ kind: 'streak', ref: '2026-12-14' }]);
+  assert.deepEqual(dueNotifications({ ...s, streak: false }, madrid('2026-12-14', '21:00')), []);
+  // En verano también a las 21:00 de Madrid.
+  assert.deepEqual(dueNotifications(s, madrid('2027-06-01', '21:00', 2)), [{ kind: 'streak', ref: '2027-06-01' }]);
+  // Guardado sin el campo (versiones de antes): apagado.
+  assert.equal(parseNotificationSettings(JSON.stringify({ weekly: false })).streak, false);
+});
+
+test('racha: mensaje solo si hoy aún no cuenta, sin culpa', () => {
+  const due = { kind: 'streak' as const, ref: '2026-12-14' };
+  assert.equal(buildMessage(due, [], { days: 5, today: true }), null);
+  assert.deepEqual(buildMessage(due, [], { days: 5, today: false }), {
+    title: 'Tu racha: 🔥 5 días',
+    body: 'Un ejercicio, una tarea o una sesión de concentración y hoy también cuenta.',
+    tag: 'racha-2026-12-14',
+    url: '/',
+  });
+  assert.equal(buildMessage(due, [], { days: 0, today: false })?.body, 'Un ejercicio, una tarea o una sesión de concentración y hoy empieza tu racha.');
+  assert.equal(buildMessage(due, []), null, 'sin datos de racha no se manda');
+});
+
+test('cron: recordatorio de la racha a quien lo tiene activado y aún no ha hecho nada hoy', async () => {
+  const d = await db();
+  const v = await config();
+  const setup = pushService();
+  const [ana, luis, eva] = await Promise.all(['ana', 'luis', 'eva'].map(browserSubscription));
+  await subscribePush(d, 'ana', ana, new Date(), v, setup.fetcher);
+  await subscribePush(d, 'luis', luis, new Date(), v, setup.fetcher);
+  await subscribePush(d, 'eva', eva, new Date(), v, setup.fetcher);
+  const only = { ...NOTIFICATION_DEFAULTS, examTomorrow: false, tasksToday: false, weekly: false, streak: true };
+  await saveNotificationSettings(d, 'ana', only);
+  await saveNotificationSettings(d, 'luis', only);
+  await saveNotificationSettings(d, 'eva', { ...only, streak: false });
+  const at21 = madrid('2026-12-14', '21:00');
+  await activityStatement(d, 'ana', '2026-12-13', at21).run(); // ayer sí, hoy aún no
+  await activityStatement(d, 'luis', '2026-12-14', at21).run(); // hoy ya cuenta
+  await activityStatement(d, 'eva', '2026-12-13', at21).run(); // no lo quiere
+  const service = pushService();
+  assert.deepEqual(await sendDueNotifications(d, v, service.fetcher, at21), { sent: 1, gone: 0, failed: 0 });
+  assert.deepEqual(service.calls, [ana.endpoint]);
+  // No se repite en la siguiente pasada.
+  service.calls.length = 0;
+  assert.deepEqual(await sendDueNotifications(d, v, service.fetcher, madrid('2026-12-14', '21:30')), { sent: 0, gone: 0, failed: 0 });
+  assert.deepEqual(service.calls, []);
 });

@@ -4,6 +4,7 @@ import { focusWeek, saveFocusSession, saveFocusSettings } from './focus-store.ts
 import { migrate } from './migrations.ts';
 import { schemaSql, testDb } from './test-d1.ts';
 import { UserError } from './http.ts';
+import { readStreak } from './streak.ts';
 
 const NOW = new Date('2026-12-15T17:00:00Z'); // martes, 18:00 en Madrid
 const ID = '11111111-1111-4111-8111-111111111111';
@@ -87,4 +88,10 @@ test('ajustes de concentración: se validan y se guardan en settings', async () 
   assert.equal(await d.prepare("SELECT value FROM settings WHERE user_id='ana' AND key='focus'").first('value'), '{"study":50,"rest":10}');
   await assert.rejects(saveFocusSettings(d, 'ana', { study: 0, rest: 10 }));
   await assert.rejects(saveFocusSettings(d, 'ana', { study: 25, rest: 5, extra: 1 }));
+});
+
+test('una sesión completada cuenta para la racha ese día', async () => {
+  const d = await db();
+  await saveFocusSession(d, 'ana', session(), NOW);
+  assert.deepEqual(await readStreak(d, 'ana', NOW), { days: 1, today: true });
 });

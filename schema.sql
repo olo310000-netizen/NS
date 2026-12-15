@@ -127,7 +127,7 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
 	created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS push_subscriptions_user ON push_subscriptions(user_id);
--- Notificaciones ya enviadas (para no repetir): kind exam, tasks o weekly; ref es el día al
+-- Notificaciones ya enviadas (para no repetir): kind exam, tasks, weekly o streak; ref es el día al
 -- que se refiere. Se borran a las dos semanas. Lo que elige el alumno va en settings (notifications).
 CREATE TABLE IF NOT EXISTS push_sent (
 	user_id TEXT NOT NULL,
@@ -150,3 +150,11 @@ CREATE TABLE IF NOT EXISTS focus_sessions (
 	PRIMARY KEY(user_id, id)
 );
 CREATE INDEX IF NOT EXISTS focus_sessions_day ON focus_sessions(user_id, day);
+-- Racha: días (hora de Madrid) en que el alumno ha hecho algo que cuenta: una sesión de
+-- concentración completa, marcar un ejercicio como hecho o completar una tarea (src/lib/streak.ts).
+CREATE TABLE IF NOT EXISTS activity_days (
+	user_id TEXT NOT NULL,
+	day TEXT NOT NULL,
+	first_at TEXT NOT NULL,
+	PRIMARY KEY(user_id, day)
+);

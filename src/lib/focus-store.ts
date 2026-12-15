@@ -4,6 +4,7 @@
  */
 import { UserError } from './http.ts';
 import { madridDayTime } from './tz.ts';
+import { activityStatement } from './streak.ts';
 import { focusSessionSchema, focusSettingsSchema, weekStart, type FocusSettings, type FocusWeek } from './focus.ts';
 
 export const FOCUS_LIMITS = {
@@ -18,7 +19,7 @@ export const FOCUS_LIMITS = {
 
 const WRONG = 'Esa sesión de concentración no cuadra con la hora. Comprueba la fecha y la hora de tu dispositivo.';
 
-/** Guarda una sesión completada; si ya estaba (reintento), no la repite. */
+/** Guarda una sesión completada (y que ese día cuenta para la racha); si ya estaba (reintento), no la repite. */
 export async function saveFocusSession(db: D1Database, userId: string, input: unknown, now: Date): Promise<{ saved: boolean; day: string }> {
   const s = focusSessionSchema.parse(input);
   const start = Date.parse(s.startedAt);
@@ -27,10 +28,12 @@ export async function saveFocusSession(db: D1Database, userId: string, input: un
   if (length < s.minutes * 60_000 - FOCUS_LIMITS.toleranceMs || length > FOCUS_LIMITS.maxDurationMs) throw new UserError(WRONG);
   if (end > now.getTime() + FOCUS_LIMITS.futureMs || end < now.getTime() - FOCUS_LIMITS.maxAgeMs) throw new UserError(WRONG);
   const { day } = madridDayTime(Math.min(end, now.getTime()));
-  const r = await db
-    .prepare('INSERT OR IGNORE INTO focus_sessions (user_id,id,subject,minutes,started_at,ended_at,day,created_at) VALUES (?,?,?,?,?,?,?,?)')
-    .bind(userId, s.id, s.subject, s.minutes, new Date(start).toISOString(), new Date(end).toISOString(), day, now.toISOString())
-    .run();
+  const [r] = await db.batch([
+    db
+      .prepare('INSERT OR IGNORE INTO focus_sessions (user_id,id,subject,minutes,started_at,ended_at,day,created_at) VALUES (?,?,?,?,?,?,?,?)')
+      .bind(userId, s.id, s.subject, s.minutes, new Date(start).toISOString(), new Date(end).toISOString(), day, now.toISOString()),
+    activityStatement(db, userId, day, now),
+  ]);
   return { saved: (r.meta.changes ?? 0) > 0, day };
 }
 
