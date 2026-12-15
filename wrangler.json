@@ -9,6 +9,10 @@
     "run_worker_first": [
       "/",
       "/index.html",
+      "/entrar",
+      "/restablecer",
+      "/privacidad",
+      "/admin",
       "/auth/*",
       "/api/*",
       "/oauth2/*",

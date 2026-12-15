@@ -192,3 +192,37 @@ CREATE TABLE IF NOT EXISTS app_settings (
 	value TEXT NOT NULL,
 	updated_at TEXT NOT NULL
 );
+-- Cuentas (src/lib/accounts.ts). id es el que usan todas las tablas (user_id): en las de
+-- Google, el «sub» de Google de siempre; en las de correo y contraseña, «u-…». email en
+-- minúsculas. method: google, password o google,password. password: PBKDF2
+-- (pbkdf2-sha256$iteraciones$sal$resumen), vacío si solo entra con Google.
+CREATE TABLE IF NOT EXISTS users (
+	id TEXT PRIMARY KEY,
+	email TEXT NOT NULL,
+	name TEXT DEFAULT '' NOT NULL,
+	method TEXT NOT NULL,
+	google_sub TEXT,
+	password TEXT DEFAULT '' NOT NULL,
+	email_verified INTEGER DEFAULT 0 NOT NULL,
+	disabled INTEGER DEFAULT 0 NOT NULL,
+	created_at TEXT NOT NULL,
+	last_seen TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS users_email ON users(email);
+CREATE UNIQUE INDEX IF NOT EXISTS users_google ON users(google_sub);
+CREATE INDEX IF NOT EXISTS users_created ON users(created_at);
+-- Enlaces de un solo uso (verificar el correo y restablecer la contraseña). Solo se guarda
+-- el resumen SHA-256 del enlace. purpose: verify o reset. expires en milisegundos.
+CREATE TABLE IF NOT EXISTS auth_tokens (
+	digest TEXT PRIMARY KEY,
+	user_id TEXT NOT NULL,
+	purpose TEXT NOT NULL,
+	expires INTEGER NOT NULL
+);
+-- Intentos fallidos de entrar y altas, por correo y por IP (límite de intentos). No son de
+-- ningún alumno: la clave es «correo:…», «ip:…» o «registro:…».
+CREATE TABLE IF NOT EXISTS auth_attempts (
+	key TEXT PRIMARY KEY,
+	count INTEGER NOT NULL,
+	window_start INTEGER NOT NULL
+);

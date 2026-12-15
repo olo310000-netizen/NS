@@ -8,8 +8,14 @@ import {exportUserData} from './lib/my-data';
 import {TRANSCRIBE_CRON,inTranscribeWindow} from './lib/ai/transcribe';
 import {handleTranscriptions,runTranscription} from './lib/ai/transcribe-store';
 import {missingSecrets,missingText} from './lib/secrets';
+import {AuthError,createSession,googleSignIn,sessionAccount,touchUser} from './lib/accounts';
+import {handleAccount,handleAuth,handleVerify,sessionCookie} from './lib/account-api';
+import {handleAdmin} from './lib/admin';
+import {mailSender} from './lib/mail';
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
 async function hash(value:string){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,'0')).join('')}
+// Páginas de la app que se pueden abrir sin sesión (las pinta el mismo client.js según la ruta).
+const PUBLIC_PAGES=new Set(['/entrar','/restablecer','/privacidad']);
 function cookie(req:Request,key:string){return (req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(key+'='))?.slice(key.length+1)||''}
 function redirect(url:string,cookies:string[]=[]){const h=new Headers({'Location':url,'Cache-Control':'no-store','Referrer-Policy':'no-referrer'});for(const c of cookies)h.append('Set-Cookie',c);return new Response(null,{status:302,headers:h})}
 const settings='; Secure; HttpOnly; SameSite=Lax; Path=/';
@@ -35,7 +41,7 @@ async fetch(req:Request,env:any,ctx:ExecutionContext){
  if(path==='/auth/start'){
   const missing=missingSecrets(env,['GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET']);if(missing.length)return new Response('Norte Student está instalado, pero falta configurar el acceso con Google. '+missingText(missing),{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
   const state=token(),u=new URL('https://accounts.google.com/o/oauth2/v2/auth');
-  u.search=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:callback,response_type:'code',scope:'openid email',state}).toString();
+  u.search=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:callback,response_type:'code',scope:'openid email profile',state}).toString();
   return redirect(u.href,[login+'='+state+settings+'; Max-Age=600'])
  }
  // Workers Builds no ejecuta schema.sql: antes de usar D1 por primera vez, el Worker crea lo que falte.
@@ -56,17 +62,33 @@ async fetch(req:Request,env:any,ctx:ExecutionContext){
   const grant:any=await response.json();
   const identity=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+grant.access_token}});
   if(!identity.ok)return new Response('No se pudo confirmar la cuenta.',{status:403});
-  const user:any=await identity.json();if(typeof user.sub!=='string'||!user.sub||user.email_verified!==true)return new Response('Cuenta sin verificar.',{status:403});
-  const key=token(),now=Date.now();
-  await env.DB.batch([env.DB.prepare('DELETE FROM sessions WHERE expires<=?').bind(now),env.DB.prepare('INSERT INTO sessions VALUES (?,?,?)').bind(await hash(key),user.sub,now+604800000)]);
-  return redirect('/',[session+'='+key+settings+'; Max-Age=604800',login+'='+settings+'; Max-Age=0'])
+  const info:any=await identity.json();if(typeof info.sub!=='string'||!info.sub||info.email_verified!==true)return new Response('Cuenta sin verificar.',{status:403});
+  // Alta en users la primera vez (también los de antes, con su sub de siempre). Ver src/lib/accounts.ts.
+  let user;try{user=await googleSignIn(env.DB,{sub:info.sub,email:String(info.email||''),name:typeof info.name==='string'?info.name:'',emailVerified:true},new Date())}catch(e){if(e instanceof AuthError)return new Response(e.message,{status:403,headers:{'Content-Type':'text/plain; charset=utf-8'}});throw e}
+  if(user.disabled)return redirect('/entrar?cuenta=desactivada',[login+'='+settings+'; Max-Age=0']);
+  return redirect('/',[sessionCookie(await createSession(env.DB,user.id,new Date())),login+'='+settings+'; Max-Age=0'])
  }
+ const accounts={db:env.DB,mail:mailSender(env),waitUntil:(task:Promise<unknown>)=>ctx.waitUntil(task),adminEmails:env.ADMIN_EMAILS};
+ // Cuentas con correo y contraseña (src/lib/account-api.ts): sin sesión.
+ if(path==='/api/auth')return handleAuth(req,accounts);
+ if(path==='/auth/verificar')return handleVerify(url,accounts);
  const raw=cookie(req,session);
- if(path==='/oauth2/sign_out'){if(raw)await env.DB.prepare('DELETE FROM sessions WHERE digest=?').bind(await hash(raw)).run();return redirect('/',[session+'='+settings+'; Max-Age=0'])}
- const account=raw&&await env.DB.prepare('SELECT account FROM sessions WHERE digest=? AND expires>?').bind(await hash(raw),Date.now()).first('account');
+ if(path==='/oauth2/sign_out'){if(raw)await env.DB.prepare('DELETE FROM sessions WHERE digest=?').bind(await hash(raw)).run();return redirect('/entrar',[session+'='+settings+'; Max-Age=0'])}
+ // La sesión vale si no ha caducado y la cuenta no está desactivada.
+ const account=await sessionAccount(env.DB,raw,new Date());
+ if(path==='/api/account'){
+  if(!account)return Response.json({error:'Inicia sesión.'},{status:401,headers:{'Cache-Control':'no-store'}});
+  return handleAccount(req,account,accounts)
+ }
+ // Panel de administración: solo los correos de ADMIN_EMAILS (src/lib/admin.ts).
+ if(path==='/api/admin'){
+  if(!account)return Response.json({error:'Inicia sesión.'},{status:401,headers:{'Cache-Control':'no-store'}});
+  return handleAdmin(req,account,{db:env.DB,env})
+ }
  if(path==='/api/workspace'){
   if(!account)return Response.json({error:'Inicia sesión.'},{status:401,headers:{'Cache-Control':'no-store'}});
-  if(req.method==='GET')return GET(account);
+  // Último acceso (para /admin): como mucho cada 10 minutos, después de responder.
+  if(req.method==='GET'){ctx.waitUntil(touchUser(env.DB,account,new Date()).catch(()=>false));return GET(account);}
   if(req.method==='POST')return POST(req,account);
   return new Response(null,{status:405})
  }
@@ -81,6 +103,9 @@ async fetch(req:Request,env:any,ctx:ExecutionContext){
   if(!account)return Response.json({error:'Inicia sesión.'},{status:401,headers:{'Cache-Control':'no-store'}});
   return handleAi(req,account,{db:env.DB,provider:chooseProvider(env),assets:file=>env.ASSETS.fetch(new Request(new URL(file,url.origin))),waitUntil:task=>ctx.waitUntil(task)})
  }
- if((path==='/'||path==='/index.html')&&!account)return redirect('/auth/start');
+ if((path==='/'||path==='/index.html'||path==='/admin')&&!account)return redirect(path==='/admin'?'/entrar?volver=admin':'/entrar');
+ if(path==='/entrar'&&account)return redirect('/');
+ // Entrar, restablecer la contraseña, privacidad y /admin: la misma página (index.html) con otra pantalla.
+ if(PUBLIC_PAGES.has(path)||path==='/admin')return env.ASSETS.fetch(new Request(new URL('/',url),{headers:req.headers}));
  return env.ASSETS.fetch(req)
 }};

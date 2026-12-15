@@ -651,14 +651,14 @@ function codePointLength(str) {
   const units = str.length;
   if (!highSurrogate.test(str))
     return units;
-  let count3 = units;
+  let count4 = units;
   for (let i = 0; i < units - 1; i++) {
     if ((str.charCodeAt(i) & 64512) === 55296 && (str.charCodeAt(i + 1) & 64512) === 56320) {
-      count3--;
+      count4--;
       i++;
     }
   }
-  return count3;
+  return count4;
 }
 function getLengthableOrigin(input) {
   if (Array.isArray(input))
@@ -720,8 +720,8 @@ function uint8ArrayToBase64(bytes) {
   }
   return btoa(binaryString);
 }
-function base64urlToUint8Array(base64url2) {
-  const base643 = base64url2.replace(/-/g, "+").replace(/_/g, "/");
+function base64urlToUint8Array(base64url3) {
+  const base643 = base64url3.replace(/-/g, "+").replace(/_/g, "/");
   const padding = "=".repeat((4 - base643.length % 4) % 4);
   return base64ToUint8Array(base643 + padding);
 }
@@ -1200,17 +1200,17 @@ var validateAsync = async (schema, value, _ctx) => {
   return result.issues.length === 0;
 };
 var _encode = (_Err) => {
-  const parse2 = _parse(_Err);
+  const parse3 = _parse(_Err);
   const fn = (schema, value, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-    return parse2(schema, value, ctx, finalizeParams(fn, _params));
+    return parse3(schema, value, ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
 var _decode = (_Err) => {
-  const parse2 = _parse(_Err);
+  const parse3 = _parse(_Err);
   const fn = (schema, value, _ctx, _params) => {
-    return parse2(schema, value, _ctx, finalizeParams(fn, _params));
+    return parse3(schema, value, _ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
@@ -2274,7 +2274,7 @@ function capSize(inst, size) {
   if (!caps.length)
     return;
   const cap = Math.min(...caps.map((c) => c[0]));
-  const parse2 = inst._zod.parse;
+  const parse3 = inst._zod.parse;
   inst._zod.parse = (payload, ctx) => {
     const n = size(payload.value);
     if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
@@ -2288,7 +2288,7 @@ function capSize(inst, size) {
         }
       }
     }
-    return parse2(payload, ctx);
+    return parse3(payload, ctx);
   };
 }
 var arraySize = (input) => Array.isArray(input) ? input.length : -1;
@@ -2526,15 +2526,15 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     const syms = normalized.symbolKeys;
     const doc = new Doc(["payload", "ctx"], { shape, inst, memo: memo2, syms });
     const parseStr = (k) => `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`;
-    const prefixStr = (id2, k) => `
-          let ${id2}_ab = false;
-          for (let i = 0; i < ${id2}.issues.length; i++) {
-            const iss = ${id2}.issues[i];
+    const prefixStr = (id3, k) => `
+          let ${id3}_ab = false;
+          for (let i = 0; i < ${id3}.issues.length; i++) {
+            const iss = ${id3}.issues[i];
             iss.path = iss.path ? [${k}, ...iss.path] : [${k}];
             payload.issues.push(iss);
-            if (iss.continue !== true) ${id2}_ab = true;
+            if (iss.continue !== true) ${id3}_ab = true;
           }
-          if (${id2}_ab && ctx && ctx.abortEarly) {
+          if (${id3}_ab && ctx && ctx.abortEarly) {
             payload.value = newResult;
             return payload;
           }`;
@@ -2548,34 +2548,34 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     for (const key of normalized.allKeys) {
       if (key === "__proto__")
         continue;
-      const id2 = ids[key];
+      const id3 = ids[key];
       const k = typeof key === "symbol" ? `syms[${syms.indexOf(key)}]` : esc(key);
       const isPresent = `${k} in input`;
       const schema = shape[key];
       const optin = schema?._zod?.optin;
       const isOptionalIn = optin !== void 0;
       const isOptionalOut = schema?._zod?.optout === "optional";
-      doc.write(`const ${id2} = ${parseStr(k)};`);
+      doc.write(`const ${id3} = ${parseStr(k)};`);
       if (isOptionalIn && isOptionalOut) {
-        const assign = optin === "optional" ? `${id2}_present` : `${id2}.value !== undefined || ${id2}_present`;
+        const assign = optin === "optional" ? `${id3}_present` : `${id3}.value !== undefined || ${id3}_present`;
         doc.write(`
-        const ${id2}_present = ${isPresent};
-        if (!${id2}.issues.length || ${id2}_present) {
-          if (${id2}.issues.length) {${prefixStr(id2, k)}
+        const ${id3}_present = ${isPresent};
+        if (!${id3}.issues.length || ${id3}_present) {
+          if (${id3}.issues.length) {${prefixStr(id3, k)}
           }
 
           if (${assign}) {
-            newResult[${k}] = ${id2}.value;
+            newResult[${k}] = ${id3}.value;
           }
         }
 
       `);
       } else if (!isOptionalIn) {
         doc.write(`
-        const ${id2}_present = ${isPresent};
-        if (${id2}.issues.length) {${prefixStr(id2, k)}
+        const ${id3}_present = ${isPresent};
+        if (${id3}.issues.length) {${prefixStr(id3, k)}
         }
-        if (!${id2}_present && !${id2}.issues.length) {
+        if (!${id3}_present && !${id3}.issues.length) {
           payload.issues.push({
             code: "invalid_type",
             expected: "nonoptional",
@@ -2588,22 +2588,22 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
           }
         }
 
-        if (${id2}_present) {
-          newResult[${k}] = ${id2}.value;
+        if (${id3}_present) {
+          newResult[${k}] = ${id3}.value;
         }
 
       `);
       } else {
         doc.write(`
-        if (${id2}.issues.length) {${prefixStr(id2, k)}
+        if (${id3}.issues.length) {${prefixStr(id3, k)}
         }
       `);
         if (optin === "defaulted") {
-          doc.write(`newResult[${k}] = ${id2}.value;`);
+          doc.write(`newResult[${k}] = ${id3}.value;`);
         } else {
           doc.write(`
-        if (${id2}.value !== undefined || ${isPresent}) {
-          newResult[${k}] = ${id2}.value;
+        if (${id3}.value !== undefined || ${isPresent}) {
+          newResult[${k}] = ${id3}.value;
         }
       `);
         }
@@ -4587,26 +4587,26 @@ function extractDefs(ctx, schema) {
     return;
   const idToSchema = /* @__PURE__ */ new Map();
   for (const entry of ctx.seen.entries()) {
-    const id2 = ctx.metadataRegistry.get(entry[0])?.id;
-    if (id2) {
-      const existing = idToSchema.get(id2);
+    const id3 = ctx.metadataRegistry.get(entry[0])?.id;
+    if (id3) {
+      const existing = idToSchema.get(id3);
       if (existing && existing !== entry[0]) {
-        throw new Error(`Duplicate schema id "${id2}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);
+        throw new Error(`Duplicate schema id "${id3}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);
       }
-      idToSchema.set(id2, entry[0]);
+      idToSchema.set(id3, entry[0]);
     }
   }
   const makeURI = (entry) => {
     const defsSegment = ctx.target === "draft-2020-12" ? "$defs" : "definitions";
     if (ctx.external) {
       const externalId = ctx.external.registry.get(entry[0])?.id;
-      const uriGenerator = ctx.external.uri ?? ((id3) => id3);
+      const uriGenerator = ctx.external.uri ?? ((id4) => id4);
       if (externalId) {
         return { ref: uriGenerator(externalId) };
       }
-      const id2 = entry[1].defId ?? entry[1].schema.id ?? `schema${ctx.counter++}`;
-      entry[1].defId = id2;
-      return { defId: id2, ref: `${uriGenerator("__shared")}#/${defsSegment}/${encodeJSONPointerSegment(id2)}` };
+      const id3 = entry[1].defId ?? entry[1].schema.id ?? `schema${ctx.counter++}`;
+      entry[1].defId = id3;
+      return { defId: id3, ref: `${uriGenerator("__shared")}#/${defsSegment}/${encodeJSONPointerSegment(id3)}` };
     }
     const uriPrefix = `#`;
     const defUriPrefix = `${uriPrefix}/${defsSegment}/`;
@@ -4654,8 +4654,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         continue;
       }
     }
-    const id2 = ctx.metadataRegistry.get(entry[0])?.id;
-    if (id2) {
+    const id3 = ctx.metadataRegistry.get(entry[0])?.id;
+    if (id3) {
       extractToDef(entry);
       continue;
     }
@@ -4888,10 +4888,10 @@ function finalize(ctx, schema) {
   } else {
   }
   if (ctx.external?.uri) {
-    const id2 = ctx.external.registry.get(schema)?.id;
-    if (!id2)
+    const id3 = ctx.external.registry.get(schema)?.id;
+    if (!id3)
       throw new Error("Schema is missing an `id` property");
-    result.$id = ctx.external.uri(id2);
+    result.$id = ctx.external.uri(id3);
   }
   assignProps(result, root.defId ? root.schema : root.def ?? root.schema);
   const rootMetaId = ctx.metadataRegistry.get(schema)?.id;
@@ -5435,7 +5435,7 @@ function stringifyKeyNames(bySchema, json, visited) {
   const values = json.enum ?? (json.const !== void 0 ? [json.const] : void 0);
   if (!numericType && !values?.some((v) => typeof v === "number"))
     return json;
-  const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id: id2, ...rest } = json;
+  const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id: id3, ...rest } = json;
   if (rest.enum)
     rest.enum = rest.enum.map((v) => typeof v === "number" ? String(v) : v);
   else if (typeof rest.const === "number")
@@ -6017,6 +6017,9 @@ var ZodEmail = /* @__PURE__ */ $constructor("ZodEmail", (inst, def) => {
   $ZodEmail.init(inst, def);
   ZodStringFormat.init(inst, def);
 });
+function email2(params) {
+  return _email(ZodEmail, params);
+}
 var ZodGUID = /* @__PURE__ */ $constructor("ZodGUID", (inst, def) => {
   $ZodGUID.init(inst, def);
   ZodStringFormat.init(inst, def);
@@ -6778,7 +6781,7 @@ var FIELDS = {
   value: { label: "el valor" },
   confirm: { label: "la confirmaci\xF3n", female: true }
 };
-var capital = (text3) => text3.charAt(0).toUpperCase() + text3.slice(1);
+var capital = (text4) => text4.charAt(0).toUpperCase() + text4.slice(1);
 function fieldOf(path, origin) {
   const key = [...path ?? []].reverse().find((part) => typeof part === "string");
   if (key && FIELDS[key]) return FIELDS[key];
@@ -6867,7 +6870,7 @@ var bachTrackLabels = {
   sociales: "Ciencias Sociales",
   humanistico: "Humanidades"
 };
-var allSubjects = subjectIds.filter((id2) => id2 !== "general");
+var allSubjects = subjectIds.filter((id3) => id3 !== "general");
 var core = ["ingles", "filosofia", "historia", "lengua"];
 var presets = {
   tecnologico: ["matematicas", "fisica", "tecnologia", "ingles", "filosofia", "historia"],
@@ -6882,7 +6885,7 @@ function selectedSubjects(track, stored) {
   if (stored) try {
     const ids = JSON.parse(stored);
     if (Array.isArray(ids)) {
-      const valid = allSubjects.filter((id2) => ids.includes(id2));
+      const valid = allSubjects.filter((id3) => ids.includes(id3));
       if (valid.length) return valid;
     }
   } catch {
@@ -6905,7 +6908,7 @@ function selectedFirstYear(track, stored) {
   if (stored) try {
     const ids = JSON.parse(stored);
     if (Array.isArray(ids)) {
-      const valid = firstYearSubjects.filter((id2) => ids.includes(id2));
+      const valid = firstYearSubjects.filter((id3) => ids.includes(id3));
       if (valid.length) return valid;
     }
   } catch {
@@ -7056,10 +7059,10 @@ var FIRST_YEAR_KEY = "grades_first_year";
 var DISMISSED_KEY = "grades_dismissed";
 var MAX_DISMISSED = 300;
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-var pauSubjects = subjectIds.filter((id2) => id2 !== "general");
-var isPauSubject = (id2) => pauSubjects.includes(id2);
-var isFirstYearSubject = (id2) => firstYearSubjectIds.includes(id2);
-var isCustomSubject = (id2) => id2.startsWith(CUSTOM_SUBJECT_PREFIX) && UUID.test(id2.slice(CUSTOM_SUBJECT_PREFIX.length));
+var pauSubjects = subjectIds.filter((id3) => id3 !== "general");
+var isPauSubject = (id3) => pauSubjects.includes(id3);
+var isFirstYearSubject = (id3) => firstYearSubjectIds.includes(id3);
+var isCustomSubject = (id3) => id3.startsWith(CUSTOM_SUBJECT_PREFIX) && UUID.test(id3.slice(CUSTOM_SUBJECT_PREFIX.length));
 var es = (message) => ({ error: message });
 var hasTwoDecimals = (value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
 var isRealDate = (value) => {
@@ -7069,7 +7072,7 @@ var isRealDate = (value) => {
 function gradeNumber(label) {
   return number2(es(`${label}: escribe un n\xFAmero del 0 al 10.`)).min(0, `${label}: el m\xEDnimo es 0.`).max(10, `${label}: el m\xE1ximo es 10.`).refine(hasTwoDecimals, `${label}: usa como mucho dos decimales.`);
 }
-var subjectIdSchema = string2(es("Falta la asignatura.")).refine((id2) => isPauSubject(id2) || isFirstYearSubject(id2) || isCustomSubject(id2), "Esa asignatura no existe.");
+var subjectIdSchema = string2(es("Falta la asignatura.")).refine((id3) => isPauSubject(id3) || isFirstYearSubject(id3) || isCustomSubject(id3), "Esa asignatura no existe.");
 var categorySchema = object(
   {
     id: string2(es("Categor\xEDa no v\xE1lida.")).regex(/^[\w-]{1,40}$/, "Categor\xEDa no v\xE1lida."),
@@ -7162,32 +7165,32 @@ function defaultSubjectConfig(name = "", course = 2) {
     courseTarget: null
   };
 }
-function parseJson(text3) {
-  if (typeof text3 !== "string") return void 0;
+function parseJson(text4) {
+  if (typeof text4 !== "string") return void 0;
   try {
-    return JSON.parse(text3);
+    return JSON.parse(text4);
   } catch {
     return void 0;
   }
 }
-function parseStoredConfig(subject, text3) {
+function parseStoredConfig(subject, text4) {
   if (!isPauSubject(subject) && !isFirstYearSubject(subject) && !isCustomSubject(subject)) return null;
-  const result = subjectConfigSchema.safeParse(parseJson(text3));
+  const result = subjectConfigSchema.safeParse(parseJson(text4));
   if (!result.success) return null;
   if (isCustomSubject(subject) && !result.data.name) return null;
   return result.data;
 }
 function parseStoredGrades(rows, warn = console.warn) {
   const items = [];
-  for (const row of rows.items) {
-    const result = gradeItemSchema.safeParse(row);
+  for (const row2 of rows.items) {
+    const result = gradeItemSchema.safeParse(row2);
     if (result.success) items.push(result.data);
-    else warn(`Notas: se ignora una nota con datos incorrectos (${describeRow(row)}).`);
+    else warn(`Notas: se ignora una nota con datos incorrectos (${describeRow(row2)}).`);
   }
   const configs = {};
-  for (const row of rows.configs) {
-    const subject = typeof row.subject === "string" ? row.subject : "";
-    const config2 = parseStoredConfig(subject, row.config);
+  for (const row2 of rows.configs) {
+    const subject = typeof row2.subject === "string" ? row2.subject : "";
+    const config2 = parseStoredConfig(subject, row2.config);
     if (config2) configs[subject] = config2;
     else warn(`Notas: se ignora la configuraci\xF3n de "${subject}" porque tiene datos incorrectos.`);
   }
@@ -7205,9 +7208,9 @@ function parseStoredGrades(rows, warn = console.warn) {
   }
   return { items, configs, firstYear, dismissed };
 }
-function describeRow(row) {
-  const id2 = row && typeof row === "object" && "id" in row ? String(row.id) : "";
-  return id2 ? "id " + id2 : "sin id";
+function describeRow(row2) {
+  const id3 = row2 && typeof row2 === "object" && "id" in row2 ? String(row2.id) : "";
+  return id3 ? "id " + id3 : "sin id";
 }
 
 // src/lib/grades-store.ts
@@ -7233,7 +7236,7 @@ async function readGrades(db2, userId) {
     db2.prepare("SELECT subject, config FROM subject_grading WHERE user_id = ?").bind(userId).all(),
     db2.prepare("SELECT key, value FROM settings WHERE user_id = ? AND key IN (?, ?)").bind(userId, FIRST_YEAR_KEY, DISMISSED_KEY).all()
   ]);
-  const setting = (key) => settings2.results.find((row) => row.key === key)?.value ?? null;
+  const setting = (key) => settings2.results.find((row2) => row2.key === key)?.value ?? null;
   return parseStoredGrades({
     items: items.results,
     configs: configs.results,
@@ -7260,8 +7263,8 @@ async function gradesAction(db2, userId, body) {
   }
 }
 async function loadConfig(db2, userId, subject) {
-  const text3 = await db2.prepare("SELECT config FROM subject_grading WHERE user_id = ? AND subject = ?").bind(userId, subject).first("config");
-  const stored = text3 === null ? null : parseStoredConfig(subject, text3);
+  const text4 = await db2.prepare("SELECT config FROM subject_grading WHERE user_id = ? AND subject = ?").bind(userId, subject).first("config");
+  const stored = text4 === null ? null : parseStoredConfig(subject, text4);
   if (stored) return stored;
   return isCustomSubject(subject) ? null : defaultSubjectConfig();
 }
@@ -7318,8 +7321,8 @@ async function saveItem(db2, userId, input) {
   return { saved: true };
 }
 async function deleteItem(db2, userId, input) {
-  const id2 = uuidSchema.parse(input);
-  await db2.prepare("DELETE FROM grade_items WHERE user_id = ? AND id = ?").bind(userId, id2).run();
+  const id3 = uuidSchema.parse(input);
+  await db2.prepare("DELETE FROM grade_items WHERE user_id = ? AND id = ?").bind(userId, id3).run();
   return { deleted: true };
 }
 async function saveSubject(db2, userId, subjectInput, configInput) {
@@ -7342,7 +7345,7 @@ async function saveSubject(db2, userId, subjectInput, configInput) {
   }
   const used = await db2.prepare("SELECT DISTINCT category FROM grade_items WHERE user_id = ? AND subject = ? AND kind = 'nota'").bind(userId, subject).all();
   const kept = new Set(config2.categories.map((category) => category.id));
-  if (used.results.some((row) => !kept.has(row.category))) {
+  if (used.results.some((row2) => !kept.has(row2.category))) {
     throw new GradesError("No puedes quitar una categor\xEDa que ya tiene notas. P\xE1salas antes a otra categor\xEDa o b\xF3rralas.");
   }
   await db2.prepare(
@@ -7508,8 +7511,8 @@ async function readStreaks(db2, userIds, now) {
   const today = activityDay(now.getTime());
   const { results } = await db2.prepare("SELECT user_id AS userId,day FROM activity_days WHERE user_id IN (SELECT value FROM json_each(?)) AND day>=? AND day<=?").bind(JSON.stringify(userIds), shiftDay(today, -STREAK_LOOKBACK_DAYS), today).all();
   const days = /* @__PURE__ */ new Map();
-  for (const row of results) days.set(row.userId, [...days.get(row.userId) ?? [], row.day]);
-  return new Map(userIds.map((id2) => [id2, streakFrom(days.get(id2) ?? [], today)]));
+  for (const row2 of results) days.set(row2.userId, [...days.get(row2.userId) ?? [], row2.day]);
+  return new Map(userIds.map((id3) => [id3, streakFrom(days.get(id3) ?? [], today)]));
 }
 
 // src/lib/planner.ts
@@ -7534,16 +7537,16 @@ async function readWorkspace(userId) {
   ]);
   return { entries: tasks.results, progress: Object.fromEntries(records.results.map((r) => [r.id, r.status])), settings: Object.fromEntries(config2.results.map((r) => [r.key, r.value])), grades };
 }
-function entryStatement(userId, e, id2, source = "web", externalId = "") {
-  return db().prepare(`INSERT INTO entries (user_id,id,title,subject,date,start,end,end_date,notes,kind,status,source,external_id,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,'pending',?,?,?) ON CONFLICT(user_id,id) DO UPDATE SET title=excluded.title,subject=excluded.subject,date=excluded.date,start=excluded.start,end=excluded.end,end_date=excluded.end_date,notes=excluded.notes,kind=excluded.kind,source=excluded.source,external_id=excluded.external_id,updated_at=excluded.updated_at WHERE entries.source!='google'`).bind(userId, id2, e.title, e.subject, e.date, e.start, e.end, e.endDate, e.notes, e.kind, source, externalId, (/* @__PURE__ */ new Date()).toISOString());
+function entryStatement(userId, e, id3, source = "web", externalId = "") {
+  return db().prepare(`INSERT INTO entries (user_id,id,title,subject,date,start,end,end_date,notes,kind,status,source,external_id,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,'pending',?,?,?) ON CONFLICT(user_id,id) DO UPDATE SET title=excluded.title,subject=excluded.subject,date=excluded.date,start=excluded.start,end=excluded.end,end_date=excluded.end_date,notes=excluded.notes,kind=excluded.kind,source=excluded.source,external_id=excluded.external_id,updated_at=excluded.updated_at WHERE entries.source!='google'`).bind(userId, id3, e.title, e.subject, e.date, e.start, e.end, e.endDate, e.notes, e.kind, source, externalId, (/* @__PURE__ */ new Date()).toISOString());
 }
 var GOOGLE_READ_ONLY = "Este evento viene de tu Google Calendar: c\xE1mbialo all\xED.";
 async function saveEntry(userId, input) {
   const e = entrySchema.parse(input);
-  const id2 = e.id || crypto.randomUUID();
-  const r = await entryStatement(userId, e, id2).run();
+  const id3 = e.id || crypto.randomUUID();
+  const r = await entryStatement(userId, e, id3).run();
   if (!r.meta.changes) throw new UserError(GOOGLE_READ_ONLY);
-  return id2;
+  return id3;
 }
 var moveSchema = object({ id: string2().min(1).max(180), date: day, endDate: union([day, literal("")]).default("") }).refine((m) => !m.endDate || m.endDate >= m.date, { message: "El \xFAltimo d\xEDa no puede ser antes que el primero." });
 async function moveEntry(userId, input) {
@@ -7609,7 +7612,7 @@ var MADRID_TZ = [
   "END:STANDARD",
   "END:VTIMEZONE"
 ];
-var escapeText = (text3) => text3.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+var escapeText = (text4) => text4.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 var compactDay = (day2) => day2.replace(/-/g, "");
 var utcStamp = (date4) => date4.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 function nextDay(day2) {
@@ -7617,12 +7620,12 @@ function nextDay(day2) {
   return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
 }
 function fold(line) {
-  const encoder3 = new TextEncoder();
+  const encoder4 = new TextEncoder();
   const out = [];
   let current = "";
   let size = 0;
   for (const char of line) {
-    const bytes = encoder3.encode(char).length;
+    const bytes = encoder4.encode(char).length;
     const max = out.length ? 74 : 75;
     if (size + bytes > max) {
       out.push(current);
@@ -7679,11 +7682,11 @@ function buildIcs(entries, now) {
 var MAX_TITLE = 180;
 var MAX_NOTES = 1e3;
 var DAY_MS = 864e5;
-function splitOutside(text3, separator) {
+function splitOutside(text4, separator) {
   const out = [];
   let quoted = false;
   let current = "";
-  for (const char of text3) {
+  for (const char of text4) {
     if (char === '"') quoted = !quoted;
     if (char === separator && !quoted) {
       out.push(current);
@@ -7732,18 +7735,18 @@ function parseDuration(value) {
   const ms = ((((w * 7 + d) * 24 + h) * 60 + min) * 60 + s) * 1e3;
   return m[1] === "-" ? 0 : ms;
 }
-function unescapeText(text3) {
-  return text3.replace(/\\([\\;,nN])/g, (_, char) => char === "n" || char === "N" ? "\n" : char);
+function unescapeText(text4) {
+  return text4.replace(/\\([\\;,nN])/g, (_, char) => char === "n" || char === "N" ? "\n" : char);
 }
-function plainText(text3) {
-  return text3.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li)>/gi, "\n").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+function plainText(text4) {
+  return text4.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li)>/gi, "\n").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
-function parseIcs(text3) {
-  if (!/BEGIN:VCALENDAR/i.test(text3)) return [];
+function parseIcs(text4) {
+  if (!/BEGIN:VCALENDAR/i.test(text4)) return [];
   const events = [];
   let current = null;
   let nested = 0;
-  for (const raw of text3.replace(/\r?\n[ \t]/g, "").split(/\r?\n/)) {
+  for (const raw of text4.replace(/\r?\n[ \t]/g, "").split(/\r?\n/)) {
     const line = parseLine(raw);
     if (!line) continue;
     if (line.name === "BEGIN") {
@@ -7829,10 +7832,10 @@ var keyOf = (time4) => time4.time ? "t" + instant(time4) : "d" + time4.date;
 var stamp = (time4) => time4.date.replace(/-/g, "") + (time4.time ? "T" + time4.time.replace(/:/g, "") : "");
 var WEEKDAYS = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
 var SUPPORTED = /* @__PURE__ */ new Set(["FREQ", "INTERVAL", "COUNT", "UNTIL", "BYDAY", "BYMONTHDAY", "BYMONTH", "WKST"]);
-var numbers = (text3) => text3 ? text3.split(",").map(Number) : [];
-function parseRule(text3) {
+var numbers = (text4) => text4 ? text4.split(",").map(Number) : [];
+function parseRule(text4) {
   const parts = {};
-  for (const piece of text3.split(";")) {
+  for (const piece of text4.split(";")) {
     const [key, value = ""] = piece.split("=");
     if (key) parts[key.toUpperCase()] = value.toUpperCase();
   }
@@ -7849,9 +7852,9 @@ function parseRule(text3) {
   const byMonth = numbers(parts.BYMONTH);
   if ([...byMonthDay, ...byMonth].some((n) => !Number.isInteger(n) || n === 0)) return null;
   const interval = Math.max(1, Number(parts.INTERVAL || 1) || 1);
-  const count3 = parts.COUNT ? Math.max(1, Number(parts.COUNT) || 1) : null;
+  const count4 = parts.COUNT ? Math.max(1, Number(parts.COUNT) || 1) : null;
   const until = parts.UNTIL ? parseTime(parts.UNTIL, {}) : null;
-  return { freq, interval, count: count3, until, byDay, byMonthDay, byMonth, wkst: WEEKDAYS[parts.WKST] ?? 1 };
+  return { freq, interval, count: count4, until, byDay, byMonthDay, byMonth, wkst: WEEKDAYS[parts.WKST] ?? 1 };
 }
 function monthDays(year2, month, rule, startDay) {
   const total = daysInMonth(year2, month);
@@ -7994,12 +7997,12 @@ function expandEvents(events, window, limit = 1500) {
     for (const start of occurrences(event, window)) {
       const key = keyOf(start);
       if (excluded.has(key) || excludedDays.has(start.date)) continue;
-      const id2 = `${uid}/${stamp(start)}`;
+      const id3 = `${uid}/${stamp(start)}`;
       const override = changed?.get(key);
       if (override) {
         changed.delete(key);
-        if (!override.cancelled) add(toEntry(override, override.start, id2));
-      } else add(toEntry(event, start, id2));
+        if (!override.cancelled) add(toEntry(override, override.start, id3));
+      } else add(toEntry(event, start, id3));
     }
   }
   for (const [uid, changed] of overrides) {
@@ -8013,12 +8016,12 @@ function expandEvents(events, window, limit = 1500) {
 // src/lib/secret-box.ts
 var encoder = new TextEncoder();
 function toBase64(bytes) {
-  let text3 = "";
-  for (const byte of bytes) text3 += String.fromCharCode(byte);
-  return btoa(text3);
+  let text4 = "";
+  for (const byte of bytes) text4 += String.fromCharCode(byte);
+  return btoa(text4);
 }
-function fromBase64(text3) {
-  const raw = atob(text3);
+function fromBase64(text4) {
+  const raw = atob(text4);
   const bytes = new Uint8Array(new ArrayBuffer(raw.length));
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
   return bytes;
@@ -8033,10 +8036,10 @@ async function importKey(keyBase64) {
   if (raw.length !== 32) throw new Error("La clave tiene que ser de 32 bytes en base64 (openssl rand -base64 32).");
   return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
 }
-async function sealBox(text3, keyBase64, context) {
+async function sealBox(text4, keyBase64, context) {
   const key = await importKey(keyBase64);
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const sealed = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: encoder.encode(context) }, key, encoder.encode(text3));
+  const sealed = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: encoder.encode(context) }, key, encoder.encode(text4));
   return `v1.${toBase64(iv)}.${toBase64(new Uint8Array(sealed))}`;
 }
 async function openBox(box, keyBase64, context) {
@@ -8109,14 +8112,14 @@ async function feedFor(db2, token2, now, limits = CALENDAR_LIMITS) {
        ORDER BY date,start LIMIT ?`
   ).bind(userId, since, limits.feedMax).all();
   return buildIcs(
-    results.map((row) => ({ ...row, subject: subjects[row.subject] ?? "" })),
+    results.map((row2) => ({ ...row2, subject: subjects[row2.subject] ?? "" })),
     now
   );
 }
-function checkGoogleUrl(text3) {
+function checkGoogleUrl(text4) {
   let url;
   try {
-    url = new URL(text3.trim());
+    url = new URL(text4.trim());
   } catch {
     throw new UserError(MESSAGES.badUrl);
   }
@@ -8136,15 +8139,15 @@ async function downloadCalendar(url, fetcher, limits = CALENDAR_LIMITS) {
     }
     if (response.status >= 300 && response.status < 400 || [401, 403, 404, 410].includes(response.status)) throw new UserError(MESSAGES.notFound);
     if (!response.ok) throw new UserError(MESSAGES.network);
-    let text3;
+    let text4;
     try {
-      text3 = await readBody(response, limits.maxBytes);
+      text4 = await readBody(response, limits.maxBytes);
     } catch {
       throw new UserError(controller.signal.aborted ? MESSAGES.timeout : MESSAGES.network);
     }
-    if (text3 === null) throw new UserError(MESSAGES.tooBig);
-    if (!/BEGIN:VCALENDAR/i.test(text3)) throw new UserError(MESSAGES.notCalendar);
-    return text3;
+    if (text4 === null) throw new UserError(MESSAGES.tooBig);
+    if (!/BEGIN:VCALENDAR/i.test(text4)) throw new UserError(MESSAGES.notCalendar);
+    return text4;
   } finally {
     clearTimeout(timer);
   }
@@ -8176,15 +8179,15 @@ async function applyImport(db2, userId, entries, now, before = []) {
     chunk = [];
     size = 0;
   };
-  for (const row of rows) {
-    const length = JSON.stringify(row).length;
+  for (const row2 of rows) {
+    const length = JSON.stringify(row2).length;
     if (size + length > 9e4) flush();
-    chunk.push(row);
+    chunk.push(row2);
     size += length;
   }
   flush();
   statements.push(
-    db2.prepare("DELETE FROM entries WHERE user_id=?1 AND source='google' AND id NOT IN (SELECT value FROM json_each(?2))").bind(userId, JSON.stringify(rows.map((row) => row.id))),
+    db2.prepare("DELETE FROM entries WHERE user_id=?1 AND source='google' AND id NOT IN (SELECT value FROM json_each(?2))").bind(userId, JSON.stringify(rows.map((row2) => row2.id))),
     db2.prepare("UPDATE calendar_imports SET status='ok',error='',events=?,synced_at=? WHERE user_id=?").bind(rows.length, stamp2, userId)
   );
   await db2.batch(statements);
@@ -8199,8 +8202,8 @@ async function calendarStatus(db2, userId, importEnabled) {
 async function connectGoogle(db2, userId, rawUrl, key, fetcher, now, limits = CALENDAR_LIMITS) {
   if (!key) throw new UserError(MESSAGES.disabled);
   const url = checkGoogleUrl(rawUrl);
-  const text3 = await downloadCalendar(url, fetcher, limits);
-  const entries = expandEvents(parseIcs(text3), importWindow(now, limits), limits.maxEvents);
+  const text4 = await downloadCalendar(url, fetcher, limits);
+  const entries = expandEvents(parseIcs(text4), importWindow(now, limits), limits.maxEvents);
   const sealed = await sealBox(url, key, userId);
   await applyImport(db2, userId, entries, now, [
     db2.prepare(
@@ -8218,8 +8221,8 @@ async function syncUser(db2, userId, sealed, key, fetcher, now, limits) {
     } catch {
       throw new UserError(MESSAGES.reconnect);
     }
-    const text3 = await downloadCalendar(url, fetcher, limits);
-    await applyImport(db2, userId, expandEvents(parseIcs(text3), importWindow(now, limits), limits.maxEvents), now);
+    const text4 = await downloadCalendar(url, fetcher, limits);
+    await applyImport(db2, userId, expandEvents(parseIcs(text4), importWindow(now, limits), limits.maxEvents), now);
     return true;
   } catch (error2) {
     if (error2 instanceof UserError) message = error2.message;
@@ -8230,10 +8233,10 @@ async function syncUser(db2, userId, sealed, key, fetcher, now, limits) {
 }
 async function manualSync(db2, userId, key, fetcher, now, limits = CALENDAR_LIMITS) {
   if (!key) throw new UserError(MESSAGES.disabled);
-  const row = await db2.prepare("SELECT url,synced_at AS syncedAt FROM calendar_imports WHERE user_id=?").bind(userId).first();
-  if (!row) throw new UserError(MESSAGES.notConnected);
-  if (row.syncedAt && now.getTime() - Date.parse(row.syncedAt) < limits.manualSeconds * 1e3) throw new UserError(MESSAGES.tooSoon);
-  await syncUser(db2, userId, row.url, key, fetcher, now, limits);
+  const row2 = await db2.prepare("SELECT url,synced_at AS syncedAt FROM calendar_imports WHERE user_id=?").bind(userId).first();
+  if (!row2) throw new UserError(MESSAGES.notConnected);
+  if (row2.syncedAt && now.getTime() - Date.parse(row2.syncedAt) < limits.manualSeconds * 1e3) throw new UserError(MESSAGES.tooSoon);
+  await syncUser(db2, userId, row2.url, key, fetcher, now, limits);
   return calendarStatus(db2, userId, true);
 }
 async function disconnectGoogle(db2, userId) {
@@ -8247,8 +8250,8 @@ async function syncDueCalendars(db2, key, fetcher, now, limits = CALENDAR_LIMITS
   if (!key) return result;
   const cutoff = new Date(now.getTime() - limits.syncEveryMinutes * 6e4).toISOString();
   const { results } = await db2.prepare("SELECT user_id AS userId,url FROM calendar_imports WHERE synced_at<? ORDER BY synced_at LIMIT ?").bind(cutoff, limits.usersPerRun).all();
-  for (const row of results) {
-    if (await syncUser(db2, row.userId, row.url, key, fetcher, now, limits)) result.synced++;
+  for (const row2 of results) {
+    if (await syncUser(db2, row2.userId, row2.url, key, fetcher, now, limits)) result.synced++;
     else result.failed++;
   }
   return result;
@@ -8259,12 +8262,12 @@ var PUSH_HOSTS = ["fcm.googleapis.com", "android.googleapis.com", "push.services
 var RECORD_SIZE = 4096;
 var encoder2 = new TextEncoder();
 function b64urlEncode(bytes) {
-  let text3 = "";
-  for (const byte of bytes) text3 += String.fromCharCode(byte);
-  return btoa(text3).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  let text4 = "";
+  for (const byte of bytes) text4 += String.fromCharCode(byte);
+  return btoa(text4).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-function b64urlDecode(text3) {
-  const base643 = text3.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - text3.length % 4) % 4);
+function b64urlDecode(text4) {
+  const base643 = text4.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - text4.length % 4) % 4);
   const binary = atob(base643);
   const bytes = new Uint8Array(new ArrayBuffer(binary.length));
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
@@ -8431,8 +8434,8 @@ function dueNotifications(settings2, now) {
   if (settings2.streak && inWindow(STREAK_TIME)) due.push({ kind: "streak", ref: day2 });
   return due;
 }
-var lastDay = (row) => row.endDate > row.date ? row.endDate : row.date;
-var overlaps = (row, from, to) => row.date <= to && lastDay(row) >= from;
+var lastDay = (row2) => row2.endDate > row2.date ? row2.endDate : row2.date;
+var overlaps = (row2, from, to) => row2.date <= to && lastDay(row2) >= from;
 var byStart = (a, b) => (a.start || "99").localeCompare(b.start || "99");
 var clock = (time4) => time4.replace(/^0(\d)/, "$1");
 var count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -8447,24 +8450,24 @@ function buildMessage(due, rows, streak) {
     return { title: streak.days ? `Tu racha: ${streakText(streak.days)}` : "\xBFUn rato de estudio?", body, tag: `racha-${due.ref}`, url: "/" };
   }
   if (due.kind === "exam") {
-    const exams2 = rows.filter((row) => row.kind === "exam" && row.date === due.ref).sort(byStart);
+    const exams2 = rows.filter((row2) => row2.kind === "exam" && row2.date === due.ref).sort(byStart);
     if (!exams2.length) return null;
     return {
       title: exams2.length === 1 ? "Ma\xF1ana tienes examen" : `Ma\xF1ana tienes ${exams2.length} ex\xE1menes`,
-      body: list(exams2.map((row) => row.title + (row.start ? ` a las ${clock(row.start)}` : ""))),
+      body: list(exams2.map((row2) => row2.title + (row2.start ? ` a las ${clock(row2.start)}` : ""))),
       tag: `examen-${due.ref}`,
       url: "/"
     };
   }
   if (due.kind === "tasks") {
-    const tasks2 = rows.filter((row) => row.kind === "task" && row.status !== "done" && overlaps(row, due.ref, due.ref)).sort(byStart);
+    const tasks2 = rows.filter((row2) => row2.kind === "task" && row2.status !== "done" && overlaps(row2, due.ref, due.ref)).sort(byStart);
     if (!tasks2.length) return null;
-    return { title: `Hoy tienes ${count(tasks2.length, "tarea", "tareas")}`, body: list(tasks2.map((row) => row.title)), tag: `tareas-${due.ref}`, url: "/" };
+    return { title: `Hoy tienes ${count(tasks2.length, "tarea", "tareas")}`, body: list(tasks2.map((row2) => row2.title)), tag: `tareas-${due.ref}`, url: "/" };
   }
   const from = shiftDay(due.ref, 1);
   const to = shiftDay(due.ref, 7);
-  const exams = rows.filter((row) => row.kind === "exam" && overlaps(row, from, to)).length;
-  const tasks = rows.filter((row) => row.kind === "task" && row.status !== "done" && overlaps(row, from, to)).length;
+  const exams = rows.filter((row2) => row2.kind === "exam" && overlaps(row2, from, to)).length;
+  const tasks = rows.filter((row2) => row2.kind === "task" && row2.status !== "done" && overlaps(row2, from, to)).length;
   if (!exams && !tasks) return null;
   const parts = [exams ? count(exams, "examen", "ex\xE1menes") : "", tasks ? count(tasks, "tarea", "tareas") : ""].filter(Boolean);
   return { title: "Tu semana", body: `Esta semana tienes ${parts.join(" y ")}.`, tag: `semana-${due.ref}`, url: "/" };
@@ -8543,10 +8546,10 @@ async function sendDueNotifications(db2, vapid2, fetcher, now, limits = PUSH_LIM
        LEFT JOIN settings st ON st.user_id=s.user_id AND st.key='notifications' ORDER BY s.user_id,s.created_at`
   ).all();
   const users = /* @__PURE__ */ new Map();
-  for (const row of subscriptions) {
-    let user = users.get(row.userId);
-    if (!user) users.set(row.userId, user = { due: dueNotifications(parseNotificationSettings(row.settings), now), devices: [] });
-    user.devices.push({ endpoint: row.endpoint, p256dh: row.p256dh, auth: row.auth });
+  for (const row2 of subscriptions) {
+    let user = users.get(row2.userId);
+    if (!user) users.set(row2.userId, user = { due: dueNotifications(parseNotificationSettings(row2.settings), now), devices: [] });
+    user.devices.push({ endpoint: row2.endpoint, p256dh: row2.p256dh, auth: row2.auth });
   }
   const pending = [...users].filter(([, user]) => user.due.length);
   if (!pending.length) return result;
@@ -8560,7 +8563,7 @@ async function sendDueNotifications(db2, vapid2, fetcher, now, limits = PUSH_LIM
          AND date<=? AND (CASE WHEN end_date>date THEN end_date ELSE date END)>=?`
     ).bind(ids, shiftDay(day2, 7), day2).all()
   ]);
-  const done = new Set(sentRows.results.map((row) => `${row.userId}|${row.kind}|${row.ref}`));
+  const done = new Set(sentRows.results.map((row2) => `${row2.userId}|${row2.kind}|${row2.ref}`));
   const streakUsers = pending.filter(([userId, user]) => user.due.some((due) => due.kind === "streak" && !done.has(`${userId}|streak|${due.ref}`)));
   const streaks = streakUsers.length ? await readStreaks(
     db2,
@@ -8568,7 +8571,7 @@ async function sendDueNotifications(db2, vapid2, fetcher, now, limits = PUSH_LIM
     now
   ) : /* @__PURE__ */ new Map();
   const agenda = /* @__PURE__ */ new Map();
-  for (const row of entryRows.results) agenda.set(row.userId, [...agenda.get(row.userId) ?? [], row]);
+  for (const row2 of entryRows.results) agenda.set(row2.userId, [...agenda.get(row2.userId) ?? [], row2]);
   const headers = /* @__PURE__ */ new Map();
   const authorization = (endpoint) => {
     const origin = new URL(endpoint).origin;
@@ -8632,6 +8635,18 @@ function pushFetcher(devOrigin) {
 }
 
 // src/lib/secrets.ts
+var SECRETS = [
+  { name: "GOOGLE_CLIENT_ID", purpose: "Entrar con Google" },
+  { name: "GOOGLE_CLIENT_SECRET", purpose: "Entrar con Google" },
+  { name: "CALENDAR_KEY", purpose: "Importar Google Calendar" },
+  { name: "VAPID_PUBLIC_KEY", purpose: "Notificaciones" },
+  { name: "VAPID_PRIVATE_KEY", purpose: "Notificaciones" },
+  { name: "VAPID_SUBJECT", purpose: "Notificaciones" },
+  { name: "TRANSCRIBE_TOKEN", purpose: "Progreso de la transcripci\xF3n (/api/transcripciones)" },
+  { name: "ADMIN_EMAILS", purpose: "Qui\xE9n entra en /admin" },
+  { name: "RESEND_API_KEY", purpose: "Correos de la app con Resend (verificar el correo y recuperar la contrase\xF1a)", optional: true },
+  { name: "EMAIL_FROM", purpose: "Remitente de los correos (p. ej. Norte Student <hola@tudominio.es>)", optional: true }
+];
 function secretValue(env3, name) {
   const value = env3[name];
   return typeof value === "string" ? value.trim() : "";
@@ -8643,6 +8658,9 @@ function missingText(names) {
   if (!names.length) return "";
   if (names.length === 1) return `Falta el secreto ${names[0]}.`;
   return `Faltan los secretos ${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}.`;
+}
+function secretsStatus(env3) {
+  return SECRETS.map((secret) => ({ name: secret.name, purpose: secret.purpose, set: !!secretValue(env3, secret.name), optional: !!secret.optional }));
 }
 
 // src/lib/my-data.ts
@@ -8661,7 +8679,10 @@ var USER_TABLES = [
   ["push_sent", "user_id"],
   ["focus_sessions", "user_id"],
   ["activity_days", "user_id"],
-  ["sessions", "account"]
+  ["auth_tokens", "user_id"],
+  ["sessions", "account"],
+  // La cuenta va la última: «Borrar mis datos» también borra la cuenta.
+  ["users", "id"]
 ];
 var DELETE_WORD = "BORRAR";
 function parsed(value) {
@@ -8672,46 +8693,52 @@ function parsed(value) {
     return value;
   }
 }
-function withoutUser(row) {
-  const { user_id: _user, ...rest } = row;
+function withoutUser(row2) {
+  const { user_id: _user, ...rest } = row2;
   return rest;
 }
 async function exportUserData(db2, userId, now) {
   const rows = async (sql) => (await db2.prepare(sql).bind(userId).all()).results.map(withoutUser);
-  const [agenda, notas, grading, settings2, progreso, conversations, messages2, usage, feed, google, devices, sent, focus, activity] = await Promise.all([
-    rows("SELECT * FROM entries WHERE user_id=? ORDER BY date,start"),
-    rows("SELECT * FROM grade_items WHERE user_id=? ORDER BY subject,date"),
-    rows("SELECT * FROM subject_grading WHERE user_id=? ORDER BY subject"),
-    rows("SELECT key,value FROM settings WHERE user_id=? ORDER BY key"),
-    rows("SELECT * FROM progress WHERE user_id=? ORDER BY id"),
-    rows("SELECT * FROM ai_conversations WHERE user_id=? ORDER BY created_at"),
-    rows("SELECT * FROM ai_messages WHERE user_id=? ORDER BY conversation_id,seq"),
-    rows("SELECT * FROM ai_usage WHERE user_id=? ORDER BY day"),
-    rows("SELECT created_at FROM calendar_feeds WHERE user_id=?"),
-    rows("SELECT status,error,events,synced_at,created_at FROM calendar_imports WHERE user_id=?"),
-    rows("SELECT endpoint,created_at FROM push_subscriptions WHERE user_id=? ORDER BY created_at"),
-    rows("SELECT kind,ref,sent_at FROM push_sent WHERE user_id=? ORDER BY sent_at"),
-    rows("SELECT id,subject,minutes,started_at,ended_at,day FROM focus_sessions WHERE user_id=? ORDER BY started_at"),
-    rows("SELECT day FROM activity_days WHERE user_id=? ORDER BY day")
-  ]);
+  const [account, agenda, notas, grading, settings2, progreso, conversations, messages2, usage, feed, google, devices, sent, focus, activity] = await Promise.all(
+    [
+      // Sin la contraseña (aunque esté cifrada) ni el id de Google.
+      rows("SELECT email,name,method,email_verified,created_at,last_seen FROM users WHERE id=?"),
+      rows("SELECT * FROM entries WHERE user_id=? ORDER BY date,start"),
+      rows("SELECT * FROM grade_items WHERE user_id=? ORDER BY subject,date"),
+      rows("SELECT * FROM subject_grading WHERE user_id=? ORDER BY subject"),
+      rows("SELECT key,value FROM settings WHERE user_id=? ORDER BY key"),
+      rows("SELECT * FROM progress WHERE user_id=? ORDER BY id"),
+      rows("SELECT * FROM ai_conversations WHERE user_id=? ORDER BY created_at"),
+      rows("SELECT * FROM ai_messages WHERE user_id=? ORDER BY conversation_id,seq"),
+      rows("SELECT * FROM ai_usage WHERE user_id=? ORDER BY day"),
+      rows("SELECT created_at FROM calendar_feeds WHERE user_id=?"),
+      rows("SELECT status,error,events,synced_at,created_at FROM calendar_imports WHERE user_id=?"),
+      rows("SELECT endpoint,created_at FROM push_subscriptions WHERE user_id=? ORDER BY created_at"),
+      rows("SELECT kind,ref,sent_at FROM push_sent WHERE user_id=? ORDER BY sent_at"),
+      rows("SELECT id,subject,minutes,started_at,ended_at,day FROM focus_sessions WHERE user_id=? ORDER BY started_at"),
+      rows("SELECT day FROM activity_days WHERE user_id=? ORDER BY day")
+    ]
+  );
   const chats = conversations.map((conversation) => ({
     ...conversation,
     exercise: parsed(conversation.exercise),
     mensajes: messages2.filter((message) => message.conversation_id === conversation.id).map(({ conversation_id: _conversation, cards, ...message }) => ({ ...message, cards: parsed(cards) }))
   }));
   const g = google[0];
+  const a = account[0];
   return {
     app: "Norte Student",
     exportado: now.toISOString(),
+    cuenta: a ? { correo: a.email, nombre: a.name, acceso: a.method, correo_verificado: !!a.email_verified, alta: a.created_at, ultimo_acceso: a.last_seen } : null,
     agenda,
     notas,
-    configuracion_de_notas: grading.map((row) => ({ ...row, config: parsed(row.config) })),
-    ajustes: Object.fromEntries(settings2.map((row) => [row.key, parsed(row.value)])),
+    configuracion_de_notas: grading.map((row2) => ({ ...row2, config: parsed(row2.config) })),
+    ajustes: Object.fromEntries(settings2.map((row2) => [row2.key, parsed(row2.value)])),
     progreso,
     // Modo concentración: cada bloque de estudio completado.
     concentracion: focus,
     // Racha: días que han contado (una sesión de concentración, un ejercicio hecho o una tarea completada).
-    dias_de_racha: activity.map((row) => row.day),
+    dias_de_racha: activity.map((row2) => row2.day),
     chats,
     uso_de_la_ia: usage,
     // Sin el enlace iCal ni la dirección de Google: son secretos (se ven en Ajustes → Calendario).
@@ -8720,7 +8747,7 @@ async function exportUserData(db2, userId, now) {
       google: g ? { estado: g.status, error: g.error, eventos: g.events, sincronizado: g.synced_at, conectado_desde: g.created_at } : null
     },
     notificaciones: {
-      dispositivos: devices.map((row) => ({ servicio: new URL(String(row.endpoint)).hostname, activadas: row.created_at })),
+      dispositivos: devices.map((row2) => ({ servicio: new URL(String(row2.endpoint)).hostname, activadas: row2.created_at })),
       enviadas: sent
     }
   };
@@ -8792,7 +8819,7 @@ async function saveFocusSession(db2, userId, input, now) {
 async function focusWeek(db2, userId, now) {
   const monday = weekStart(madridDayTime(now.getTime()).day);
   const { results } = await db2.prepare("SELECT subject,SUM(minutes) AS minutes FROM focus_sessions WHERE user_id=? AND day>=? GROUP BY subject ORDER BY minutes DESC,subject").bind(userId, monday).all();
-  return results.map((row) => ({ subject: row.subject, minutes: Number(row.minutes) }));
+  return results.map((row2) => ({ subject: row2.subject, minutes: Number(row2.minutes) }));
 }
 async function saveFocusSettings(db2, userId, input) {
   const settings2 = focusSettingsSchema.parse(input);
@@ -8832,7 +8859,7 @@ async function POST(req, userId) {
     }
     if (body.action === "subject_preferences") {
       const track = union([_enum(bachTracks), literal("skipped")]).parse(body.track);
-      const ids = array(_enum(subjectIds).refine((id2) => id2 !== "general"), { error: "Elige al menos una asignatura de 2.\xBA." }).min(1, "Elige al menos una asignatura de 2.\xBA.").max(subjectIds.length - 1).parse(body.ids);
+      const ids = array(_enum(subjectIds).refine((id3) => id3 !== "general"), { error: "Elige al menos una asignatura de 2.\xBA." }).min(1, "Elige al menos una asignatura de 2.\xBA.").max(subjectIds.length - 1).parse(body.ids);
       const firstIds = array(_enum(firstYearSubjectIds)).max(firstYearSubjectIds.length).optional().parse(body.firstIds);
       const course = _enum(["1", "2"]).optional().parse(body.course);
       const stmt = "INSERT INTO settings(user_id,key,value) VALUES (?,?,?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value";
@@ -8875,8 +8902,8 @@ async function POST(req, userId) {
     if (body.action === "pau_scenario") return reply(await savePauScenario(u.userId, body.value));
     if (body.action === "theme") return reply(await saveTheme(u.userId, body.value));
     if (body.action === "delete") {
-      const id2 = string2().min(1).max(180).parse(body.id);
-      const r = await db().batch([db().prepare("DELETE FROM entries WHERE user_id=? AND id=? AND source!='google'").bind(u.userId, id2), db().prepare("UPDATE grade_items SET entry_id='' WHERE user_id=? AND entry_id=?").bind(u.userId, id2)]);
+      const id3 = string2().min(1).max(180).parse(body.id);
+      const r = await db().batch([db().prepare("DELETE FROM entries WHERE user_id=? AND id=? AND source!='google'").bind(u.userId, id3), db().prepare("UPDATE grade_items SET entry_id='' WHERE user_id=? AND entry_id=?").bind(u.userId, id3)]);
       if (!r[0].meta.changes) throw new UserError("No se ha podido eliminar: ese bloque ya no est\xE1 o viene de Google Calendar.");
       return reply({ deleted: true });
     }
@@ -8887,7 +8914,7 @@ async function POST(req, userId) {
 }
 
 // schema.sql
-var schema_default = "CREATE TABLE IF NOT EXISTS `entries` (\n	`id` text NOT NULL,\n	`user_id` text NOT NULL,\n	`title` text NOT NULL,\n	`subject` text NOT NULL,\n	`date` text NOT NULL,\n	`start` text DEFAULT '' NOT NULL,\n	`end` text DEFAULT '' NOT NULL,\n	`end_date` text DEFAULT '' NOT NULL,\n	`notes` text DEFAULT '' NOT NULL,\n	`kind` text DEFAULT 'study' NOT NULL,\n	`status` text DEFAULT 'pending' NOT NULL,\n	`source` text DEFAULT 'web' NOT NULL,\n	`external_id` text DEFAULT '' NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `progress` (\n	`user_id` text NOT NULL,\n	`id` text NOT NULL,\n	`status` text NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `settings` (\n	`user_id` text NOT NULL,\n	`key` text NOT NULL,\n	`value` text NOT NULL,\n	PRIMARY KEY(`user_id`, `key`)\n);\nCREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, account TEXT NOT NULL, expires INTEGER NOT NULL);\nCREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);\n-- Notas: cada nota o recuperaci\xF3n es una fila. kind: nota, recuperacion_trimestre o\n-- recuperacion_final (esta con term = 0). entry_id enlaza la nota con un examen de la\n-- Agenda (id de entries); vac\xEDo si no est\xE1 enlazada. Al borrar el examen, la nota se\n-- queda y solo se vac\xEDa entry_id.\nCREATE TABLE IF NOT EXISTS grade_items (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	kind TEXT DEFAULT 'nota' NOT NULL,\n	term INTEGER NOT NULL,\n	category TEXT DEFAULT '' NOT NULL,\n	title TEXT NOT NULL,\n	date TEXT NOT NULL,\n	mark REAL NOT NULL,\n	weight REAL DEFAULT 1 NOT NULL,\n	entry_id TEXT DEFAULT '' NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\n-- Notas: configuraci\xF3n de cada asignatura (categor\xEDas, modo, recuperaciones,\n-- objetivos) en JSON validado con zod. Las asignaturas propias (id \"propia-<uuid>\")\n-- existen porque tienen fila aqu\xED.\nCREATE TABLE IF NOT EXISTS subject_grading (\n	user_id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	config TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, subject)\n);\n-- Migraciones que no se pueden repetir (ALTER\u2026): el Worker apunta aqu\xED las que ya ha\n-- aplicado. Ver src/lib/migrations.ts. Este archivo solo puede tener CREATE \u2026 IF NOT EXISTS.\nCREATE TABLE IF NOT EXISTS migrations (\n	id TEXT PRIMARY KEY,\n	applied_at TEXT NOT NULL\n);\n-- IA: uso por d\xEDa (UTC, como el contador de neuronas de Workers AI). Una fila por alumno\n-- y d\xEDa; la fila con user_id '*' es el total del d\xEDa. neurons es una estimaci\xF3n.\n-- La migraci\xF3n 2026-12-ia-fotos a\xF1ade photos (fotos del d\xEDa, con su propio cupo).\nCREATE TABLE IF NOT EXISTS ai_usage (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	messages INTEGER DEFAULT 0 NOT NULL,\n	neurons REAL DEFAULT 0 NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- IA: conversaciones del apartado Pregunta y sus mensajes (role: user o assistant).\n-- La migraci\xF3n 2026-12-ia-tarjetas (src/lib/migrations.ts) a\xF1ade ai_conversations.exercise\n-- (tarjeta del ejercicio, en JSON) y ai_messages.cards (tarjetas de la respuesta, en JSON).\nCREATE TABLE IF NOT EXISTS ai_conversations (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	title TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE TABLE IF NOT EXISTS ai_messages (\n	user_id TEXT NOT NULL,\n	conversation_id TEXT NOT NULL,\n	seq INTEGER NOT NULL,\n	role TEXT NOT NULL,\n	content TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, conversation_id, seq)\n);\n-- Calendario: enlace iCal personal y secreto de cada alumno (/ical/<token>.ics) con sus\n-- ex\xE1menes y tareas. Al regenerarlo cambia el token y el anterior deja de funcionar.\nCREATE TABLE IF NOT EXISTS calendar_feeds (\n	user_id TEXT PRIMARY KEY,\n	token TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE UNIQUE INDEX IF NOT EXISTS calendar_feeds_token ON calendar_feeds(token);\n-- Calendario: \xABDirecci\xF3n secreta en formato iCal\xBB del Google Calendar del alumno, cifrada\n-- (AES-GCM; clave en el secreto CALENDAR_KEY). El cron la revisa cada 30 minutos e importa\n-- los eventos a entries (source 'google', external_id = UID). status: ok o error.\nCREATE TABLE IF NOT EXISTS calendar_imports (\n	user_id TEXT PRIMARY KEY,\n	url TEXT NOT NULL,\n	status TEXT DEFAULT 'ok' NOT NULL,\n	error TEXT DEFAULT '' NOT NULL,\n	events INTEGER DEFAULT 0 NOT NULL,\n	synced_at TEXT DEFAULT '' NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS entries_source ON entries(user_id, source);\n-- Notificaciones Web Push: una fila por navegador o dispositivo en el que el alumno las ha\n-- activado (endpoint y claves de la suscripci\xF3n). Se borran si el servicio dice que caduc\xF3.\nCREATE TABLE IF NOT EXISTS push_subscriptions (\n	endpoint TEXT PRIMARY KEY,\n	user_id TEXT NOT NULL,\n	p256dh TEXT NOT NULL,\n	auth TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS push_subscriptions_user ON push_subscriptions(user_id);\n-- Notificaciones ya enviadas (para no repetir): kind exam, tasks, weekly o streak; ref es el d\xEDa al\n-- que se refiere. Se borran a las dos semanas. Lo que elige el alumno va en settings (notifications).\nCREATE TABLE IF NOT EXISTS push_sent (\n	user_id TEXT NOT NULL,\n	kind TEXT NOT NULL,\n	ref TEXT NOT NULL,\n	sent_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, kind, ref)\n);\n-- Modo concentraci\xF3n: cada bloque de estudio completado (src/lib/focus-store.ts). day es el\n-- d\xEDa en hora de Madrid en que acab\xF3; minutes, los minutos de estudio (sin pausas ni descanso).\nCREATE TABLE IF NOT EXISTS focus_sessions (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	minutes INTEGER NOT NULL,\n	started_at TEXT NOT NULL,\n	ended_at TEXT NOT NULL,\n	day TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE INDEX IF NOT EXISTS focus_sessions_day ON focus_sessions(user_id, day);\n-- Racha: d\xEDas (hora de Madrid) en que el alumno ha hecho algo que cuenta: una sesi\xF3n de\n-- concentraci\xF3n completa, marcar un ejercicio como hecho o completar una tarea (src/lib/streak.ts).\nCREATE TABLE IF NOT EXISTS activity_days (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	first_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- Transcripci\xF3n nocturna de los ejercicios que solo tienen imagen (src/lib/ai/transcribe-store.ts).\n-- No son datos de alumnos. status: pendiente, en_curso, hecho, dudoso o error; queue, el orden\n-- (asignatura y Biblioteca); images, las rutas en JSON; night, el d\xEDa del \xFAltimo intento (de\n-- madrugada, el de UTC es el de Madrid); note, por qu\xE9 es dudosa o el error.\nCREATE TABLE IF NOT EXISTS exercise_transcriptions (\n	exercise_id TEXT PRIMARY KEY,\n	subject TEXT NOT NULL,\n	queue INTEGER NOT NULL,\n	images TEXT NOT NULL,\n	status TEXT NOT NULL,\n	text TEXT,\n	model TEXT,\n	neurons REAL DEFAULT 0 NOT NULL,\n	attempts INTEGER DEFAULT 0 NOT NULL,\n	night TEXT,\n	note TEXT,\n	updated_at TEXT\n);\nCREATE INDEX IF NOT EXISTS exercise_transcriptions_queue ON exercise_transcriptions(status, queue);\n-- Asignaturas ya en la cola: exercises es el n\xFAmero de ejercicios de index.json al prepararla.\nCREATE TABLE IF NOT EXISTS transcription_subjects (\n	subject TEXT PRIMARY KEY,\n	exercises INTEGER NOT NULL,\n	candidates INTEGER NOT NULL,\n	prepared_at TEXT NOT NULL\n);\n-- Ajustes de toda la app que se cambian desde /admin sin tocar c\xF3digo (no son de ning\xFAn\n-- alumno). ai_limits: l\xEDmites de la IA (JSON; ver src/lib/ai/limits.ts).\nCREATE TABLE IF NOT EXISTS app_settings (\n	key TEXT PRIMARY KEY,\n	value TEXT NOT NULL,\n	updated_at TEXT NOT NULL\n);\n";
+var schema_default = "CREATE TABLE IF NOT EXISTS `entries` (\n	`id` text NOT NULL,\n	`user_id` text NOT NULL,\n	`title` text NOT NULL,\n	`subject` text NOT NULL,\n	`date` text NOT NULL,\n	`start` text DEFAULT '' NOT NULL,\n	`end` text DEFAULT '' NOT NULL,\n	`end_date` text DEFAULT '' NOT NULL,\n	`notes` text DEFAULT '' NOT NULL,\n	`kind` text DEFAULT 'study' NOT NULL,\n	`status` text DEFAULT 'pending' NOT NULL,\n	`source` text DEFAULT 'web' NOT NULL,\n	`external_id` text DEFAULT '' NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `progress` (\n	`user_id` text NOT NULL,\n	`id` text NOT NULL,\n	`status` text NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `settings` (\n	`user_id` text NOT NULL,\n	`key` text NOT NULL,\n	`value` text NOT NULL,\n	PRIMARY KEY(`user_id`, `key`)\n);\nCREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, account TEXT NOT NULL, expires INTEGER NOT NULL);\nCREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);\n-- Notas: cada nota o recuperaci\xF3n es una fila. kind: nota, recuperacion_trimestre o\n-- recuperacion_final (esta con term = 0). entry_id enlaza la nota con un examen de la\n-- Agenda (id de entries); vac\xEDo si no est\xE1 enlazada. Al borrar el examen, la nota se\n-- queda y solo se vac\xEDa entry_id.\nCREATE TABLE IF NOT EXISTS grade_items (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	kind TEXT DEFAULT 'nota' NOT NULL,\n	term INTEGER NOT NULL,\n	category TEXT DEFAULT '' NOT NULL,\n	title TEXT NOT NULL,\n	date TEXT NOT NULL,\n	mark REAL NOT NULL,\n	weight REAL DEFAULT 1 NOT NULL,\n	entry_id TEXT DEFAULT '' NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\n-- Notas: configuraci\xF3n de cada asignatura (categor\xEDas, modo, recuperaciones,\n-- objetivos) en JSON validado con zod. Las asignaturas propias (id \"propia-<uuid>\")\n-- existen porque tienen fila aqu\xED.\nCREATE TABLE IF NOT EXISTS subject_grading (\n	user_id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	config TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, subject)\n);\n-- Migraciones que no se pueden repetir (ALTER\u2026): el Worker apunta aqu\xED las que ya ha\n-- aplicado. Ver src/lib/migrations.ts. Este archivo solo puede tener CREATE \u2026 IF NOT EXISTS.\nCREATE TABLE IF NOT EXISTS migrations (\n	id TEXT PRIMARY KEY,\n	applied_at TEXT NOT NULL\n);\n-- IA: uso por d\xEDa (UTC, como el contador de neuronas de Workers AI). Una fila por alumno\n-- y d\xEDa; la fila con user_id '*' es el total del d\xEDa. neurons es una estimaci\xF3n.\n-- La migraci\xF3n 2026-12-ia-fotos a\xF1ade photos (fotos del d\xEDa, con su propio cupo).\nCREATE TABLE IF NOT EXISTS ai_usage (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	messages INTEGER DEFAULT 0 NOT NULL,\n	neurons REAL DEFAULT 0 NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- IA: conversaciones del apartado Pregunta y sus mensajes (role: user o assistant).\n-- La migraci\xF3n 2026-12-ia-tarjetas (src/lib/migrations.ts) a\xF1ade ai_conversations.exercise\n-- (tarjeta del ejercicio, en JSON) y ai_messages.cards (tarjetas de la respuesta, en JSON).\nCREATE TABLE IF NOT EXISTS ai_conversations (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	title TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE TABLE IF NOT EXISTS ai_messages (\n	user_id TEXT NOT NULL,\n	conversation_id TEXT NOT NULL,\n	seq INTEGER NOT NULL,\n	role TEXT NOT NULL,\n	content TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, conversation_id, seq)\n);\n-- Calendario: enlace iCal personal y secreto de cada alumno (/ical/<token>.ics) con sus\n-- ex\xE1menes y tareas. Al regenerarlo cambia el token y el anterior deja de funcionar.\nCREATE TABLE IF NOT EXISTS calendar_feeds (\n	user_id TEXT PRIMARY KEY,\n	token TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE UNIQUE INDEX IF NOT EXISTS calendar_feeds_token ON calendar_feeds(token);\n-- Calendario: \xABDirecci\xF3n secreta en formato iCal\xBB del Google Calendar del alumno, cifrada\n-- (AES-GCM; clave en el secreto CALENDAR_KEY). El cron la revisa cada 30 minutos e importa\n-- los eventos a entries (source 'google', external_id = UID). status: ok o error.\nCREATE TABLE IF NOT EXISTS calendar_imports (\n	user_id TEXT PRIMARY KEY,\n	url TEXT NOT NULL,\n	status TEXT DEFAULT 'ok' NOT NULL,\n	error TEXT DEFAULT '' NOT NULL,\n	events INTEGER DEFAULT 0 NOT NULL,\n	synced_at TEXT DEFAULT '' NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS entries_source ON entries(user_id, source);\n-- Notificaciones Web Push: una fila por navegador o dispositivo en el que el alumno las ha\n-- activado (endpoint y claves de la suscripci\xF3n). Se borran si el servicio dice que caduc\xF3.\nCREATE TABLE IF NOT EXISTS push_subscriptions (\n	endpoint TEXT PRIMARY KEY,\n	user_id TEXT NOT NULL,\n	p256dh TEXT NOT NULL,\n	auth TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS push_subscriptions_user ON push_subscriptions(user_id);\n-- Notificaciones ya enviadas (para no repetir): kind exam, tasks, weekly o streak; ref es el d\xEDa al\n-- que se refiere. Se borran a las dos semanas. Lo que elige el alumno va en settings (notifications).\nCREATE TABLE IF NOT EXISTS push_sent (\n	user_id TEXT NOT NULL,\n	kind TEXT NOT NULL,\n	ref TEXT NOT NULL,\n	sent_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, kind, ref)\n);\n-- Modo concentraci\xF3n: cada bloque de estudio completado (src/lib/focus-store.ts). day es el\n-- d\xEDa en hora de Madrid en que acab\xF3; minutes, los minutos de estudio (sin pausas ni descanso).\nCREATE TABLE IF NOT EXISTS focus_sessions (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	minutes INTEGER NOT NULL,\n	started_at TEXT NOT NULL,\n	ended_at TEXT NOT NULL,\n	day TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE INDEX IF NOT EXISTS focus_sessions_day ON focus_sessions(user_id, day);\n-- Racha: d\xEDas (hora de Madrid) en que el alumno ha hecho algo que cuenta: una sesi\xF3n de\n-- concentraci\xF3n completa, marcar un ejercicio como hecho o completar una tarea (src/lib/streak.ts).\nCREATE TABLE IF NOT EXISTS activity_days (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	first_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- Transcripci\xF3n nocturna de los ejercicios que solo tienen imagen (src/lib/ai/transcribe-store.ts).\n-- No son datos de alumnos. status: pendiente, en_curso, hecho, dudoso o error; queue, el orden\n-- (asignatura y Biblioteca); images, las rutas en JSON; night, el d\xEDa del \xFAltimo intento (de\n-- madrugada, el de UTC es el de Madrid); note, por qu\xE9 es dudosa o el error.\nCREATE TABLE IF NOT EXISTS exercise_transcriptions (\n	exercise_id TEXT PRIMARY KEY,\n	subject TEXT NOT NULL,\n	queue INTEGER NOT NULL,\n	images TEXT NOT NULL,\n	status TEXT NOT NULL,\n	text TEXT,\n	model TEXT,\n	neurons REAL DEFAULT 0 NOT NULL,\n	attempts INTEGER DEFAULT 0 NOT NULL,\n	night TEXT,\n	note TEXT,\n	updated_at TEXT\n);\nCREATE INDEX IF NOT EXISTS exercise_transcriptions_queue ON exercise_transcriptions(status, queue);\n-- Asignaturas ya en la cola: exercises es el n\xFAmero de ejercicios de index.json al prepararla.\nCREATE TABLE IF NOT EXISTS transcription_subjects (\n	subject TEXT PRIMARY KEY,\n	exercises INTEGER NOT NULL,\n	candidates INTEGER NOT NULL,\n	prepared_at TEXT NOT NULL\n);\n-- Ajustes de toda la app que se cambian desde /admin sin tocar c\xF3digo (no son de ning\xFAn\n-- alumno). ai_limits: l\xEDmites de la IA (JSON; ver src/lib/ai/limits.ts).\nCREATE TABLE IF NOT EXISTS app_settings (\n	key TEXT PRIMARY KEY,\n	value TEXT NOT NULL,\n	updated_at TEXT NOT NULL\n);\n-- Cuentas (src/lib/accounts.ts). id es el que usan todas las tablas (user_id): en las de\n-- Google, el \xABsub\xBB de Google de siempre; en las de correo y contrase\xF1a, \xABu-\u2026\xBB. email en\n-- min\xFAsculas. method: google, password o google,password. password: PBKDF2\n-- (pbkdf2-sha256$iteraciones$sal$resumen), vac\xEDo si solo entra con Google.\nCREATE TABLE IF NOT EXISTS users (\n	id TEXT PRIMARY KEY,\n	email TEXT NOT NULL,\n	name TEXT DEFAULT '' NOT NULL,\n	method TEXT NOT NULL,\n	google_sub TEXT,\n	password TEXT DEFAULT '' NOT NULL,\n	email_verified INTEGER DEFAULT 0 NOT NULL,\n	disabled INTEGER DEFAULT 0 NOT NULL,\n	created_at TEXT NOT NULL,\n	last_seen TEXT NOT NULL\n);\nCREATE UNIQUE INDEX IF NOT EXISTS users_email ON users(email);\nCREATE UNIQUE INDEX IF NOT EXISTS users_google ON users(google_sub);\nCREATE INDEX IF NOT EXISTS users_created ON users(created_at);\n-- Enlaces de un solo uso (verificar el correo y restablecer la contrase\xF1a). Solo se guarda\n-- el resumen SHA-256 del enlace. purpose: verify o reset. expires en milisegundos.\nCREATE TABLE IF NOT EXISTS auth_tokens (\n	digest TEXT PRIMARY KEY,\n	user_id TEXT NOT NULL,\n	purpose TEXT NOT NULL,\n	expires INTEGER NOT NULL\n);\n-- Intentos fallidos de entrar y altas, por correo y por IP (l\xEDmite de intentos). No son de\n-- ning\xFAn alumno: la clave es \xABcorreo:\u2026\xBB, \xABip:\u2026\xBB o \xABregistro:\u2026\xBB.\nCREATE TABLE IF NOT EXISTS auth_attempts (\n	key TEXT PRIMARY KEY,\n	count INTEGER NOT NULL,\n	window_start INTEGER NOT NULL\n);\n";
 
 // src/lib/migrations.ts
 var MIGRATIONS = [
@@ -8917,7 +8944,7 @@ async function migrate(db2, schema, migrations = MIGRATIONS) {
   if (unsafe) throw new Error("schema.sql solo puede tener CREATE \u2026 IF NOT EXISTS: " + unsafe.slice(0, 80));
   await db2.batch(statements.map((statement) => db2.prepare(statement)));
   if (!migrations.length) return;
-  const applied = async () => new Set((await db2.prepare("SELECT id FROM migrations").all()).results.map((row) => row.id));
+  const applied = async () => new Set((await db2.prepare("SELECT id FROM migrations").all()).results.map((row2) => row2.id));
   const done = await applied();
   for (const migration of migrations) {
     if (done.has(migration.id)) continue;
@@ -9063,10 +9090,10 @@ async function listConversations(db2, userId) {
   const rows = await db2.prepare("SELECT id, title, updated_at AS updatedAt FROM ai_conversations WHERE user_id = ? ORDER BY updated_at DESC, created_at DESC").bind(userId).all();
   return rows.results;
 }
-function parseJson2(text3) {
-  if (!text3) return void 0;
+function parseJson2(text4) {
+  if (!text4) return void 0;
   try {
-    return JSON.parse(text3);
+    return JSON.parse(text4);
   } catch {
     return void 0;
   }
@@ -9075,16 +9102,16 @@ var turnOf = ({ role, content, cards }) => {
   const list3 = parseJson2(cards);
   return list3?.length ? { role, content, cards: list3 } : { role, content };
 };
-async function messages(db2, userId, id2) {
-  const rows = await db2.prepare("SELECT seq, role, content, cards FROM ai_messages WHERE user_id = ? AND conversation_id = ? ORDER BY seq").bind(userId, id2).all();
-  return rows.results.map((row) => ({ seq: row.seq, ...turnOf(row) }));
+async function messages(db2, userId, id3) {
+  const rows = await db2.prepare("SELECT seq, role, content, cards FROM ai_messages WHERE user_id = ? AND conversation_id = ? ORDER BY seq").bind(userId, id3).all();
+  return rows.results.map((row2) => ({ seq: row2.seq, ...turnOf(row2) }));
 }
 var withoutSeq = ({ seq: _, ...turn2 }) => turn2;
-async function readConversation(db2, userId, id2) {
-  const conversation = await db2.prepare("SELECT id, title, exercise FROM ai_conversations WHERE user_id = ? AND id = ?").bind(userId, id2).first();
+async function readConversation(db2, userId, id3) {
+  const conversation = await db2.prepare("SELECT id, title, exercise FROM ai_conversations WHERE user_id = ? AND id = ?").bind(userId, id3).first();
   if (!conversation) return null;
   const exercise2 = parseJson2(conversation.exercise);
-  return { id: conversation.id, title: conversation.title, ...exercise2 ? { exercise: exercise2 } : {}, messages: (await messages(db2, userId, id2)).map(withoutSeq) };
+  return { id: conversation.id, title: conversation.title, ...exercise2 ? { exercise: exercise2 } : {}, messages: (await messages(db2, userId, id3)).map(withoutSeq) };
 }
 function titleOf(message) {
   const line = message.replace(/\s+/g, " ").trim();
@@ -9092,50 +9119,50 @@ function titleOf(message) {
   return line.slice(0, 60).replace(/\s+\S*$/, "") + "\u2026";
 }
 async function checkRoom(db2, userId, limits) {
-  const count3 = await db2.prepare("SELECT COUNT(*) AS n FROM ai_conversations WHERE user_id = ?").bind(userId).first("n") ?? 0;
-  if (count3 >= limits.conversationsPerStudent) {
-    throw new ChatError(`Tienes ${count3} conversaciones guardadas. Borra alguna para empezar otra.`);
+  const count4 = await db2.prepare("SELECT COUNT(*) AS n FROM ai_conversations WHERE user_id = ?").bind(userId).first("n") ?? 0;
+  if (count4 >= limits.conversationsPerStudent) {
+    throw new ChatError(`Tienes ${count4} conversaciones guardadas. Borra alguna para empezar otra.`);
   }
 }
 async function startTurn(db2, userId, conversationId, message, now = /* @__PURE__ */ new Date(), limits = AI_LIMITS, newTitle = titleOf(message)) {
   const time4 = now.toISOString();
-  let id2 = conversationId;
+  let id3 = conversationId;
   let title;
   let history = [];
   let exercise2;
-  if (id2) {
-    const existing = await db2.prepare("SELECT title, exercise FROM ai_conversations WHERE user_id = ? AND id = ?").bind(userId, id2).first();
+  if (id3) {
+    const existing = await db2.prepare("SELECT title, exercise FROM ai_conversations WHERE user_id = ? AND id = ?").bind(userId, id3).first();
     if (!existing) throw new ChatError("Esa conversaci\xF3n ya no existe.");
     title = existing.title;
     exercise2 = parseJson2(existing.exercise);
-    history = await messages(db2, userId, id2);
+    history = await messages(db2, userId, id3);
     if (history.length + 2 > limits.messagesPerConversation) throw new ChatError("Esta conversaci\xF3n ya es muy larga. Empieza otra.");
   } else {
     await checkRoom(db2, userId, limits);
-    id2 = crypto.randomUUID();
+    id3 = crypto.randomUUID();
     title = newTitle;
-    await db2.prepare("INSERT INTO ai_conversations (user_id, id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)").bind(userId, id2, title, time4, time4).run();
+    await db2.prepare("INSERT INTO ai_conversations (user_id, id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)").bind(userId, id3, title, time4, time4).run();
   }
   const seq = (history.at(-1)?.seq ?? 0) + 1;
   await db2.batch([
-    db2.prepare("INSERT INTO ai_messages (user_id, conversation_id, seq, role, content, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(userId, id2, seq, "user", message.trim(), time4),
-    db2.prepare("UPDATE ai_conversations SET updated_at = ? WHERE user_id = ? AND id = ?").bind(time4, userId, id2)
+    db2.prepare("INSERT INTO ai_messages (user_id, conversation_id, seq, role, content, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(userId, id3, seq, "user", message.trim(), time4),
+    db2.prepare("UPDATE ai_conversations SET updated_at = ? WHERE user_id = ? AND id = ?").bind(time4, userId, id3)
   ]);
-  return { conversationId: id2, title, created: !conversationId, seq, history: history.map(withoutSeq), ...exercise2 ? { exercise: exercise2 } : {} };
+  return { conversationId: id3, title, created: !conversationId, seq, history: history.map(withoutSeq), ...exercise2 ? { exercise: exercise2 } : {} };
 }
 async function createExerciseConversation(db2, userId, card, turns, now = /* @__PURE__ */ new Date(), limits = AI_LIMITS) {
   await checkRoom(db2, userId, limits);
-  const id2 = crypto.randomUUID();
+  const id3 = crypto.randomUUID();
   const time4 = now.toISOString();
   const title = titleOf(`${card.number} \xB7 ${subjects[card.subject] ?? card.subject} ${card.year}`);
   const kept = turns.slice(-(limits.messagesPerConversation - 2));
   await db2.batch([
-    db2.prepare("INSERT INTO ai_conversations (user_id, id, title, created_at, updated_at, exercise) VALUES (?, ?, ?, ?, ?, ?)").bind(userId, id2, title, time4, time4, JSON.stringify(card)),
+    db2.prepare("INSERT INTO ai_conversations (user_id, id, title, created_at, updated_at, exercise) VALUES (?, ?, ?, ?, ?, ?)").bind(userId, id3, title, time4, time4, JSON.stringify(card)),
     ...kept.map(
-      (turn2, i) => db2.prepare("INSERT INTO ai_messages (user_id, conversation_id, seq, role, content, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(userId, id2, i + 1, turn2.role, turn2.content, time4)
+      (turn2, i) => db2.prepare("INSERT INTO ai_messages (user_id, conversation_id, seq, role, content, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(userId, id3, i + 1, turn2.role, turn2.content, time4)
     )
   ]);
-  return { conversationId: id2, title };
+  return { conversationId: id3, title };
 }
 async function saveAnswer(db2, userId, conversationId, content, now = /* @__PURE__ */ new Date(), cards = []) {
   const time4 = now.toISOString();
@@ -9159,10 +9186,10 @@ async function undoTurn(db2, userId, turn2) {
   if (turn2.created) return deleteConversation(db2, userId, turn2.conversationId);
   await db2.prepare("DELETE FROM ai_messages WHERE user_id = ? AND conversation_id = ? AND seq = ?").bind(userId, turn2.conversationId, turn2.seq).run();
 }
-async function deleteConversation(db2, userId, id2) {
+async function deleteConversation(db2, userId, id3) {
   await db2.batch([
-    db2.prepare("DELETE FROM ai_messages WHERE user_id = ? AND conversation_id = ?").bind(userId, id2),
-    db2.prepare("DELETE FROM ai_conversations WHERE user_id = ? AND id = ?").bind(userId, id2)
+    db2.prepare("DELETE FROM ai_messages WHERE user_id = ? AND conversation_id = ?").bind(userId, id3),
+    db2.prepare("DELETE FROM ai_conversations WHERE user_id = ? AND id = ?").bind(userId, id3)
   ]);
 }
 async function deleteAllConversations(db2, userId) {
@@ -9445,8 +9472,8 @@ function isJpegDataUrl(url) {
   const head = atob(data.slice(0, 4));
   return head.charCodeAt(0) === 255 && head.charCodeAt(1) === 216 && head.charCodeAt(2) === 255;
 }
-function cleanDescription(text3) {
-  const line = text3.replace(/[*_`#[\]]/g, "").replace(/\s+/g, " ").trim().replace(/\.$/, "");
+function cleanDescription(text4) {
+  const line = text4.replace(/[*_`#[\]]/g, "").replace(/\s+/g, " ").trim().replace(/\.$/, "");
   if (!line) return null;
   if (line.length <= 160) return line;
   return line.slice(0, 160).replace(/\s+\S*$/, "") + "\u2026";
@@ -9522,7 +9549,7 @@ var IMAGE_NAMES = {
   solucion: "soluci\xF3n",
   criterios: "criterios oficiales de correcci\xF3n"
 };
-var clip = (text3) => text3.length > AI_LIMITS.contextChars ? text3.slice(0, AI_LIMITS.contextChars) + "\n[\u2026recortado]" : text3.trim();
+var clip = (text4) => text4.length > AI_LIMITS.contextChars ? text4.slice(0, AI_LIMITS.contextChars) + "\n[\u2026recortado]" : text4.trim();
 function hasOfficialSolution(context) {
   return !!context.solution?.official || !!context.officialKey;
 }
@@ -9576,12 +9603,12 @@ function trimHistory(history) {
   return recent[0]?.role === "assistant" ? recent.slice(1) : recent;
 }
 function photoTurn(turn2) {
-  const { photo, text: text3 } = splitPhoto(turn2.content);
+  const { photo, text: text4 } = splitPhoto(turn2.content);
   if (photo === null || turn2.role !== "user") return turn2;
   const note = `(El alumno mand\xF3 una foto que ya no est\xE1 disponible${photo ? `: ${photo}` : ""}.)`;
-  return { role: "user", content: text3 ? `${note}
+  return { role: "user", content: text4 ? `${note}
 
-${text3}` : note };
+${text4}` : note };
 }
 function exerciseMessages(context, history, mode, question2 = "") {
   const ask = mode === "ask" ? question2.trim() : MODE_TEXT[mode];
@@ -9628,10 +9655,10 @@ ${NO_TOOLS}`;
     const context = extras.exercise;
     const [first, ...rest] = turns;
     const parts = typeof first.content === "string" ? [{ type: "text", text: first.content }] : first.content;
-    const text3 = parts.filter((part) => part.type === "text").map((part) => part.text).join("\n");
+    const text4 = parts.filter((part) => part.type === "text").map((part) => part.text).join("\n");
     const images = parts.filter((part) => part.type === "image_url");
     const content = [
-      { type: "text", text: exerciseContextText(context) + "\n\nMensaje del alumno:\n" + text3 },
+      { type: "text", text: exerciseContextText(context) + "\n\nMensaje del alumno:\n" + text4 },
       ...context.images.map((image2) => ({ type: "image_url", image_url: { url: image2.url } })),
       ...images
     ];
@@ -9686,13 +9713,13 @@ ${DRAWING}` : "");
     { role: "user", content }
   ];
 }
-function cleanTranscription(text3) {
-  return text3.trim().replace(/^```[a-z]*\n([\s\S]*?)\n?```$/i, "$1").trim();
+function cleanTranscription(text4) {
+  return text4.trim().replace(/^```[a-z]*\n([\s\S]*?)\n?```$/i, "$1").trim();
 }
 var REFUSAL = /^(lo siento|no puedo|no es posible|no se puede|no hay (ningún )?texto|i'?m sorry|i can'?t|i cannot|sorry)/i;
 var INSTRUCTIONS = /^\W*INSTRUCCIONES\W*:/i;
-function classifyTranscription(text3, cut, minChars = AI_LIMITS.transcribe.minChars) {
-  const clean = cleanTranscription(text3);
+function classifyTranscription(text4, cut, minChars = AI_LIMITS.transcribe.minChars) {
+  const clean = cleanTranscription(text4);
   if (REFUSAL.test(clean)) return { status: "dudoso", note: "no parece un ejercicio" };
   if (/\[\s*ILEGIBLE\s*\]/i.test(clean)) return { status: "dudoso", note: "tiene partes ilegibles" };
   if (cut) return { status: "dudoso", note: "se cort\xF3: es m\xE1s larga de lo que cabe" };
@@ -9742,10 +9769,10 @@ var UNITS = {
   veintinueve: 29,
   treinta: 30
 };
-var plain = (text3) => text3.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
+var plain = (text4) => text4.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
 var NUMBER = "(\\d{1,2}|treinta y una?o?|treinta y un|[a-z]+)";
-function spokenNumber(text3) {
-  const word = plain(text3);
+function spokenNumber(text4) {
+  const word = plain(text4);
   if (/^\d{1,2}$/.test(word)) return Number(word);
   if (/^treinta y (un|uno|una)$/.test(word)) return 31;
   return UNITS[word] ?? null;
@@ -9770,16 +9797,16 @@ function nextMonthDay(today, day2) {
   }
   return null;
 }
-function resolveSpokenDate(text3, today) {
-  const said = plain(text3).replace(/\b(de|por) la manana\b/g, "").trim();
+function resolveSpokenDate(text4, today) {
+  const said = plain(text4).replace(/\b(de|por) la manana\b/g, "").trim();
   if (!said) return null;
   if (/\bpasado manana\b/.test(said)) return addDays(today, 2);
   if (/\bmanana\b/.test(said)) return addDays(today, 1);
   if (/\bhoy\b/.test(said)) return today;
   const ahead = new RegExp(`\\b(?:dentro de|en|de aqui a) ${NUMBER} (dias?|semanas?)\\b`).exec(said);
   if (ahead) {
-    const count3 = spokenNumber(ahead[1]);
-    if (count3) return addDays(today, count3 * (ahead[2].startsWith("semana") ? 7 : 1));
+    const count4 = spokenNumber(ahead[1]);
+    if (count4) return addDays(today, count4 * (ahead[2].startsWith("semana") ? 7 : 1));
   }
   const dayMonth = new RegExp(`\\b${NUMBER} de (${MONTHS.join("|")}|setiembre)\\b`).exec(said);
   const slash = /\b(\d{1,2})\/(\d{1,2})\b/.exec(said);
@@ -9809,8 +9836,8 @@ function resolveSpokenDate(text3, today) {
   }
   return null;
 }
-function parseSpokenTime(text3) {
-  const said = plain(text3);
+function parseSpokenTime(text4) {
+  const said = plain(text4);
   const found = new RegExp(
     `\\ba (?:las|la) ${NUMBER}(?:[:.](\\d{2}))?( y media| y cuarto| menos cuarto)?( de la manana| de la tarde| de la noche| del mediodia)?`
   ).exec(said);
@@ -9842,18 +9869,18 @@ var HALLUCINATIONS = [
   /¡?suscr[ií]bete( al canal)?!?/gi,
   /amara\.org/gi
 ];
-function cleanTranscript(text3) {
-  let clean = text3;
+function cleanTranscript(text4) {
+  let clean = text4;
   for (const pattern of HALLUCINATIONS) clean = clean.replace(pattern, " ");
   clean = clean.replace(/\s+/g, " ").trim();
   return /\p{L}{2}/u.test(clean) ? clean : "";
 }
-function parseModelJson(text3) {
-  const start = text3.indexOf("{");
-  const end = text3.lastIndexOf("}");
+function parseModelJson(text4) {
+  const start = text4.indexOf("{");
+  const end = text4.lastIndexOf("}");
   if (start < 0 || end <= start) return null;
   try {
-    return JSON.parse(text3.slice(start, end + 1));
+    return JSON.parse(text4.slice(start, end + 1));
   } catch {
     return null;
   }
@@ -9908,7 +9935,7 @@ ${list3}`,
     { role: "user", content: `Lo que ha dicho: \xAB${transcript}\xBB` }
   ];
 }
-var plain2 = (text3) => text3.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+var plain2 = (text4) => text4.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
 function subjectOf(value, subjects2) {
   if (typeof value !== "string" || !value.trim()) return "general";
   const wanted = plain2(value);
@@ -9984,10 +10011,10 @@ var SUBJECTS = [
   [/tecnolog/i, "tecnologia"],
   [/matem|integral|deriva|matri|l[ií]mite/i, "matematicas"]
 ];
-var subjectIn = (text3) => SUBJECTS.find(([pattern]) => pattern.test(text3))?.[1] ?? "matematicas";
+var subjectIn = (text4) => SUBJECTS.find(([pattern]) => pattern.test(text4))?.[1] ?? "matematicas";
 function fakeToolCall(question2) {
-  const id2 = /\b((?:[a-z]+-)+\d{4}-[\w-]+)/.exec(question2)?.[1];
-  if (id2) return { name: "abrir_ejercicio", arguments: JSON.stringify({ id: id2 }) };
+  const id3 = /\b((?:[a-z]+-)+\d{4}-[\w-]+)/.exec(question2)?.[1];
+  if (id3) return { name: "abrir_ejercicio", arguments: JSON.stringify({ id: id3 }) };
   if (/\btemas?\b.*\b(caen|salen|m[aá]s|frecuentes)/i.test(question2))
     return { name: "temas_frecuentes", arguments: JSON.stringify({ asignatura: subjectIn(question2) }) };
   if (/llevo mal|flojo|qu[eé] practico|mi progreso|c[oó]mo voy/i.test(question2))
@@ -10052,17 +10079,17 @@ function fakeTranscribe(request) {
   }
   return { text: binary.length < FAKE_SILENCE_BYTES ? "" : FAKE_TRANSCRIPT, seconds };
 }
-var plain3 = (text3) => text3.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+var plain3 = (text4) => text4.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function fakeVoiceAnswer(request) {
   const system = textOf(request.messages[0]);
   const said = /«([\s\S]*)»/.exec(textOf(request.messages.at(-1)))?.[1] ?? "";
-  const subjects2 = [...system.matchAll(/^- ([\w-]+): (.+)$/gm)].map(([, id2, name]) => ({ id: id2, name }));
+  const subjects2 = [...system.matchAll(/^- ([\w-]+): (.+)$/gm)].map(([, id3, name]) => ({ id: id3, name }));
   const pieces = said.split(/(?<=[.;])\s+|,?\s+y\s+(?=(?:el|la|mañana|pasado|hoy|tengo|hay|para)\b)/i).filter((piece) => piece.trim());
   const elementos = pieces.flatMap((piece) => {
-    const text3 = plain3(piece);
-    const exam = /examen|control|prueba|parcial|recuperacion/.test(text3);
-    if (!exam && !/entregar|hacer|estudiar|repasar|trabajo|deberes|tarea|ejercicios|leer/.test(text3)) return [];
-    const subject = subjects2.find((s) => text3.includes(plain3(s.name).split(/[ ,]/)[0]) || text3.includes(s.id));
+    const text4 = plain3(piece);
+    const exam = /examen|control|prueba|parcial|recuperacion/.test(text4);
+    if (!exam && !/entregar|hacer|estudiar|repasar|trabajo|deberes|tarea|ejercicios|leer/.test(text4)) return [];
+    const subject = subjects2.find((s) => text4.includes(plain3(s.name).split(/[ ,]/)[0]) || text4.includes(s.id));
     const what = piece.replace(/\b(pasado mañana|mañana|hoy)\b/gi, "").replace(/\b(el|este|el próximo) (lunes|martes|miércoles|jueves|viernes|sábado|domingo)\b/gi, "").replace(/\bel (día )?\d{1,2}( de \w+)?\b/gi, "").replace(/\ba las? [^,.]*$/i, "").replace(/\b(tengo que|tengo|hay que|hay)\b/gi, "").replace(/[.,;]/g, "").replace(/\s+/g, " ").trim();
     return [{ tipo: exam ? "examen" : "tarea", titulo: what, asignatura: subject?.id ?? null, cuando: piece, fecha: null, hora: null }];
   });
@@ -10181,22 +10208,30 @@ async function readLimits(db2) {
     return { ...DEFAULT_LIMITS };
   }
 }
+async function saveLimits(db2, patch, now = /* @__PURE__ */ new Date()) {
+  const changes = editableLimits.parse(patch);
+  const current = await readLimits(db2);
+  const next = { ...current, ...changes };
+  const stored = { studentDailyMessages: next.studentDailyMessages, photoDailyLimit: next.photoDailyLimit, globalDailyNeurons: next.globalDailyNeurons };
+  await db2.prepare("INSERT INTO app_settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at").bind(LIMITS_KEY, JSON.stringify(stored), now.toISOString()).run();
+  return next;
+}
 var utcDay = (now) => now.toISOString().slice(0, 10);
 var ADD = `INSERT INTO ai_usage (user_id, day, messages, neurons, photos) VALUES (?, ?, ?, ?, ?)
 ON CONFLICT(user_id, day) DO UPDATE SET messages = messages + excluded.messages, neurons = neurons + excluded.neurons, photos = photos + excluded.photos`;
-async function reserve(db2, userId, now = /* @__PURE__ */ new Date(), limits = DEFAULT_LIMITS, count3 = 1, photos = 0) {
+async function reserve(db2, userId, now = /* @__PURE__ */ new Date(), limits = DEFAULT_LIMITS, count4 = 1, photos = 0) {
   const day2 = utcDay(now);
-  const reserved = limits.reserveNeurons * Math.max(1, count3 + photos);
+  const reserved = limits.reserveNeurons * Math.max(1, count4 + photos);
   if (photos > limits.photoDailyLimit) return { ok: false, reason: "photo" };
-  if (count3 > limits.studentDailyMessages) return { ok: false, reason: "student" };
-  const student = await db2.prepare(ADD + " WHERE messages + excluded.messages <= ? AND photos + excluded.photos <= ? RETURNING messages, photos").bind(userId, day2, count3, reserved, photos, limits.studentDailyMessages, limits.photoDailyLimit).first();
+  if (count4 > limits.studentDailyMessages) return { ok: false, reason: "student" };
+  const student = await db2.prepare(ADD + " WHERE messages + excluded.messages <= ? AND photos + excluded.photos <= ? RETURNING messages, photos").bind(userId, day2, count4, reserved, photos, limits.studentDailyMessages, limits.photoDailyLimit).first();
   if (!student) {
     const used = await db2.prepare("SELECT photos FROM ai_usage WHERE user_id = ? AND day = ?").bind(userId, day2).first("photos");
     return { ok: false, reason: photos && (used ?? 0) + photos > limits.photoDailyLimit ? "photo" : "student" };
   }
-  const global = await db2.prepare(ADD + " WHERE neurons < ? RETURNING neurons").bind(GLOBAL, day2, count3, reserved, photos, limits.globalDailyNeurons).first();
+  const global = await db2.prepare(ADD + " WHERE neurons < ? RETURNING neurons").bind(GLOBAL, day2, count4, reserved, photos, limits.globalDailyNeurons).first();
   if (!global) {
-    await db2.prepare("UPDATE ai_usage SET messages = MAX(0, messages - ?), neurons = MAX(0, neurons - ?), photos = MAX(0, photos - ?) WHERE user_id = ? AND day = ?").bind(count3, reserved, photos, userId, day2).run();
+    await db2.prepare("UPDATE ai_usage SET messages = MAX(0, messages - ?), neurons = MAX(0, neurons - ?), photos = MAX(0, photos - ?) WHERE user_id = ? AND day = ?").bind(count4, reserved, photos, userId, day2).run();
     return { ok: false, reason: "global" };
   }
   return {
@@ -10205,7 +10240,7 @@ async function reserve(db2, userId, now = /* @__PURE__ */ new Date(), limits = D
     photosRemaining: Math.max(0, limits.photoDailyLimit - student.photos),
     day: day2,
     reserved,
-    count: count3,
+    count: count4,
     photos
   };
 }
@@ -10265,7 +10300,7 @@ var TOPICS_UNDER_REVIEW = {
   tecnologia: "Los nombres de los temas de 2024 y 2025 no coinciden del todo con los de 2026 (p. ej., \xABM\xE1quinas y energ\xEDa\xBB y \xABM\xE1quinas t\xE9rmicas\xBB). Los temas de Matem\xE1ticas que ten\xEDan algunos ejercicios ya est\xE1n corregidos (src/data/pau-topics.json)."
 };
 var countsAsExam = (exam) => exam.variant !== "modelo" && !/^criterios\b/i.test(exam.session.trim());
-var plain4 = (text3 = "") => text3.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+var plain4 = (text4 = "") => text4.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 var isGenericTopic = (topic, subjectName) => /^(cuestiones|problemas|laminas|desarrollo de temas)\b/.test(plain4(topic)) || !!subjectName && plain4(topic) === plain4(subjectName);
 function pauFrequency(subject, exams, exercises) {
   const counted = new Map(exams.filter(countsAsExam).map((exam) => [exam.id, exam]));
@@ -10273,7 +10308,7 @@ function pauFrequency(subject, exams, exercises) {
   const examIds = new Set(entries.map((exercise2) => exercise2.examId));
   const total = examIds.size;
   if (!total) return { exams: 0, warning: "pocos-examenes", topics: [] };
-  const row = () => ({ exams: /* @__PURE__ */ new Set(), recent: /* @__PURE__ */ new Set(), last: 0, types: /* @__PURE__ */ new Map() });
+  const row2 = () => ({ exams: /* @__PURE__ */ new Set(), recent: /* @__PURE__ */ new Set(), last: 0, types: /* @__PURE__ */ new Map() });
   const add = (target, examId, year2, outside) => {
     target.exams.add(examId);
     if (year2 >= NEW_MODEL_FROM && !outside) target.recent.add(examId);
@@ -10284,18 +10319,18 @@ function pauFrequency(subject, exams, exercises) {
     const year2 = counted.get(exercise2.examId).year;
     for (const topic of exercise2.topics) {
       const outside = isOutOfSyllabus(subject, topic);
-      const current = byTopic.get(topic) ?? row();
+      const current = byTopic.get(topic) ?? row2();
       add(current, exercise2.examId, year2, outside);
       for (const { type } of (exercise2.types ?? []).filter((t) => t.topic === topic)) {
-        const typeRow = current.types.get(type) ?? row();
+        const typeRow = current.types.get(type) ?? row2();
         add(typeRow, exercise2.examId, year2, outside);
         current.types.set(type, typeRow);
       }
       byTopic.set(topic, current);
     }
   }
-  const recentIds = [...examIds].filter((id2) => counted.get(id2).year >= NEW_MODEL_FROM);
-  const recentYears = recentIds.map((id2) => counted.get(id2).year);
+  const recentIds = [...examIds].filter((id3) => counted.get(id3).year >= NEW_MODEL_FROM);
+  const recentYears = recentIds.map((id3) => counted.get(id3).year);
   const withRecent = recentIds.length > 0;
   const name = subjects[subject];
   const byCount = (a, b) => b.exams - a.exams || b.last - a.last || (b.recent ?? 0) - (a.recent ?? 0);
@@ -10314,7 +10349,7 @@ function pauFrequency(subject, exams, exercises) {
       ...types.length ? { types } : {}
     };
   }).sort((a, b) => Number(!!a.outOfSyllabus) - Number(!!b.outOfSyllabus) || byCount(a, b) || a.topic.localeCompare(b.topic, "es"));
-  const years = [...examIds].map((id2) => counted.get(id2).year);
+  const years = [...examIds].map((id3) => counted.get(id3).year);
   const specific = topics.filter((topic) => !topic.generic);
   const autoShare = entries.filter((exercise2) => exercise2.topicsAuto).length / entries.length;
   const warning = total < FREQUENCY_RULES.minExams ? "pocos-examenes" : TOPICS_UNDER_REVIEW[subject] ? "en-revision" : autoShare >= FREQUENCY_RULES.maxAutoShare ? "temas-automaticos" : specific.length < FREQUENCY_RULES.minTopics ? "sin-temas" : specific.every((topic) => topic.exams / total >= FREQUENCY_RULES.examPartShare) ? "partes-del-examen" : void 0;
@@ -10329,7 +10364,7 @@ function frequencyWarningText(warning, subjectName) {
 }
 
 // src/lib/ai/tools.ts
-var PAU_SUBJECTS = subjectIds.filter((id2) => id2 !== "general");
+var PAU_SUBJECTS = subjectIds.filter((id3) => id3 !== "general");
 var subjectParam = { type: "string", enum: PAU_SUBJECTS, description: "Id de la asignatura." };
 var tool = (name, description, properties, required2) => ({
   type: "function",
@@ -10362,21 +10397,21 @@ var TOOL_DEFS = [
     ["id"]
   )
 ];
-var norm = (text3) => text3.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+var norm = (text4) => text4.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 function subjectOf2(value) {
-  const text3 = norm(value);
-  if (!text3) return null;
-  if (PAU_SUBJECTS.includes(text3)) return text3;
-  return PAU_SUBJECTS.find((id2) => norm(subjects[id2]) === text3) ?? PAU_SUBJECTS.find((id2) => norm(subjects[id2]).startsWith(text3)) ?? null;
+  const text4 = norm(value);
+  if (!text4) return null;
+  if (PAU_SUBJECTS.includes(text4)) return text4;
+  return PAU_SUBJECTS.find((id3) => norm(subjects[id3]) === text4) ?? PAU_SUBJECTS.find((id3) => norm(subjects[id3]).startsWith(text4)) ?? null;
 }
 var optional2 = (schema) => preprocess((value) => value === null || value === "" ? void 0 : value, schema.optional());
 var subjectArg = string2({ error: (issue2) => issue2.input === void 0 ? "Falta la asignatura." : "La asignatura tiene que ser un texto." }).transform((value, ctx) => {
-  const id2 = subjectOf2(value.slice(0, 80));
-  if (!id2) {
+  const id3 = subjectOf2(value.slice(0, 80));
+  if (!id3) {
     ctx.addIssue({ code: "custom", message: `No conozco la asignatura \xAB${value.slice(0, 40)}\xBB. Usa uno de estos ids: ${PAU_SUBJECTS.join(", ")}.` });
     return NEVER;
   }
-  return id2;
+  return id3;
 });
 var ARGS = {
   buscar_ejercicios: object({
@@ -10391,11 +10426,11 @@ var ARGS = {
   abrir_ejercicio: object({ id: string2({ error: "Falta el id del ejercicio." }).min(1).max(200) })
 };
 var STATE2 = { done: "hecho", review: "a repetir" };
-var stateOf = (progress, id2) => STATE2[progress.get(id2) ?? ""] ?? "sin hacer";
+var stateOf = (progress, id3) => STATE2[progress.get(id3) ?? ""] ?? "sin hacer";
 async function progressOf(ctx) {
   const rows = await ctx.db.prepare("SELECT id, status FROM progress WHERE user_id = ?").bind(ctx.userId).all();
   const progress = /* @__PURE__ */ new Map();
-  for (const row of rows.results) if (row.status === "done" || row.status === "review") progress.set(row.id, row.status);
+  for (const row2 of rows.results) if (row2.status === "done" || row2.status === "review") progress.set(row2.id, row2.status);
   return progress;
 }
 async function load(ctx, subject) {
@@ -10404,7 +10439,7 @@ async function load(ctx, subject) {
   return data;
 }
 var RASTER = /\.(png|jpe?g|webp)$/i;
-var clip2 = (text3, max) => text3.length > max ? text3.slice(0, max).replace(/\s+\S*$/, "") + "\u2026" : text3;
+var clip2 = (text4, max) => text4.length > max ? text4.slice(0, max).replace(/\s+\S*$/, "") + "\u2026" : text4;
 function cardOf(exercise2, prefer = []) {
   const image2 = exercise2.images.find((path) => RASTER.test(path));
   const topic = prefer.find((item) => exercise2.topics.includes(item)) ?? exercise2.topics[0] ?? "";
@@ -10444,12 +10479,12 @@ function brief(exercise2, progress, statementChars = 300) {
   };
 }
 var STOP = /* @__PURE__ */ new Set(["del", "las", "los", "una", "unos", "unas", "con", "por", "para", "sobre", "tema", "temas", "ejercicio", "ejercicios", "pau", "examen", "que"]);
-var words = (text3) => norm(text3).split(/[^a-z0-9ñ]+/).filter((word) => word.length >= 3 && !STOP.has(word));
+var words = (text4) => norm(text4).split(/[^a-z0-9ñ]+/).filter((word) => word.length >= 3 && !STOP.has(word));
 function sameWord(a, b) {
   const n = Math.min(a.length, b.length, 6);
   return n >= 4 ? a.slice(0, n) === b.slice(0, n) : a === b;
 }
-var matches = (query, text3) => query.filter((word) => text3.some((other) => sameWord(word, other))).length;
+var matches = (query, text4) => query.filter((word) => text4.some((other) => sameWord(word, other))).length;
 function topicsFor(query, all) {
   const asked = words(query);
   if (!asked.length) return [];
@@ -10479,18 +10514,18 @@ function ranked(list3, progress, shown) {
     return a.index - b.index;
   }).map((item) => item.exercise);
 }
-function pick2(list3, count3) {
+function pick2(list3, count4) {
   const chosen = [];
   const exams = /* @__PURE__ */ new Set();
   for (const exercise2 of list3) {
-    if (chosen.length >= count3) break;
+    if (chosen.length >= count4) break;
     if (!exams.has(exercise2.examId)) {
       chosen.push(exercise2);
       exams.add(exercise2.examId);
     }
   }
   for (const exercise2 of list3) {
-    if (chosen.length >= count3) break;
+    if (chosen.length >= count4) break;
     if (!chosen.includes(exercise2)) chosen.push(exercise2);
   }
   return chosen;
@@ -10540,21 +10575,21 @@ function topicCounts(data) {
   const byTopic = examsByTopic(data);
   return [...byTopic.keys()].map((topic) => {
     const perYear = {};
-    let count3 = 0;
+    let count4 = 0;
     for (const exercise2 of data.exercises) {
       if (!exercise2.topics.includes(topic)) continue;
-      count3++;
+      count4++;
       const call = callOf(exams.get(exercise2.examId));
       const year2 = perYear[exercise2.year] ??= {};
       year2[call] = (year2[call] ?? 0) + 1;
     }
-    return { tema: pauTopicName(topic), id: topic, examenes: byTopic.get(topic).size, ejercicios: count3, por_anio: perYear };
+    return { tema: pauTopicName(topic), id: topic, examenes: byTopic.get(topic).size, ejercicios: count4, por_anio: perYear };
   }).sort((a, b) => b.examenes - a.examenes || b.ejercicios - a.ejercicios);
 }
 async function frequentTopics(args, ctx) {
   const data = await load(ctx, args.asignatura);
   const frequency = data.frequency ?? pauFrequency(data.subject, data.exams, data.exercises);
-  const counts = new Map(topicCounts(data).map((row) => [row.id, row]));
+  const counts = new Map(topicCounts(data).map((row2) => [row2.id, row2]));
   const reliable = !frequency.warning;
   const rows = [...frequency.topics.filter((topic) => !topic.generic), ...frequency.topics.filter((topic) => topic.generic)].map((topic) => ({
     tema: pauTopicName(topic.topic),
@@ -10592,22 +10627,22 @@ async function myProgress(args, ctx) {
   const done = mine.filter((exercise2) => progress.get(exercise2.id) === "done");
   const review = mine.filter((exercise2) => progress.get(exercise2.id) === "review");
   const frequency = topicCounts(data);
-  const perTopic = frequency.map((row) => ({
-    tema: row.tema,
-    id: row.id,
-    examenes: row.examenes,
-    hechos: done.filter((exercise2) => exercise2.topics.includes(row.id)).length,
-    a_repetir: review.filter((exercise2) => exercise2.topics.includes(row.id)).length
+  const perTopic = frequency.map((row2) => ({
+    tema: row2.tema,
+    id: row2.id,
+    examenes: row2.examenes,
+    hechos: done.filter((exercise2) => exercise2.topics.includes(row2.id)).length,
+    a_repetir: review.filter((exercise2) => exercise2.topics.includes(row2.id)).length
   }));
   const weak = [
-    ...perTopic.filter((row) => row.a_repetir > 0).sort((a, b) => b.a_repetir - a.a_repetir || b.examenes - a.examenes),
-    ...perTopic.filter((row) => row.a_repetir === 0 && row.hechos === 0)
+    ...perTopic.filter((row2) => row2.a_repetir > 0).sort((a, b) => b.a_repetir - a.a_repetir || b.examenes - a.examenes),
+    ...perTopic.filter((row2) => row2.a_repetir === 0 && row2.hechos === 0)
   ].slice(0, 4);
   const practice = review.filter((exercise2) => !shown.has(exercise2.id)).slice(0, MAX_CARDS);
   const order = [...weak, ...[...perTopic].sort((a, b) => a.hechos / a.examenes - b.hechos / b.examenes)];
   const queues = order.map(
-    (row) => ranked(
-      data.exercises.filter((exercise2) => exercise2.topics.includes(row.id) && !progress.has(exercise2.id) && !shown.has(exercise2.id)),
+    (row2) => ranked(
+      data.exercises.filter((exercise2) => exercise2.topics.includes(row2.id) && !progress.has(exercise2.id) && !shown.has(exercise2.id)),
       progress,
       shown
     )
@@ -10639,25 +10674,25 @@ async function myProgress(args, ctx) {
       hechos: done.length,
       a_repetir: review.length,
       ...mine.length ? {} : { aviso: "Todav\xEDa no ha marcado ning\xFAn ejercicio de esta asignatura como hecho o para repetir." },
-      temas_flojos: weak.map((row) => ({
-        tema: row.tema,
-        motivo: row.a_repetir ? `tiene ${row.a_repetir} para repetir` : `sale en ${row.examenes} ex\xE1menes y no ha hecho ninguno`
+      temas_flojos: weak.map((row2) => ({
+        tema: row2.tema,
+        motivo: row2.a_repetir ? `tiene ${row2.a_repetir} para repetir` : `sale en ${row2.examenes} ex\xE1menes y no ha hecho ninguno`
       })),
-      por_tema: perTopic.filter((row) => row.hechos || row.a_repetir).map(({ id: _, ...row }) => row),
+      por_tema: perTopic.filter((row2) => row2.hechos || row2.a_repetir).map(({ id: _, ...row2 }) => row2),
       para_practicar: practice.map((exercise2) => brief(exercise2, progress)),
       notas: notes
     },
     practice,
     [],
-    order.map((row) => row.id)
+    order.map((row2) => row2.id)
   );
 }
 async function openExercise(args, ctx) {
-  const id2 = args.id.trim();
-  const subject = [...PAU_SUBJECTS].sort((a, b) => b.length - a.length).find((candidate) => id2.startsWith(candidate + "-"));
+  const id3 = args.id.trim();
+  const subject = [...PAU_SUBJECTS].sort((a, b) => b.length - a.length).find((candidate) => id3.startsWith(candidate + "-"));
   const data = subject ? await load(ctx, subject) : null;
-  const exercise2 = data?.exercises.find((e) => e.id === id2);
-  if (!data || !exercise2) return output({ error: `No existe ning\xFAn ejercicio con el id \xAB${clip2(id2, 80)}\xBB.` });
+  const exercise2 = data?.exercises.find((e) => e.id === id3);
+  if (!data || !exercise2) return output({ error: `No existe ning\xFAn ejercicio con el id \xAB${clip2(id3, 80)}\xBB.` });
   const progress = await progressOf(ctx);
   const exam = data.exams.find((e) => e.id === exercise2.examId);
   const images = exercise2.images.filter((path) => RASTER.test(path)).slice(0, 2);
@@ -10682,29 +10717,29 @@ var RUN = {
   mi_progreso: myProgress,
   abrir_ejercicio: openExercise
 };
-async function exerciseCard(assets, subject, id2) {
+async function exerciseCard(assets, subject, id3) {
   if (!PAU_SUBJECTS.includes(subject)) return null;
   const data = await subjectData(assets, subject).catch(() => null);
-  const exercise2 = data?.exercises.find((e) => e.id === id2);
+  const exercise2 = data?.exercises.find((e) => e.id === id3);
   return exercise2 ? cardOf(exercise2) : null;
 }
 var isToolName = (name) => TOOL_NAMES.includes(name);
 async function runTool(name, rawArgs, ctx) {
-  const fail = (error2) => ({ content: JSON.stringify({ error: error2 }), cards: [], images: [] });
-  if (!isToolName(name)) return fail(`No existe la herramienta \xAB${clip2(name, 40)}\xBB.`);
+  const fail2 = (error2) => ({ content: JSON.stringify({ error: error2 }), cards: [], images: [] });
+  if (!isToolName(name)) return fail2(`No existe la herramienta \xAB${clip2(name, 40)}\xBB.`);
   let args;
   try {
     args = rawArgs.trim() ? JSON.parse(rawArgs) : {};
   } catch {
-    return fail("Los argumentos no son un JSON v\xE1lido.");
+    return fail2("Los argumentos no son un JSON v\xE1lido.");
   }
   const parsed2 = ARGS[name].safeParse(args);
-  if (!parsed2.success) return fail(parsed2.error.issues[0]?.message ?? "Argumentos no v\xE1lidos.");
+  if (!parsed2.success) return fail2(parsed2.error.issues[0]?.message ?? "Argumentos no v\xE1lidos.");
   try {
     return await RUN[name](parsed2.data, ctx);
   } catch (error2) {
     console.error(`Herramienta ${name}: ha fallado`, error2);
-    return fail("No se han podido leer los datos ahora mismo.");
+    return fail2("No se han podido leer los datos ahora mismo.");
   }
 }
 
@@ -10804,15 +10839,15 @@ var count2 = (value) => typeof value === "number" && Number.isFinite(value) ? va
 function readCompletion(output2, maxTokens) {
   const raw = output2 ?? {};
   const choice = Array.isArray(raw.choices) ? raw.choices[0] : void 0;
-  const text3 = typeof choice?.message?.content === "string" ? choice.message.content : typeof raw.response === "string" ? raw.response : null;
-  if (text3 === null) throw new Error("Workers AI no ha devuelto texto (" + Object.keys(raw).join(", ") + ")");
+  const text4 = typeof choice?.message?.content === "string" ? choice.message.content : typeof raw.response === "string" ? raw.response : null;
+  if (text4 === null) throw new Error("Workers AI no ha devuelto texto (" + Object.keys(raw).join(", ") + ")");
   let usage = null;
   if (raw.usage) {
     usage = { promptTokens: count2(raw.usage.prompt_tokens), completionTokens: count2(raw.usage.completion_tokens) };
     if (typeof raw.usage.neurons === "number") usage.neurons = raw.usage.neurons;
   }
   const cut = choice?.finish_reason === "length" || !!usage && usage.completionTokens >= maxTokens;
-  return { text: text3, usage, cut };
+  return { text: text4, usage, cut };
 }
 
 // src/lib/ai/api.ts
@@ -10875,9 +10910,9 @@ async function handleAi(req, userId, deps) {
   const now = deps.now?.() ?? /* @__PURE__ */ new Date();
   try {
     if (req.method === "GET") {
-      const id2 = new URL(req.url).searchParams.get("conversation");
-      if (id2) {
-        const conversation = await readConversation(deps.db, userId, id2.slice(0, 100));
+      const id3 = new URL(req.url).searchParams.get("conversation");
+      if (id3) {
+        const conversation = await readConversation(deps.db, userId, id3.slice(0, 100));
         return conversation ? reply2({ conversation }) : reply2({ error: TEXT.noConversation }, 404);
       }
       const [conversations, usage] = await Promise.all([
@@ -10934,10 +10969,10 @@ async function handleAi(req, userId, deps) {
 }
 async function courseSubjects(db2, userId) {
   const rows = await db2.prepare("SELECT key, value FROM settings WHERE user_id = ? AND key IN ('bach_track', 'selected_subjects', 'first_year_subjects', 'course')").bind(userId).all();
-  const settings2 = Object.fromEntries(rows.results.map((row) => [row.key, row.value]));
+  const settings2 = Object.fromEntries(rows.results.map((row2) => [row2.key, row2.value]));
   const track = settings2.bach_track ?? "";
   const ids = parseCourse(settings2.course) === 1 ? selectedFirstYear(track, settings2.first_year_subjects) : selectedSubjects(track, settings2.selected_subjects);
-  return ids.flatMap((id2) => subjects[id2] ? [{ id: id2, name: subjects[id2] }] : []);
+  return ids.flatMap((id3) => subjects[id3] ? [{ id: id3, name: subjects[id3] }] : []);
 }
 async function voice(body, userId, deps, provider, now, limits) {
   const heard = await listen(body.audio, userId, deps, provider, now, limits, "A\xF1adir por voz");
@@ -10959,20 +10994,20 @@ async function voice(body, userId, deps, provider, now, limits) {
     maxTokens: AI_LIMITS.voice.maxTokens,
     temperature: 0
   };
-  let text3 = "";
+  let text4 = "";
   let usage = null;
   try {
     for await (const event of provider.stream(request)) {
-      if (event.type === "text") text3 += event.text;
+      if (event.type === "text") text4 += event.text;
       else if (event.type === "usage") usage = event.usage;
     }
   } catch (error2) {
-    neurons += estimateNeurons(model, { promptTokens: promptTokens(request.messages), completionTokens: Math.ceil(text3.length / 4) });
+    neurons += estimateNeurons(model, { promptTokens: promptTokens(request.messages), completionTokens: Math.ceil(text4.length / 4) });
     return failed(error2);
   }
-  neurons += estimateNeurons(model, usage ?? { promptTokens: promptTokens(request.messages), completionTokens: Math.ceil(text3.length / 4) });
-  const output2 = parseModelJson(text3);
-  if (output2 === null) return failed(new Error("La lista no es JSON: " + text3.slice(0, 200)));
+  neurons += estimateNeurons(model, usage ?? { promptTokens: promptTokens(request.messages), completionTokens: Math.ceil(text4.length / 4) });
+  const output2 = parseModelJson(text4);
+  if (output2 === null) return failed(new Error("La lista no es JSON: " + text4.slice(0, 200)));
   await settle2(deps.db, userId, reservation, neurons);
   const items = toDraft(output2, context);
   if (!items.length) return reply2({ error: TEXT.voiceNothing, transcript, remaining: reservation.remaining }, 422);
@@ -11033,11 +11068,11 @@ async function exercise(body, userId, deps, provider, now, limits) {
 }
 async function profileOf(db2, userId) {
   const rows = await db2.prepare("SELECT key, value FROM settings WHERE user_id = ? AND key IN ('bach_track', 'selected_subjects')").bind(userId).all();
-  const settings2 = Object.fromEntries(rows.results.map((row) => [row.key, row.value]));
+  const settings2 = Object.fromEntries(rows.results.map((row2) => [row2.key, row2.value]));
   const track = settings2.bach_track ?? "";
   const label = bachTrackLabels[track];
   const ids = label || settings2.selected_subjects ? selectedSubjects(track, settings2.selected_subjects) : [];
-  return { track: label, subjects: ids.map((id2) => subjects[id2]).filter(Boolean) };
+  return { track: label, subjects: ids.map((id3) => subjects[id3]).filter(Boolean) };
 }
 async function describePhoto(provider, photo) {
   const model = AI_MODELS.vision;
@@ -11048,18 +11083,18 @@ async function describePhoto(provider, photo) {
     maxTokens: AI_LIMITS.photo.describeTokens,
     temperature: 0.2
   };
-  let text3 = "";
+  let text4 = "";
   let usage = null;
   try {
     for await (const event of provider.stream(request)) {
-      if (event.type === "text") text3 += event.text;
+      if (event.type === "text") text4 += event.text;
       else if (event.type === "usage") usage = event.usage;
     }
   } catch (error2) {
     console.error("No se pudo describir la foto", error2);
   }
-  usage ??= { promptTokens: promptTokens(request.messages), completionTokens: Math.ceil(text3.length / 4) };
-  return { text: cleanDescription(text3), neurons: estimateNeurons(model, usage) };
+  usage ??= { promptTokens: promptTokens(request.messages), completionTokens: Math.ceil(text4.length / 4) };
+  return { text: cleanDescription(text4), neurons: estimateNeurons(model, usage) };
 }
 async function chat(body, userId, deps, provider, now, limits) {
   const message = body.message.trim();
@@ -11126,16 +11161,16 @@ async function chat(body, userId, deps, provider, now, limits) {
   });
 }
 async function* round(provider, model, request, calls = []) {
-  let text3 = "";
+  let text4 = "";
   let usage = null;
   const spent = () => ({
     type: "neurons",
-    neurons: estimateNeurons(model, usage ?? { promptTokens: promptTokens(request.messages), completionTokens: Math.ceil(text3.length / 4) })
+    neurons: estimateNeurons(model, usage ?? { promptTokens: promptTokens(request.messages), completionTokens: Math.ceil(text4.length / 4) })
   });
   try {
     for await (const event of provider.stream(request)) {
       if (event.type === "text") {
-        text3 += event.text;
+        text4 += event.text;
         yield event;
       } else if (event.type === "cut") yield event;
       else if (event.type === "usage") usage = event.usage;
@@ -11155,7 +11190,7 @@ async function* toolRounds(o) {
   for (let i = 0; ; i++) {
     const offer = o.tools && i < AI_LIMITS.tools.maxRounds;
     const calls = [];
-    let text3 = "";
+    let text4 = "";
     const request = {
       model: o.model.id,
       options: o.model.options,
@@ -11164,7 +11199,7 @@ async function* toolRounds(o) {
       ...offer ? { tools: TOOL_DEFS } : {}
     };
     for await (const step of round(o.provider, o.model, request, calls)) {
-      if (step.type === "text") text3 += step.text;
+      if (step.type === "text") text4 += step.text;
       yield step;
     }
     if (!offer || !calls.length) return;
@@ -11195,7 +11230,7 @@ async function* toolRounds(o) {
     if (cards.length) yield { type: "cards", cards };
     messages2.push({
       role: "assistant",
-      content: text3,
+      content: text4,
       tool_calls: calls.map((call) => ({ id: call.id, type: "function", function: { name: call.name, arguments: call.arguments } }))
     });
     calls.forEach((call, n) => messages2.push({ role: "tool", tool_call_id: call.id, content: results[n] }));
@@ -11222,16 +11257,16 @@ function promptTokens(messages2) {
 function stream(deps, steps, start, hooks) {
   const { readable, writable } = new TransformStream();
   const writer = writable.getWriter();
-  const encoder3 = new TextEncoder();
+  const encoder4 = new TextEncoder();
   let open2 = true;
-  const send = (event) => {
+  const send2 = (event) => {
     if (!open2) return;
-    writer.write(encoder3.encode(JSON.stringify(event) + "\n")).catch(() => {
+    writer.write(encoder4.encode(JSON.stringify(event) + "\n")).catch(() => {
       open2 = false;
     });
   };
   const work = (async () => {
-    send(start);
+    send2(start);
     let answer = "";
     let cut = false;
     let broken = false;
@@ -11241,12 +11276,12 @@ function stream(deps, steps, start, hooks) {
       for await (const step of steps) {
         if (step.type === "text") {
           answer += step.text;
-          send(step);
+          send2(step);
         } else if (step.type === "cut") cut = true;
         else if (step.type === "neurons") neurons += step.neurons;
         else {
           if (step.type === "cards") cards = step.cards;
-          send(step);
+          send2(step);
         }
       }
     } catch (error2) {
@@ -11256,21 +11291,21 @@ function stream(deps, steps, start, hooks) {
     try {
       if (!answer.trim()) {
         await hooks.failed();
-        send({ type: "error", message: TEXT.failed });
+        send2({ type: "error", message: TEXT.failed });
       } else {
         if (broken || cut) {
           const note = `
 
 _${broken ? TEXT.broken : TEXT.tooLong}_`;
           answer += note;
-          send({ type: "text", text: note });
+          send2({ type: "text", text: note });
         }
         const [title] = await Promise.all([hooks.done(answer, cards), hooks.spent(neurons)]);
-        send({ type: "done", cut: broken || cut, ...title ? { title } : {} });
+        send2({ type: "done", cut: broken || cut, ...title ? { title } : {} });
       }
     } catch (error2) {
       console.error("No se pudo guardar la respuesta de la IA", error2);
-      send({ type: "error", message: TEXT.server });
+      send2({ type: "error", message: TEXT.server });
     }
     await writer.close().catch(() => {
     });
@@ -11297,8 +11332,8 @@ async function prepareNextSubject(db2, assets, now) {
   const index = await response.json();
   const counts = new Map(index.subjects.map((summary) => [summary.subject, summary.exercises]));
   const { results } = await db2.prepare("SELECT subject, exercises FROM transcription_subjects").all();
-  const prepared = new Map(results.map((row) => [row.subject, row.exercises]));
-  const subject = TRANSCRIBE_SUBJECTS.find((id2) => counts.has(id2) && prepared.get(id2) !== counts.get(id2));
+  const prepared = new Map(results.map((row2) => [row2.subject, row2.exercises]));
+  const subject = TRANSCRIBE_SUBJECTS.find((id3) => counts.has(id3) && prepared.get(id3) !== counts.get(id3));
   if (!subject) return null;
   const file = await assets(pauSubjectFile(subject));
   if (!file.ok) throw new Error(`No se pudo leer ${pauSubjectFile(subject)} (${file.status})`);
@@ -11322,24 +11357,24 @@ async function reserveRun(db2, day2, limits) {
   const used = async (user) => await db2.prepare("SELECT neurons FROM ai_usage WHERE user_id = ? AND day = ?").bind(user, day2).first("neurons") ?? 0;
   const appCap = limits.globalDailyNeurons - limits.keepForStudents;
   const [night, app] = await Promise.all([used(TRANSCRIBE_USAGE_ID), used(GLOBAL2)]);
-  const count3 = Math.min(
+  const count4 = Math.min(
     limits.perRun,
     Math.floor((limits.nightlyNeurons - night) / limits.reserveNeurons),
     Math.floor((appCap - app) / limits.reserveNeurons)
   );
-  if (count3 <= 0) return 0;
-  const amount = count3 * limits.reserveNeurons;
+  if (count4 <= 0) return 0;
+  const amount = count4 * limits.reserveNeurons;
   if (!await db2.prepare(ADD2).bind(TRANSCRIBE_USAGE_ID, day2, amount, limits.nightlyNeurons).first()) return 0;
   if (!await db2.prepare(ADD2).bind(GLOBAL2, day2, amount, appCap).first()) {
     await giveBack(db2, day2, amount);
     return 0;
   }
-  return count3;
+  return count4;
 }
 async function giveBack(db2, day2, neurons) {
   await db2.prepare("UPDATE ai_usage SET neurons = MAX(0, neurons - ?) WHERE day = ? AND user_id IN (?, ?)").bind(neurons, day2, TRANSCRIBE_USAGE_ID, GLOBAL2).run();
 }
-async function claim2(db2, count3, day2, now, limits) {
+async function claim2(db2, count4, day2, now, limits) {
   const { results } = await db2.prepare(
     `UPDATE exercise_transcriptions SET status = 'en_curso', attempts = attempts + 1, night = ?, updated_at = ?
        WHERE exercise_id IN (
@@ -11347,7 +11382,7 @@ async function claim2(db2, count3, day2, now, limits) {
          WHERE status = 'pendiente' OR (status = 'error' AND attempts < ? AND night < ?)
          ORDER BY status = 'pendiente', queue LIMIT ?)
        RETURNING exercise_id AS id, subject, images, queue`
-  ).bind(day2, now.toISOString(), limits.attempts, day2, count3).all();
+  ).bind(day2, now.toISOString(), limits.attempts, day2, count4).all();
   return results.sort((a, b) => a.queue - b.queue);
 }
 var SETTLE = "UPDATE ai_usage SET neurons = MAX(0, neurons + ?), messages = messages + (user_id = ?) WHERE day = ? AND user_id IN (?, ?)";
@@ -11356,7 +11391,7 @@ async function transcribeOne(deps, item, day2, limits) {
   const model = AI_MODELS.transcribe;
   let usage = null;
   let status = "error";
-  let text3 = null;
+  let text4 = null;
   let note = null;
   try {
     const paths = JSON.parse(item.images).slice(0, limits.maxImages);
@@ -11370,19 +11405,19 @@ async function transcribeOne(deps, item, day2, limits) {
       temperature: 0
     });
     usage = result.usage;
-    text3 = cleanTranscription(result.text);
-    if (!text3) throw new Error("La IA ha devuelto una transcripci\xF3n vac\xEDa.");
-    const verdict = classifyTranscription(text3, result.cut, limits.minChars);
+    text4 = cleanTranscription(result.text);
+    if (!text4) throw new Error("La IA ha devuelto una transcripci\xF3n vac\xEDa.");
+    const verdict = classifyTranscription(text4, result.cut, limits.minChars);
     status = verdict.status;
     note = verdict.note ?? null;
   } catch (error2) {
     status = "error";
-    text3 = null;
+    text4 = null;
     note = (error2 instanceof Error ? error2.message : String(error2)).slice(0, 300);
   }
   const neurons = usage ? estimateNeurons(model, usage) : status === "error" ? 0 : limits.reserveNeurons;
   await db2.batch([
-    db2.prepare("UPDATE exercise_transcriptions SET status = ?, text = ?, model = ?, neurons = neurons + ?, note = ?, updated_at = ? WHERE exercise_id = ?").bind(status, text3, model.id, neurons, note, now.toISOString(), item.id),
+    db2.prepare("UPDATE exercise_transcriptions SET status = ?, text = ?, model = ?, neurons = neurons + ?, note = ?, updated_at = ? WHERE exercise_id = ?").bind(status, text4, model.id, neurons, note, now.toISOString(), item.id),
     db2.prepare(SETTLE).bind(neurons - limits.reserveNeurons, TRANSCRIBE_USAGE_ID, day2, TRANSCRIBE_USAGE_ID, GLOBAL2)
   ]);
   return { status, neurons };
@@ -11421,12 +11456,12 @@ async function transcriptionProgress(db2, limits = LIMITS) {
     db2.prepare("SELECT day AS noche, messages AS ejercicios, ROUND(neurons, 1) AS neuronas FROM ai_usage WHERE user_id = ? ORDER BY day DESC LIMIT 30").bind(TRANSCRIBE_USAGE_ID).all()
   ]);
   const empty = () => ({ ejercicios: 0, hechos: 0, dudosos: 0, errores: 0, pendientes: 0, en_curso: 0, neuronas: 0 });
-  const rows = new Map(bySubject.results.map((row) => [row.subject, row]));
-  const ready2 = new Set(prepared.results.map((row) => row.subject));
+  const rows = new Map(bySubject.results.map((row2) => [row2.subject, row2]));
+  const ready2 = new Set(prepared.results.map((row2) => row2.subject));
   const asignaturas = TRANSCRIBE_SUBJECTS.map((subject) => {
-    const row = rows.get(subject);
+    const row2 = rows.get(subject);
     const counts = empty();
-    for (const key of Object.keys(counts)) counts[key] = Number(row?.[key] ?? 0);
+    for (const key of Object.keys(counts)) counts[key] = Number(row2?.[key] ?? 0);
     return { asignatura: subject, nombre: subjects[subject], preparada: ready2.has(subject), ...counts };
   });
   const total = empty();
@@ -11498,11 +11533,621 @@ async function handleTranscriptions(req, db2, secret, now) {
   return new Response(JSON.stringify(await transcriptionProgress(db2), null, 2), { headers: { ...HEADERS, "Content-Type": "application/json; charset=utf-8" } });
 }
 
+// src/lib/accounts.ts
+var PASSWORD = {
+  /**
+   * Iteraciones de PBKDF2. Workers admite hasta 100.000, pero cada una gasta CPU: 50.000 son unos
+   * 7 ms y el plan gratuito da 10 ms por petición. Con Workers Paid, subir a 100.000.
+   */
+  iterations: 5e4,
+  minLength: 8,
+  maxLength: 200
+};
+var ATTEMPTS = {
+  /** Fallos seguidos con un mismo correo antes de bloquearlo un rato. */
+  perEmail: 5,
+  /** Fallos desde una misma IP (con cualquier correo). */
+  perIp: 30,
+  /** Altas desde una misma IP. */
+  registerPerIp: 10,
+  /** Minutos que dura la ventana (y el bloqueo). */
+  windowMinutes: 15
+};
+var TOKEN_HOURS = { verify: 72, reset: 24 };
+var TOUCH_MINUTES = 10;
+var SESSION_DAYS = 7;
+var AuthError = class extends Error {
+  code;
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
+};
+var AUTH_TEXT = {
+  exists: "Ya hay una cuenta con este correo. Entra o recupera tu contrase\xF1a.",
+  google: "Ya hay una cuenta con este correo de Google. Entra con \xABContinuar con Google\xBB.",
+  credentials: "El correo o la contrase\xF1a no son correctos. Si te registraste con Google, entra con \xABContinuar con Google\xBB.",
+  tooMany: `Demasiados intentos. Espera ${ATTEMPTS.windowMinutes} minutos y vuelve a intentarlo.`,
+  disabled: "Esta cuenta est\xE1 desactivada. Habla con quien te invit\xF3 a Norte Student.",
+  unverified: "Tu cuenta de Google no tiene el correo verificado.",
+  token: "Este enlace ya no vale: ha caducado o ya se ha usado. Pide otro.",
+  email: "Escribe un correo v\xE1lido.",
+  password: `La contrase\xF1a tiene que tener al menos ${PASSWORD.minLength} caracteres.`
+};
+var emailField = string2().trim().toLowerCase().max(200, AUTH_TEXT.email).pipe(email2(AUTH_TEXT.email));
+var passwordField = string2().min(PASSWORD.minLength, AUTH_TEXT.password).max(PASSWORD.maxLength, "La contrase\xF1a es demasiado larga.");
+var nameField = string2().trim().max(60, "El nombre es demasiado largo.");
+function parse2(schema, value) {
+  const result = schema.safeParse(value);
+  if (!result.success) throw new AuthError("invalid", result.error.issues[0]?.message ?? "Revisa los datos.");
+  return result.data;
+}
+var encoder3 = new TextEncoder();
+var toBase642 = (bytes) => btoa(String.fromCharCode(...bytes));
+var fromBase642 = (text4) => Uint8Array.from(atob(text4), (c) => c.charCodeAt(0));
+var base64url2 = (bytes) => toBase642(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function sha256(value) {
+  const digest2 = new Uint8Array(await crypto.subtle.digest("SHA-256", encoder3.encode(value)));
+  return Array.from(digest2, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+var randomKey = () => base64url2(crypto.getRandomValues(new Uint8Array(32)));
+function sameBytes(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+async function pbkdf2(password, salt, iterations) {
+  const key = await crypto.subtle.importKey("raw", encoder3.encode(password), "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations }, key, 256));
+}
+async function hashPassword(password, iterations = PASSWORD.iterations) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return `pbkdf2-sha256$${iterations}$${toBase642(salt)}$${toBase642(await pbkdf2(password, salt, iterations))}`;
+}
+async function verifyPassword(password, stored) {
+  const [kind, rounds, salt, hash2] = stored.split("$");
+  const iterations = Number(rounds);
+  if (kind !== "pbkdf2-sha256" || !Number.isInteger(iterations) || iterations < 1 || iterations > 1e5 || !salt || !hash2) return false;
+  try {
+    return sameBytes(await pbkdf2(password, fromBase642(salt), iterations), fromBase642(hash2));
+  } catch {
+    return false;
+  }
+}
+var needsRehash = (stored) => Number(stored.split("$")[1]) < PASSWORD.iterations;
+var toUser = (row2) => ({
+  id: row2.id,
+  email: row2.email,
+  name: row2.name,
+  method: row2.method,
+  emailVerified: !!row2.email_verified,
+  disabled: !!row2.disabled,
+  createdAt: row2.created_at,
+  lastSeen: row2.last_seen
+});
+var withMethod = (current, method) => [.../* @__PURE__ */ new Set([...current.split(",").filter(Boolean), method])].sort().join(",");
+async function row(db2, sql, ...values) {
+  return db2.prepare("SELECT * FROM users WHERE " + sql).bind(...values).first();
+}
+async function readUser(db2, id3) {
+  const found = await row(db2, "id = ?", id3);
+  return found && toUser(found);
+}
+async function blocked(db2, limits, now) {
+  const since = now.getTime() - ATTEMPTS.windowMinutes * 6e4;
+  for (const [key, max] of limits) {
+    const count4 = await db2.prepare("SELECT count FROM auth_attempts WHERE key = ? AND window_start > ?").bind(key, since).first("count");
+    if ((count4 ?? 0) >= max) return true;
+  }
+  return false;
+}
+async function count3(db2, keys, now) {
+  const since = now.getTime() - ATTEMPTS.windowMinutes * 6e4;
+  await db2.batch(
+    keys.map(
+      (key) => db2.prepare(
+        `INSERT INTO auth_attempts (key, count, window_start) VALUES (?, 1, ?)
+ON CONFLICT(key) DO UPDATE SET count = CASE WHEN window_start > ? THEN count + 1 ELSE 1 END, window_start = CASE WHEN window_start > ? THEN window_start ELSE excluded.window_start END`
+      ).bind(key, now.getTime(), since, since)
+    )
+  );
+}
+var emailKey = async (email3) => "correo:" + await sha256(email3);
+async function overLimit(db2, limits, now) {
+  if (await blocked(db2, limits, now)) return true;
+  await count3(
+    db2,
+    limits.map(([key]) => key),
+    now
+  );
+  return false;
+}
+var limitKey = async (prefix, value) => prefix + ":" + await sha256(value);
+async function register(db2, input, ip, now) {
+  const email3 = parse2(emailField, input.email);
+  const password = parse2(passwordField, input.password);
+  const name = parse2(nameField, input.name ?? "");
+  const limit = ["registro:" + ip, ATTEMPTS.registerPerIp];
+  if (await blocked(db2, [limit], now)) throw new AuthError("too-many", AUTH_TEXT.tooMany);
+  await count3(db2, [limit[0]], now);
+  const existing = await row(db2, "email = ?", email3);
+  if (existing) throw existing.password ? new AuthError("exists", AUTH_TEXT.exists) : new AuthError("google", AUTH_TEXT.google);
+  const id3 = "u-" + crypto.randomUUID();
+  const at = now.toISOString();
+  try {
+    await db2.prepare(
+      "INSERT INTO users (id, email, name, method, password, email_verified, disabled, created_at, last_seen) VALUES (?, ?, ?, 'password', ?, 0, 0, ?, ?)"
+    ).bind(id3, email3, name, await hashPassword(password), at, at).run();
+  } catch {
+    throw new AuthError("exists", AUTH_TEXT.exists);
+  }
+  return await readUser(db2, id3);
+}
+async function login(db2, input, ip, now) {
+  const email3 = parse2(emailField, input.email);
+  const password = typeof input.password === "string" ? input.password.slice(0, PASSWORD.maxLength) : "";
+  const byEmail = await emailKey(email3);
+  const limits = [
+    [byEmail, ATTEMPTS.perEmail],
+    ["ip:" + ip, ATTEMPTS.perIp]
+  ];
+  if (await blocked(db2, limits, now)) throw new AuthError("too-many", AUTH_TEXT.tooMany);
+  const found = await row(db2, "email = ?", email3);
+  if (!found?.password || !await verifyPassword(password, found.password)) {
+    await count3(
+      db2,
+      limits.map(([key]) => key),
+      now
+    );
+    throw new AuthError("credentials", AUTH_TEXT.credentials);
+  }
+  if (found.disabled) throw new AuthError("disabled", AUTH_TEXT.disabled);
+  await db2.prepare("DELETE FROM auth_attempts WHERE key = ?").bind(byEmail).run();
+  const rehash = needsRehash(found.password) ? await hashPassword(password) : found.password;
+  await db2.prepare("UPDATE users SET last_seen = ?, password = ? WHERE id = ?").bind(now.toISOString(), rehash, found.id).run();
+  return await readUser(db2, found.id);
+}
+async function googleSignIn(db2, google, now) {
+  if (!google.emailVerified) throw new AuthError("unverified", AUTH_TEXT.unverified);
+  const email3 = parse2(emailField, google.email);
+  const name = (google.name ?? "").trim().slice(0, 60);
+  const at = now.toISOString();
+  const known = await row(db2, "google_sub = ? OR id = ?", google.sub, google.sub);
+  if (known) {
+    const taken = known.email !== email3 && await row(db2, "email = ? AND id <> ?", email3, known.id);
+    await db2.prepare(
+      "UPDATE users SET email = ?, name = CASE WHEN name = '' THEN ? ELSE name END, google_sub = ?, method = ?, email_verified = 1, last_seen = ? WHERE id = ?"
+    ).bind(taken ? known.email : email3, name, google.sub, withMethod(known.method, "google"), at, known.id).run();
+    return await readUser(db2, known.id);
+  }
+  const byEmail = await row(db2, "email = ?", email3);
+  if (byEmail?.email_verified) {
+    await db2.prepare("UPDATE users SET google_sub = ?, method = ?, name = CASE WHEN name = '' THEN ? ELSE name END, last_seen = ? WHERE id = ?").bind(google.sub, withMethod(byEmail.method, "google"), name, at, byEmail.id).run();
+    return await readUser(db2, byEmail.id);
+  }
+  if (byEmail) {
+    await db2.batch([
+      db2.prepare("UPDATE users SET google_sub = ?, method = 'google', password = '', email_verified = 1, last_seen = ? WHERE id = ?").bind(google.sub, at, byEmail.id),
+      db2.prepare("DELETE FROM sessions WHERE account = ?").bind(byEmail.id),
+      db2.prepare("DELETE FROM auth_tokens WHERE user_id = ?").bind(byEmail.id)
+    ]);
+    return await readUser(db2, byEmail.id);
+  }
+  await db2.prepare(
+    "INSERT INTO users (id, email, name, method, google_sub, password, email_verified, disabled, created_at, last_seen) VALUES (?, ?, ?, 'google', ?, '', 1, 0, ?, ?)"
+  ).bind(google.sub, email3, name, google.sub, at, at).run();
+  return await readUser(db2, google.sub);
+}
+async function createSession(db2, account, now) {
+  const key = randomKey();
+  await db2.batch([
+    db2.prepare("DELETE FROM sessions WHERE expires <= ?").bind(now.getTime()),
+    db2.prepare("INSERT INTO sessions VALUES (?, ?, ?)").bind(await sha256(key), account, now.getTime() + SESSION_DAYS * 864e5)
+  ]);
+  return key;
+}
+async function sessionAccount(db2, key, now) {
+  if (!key) return null;
+  return db2.prepare("SELECT s.account FROM sessions s LEFT JOIN users u ON u.id = s.account WHERE s.digest = ? AND s.expires > ? AND COALESCE(u.disabled, 0) = 0").bind(await sha256(key), now.getTime()).first("account");
+}
+async function touchUser(db2, id3, now) {
+  const result = await db2.prepare("UPDATE users SET last_seen = ? WHERE id = ? AND last_seen < ?").bind(now.toISOString(), id3, new Date(now.getTime() - TOUCH_MINUTES * 6e4).toISOString()).run();
+  return (result.meta.changes ?? 0) > 0;
+}
+async function createToken(db2, userId, purpose, now) {
+  const token2 = randomKey();
+  await db2.batch([
+    db2.prepare("DELETE FROM auth_tokens WHERE expires <= ?").bind(now.getTime()),
+    db2.prepare("INSERT INTO auth_tokens (digest, user_id, purpose, expires) VALUES (?, ?, ?, ?)").bind(await sha256(token2), userId, purpose, now.getTime() + TOKEN_HOURS[purpose] * 36e5)
+  ]);
+  return token2;
+}
+async function useToken(db2, token2, purpose, now) {
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token2)) return null;
+  return db2.prepare("DELETE FROM auth_tokens WHERE digest = ? AND purpose = ? AND expires > ? RETURNING user_id").bind(await sha256(token2), purpose, now.getTime()).first("user_id");
+}
+async function resetPassword(db2, token2, password, now) {
+  const valid = parse2(passwordField, password);
+  const id3 = await useToken(db2, token2, "reset", now);
+  const user = id3 && await row(db2, "id = ?", id3);
+  if (!user) throw new AuthError("token", AUTH_TEXT.token);
+  await db2.batch([
+    db2.prepare("UPDATE users SET password = ?, method = ? WHERE id = ?").bind(await hashPassword(valid), withMethod(user.method, "password"), user.id),
+    db2.prepare("DELETE FROM sessions WHERE account = ?").bind(user.id),
+    db2.prepare("DELETE FROM auth_attempts WHERE key = ?").bind(await emailKey(user.email))
+  ]);
+  return await readUser(db2, user.id);
+}
+async function verifyEmail(db2, token2, now) {
+  const id3 = await useToken(db2, token2, "verify", now);
+  if (!id3) return null;
+  await db2.prepare("UPDATE users SET email_verified = 1 WHERE id = ?").bind(id3).run();
+  return readUser(db2, id3);
+}
+function isAdmin(user, adminEmails) {
+  if (!user?.emailVerified || !user.email) return false;
+  const list3 = (adminEmails ?? "").split(",").map((email3) => email3.trim().toLowerCase()).filter(Boolean);
+  return list3.includes(user.email.toLowerCase());
+}
+
+// src/lib/mail.ts
+function mailSender(env3, fetcher = fetch) {
+  const key = secretValue(env3, "RESEND_API_KEY");
+  const from = secretValue(env3, "EMAIL_FROM");
+  if (key && from) {
+    return async (mail) => {
+      const response = await fetcher("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+        body: JSON.stringify({ from, to: [mail.to], subject: mail.subject, text: mail.text, html: mail.html })
+      });
+      if (!response.ok) throw new Error("Resend respondi\xF3 " + response.status);
+    };
+  }
+  if (env3.EMAIL_DEV_LOG) return async (mail) => console.log("correo", JSON.stringify(mail));
+  return null;
+}
+var escape = (text4) => text4.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+function letter(to, subject, name, lines, action, link2, after) {
+  const hello = name ? `Hola, ${name}:` : "Hola:";
+  return {
+    to,
+    subject,
+    text: [hello, "", ...lines, "", `${action}: ${link2}`, "", after, "", "Norte Student"].join("\n"),
+    html: `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#22231e;max-width:520px"><p>${escape(hello)}</p>${lines.map((line) => `<p>${escape(line)}</p>`).join("")}<p><a href="${escape(link2)}" style="display:inline-block;padding:10px 18px;border-radius:8px;background:#c4512a;color:#fff;text-decoration:none;font-weight:600">${escape(action)}</a></p><p style="color:#6b6a62;font-size:13px">${escape(after)}</p><p>Norte Student</p></div>`
+  };
+}
+var verifyMail = (to, name, link2) => letter(
+  to,
+  "Confirma tu correo en Norte Student",
+  name,
+  ["Gracias por crear tu cuenta. Confirma que este correo es tuyo para poder recuperar la contrase\xF1a si la olvidas."],
+  "Confirmar mi correo",
+  link2,
+  "Si no has creado t\xFA la cuenta, ignora este correo. El enlace vale 3 d\xEDas."
+);
+var resetMail = (to, name, link2) => letter(
+  to,
+  "Cambia tu contrase\xF1a de Norte Student",
+  name,
+  ["Has pedido cambiar la contrase\xF1a. Pulsa el bot\xF3n y elige una nueva."],
+  "Elegir contrase\xF1a nueva",
+  link2,
+  "Si no lo has pedido t\xFA, ignora este correo: tu contrase\xF1a no cambia. El enlace vale 24 horas y solo se puede usar una vez."
+);
+
+// src/lib/account-api.ts
+var ACCOUNT_TEXT = {
+  noMail: "Ahora mismo Norte Student no puede mandar correos. Pide a quien te invit\xF3 que te d\xE9 un enlace para cambiar la contrase\xF1a.",
+  forgotSent: "Si hay una cuenta con ese correo, te llegar\xE1 un enlace en unos minutos. Mira tambi\xE9n en spam.",
+  origin: "Origen no autorizado",
+  invalid: "Los datos no son v\xE1lidos. Recarga la p\xE1gina y vuelve a intentarlo.",
+  big: "Demasiados datos de una vez.",
+  verified: "Tu correo ya est\xE1 confirmado.",
+  server: "Algo ha fallado. Int\xE9ntalo otra vez en un momento."
+};
+var SESSION_COOKIE = "__Host-norte-session";
+var sessionCookie = (key) => `${SESSION_COOKIE}=${key}; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_DAYS * 86400}`;
+var reply3 = (data, status = 200, headers = {}) => Response.json(data, { status, headers: { "Cache-Control": "no-store", ...headers } });
+var fail = (error2) => {
+  if (error2 instanceof AuthError) return reply3({ error: error2.message }, error2.code === "too-many" ? 429 : 400);
+  console.error("Error en las cuentas", error2);
+  return reply3({ error: ACCOUNT_TEXT.server }, 500);
+};
+async function readPost(req, max) {
+  if (req.method !== "POST") return new Response(null, { status: 405 });
+  if (req.headers.get("origin") !== new URL(req.url).origin) return reply3({ error: ACCOUNT_TEXT.origin }, 403);
+  const raw = await readBody(req, max);
+  if (raw === null) return reply3({ error: ACCOUNT_TEXT.big }, 413);
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return reply3({ error: ACCOUNT_TEXT.invalid }, 400);
+  }
+}
+var text3 = string2().max(400);
+var authBody = discriminatedUnion("action", [
+  object({ action: literal("register"), email: text3, password: text3, name: text3.optional() }).strict(),
+  object({ action: literal("login"), email: text3, password: text3 }).strict(),
+  object({ action: literal("forgot"), email: text3 }).strict(),
+  object({ action: literal("reset"), token: string2().max(100), password: text3 }).strict()
+]);
+function send(deps, build) {
+  const mail = deps.mail;
+  if (!mail) return;
+  deps.waitUntil(
+    build().then(mail).catch((error2) => console.error("No se pudo mandar el correo", error2))
+  );
+}
+async function handleAuth(req, deps) {
+  const now = deps.now?.() ?? /* @__PURE__ */ new Date();
+  const origin = new URL(req.url).origin;
+  const ip = req.headers.get("cf-connecting-ip") ?? "local";
+  const data = await readPost(req, 4e3);
+  if (data instanceof Response) return data;
+  const parsed2 = authBody.safeParse(data);
+  if (!parsed2.success) return reply3({ error: ACCOUNT_TEXT.invalid }, 400);
+  const body = parsed2.data;
+  const enter = async (userId, extra = {}) => reply3({ ok: true, ...extra }, 200, { "Set-Cookie": sessionCookie(await createSession(deps.db, userId, now)) });
+  try {
+    if (body.action === "register") {
+      const user2 = await register(deps.db, body, ip, now);
+      send(deps, async () => verifyMail(user2.email, user2.name, `${origin}/auth/verificar?token=${await createToken(deps.db, user2.id, "verify", now)}`));
+      return await enter(user2.id, { verify: !!deps.mail });
+    }
+    if (body.action === "login") return await enter((await login(deps.db, body, ip, now)).id);
+    if (body.action === "reset") return await enter((await resetPassword(deps.db, body.token, body.password, now)).id);
+    if (!deps.mail) return reply3({ error: ACCOUNT_TEXT.noMail, noMail: true }, 503);
+    const email3 = emailField.safeParse(body.email);
+    if (!email3.success) return reply3({ error: AUTH_TEXT.email }, 400);
+    if (await overLimit(
+      deps.db,
+      [
+        [await limitKey("olvido", email3.data), 3],
+        ["olvido-ip:" + ip, 20]
+      ],
+      now
+    ))
+      throw new AuthError("too-many", AUTH_TEXT.tooMany);
+    const user = await deps.db.prepare("SELECT id, name, disabled FROM users WHERE email = ?").bind(email3.data).first();
+    if (user && !user.disabled)
+      send(deps, async () => resetMail(email3.data, user.name, `${origin}/restablecer?token=${await createToken(deps.db, user.id, "reset", now)}`));
+    return reply3({ ok: true, message: ACCOUNT_TEXT.forgotSent });
+  } catch (error2) {
+    return fail(error2);
+  }
+}
+async function handleVerify(url, deps) {
+  const user = await verifyEmail(deps.db, url.searchParams.get("token") ?? "", deps.now?.() ?? /* @__PURE__ */ new Date());
+  return new Response(null, {
+    status: 302,
+    headers: { Location: user ? "/?correo=verificado" : "/entrar?enlace=caducado", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" }
+  });
+}
+async function welcomeStep(db2, userId) {
+  const rows = await db2.prepare("SELECT key, value FROM settings WHERE user_id = ? AND key IN ('welcome', 'bach_track')").bind(userId).all();
+  const settings2 = Object.fromEntries(rows.results.map((row2) => [row2.key, row2.value]));
+  if (settings2.welcome === "guide" || settings2.welcome === "done") return settings2.welcome;
+  return settings2.bach_track ? "done" : "data";
+}
+var accountBody = discriminatedUnion("action", [
+  object({ action: literal("name"), name: nameField }).strict(),
+  object({ action: literal("welcome"), step: _enum(["guide", "done"]) }).strict(),
+  object({ action: literal("verify_again") }).strict()
+]);
+async function handleAccount(req, userId, deps) {
+  const now = deps.now?.() ?? /* @__PURE__ */ new Date();
+  try {
+    if (req.method === "GET") {
+      const [user2, welcome] = await Promise.all([readUser(deps.db, userId), welcomeStep(deps.db, userId)]);
+      return reply3({
+        email: user2?.email ?? "",
+        name: user2?.name ?? "",
+        method: user2?.method ?? "",
+        emailVerified: !!user2?.emailVerified,
+        admin: isAdmin(user2, deps.adminEmails),
+        welcome,
+        mail: !!deps.mail
+      });
+    }
+    const data = await readPost(req, 2e3);
+    if (data instanceof Response) return data;
+    const parsed2 = accountBody.safeParse(data);
+    if (!parsed2.success) return reply3({ error: parsed2.error.issues[0]?.message ?? ACCOUNT_TEXT.invalid }, 400);
+    const body = parsed2.data;
+    if (body.action === "name") {
+      await deps.db.prepare("UPDATE users SET name = ? WHERE id = ?").bind(body.name, userId).run();
+      return reply3({ ok: true, name: body.name });
+    }
+    if (body.action === "welcome") {
+      await deps.db.prepare("INSERT INTO settings (user_id, key, value) VALUES (?, ?, ?) ON CONFLICT(user_id, key) DO UPDATE SET value = excluded.value").bind(userId, "welcome", body.step).run();
+      return reply3({ ok: true, welcome: body.step });
+    }
+    const user = await readUser(deps.db, userId);
+    if (!user) return reply3({ error: ACCOUNT_TEXT.invalid }, 400);
+    if (user.emailVerified) return reply3({ error: ACCOUNT_TEXT.verified }, 400);
+    if (!deps.mail) return reply3({ error: ACCOUNT_TEXT.noMail }, 503);
+    if (await overLimit(deps.db, [[await limitKey("verificar", user.id), 3]], now)) throw new AuthError("too-many", AUTH_TEXT.tooMany);
+    const origin = new URL(req.url).origin;
+    send(deps, async () => verifyMail(user.email, user.name, `${origin}/auth/verificar?token=${await createToken(deps.db, user.id, "verify", now)}`));
+    return reply3({ ok: true });
+  } catch (error2) {
+    return fail(error2);
+  }
+}
+
+// src/lib/admin.ts
+var ADMIN_TEXT = {
+  forbidden: "Esta p\xE1gina es solo para administradores.",
+  confirm: "Escribe el correo de la cuenta para confirmar.",
+  self: "Tu propia cuenta no se puede desactivar ni borrar desde aqu\xED (usa Ajustes \u2192 Mis datos).",
+  missing: "Esa cuenta ya no existe.",
+  invalid: "Los datos no son v\xE1lidos.",
+  server: "Algo ha fallado. Int\xE9ntalo otra vez en un momento."
+};
+var ADMIN_PAGE = 12;
+var reply4 = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "private, no-store" } });
+var DAY2 = 864e5;
+var iso = (date4) => date4.toISOString();
+async function overview(db2, env3, now) {
+  const today = utcDay(now);
+  const since = (days) => iso(new Date(now.getTime() - days * DAY2));
+  const first = utcDay(new Date(now.getTime() - 29 * DAY2));
+  const [users, signups, usage, transcription, limits, progress] = await Promise.all([
+    db2.prepare(
+      `SELECT COUNT(*) AS total, SUM(last_seen >= ?) AS active7, SUM(last_seen >= ?) AS active30,
+          SUM(method LIKE '%google%') AS google, SUM(method LIKE '%password%') AS password,
+          SUM(email_verified = 0) AS unverified, SUM(disabled = 1) AS disabled,
+          (SELECT COUNT(DISTINCT user_id) FROM settings WHERE user_id NOT IN (SELECT id FROM users)) AS legacy
+         FROM users`
+    ).bind(since(7), since(30)).first(),
+    db2.prepare("SELECT substr(created_at, 1, 10) AS day, COUNT(*) AS count FROM users WHERE created_at >= ? GROUP BY day").bind(first).all(),
+    db2.prepare("SELECT messages, photos, neurons FROM ai_usage WHERE user_id = '*' AND day = ?").bind(today).first(),
+    db2.prepare("SELECT neurons FROM ai_usage WHERE user_id = ? AND day = ?").bind(TRANSCRIBE_USAGE_ID, today).first("neurons"),
+    readLimits(db2),
+    transcriptionProgress(db2)
+  ]);
+  const byDay = new Map(signups.results.map((row2) => [row2.day, row2.count]));
+  return {
+    users: Object.fromEntries(
+      ["total", "active7", "active30", "google", "password", "unverified", "disabled", "legacy"].map((key) => [key, Number(users?.[key] ?? 0)])
+    ),
+    signups: Array.from({ length: 30 }, (_, i) => {
+      const day2 = utcDay(new Date(now.getTime() - (29 - i) * DAY2));
+      return { day: day2, count: byDay.get(day2) ?? 0 };
+    }),
+    aiToday: {
+      day: today,
+      questions: usage?.messages ?? 0,
+      photos: usage?.photos ?? 0,
+      neurons: Math.round((usage?.neurons ?? 0) * 10) / 10,
+      transcription: Math.round((transcription ?? 0) * 10) / 10
+    },
+    limits: { studentDailyMessages: limits.studentDailyMessages, photoDailyLimit: limits.photoDailyLimit, globalDailyNeurons: limits.globalDailyNeurons },
+    defaults: {
+      studentDailyMessages: DEFAULT_LIMITS.studentDailyMessages,
+      photoDailyLimit: DEFAULT_LIMITS.photoDailyLimit,
+      globalDailyNeurons: DEFAULT_LIMITS.globalDailyNeurons
+    },
+    secrets: secretsStatus(env3),
+    transcription: progress
+  };
+}
+async function userList(db2, url, now) {
+  const query = (url.searchParams.get("q") ?? "").trim().toLowerCase().slice(0, 100);
+  const like = "%" + query.replace(/[\\%_]/g, (c) => "\\" + c) + "%";
+  const filter = query ? "WHERE lower(email) LIKE ? ESCAPE '\\' OR lower(name) LIKE ? ESCAPE '\\'" : "";
+  const filterValues = query ? [like, like] : [];
+  const total = await db2.prepare(`SELECT COUNT(*) AS n FROM users ${filter}`).bind(...filterValues).first("n") ?? 0;
+  const pages = Math.max(1, Math.ceil(total / ADMIN_PAGE));
+  const page = Math.min(pages, Math.max(1, Number(url.searchParams.get("pagina")) || 1));
+  const today = utcDay(now);
+  const month = utcDay(new Date(now.getTime() - 29 * DAY2));
+  const { results } = await db2.prepare(
+    `SELECT u.id, u.email, u.name, u.method, u.email_verified, u.disabled, u.created_at, u.last_seen,
+        (SELECT value FROM settings WHERE user_id = u.id AND key = 'course') AS course,
+        (SELECT COALESCE(SUM(messages), 0) FROM ai_usage WHERE user_id = u.id AND day = ?) AS ai_today,
+        (SELECT COALESCE(SUM(messages), 0) FROM ai_usage WHERE user_id = u.id AND day >= ?) AS ai30,
+        (SELECT COALESCE(SUM(photos), 0) FROM ai_usage WHERE user_id = u.id AND day >= ?) AS photos30,
+        (SELECT COUNT(*) FROM entries WHERE user_id = u.id AND source <> 'google') AS entries,
+        (SELECT COUNT(*) FROM progress WHERE user_id = u.id) AS exercises,
+        (SELECT COUNT(*) FROM grade_items WHERE user_id = u.id) AS grades,
+        (SELECT COALESCE(SUM(minutes), 0) FROM focus_sessions WHERE user_id = u.id) AS focus,
+        (SELECT COUNT(*) FROM ai_conversations WHERE user_id = u.id) AS conversations
+       FROM users u ${filter} ORDER BY u.created_at DESC, u.email LIMIT ? OFFSET ?`
+  ).bind(today, month, month, ...filterValues, ADMIN_PAGE, (page - 1) * ADMIN_PAGE).all();
+  return {
+    total,
+    page,
+    pages,
+    users: results.map((row2) => ({
+      id: row2.id,
+      email: row2.email,
+      name: row2.name,
+      method: row2.method,
+      emailVerified: !!row2.email_verified,
+      disabled: !!row2.disabled,
+      course: row2.course,
+      createdAt: row2.created_at,
+      lastSeen: row2.last_seen,
+      usage: {
+        aiToday: row2.ai_today,
+        ai30: row2.ai30,
+        photos30: row2.photos30,
+        entries: row2.entries,
+        exercises: row2.exercises,
+        grades: row2.grades,
+        focusMinutes: row2.focus,
+        conversations: row2.conversations
+      }
+    }))
+  };
+}
+var id2 = string2().min(1).max(100);
+var actionBody = discriminatedUnion("action", [
+  object({ action: literal("disable"), id: id2, disabled: boolean2() }).strict(),
+  object({ action: literal("delete"), id: id2, confirm: string2().max(200) }).strict(),
+  object({ action: literal("reset_link"), id: id2 }).strict(),
+  object({ action: literal("limits"), limits: editableLimits }).strict()
+]);
+async function handleAdmin(req, account, deps) {
+  const now = deps.now?.() ?? /* @__PURE__ */ new Date();
+  const adminEmails = typeof deps.env.ADMIN_EMAILS === "string" ? deps.env.ADMIN_EMAILS : "";
+  const missing = missingSecrets(deps.env, ["ADMIN_EMAILS"]);
+  if (missing.length) return reply4({ error: "El panel de administraci\xF3n a\xFAn no est\xE1 activado. " + missingText(missing) }, 503);
+  const me = await readUser(deps.db, account);
+  if (!isAdmin(me, adminEmails) || me?.disabled) return reply4({ error: ADMIN_TEXT.forbidden }, 403);
+  const url = new URL(req.url);
+  try {
+    if (req.method === "GET") return reply4(url.searchParams.has("lista") ? await userList(deps.db, url, now) : await overview(deps.db, deps.env, now));
+    if (req.method !== "POST") return new Response(null, { status: 405 });
+    if (req.headers.get("origin") !== url.origin) return reply4({ error: "Origen no autorizado" }, 403);
+    const raw = await readBody(req, 4e3);
+    if (raw === null) return reply4({ error: ADMIN_TEXT.invalid }, 413);
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      return reply4({ error: ADMIN_TEXT.invalid }, 400);
+    }
+    const parsed2 = actionBody.safeParse(data);
+    if (!parsed2.success) return reply4({ error: ADMIN_TEXT.invalid }, 400);
+    const body = parsed2.data;
+    if (body.action === "limits") {
+      const limits = await saveLimits(deps.db, body.limits, now);
+      return reply4({
+        limits: { studentDailyMessages: limits.studentDailyMessages, photoDailyLimit: limits.photoDailyLimit, globalDailyNeurons: limits.globalDailyNeurons }
+      });
+    }
+    const user = await readUser(deps.db, body.id);
+    if (!user) return reply4({ error: ADMIN_TEXT.missing }, 404);
+    if (body.action === "reset_link") {
+      const token2 = await createToken(deps.db, user.id, "reset", now);
+      return reply4({ link: `${url.origin}/restablecer?token=${token2}`, hours: TOKEN_HOURS.reset });
+    }
+    if (user.id === account) return reply4({ error: ADMIN_TEXT.self }, 400);
+    if (body.action === "disable") {
+      await deps.db.batch([
+        deps.db.prepare("UPDATE users SET disabled = ? WHERE id = ?").bind(body.disabled ? 1 : 0, user.id),
+        ...body.disabled ? [deps.db.prepare("DELETE FROM sessions WHERE account = ?").bind(user.id)] : []
+      ]);
+      return reply4({ ok: true, disabled: body.disabled });
+    }
+    if (body.confirm.trim().toLowerCase() !== user.email) return reply4({ error: ADMIN_TEXT.confirm }, 400);
+    return reply4(await deleteUserData(deps.db, user.id));
+  } catch (error2) {
+    console.error("Error en /api/admin", error2);
+    return reply4({ error: ADMIN_TEXT.server }, 500);
+  }
+}
+
 // src/cloud-worker.ts
 var token = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), (x) => x.toString(16).padStart(2, "0")).join("");
 async function hash(value) {
   return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))), (x) => x.toString(16).padStart(2, "0")).join("");
 }
+var PUBLIC_PAGES = /* @__PURE__ */ new Set(["/entrar", "/restablecer", "/privacidad"]);
 function cookie(req, key) {
   return (req.headers.get("Cookie") || "").split(";").map((x) => x.trim()).find((x) => x.startsWith(key + "="))?.slice(key.length + 1) || "";
 }
@@ -11512,7 +12157,7 @@ function redirect(url, cookies = []) {
   return new Response(null, { status: 302, headers: h });
 }
 var settings = "; Secure; HttpOnly; SameSite=Lax; Path=/";
-var login = "__Host-norte-login";
+var login2 = "__Host-norte-login";
 var session = "__Host-norte-session";
 async function cron(env3, now) {
   await ensureSchema(env3.DB, schema_default);
@@ -11550,15 +12195,15 @@ var cloud_worker_default = {
       const missing = missingSecrets(env3, ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"]);
       if (missing.length) return new Response("Norte Student est\xE1 instalado, pero falta configurar el acceso con Google. " + missingText(missing), { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
       const state = token(), u = new URL("https://accounts.google.com/o/oauth2/v2/auth");
-      u.search = new URLSearchParams({ client_id: env3.GOOGLE_CLIENT_ID, redirect_uri: callback, response_type: "code", scope: "openid email", state }).toString();
-      return redirect(u.href, [login + "=" + state + settings + "; Max-Age=600"]);
+      u.search = new URLSearchParams({ client_id: env3.GOOGLE_CLIENT_ID, redirect_uri: callback, response_type: "code", scope: "openid email profile", state }).toString();
+      return redirect(u.href, [login2 + "=" + state + settings + "; Max-Age=600"]);
     }
     try {
       await ensureSchema(env3.DB, schema_default);
     } catch (e) {
       console.error("No se pudo aplicar el esquema", e);
-      const text3 = "No se pudo conectar con la base de datos. Int\xE9ntalo en un momento.";
-      return path.startsWith("/api/") ? Response.json({ error: text3 }, { status: 503, headers: { "Cache-Control": "no-store" } }) : new Response(text3, { status: 503 });
+      const text4 = "No se pudo conectar con la base de datos. Int\xE9ntalo en un momento.";
+      return path.startsWith("/api/") ? Response.json({ error: text4 }, { status: 503, headers: { "Cache-Control": "no-store" } }) : new Response(text4, { status: 503 });
     }
     if (path === "/api/transcripciones") return handleTranscriptions(req, env3.DB, env3.TRANSCRIBE_TOKEN, /* @__PURE__ */ new Date());
     if (path.startsWith("/ical/")) {
@@ -11568,28 +12213,48 @@ var cloud_worker_default = {
       return new Response(ics, { headers: { "Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "private, max-age=300", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" } });
     }
     if (path === "/auth/callback") {
-      const state = cookie(req, login);
+      const state = cookie(req, login2);
       if (!state || url.searchParams.get("state") !== state || !url.searchParams.get("code")) return new Response("Acceso cancelado. Vuelve al inicio.", { status: 403 });
       const response = await fetch("https://oauth2.googleapis.com/token", { method: "POST", body: new URLSearchParams({ client_id: env3.GOOGLE_CLIENT_ID, client_secret: env3.GOOGLE_CLIENT_SECRET, code: url.searchParams.get("code"), grant_type: "authorization_code", redirect_uri: callback }) });
       if (!response.ok) return new Response("Google no ha confirmado el acceso.", { status: 403 });
       const grant = await response.json();
       const identity = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: "Bearer " + grant.access_token } });
       if (!identity.ok) return new Response("No se pudo confirmar la cuenta.", { status: 403 });
-      const user = await identity.json();
-      if (typeof user.sub !== "string" || !user.sub || user.email_verified !== true) return new Response("Cuenta sin verificar.", { status: 403 });
-      const key = token(), now = Date.now();
-      await env3.DB.batch([env3.DB.prepare("DELETE FROM sessions WHERE expires<=?").bind(now), env3.DB.prepare("INSERT INTO sessions VALUES (?,?,?)").bind(await hash(key), user.sub, now + 6048e5)]);
-      return redirect("/", [session + "=" + key + settings + "; Max-Age=604800", login + "=" + settings + "; Max-Age=0"]);
+      const info = await identity.json();
+      if (typeof info.sub !== "string" || !info.sub || info.email_verified !== true) return new Response("Cuenta sin verificar.", { status: 403 });
+      let user;
+      try {
+        user = await googleSignIn(env3.DB, { sub: info.sub, email: String(info.email || ""), name: typeof info.name === "string" ? info.name : "", emailVerified: true }, /* @__PURE__ */ new Date());
+      } catch (e) {
+        if (e instanceof AuthError) return new Response(e.message, { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+        throw e;
+      }
+      if (user.disabled) return redirect("/entrar?cuenta=desactivada", [login2 + "=" + settings + "; Max-Age=0"]);
+      return redirect("/", [sessionCookie(await createSession(env3.DB, user.id, /* @__PURE__ */ new Date())), login2 + "=" + settings + "; Max-Age=0"]);
     }
+    const accounts = { db: env3.DB, mail: mailSender(env3), waitUntil: (task) => ctx.waitUntil(task), adminEmails: env3.ADMIN_EMAILS };
+    if (path === "/api/auth") return handleAuth(req, accounts);
+    if (path === "/auth/verificar") return handleVerify(url, accounts);
     const raw = cookie(req, session);
     if (path === "/oauth2/sign_out") {
       if (raw) await env3.DB.prepare("DELETE FROM sessions WHERE digest=?").bind(await hash(raw)).run();
-      return redirect("/", [session + "=" + settings + "; Max-Age=0"]);
+      return redirect("/entrar", [session + "=" + settings + "; Max-Age=0"]);
     }
-    const account = raw && await env3.DB.prepare("SELECT account FROM sessions WHERE digest=? AND expires>?").bind(await hash(raw), Date.now()).first("account");
+    const account = await sessionAccount(env3.DB, raw, /* @__PURE__ */ new Date());
+    if (path === "/api/account") {
+      if (!account) return Response.json({ error: "Inicia sesi\xF3n." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+      return handleAccount(req, account, accounts);
+    }
+    if (path === "/api/admin") {
+      if (!account) return Response.json({ error: "Inicia sesi\xF3n." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+      return handleAdmin(req, account, { db: env3.DB, env: env3 });
+    }
     if (path === "/api/workspace") {
       if (!account) return Response.json({ error: "Inicia sesi\xF3n." }, { status: 401, headers: { "Cache-Control": "no-store" } });
-      if (req.method === "GET") return GET(account);
+      if (req.method === "GET") {
+        ctx.waitUntil(touchUser(env3.DB, account, /* @__PURE__ */ new Date()).catch(() => false));
+        return GET(account);
+      }
       if (req.method === "POST") return POST(req, account);
       return new Response(null, { status: 405 });
     }
@@ -11603,7 +12268,9 @@ var cloud_worker_default = {
       if (!account) return Response.json({ error: "Inicia sesi\xF3n." }, { status: 401, headers: { "Cache-Control": "no-store" } });
       return handleAi(req, account, { db: env3.DB, provider: chooseProvider(env3), assets: (file) => env3.ASSETS.fetch(new Request(new URL(file, url.origin))), waitUntil: (task) => ctx.waitUntil(task) });
     }
-    if ((path === "/" || path === "/index.html") && !account) return redirect("/auth/start");
+    if ((path === "/" || path === "/index.html" || path === "/admin") && !account) return redirect(path === "/admin" ? "/entrar?volver=admin" : "/entrar");
+    if (path === "/entrar" && account) return redirect("/");
+    if (PUBLIC_PAGES.has(path) || path === "/admin") return env3.ASSETS.fetch(new Request(new URL("/", url), { headers: req.headers }));
     return env3.ASSETS.fetch(req);
   }
 };

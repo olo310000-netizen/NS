@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import type { NotificationSettings, PushStatus } from '../lib/notifications';
 import { b64urlDecode } from '../lib/web-push';
+import { detectSupport, sameKey, worker, type Support } from './push-device';
 import { errorText, postJson } from './api-client';
 import { missingText } from '../lib/secrets';
 
@@ -13,30 +14,6 @@ const halfHours = (from: number, to: number) =>
   Array.from({ length: (to - from) * 2 + 1 }, (_, i) => `${String(from + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
 const EXAM_TIMES = halfHours(16, 22);
 const TASK_TIMES = halfHours(6, 11);
-
-type Support = 'checking' | 'ok' | 'ios' | 'unsupported' | 'denied';
-
-function detectSupport(): Support {
-  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
-  const installed = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
-  if (ios && !installed) return 'ios';
-  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'unsupported';
-  return Notification.permission === 'denied' ? 'denied' : 'ok';
-}
-
-/** El service worker (lo registra src/client.tsx); si tarda demasiado, error. */
-async function worker(): Promise<ServiceWorkerRegistration> {
-  await navigator.serviceWorker.register('/sw.js');
-  return Promise.race([navigator.serviceWorker.ready, new Promise<never>((_, reject) => setTimeout(() => reject(new Error('service worker')), 8000))]);
-}
-
-function sameKey(subscription: PushSubscription, publicKey: string): boolean {
-  const current = subscription.options.applicationServerKey;
-  if (!current) return false;
-  const a = new Uint8Array(current);
-  const b = b64urlDecode(publicKey);
-  return a.length === b.length && a.every((byte, i) => byte === b[i]);
-}
 
 export default function NotificationSettingsPanel({
   status,

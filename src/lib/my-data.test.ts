@@ -63,6 +63,13 @@ async function fill(d: Awaited<ReturnType<typeof db>>) {
       user,
     );
     await run("INSERT INTO activity_days (user_id,day,first_at) VALUES (?,'2026-12-14','2026-12-14T16:25:01.000Z')", user);
+    await run("INSERT INTO auth_tokens (digest,user_id,purpose,expires) VALUES (?,?,'verify',9e12)", 'token-digest-' + user, user);
+    await run(
+      "INSERT INTO users (id,email,name,method,password,email_verified,created_at,last_seen) VALUES (?,?,?,'password','pbkdf2-sha256$1$c2Fs$aGFzaA==',0,'2026-12-01T00:00:00Z','2026-12-15T08:00:00Z')",
+      user,
+      user + '@example.com',
+      user === 'ana' ? 'Ana' : 'Luis',
+    );
   }
   await d.prepare("INSERT INTO ai_usage (user_id,day,messages,neurons) VALUES ('*','2026-12-15',6,80)").run();
 }
@@ -81,7 +88,7 @@ test('todas las tablas con datos de alumnos están en la lista (si se añade una
   const listed = new Map<string, string>(USER_TABLES.map(([table, column]) => [table, column]));
   for (const { name } of tables) {
     const { results: columns } = await d.prepare(`SELECT name FROM pragma_table_info('${name}')`).all<{ name: string }>();
-    const owner = columns.find(c => c.name === 'user_id' || c.name === 'account')?.name;
+    const owner = name === 'users' ? 'id' : columns.find(c => c.name === 'user_id' || c.name === 'account')?.name;
     if (owner) assert.equal(listed.get(name), owner, `falta la tabla ${name} en USER_TABLES`);
   }
   assert.equal(listed.size, USER_TABLES.length, 'sin repetidas');
@@ -118,6 +125,15 @@ test('descargar: todo lo del alumno, nada de otros, y sin secretos', async () =>
     { id: 'f1', subject: 'fisica', minutes: 25, started_at: '2026-12-14T16:00:00.000Z', ended_at: '2026-12-14T16:25:00.000Z', day: '2026-12-14' },
   ]);
   assert.deepEqual(data.dias_de_racha, ['2026-12-14']);
+  assert.deepEqual(data.cuenta, {
+    correo: 'ana@example.com',
+    nombre: 'Ana',
+    acceso: 'password',
+    correo_verificado: false,
+    alta: '2026-12-01T00:00:00Z',
+    ultimo_acceso: '2026-12-15T08:00:00Z',
+  });
+  assert.ok(!text.includes('pbkdf2') && !text.includes('token-digest'), 'sin la contraseña ni los enlaces');
   assert.ok(!text.includes('luis'), 'nada de otro alumno');
   assert.ok(!text.includes('token-secreto') && !text.includes('v1.cifrada') && !text.includes('digest-'), 'sin enlaces secretos ni sesiones');
 });

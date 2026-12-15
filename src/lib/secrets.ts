@@ -16,7 +16,8 @@ export const SECRETS: SecretInfo[] = [
   { name: 'VAPID_SUBJECT', purpose: 'Notificaciones' },
   { name: 'TRANSCRIBE_TOKEN', purpose: 'Progreso de la transcripción (/api/transcripciones)' },
   { name: 'ADMIN_EMAILS', purpose: 'Quién entra en /admin' },
-  { name: 'EMAIL_FROM', purpose: 'Correos de la app (verificar y recuperar la contraseña)', optional: true },
+  { name: 'RESEND_API_KEY', purpose: 'Correos de la app con Resend (verificar el correo y recuperar la contraseña)', optional: true },
+  { name: 'EMAIL_FROM', purpose: 'Remitente de los correos (p. ej. Norte Student <hola@tudominio.es>)', optional: true },
 ];
 
 type Env = Record<string, unknown>;

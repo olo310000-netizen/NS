@@ -62,7 +62,7 @@ export default function MyDataSettings({ signedIn }: { signedIn: boolean }) {
 
       <section className="settings-block">
         <h3>Borrar mis datos</h3>
-        <p>Se borra todo lo tuyo de Norte Student y se cierra la sesión. No se puede deshacer.</p>
+        <p>Se borra todo lo tuyo de Norte Student, también tu cuenta, y se cierra la sesión. No se puede deshacer.</p>
         {asking ? (
           <form className="delete-confirm" onSubmit={remove}>
             <label className="settings-field">

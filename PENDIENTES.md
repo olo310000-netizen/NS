@@ -146,3 +146,13 @@ El detalle, con números, está en `docs/PAU-DATOS.md`.
 ## Modo claro
 
 - **Texto blanco sobre naranja** (botones principales): en claro el contraste es 3,2 (vale para texto grande y en negrita). En oscuro ya usa `--accent-fill`, más hondo (4,7). Si se quiere igual en claro, basta con oscurecer `--accent-fill` en `:root` de `src/app/theme.css`.
+
+## Cuentas, bienvenida y /admin
+
+- **Correos sin probar de verdad**: verificar el correo y «He olvidado mi contraseña» se mandan con Resend (`RESEND_API_KEY` y `EMAIL_FROM`), pero solo se ha probado en local con `EMAIL_DEV_LOG` (el correo sale en el registro). Falta crear la cuenta de Resend, verificar un dominio y probar un envío real. Alternativa: Cloudflare Email Service cuando se pase a Workers Paid.
+- **PBKDF2 con 50.000 vueltas**: es lo que cabe en los 10 ms de CPU del plan gratuito (medido: unos 7,6 ms). Lo recomendable hoy son 600.000; con Workers Paid se sube `PASSWORD.iterations` en `src/lib/accounts.ts` y cada contraseña se vuelve a guardar con las nuevas al entrar.
+- **Usuarios de antes**: los de Google se dan de alta en `users` la próxima vez que entren (su sesión actual sigue valiendo hasta 7 días). Mientras tanto, /admin los cuenta como «sin ficha todavía» y su fecha de alta será la de ese acceso, no la real.
+- **Administrador con contraseña**: solo abre /admin con el correo verificado. Sin servicio de correo, lo más fácil es entrar con Google con un correo de `ADMIN_EMAILS`.
+- **Privacidad**: falta poner quién es el responsable y un correo de contacto en `/privacidad` (`src/app/privacy.tsx`), y revisarla con alguien de protección de datos antes de abrir la app a más gente (hay menores de 14 años: hace falta el consentimiento de sus padres).
+- **Instalar en Android**: el botón «Instalar» de la guía usa el aviso de Chrome (`beforeinstallprompt`); al guardarlo para la guía, Chrome ya no enseña su barrita propia. Sin probar en un Android real ni en iPhone (la ilustración de Compartir es aproximada).
+- **Fechas de /admin**: la gráfica de altas va por días en UTC (como el contador de la IA) y las fechas de la lista en hora de Madrid; entre las 00:00 y las 01:00/02:00 pueden no coincidir.

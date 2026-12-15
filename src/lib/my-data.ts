@@ -20,7 +20,10 @@ export const USER_TABLES = [
   ['push_sent', 'user_id'],
   ['focus_sessions', 'user_id'],
   ['activity_days', 'user_id'],
+  ['auth_tokens', 'user_id'],
   ['sessions', 'account'],
+  // La cuenta va la última: «Borrar mis datos» también borra la cuenta.
+  ['users', 'id'],
 ] as const;
 
 /** La palabra que hay que escribir para borrar. */
@@ -45,22 +48,26 @@ function withoutUser(row: Row): Row {
 
 export async function exportUserData(db: D1Database, userId: string, now: Date): Promise<Record<string, unknown>> {
   const rows = async (sql: string) => (await db.prepare(sql).bind(userId).all<Row>()).results.map(withoutUser);
-  const [agenda, notas, grading, settings, progreso, conversations, messages, usage, feed, google, devices, sent, focus, activity] = await Promise.all([
-    rows('SELECT * FROM entries WHERE user_id=? ORDER BY date,start'),
-    rows('SELECT * FROM grade_items WHERE user_id=? ORDER BY subject,date'),
-    rows('SELECT * FROM subject_grading WHERE user_id=? ORDER BY subject'),
-    rows('SELECT key,value FROM settings WHERE user_id=? ORDER BY key'),
-    rows('SELECT * FROM progress WHERE user_id=? ORDER BY id'),
-    rows('SELECT * FROM ai_conversations WHERE user_id=? ORDER BY created_at'),
-    rows('SELECT * FROM ai_messages WHERE user_id=? ORDER BY conversation_id,seq'),
-    rows('SELECT * FROM ai_usage WHERE user_id=? ORDER BY day'),
-    rows('SELECT created_at FROM calendar_feeds WHERE user_id=?'),
-    rows('SELECT status,error,events,synced_at,created_at FROM calendar_imports WHERE user_id=?'),
-    rows('SELECT endpoint,created_at FROM push_subscriptions WHERE user_id=? ORDER BY created_at'),
-    rows('SELECT kind,ref,sent_at FROM push_sent WHERE user_id=? ORDER BY sent_at'),
-    rows('SELECT id,subject,minutes,started_at,ended_at,day FROM focus_sessions WHERE user_id=? ORDER BY started_at'),
-    rows('SELECT day FROM activity_days WHERE user_id=? ORDER BY day'),
-  ]);
+  const [account, agenda, notas, grading, settings, progreso, conversations, messages, usage, feed, google, devices, sent, focus, activity] = await Promise.all(
+    [
+      // Sin la contraseña (aunque esté cifrada) ni el id de Google.
+      rows('SELECT email,name,method,email_verified,created_at,last_seen FROM users WHERE id=?'),
+      rows('SELECT * FROM entries WHERE user_id=? ORDER BY date,start'),
+      rows('SELECT * FROM grade_items WHERE user_id=? ORDER BY subject,date'),
+      rows('SELECT * FROM subject_grading WHERE user_id=? ORDER BY subject'),
+      rows('SELECT key,value FROM settings WHERE user_id=? ORDER BY key'),
+      rows('SELECT * FROM progress WHERE user_id=? ORDER BY id'),
+      rows('SELECT * FROM ai_conversations WHERE user_id=? ORDER BY created_at'),
+      rows('SELECT * FROM ai_messages WHERE user_id=? ORDER BY conversation_id,seq'),
+      rows('SELECT * FROM ai_usage WHERE user_id=? ORDER BY day'),
+      rows('SELECT created_at FROM calendar_feeds WHERE user_id=?'),
+      rows('SELECT status,error,events,synced_at,created_at FROM calendar_imports WHERE user_id=?'),
+      rows('SELECT endpoint,created_at FROM push_subscriptions WHERE user_id=? ORDER BY created_at'),
+      rows('SELECT kind,ref,sent_at FROM push_sent WHERE user_id=? ORDER BY sent_at'),
+      rows('SELECT id,subject,minutes,started_at,ended_at,day FROM focus_sessions WHERE user_id=? ORDER BY started_at'),
+      rows('SELECT day FROM activity_days WHERE user_id=? ORDER BY day'),
+    ],
+  );
   const chats = conversations.map(conversation => ({
     ...conversation,
     exercise: parsed(conversation.exercise),
@@ -69,9 +76,13 @@ export async function exportUserData(db: D1Database, userId: string, now: Date):
       .map(({ conversation_id: _conversation, cards, ...message }) => ({ ...message, cards: parsed(cards) })),
   }));
   const g = google[0];
+  const a = account[0];
   return {
     app: 'Norte Student',
     exportado: now.toISOString(),
+    cuenta: a
+      ? { correo: a.email, nombre: a.name, acceso: a.method, correo_verificado: !!a.email_verified, alta: a.created_at, ultimo_acceso: a.last_seen }
+      : null,
     agenda,
     notas,
     configuracion_de_notas: grading.map(row => ({ ...row, config: parsed(row.config) })),
