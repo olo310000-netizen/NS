@@ -12,22 +12,11 @@
    ],
    "topics": [
     "Derivadas y aplicaciones",
-    "Funciones y derivadas",
-    "Geometría",
-    "Geometría del espacio",
     "Geometría espacial",
-    "Integrales",
     "Integrales y áreas",
-    "Límites",
     "Límites y continuidad",
-    "Matrices y determinantes",
     "Matrices y sistemas",
-    "Optimización",
-    "Probabilidad",
-    "Probabilidad y estadística",
-    "Problemas de examen",
-    "Sistemas de ecuaciones",
-    "Áreas entre curvas"
+    "Probabilidad y estadística"
    ]
   },
   {
@@ -59,20 +48,16 @@
     2026
    ],
    "topics": [
-    "Circuitos eléctricos",
     "Control y automatización",
     "Electricidad y electrónica",
     "Estructuras y mecanismos",
-    "Funciones y derivadas",
-    "Geometría",
-    "Integrales",
     "Lógica digital",
     "Materiales",
-    "Materiales y ensayos",
     "Máquinas térmicas",
     "Máquinas y energía",
     "Neumática e hidráulica",
-    "Problemas de examen"
+    "Proyecto técnico",
+    "Sistemas informáticos e inteligencia artificial"
    ]
   },
   {
@@ -160,7 +145,7 @@
    "subject": "biologia",
    "file": "/pau-data/biologia.json",
    "exams": 27,
-   "exercises": 274,
+   "exercises": 239,
    "years": [
     2023,
     2027
@@ -169,7 +154,6 @@
     "Biología celular",
     "Biología celular y molecular",
     "Biomoléculas",
-    "Cuestiones de examen",
     "Genética",
     "Inmunología",
     "Metabolismo",

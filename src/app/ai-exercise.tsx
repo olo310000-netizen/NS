@@ -26,7 +26,7 @@ function Statement({ exercise }: { exercise: PauExercise }) {
   );
 }
 
-/** onContinue: «Seguir en el chat» ha creado esta conversación de Pregunta. */
+/** onContinue: «Seguir en el chat» ha creado esta conversación del Profesor IA. */
 export function ExerciseHelp({
   subject,
   exercise,
@@ -42,7 +42,7 @@ export function ExerciseHelp({
   const [draft, setDraft] = useState('');
   const [moving, setMoving] = useState(false);
 
-  /** Pasa el ejercicio (y lo hablado aquí) a una conversación de Pregunta, que sí se guarda. */
+  /** Pasa el ejercicio (y lo hablado aquí) a una conversación del Profesor IA, que sí se guarda. */
   async function continueInChat() {
     setMoving(true);
     try {

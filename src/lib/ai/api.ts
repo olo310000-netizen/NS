@@ -1,15 +1,17 @@
 /**
  * API de la IA: GET y POST /api/ai.
  *
- * GET                     → conversaciones de Pregunta y preguntas que quedan hoy.
+ * GET                     → conversaciones del Profesor IA y preguntas que quedan hoy.
  * GET ?conversation=<id>  → mensajes de una conversación.
  * POST, campo "action":
  *   exercise   «Explícame este ejercicio» (modo explain, hint o ask). El historial lo manda el navegador.
- *   chat       Pregunta. El historial se guarda en D1. Puede llevar una foto (no se guarda: queda una descripción).
+ *   chat       Profesor IA. El historial se guarda en D1. Puede llevar una foto (no se guarda: queda una descripción).
  *              La IA puede consultar herramientas (tools.ts): la Biblioteca y el progreso del alumno.
- *   exercise_chat  «Seguir en el chat»: conversación de Pregunta con un ejercicio cargado. No gasta.
+ *   exercise_chat  «Seguir en el chat»: conversación del Profesor IA con un ejercicio cargado. No gasta.
  *   voice      Añadir a la Agenda por voz: audio → texto → lista de exámenes y tareas (borrador, no
  *              guarda nada). El audio no se guarda. Responde con JSON, sin streaming.
+ *   dictate    Micrófono de los chats: audio → texto, que se queda en la caja para revisarlo antes
+ *              de enviar. El audio no se guarda. Responde con JSON.
  *   delete     borra una conversación.  delete_all  borra todas.
  *
  * exercise y chat responden en streaming: una línea JSON por evento (StreamEvent).
@@ -37,7 +39,7 @@ import {
 import { AI_LIMITS, AI_MODELS, type AiModel } from './config.ts';
 import { imageDataUrl, loadExerciseContext, type AssetFetcher } from './exercise.ts';
 import { fakeProvider } from './fake.ts';
-import { estimateNeurons, readUsage, refund, reserve, settle, type Reservation } from './limits.ts';
+import { estimateNeurons, readLimits, readUsage, refund, reserve, settle, type Limits, type Reservation } from './limits.ts';
 import { cleanDescription, isJpegDataUrl, withPhoto } from './photo.ts';
 import { chatMessages, describeMessages, exerciseMessages, MARKERS, type StudentProfile } from './prompts.ts';
 import type { AiMessage, AiProvider, AiRequest, AiUsage, SpeechResult } from './provider.ts';
@@ -89,6 +91,12 @@ const reply = (data: unknown, status = 200) => Response.json(data, { status, hea
 
 const question = z.string().max(AI_LIMITS.messageChars, TEXT.long);
 const turn = z.object({ role: z.enum(['user', 'assistant']), content: z.string().min(1).max(8000) }).strict();
+/** Audio en base64 (Agenda por voz y dictar). */
+const audio = z
+  .string()
+  .min(1, TEXT.audioInvalid)
+  .max(AI_LIMITS.voice.maxChars, TEXT.audioBig)
+  .regex(/^[A-Za-z0-9+/]+={0,2}$/, TEXT.audioInvalid);
 const bodySchema = z.discriminatedUnion('action', [
   z
     .object({
@@ -116,16 +124,8 @@ const bodySchema = z.discriminatedUnion('action', [
       history: z.array(turn).max(AI_LIMITS.historyMessages).default([]),
     })
     .strict(),
-  z
-    .object({
-      action: z.literal('voice'),
-      audio: z
-        .string()
-        .min(1, TEXT.audioInvalid)
-        .max(AI_LIMITS.voice.maxChars, TEXT.audioBig)
-        .regex(/^[A-Za-z0-9+/]+={0,2}$/, TEXT.audioInvalid),
-    })
-    .strict(),
+  z.object({ action: z.literal('voice'), audio }).strict(),
+  z.object({ action: z.literal('dictate'), audio }).strict(),
   z.object({ action: z.literal('delete'), id: z.string().min(1).max(100) }).strict(),
   z.object({ action: z.literal('delete_all') }).strict(),
 ]);
@@ -140,7 +140,10 @@ export async function handleAi(req: Request, userId: string, deps: AiDeps): Prom
         const conversation = await readConversation(deps.db, userId, id.slice(0, 100));
         return conversation ? reply({ conversation }) : reply({ error: TEXT.noConversation }, 404);
       }
-      const [conversations, usage] = await Promise.all([listConversations(deps.db, userId), readUsage(deps.db, userId, now)]);
+      const [conversations, usage] = await Promise.all([
+        listConversations(deps.db, userId),
+        readLimits(deps.db).then(limits => readUsage(deps.db, userId, now, limits)),
+      ]);
       return reply({ conversations, ...usage });
     }
     if (req.method !== 'POST') return new Response(null, { status: 405 });
@@ -179,9 +182,11 @@ export async function handleAi(req: Request, userId: string, deps: AiDeps): Prom
       return reply(await createExerciseConversation(deps.db, userId, card, body.history, now));
     }
     if (!deps.provider) return reply({ error: TEXT.noProvider }, 503);
-    if (body.action === 'exercise') return await exercise(body, userId, deps, deps.provider, now);
-    if (body.action === 'voice') return await voice(body, userId, deps, deps.provider, now);
-    return await chat(body, userId, deps, deps.provider, now);
+    const limits = await readLimits(deps.db);
+    if (body.action === 'exercise') return await exercise(body, userId, deps, deps.provider, now, limits);
+    if (body.action === 'voice') return await voice(body, userId, deps, deps.provider, now, limits);
+    if (body.action === 'dictate') return await dictate(body, userId, deps, deps.provider, now, limits);
+    return await chat(body, userId, deps, deps.provider, now, limits);
   } catch (error) {
     if (error instanceof ChatError) return reply({ error: error.message }, 400);
     console.error('Error en /api/ai', error);
@@ -192,6 +197,7 @@ export async function handleAi(req: Request, userId: string, deps: AiDeps): Prom
 type ExerciseBody = Extract<z.infer<typeof bodySchema>, { action: 'exercise' }>;
 type ChatBody = Extract<z.infer<typeof bodySchema>, { action: 'chat' }>;
 type VoiceBody = Extract<z.infer<typeof bodySchema>, { action: 'voice' }>;
+type DictateBody = Extract<z.infer<typeof bodySchema>, { action: 'dictate' }>;
 
 /** Las asignaturas del curso que tiene puesto en Ajustes (como la Agenda). */
 async function courseSubjects(db: D1Database, userId: string): Promise<VoiceSubject[]> {
@@ -210,33 +216,17 @@ async function courseSubjects(db: D1Database, userId: string): Promise<VoiceSubj
  * Cuenta AI_LIMITS.voice.cost preguntas, también si no se entiende nada; si falla la IA, no.
  * Las neuronas gastadas se apuntan siempre. No se guarda nada: el alumno revisa el borrador.
  */
-async function voice(body: VoiceBody, userId: string, deps: AiDeps, provider: AiProvider, now: Date): Promise<Response> {
-  if (!provider.transcribe) return reply({ error: TEXT.noProvider }, 503);
-  const reservation = await reserve(deps.db, userId, now, AI_LIMITS, AI_LIMITS.voice.cost);
-  if (!reservation.ok) return reply({ error: LIMIT_MESSAGES[reservation.reason], limit: true }, 429);
-  const speech = AI_MODELS.speech;
-  let neurons = 0;
+async function voice(body: VoiceBody, userId: string, deps: AiDeps, provider: AiProvider, now: Date, limits: Limits): Promise<Response> {
+  const heard = await listen(body.audio, userId, deps, provider, now, limits, 'Añadir por voz');
+  if (heard instanceof Response) return heard;
+  const { reservation, transcript } = heard;
+  let neurons = heard.neurons;
   const failed = async (error: unknown) => {
     console.error('Añadir por voz ha fallado', error);
     await refund(deps.db, userId, reservation);
-    if (neurons) await settle(deps.db, userId, { day: reservation.day, reserved: 0 }, neurons);
+    await settle(deps.db, userId, { day: reservation.day, reserved: 0 }, neurons);
     return reply({ error: TEXT.voiceFailed }, 502);
   };
-
-  let heard: SpeechResult;
-  try {
-    heard = await provider.transcribe({ model: speech.id, options: speech.options, audio: body.audio });
-  } catch (error) {
-    return failed(error);
-  }
-  // Si el modelo no dice lo que dura, se cuenta como el máximo.
-  const seconds = Math.min(heard.seconds ?? AI_LIMITS.voice.maxSeconds, AI_LIMITS.voice.maxSeconds * 2);
-  neurons += (seconds / 60) * speech.neuronsPerAudioMinute;
-  const transcript = cleanTranscript(heard.text).slice(0, AI_LIMITS.messageChars);
-  if (!transcript) {
-    await settle(deps.db, userId, reservation, neurons);
-    return reply({ error: TEXT.voiceEmpty, remaining: reservation.remaining }, 422);
-  }
 
   const context = { today: madridDayTime(now.getTime()).day, subjects: await courseSubjects(deps.db, userId) };
   const model = AI_MODELS.text;
@@ -267,12 +257,50 @@ async function voice(body: VoiceBody, userId: string, deps: AiDeps, provider: Ai
   return reply({ items, transcript, remaining: reservation.remaining });
 }
 
-async function exercise(body: ExerciseBody, userId: string, deps: AiDeps, provider: AiProvider, now: Date): Promise<Response> {
+type Heard = { reservation: Extract<Reservation, { ok: true }>; transcript: string; neurons: number };
+
+/**
+ * Pasa el audio a texto (Agenda por voz y dictar). Gasta AI_LIMITS.voice.cost preguntas,
+ * también si no se entiende nada; si falla la IA, no. Si no hay texto, responde ya.
+ */
+async function listen(audio: string, userId: string, deps: AiDeps, provider: AiProvider, now: Date, limits: Limits, what: string): Promise<Heard | Response> {
+  if (!provider.transcribe) return reply({ error: TEXT.noProvider }, 503);
+  const reservation = await reserve(deps.db, userId, now, limits, AI_LIMITS.voice.cost);
+  if (!reservation.ok) return reply({ error: LIMIT_MESSAGES[reservation.reason], limit: true }, 429);
+  const speech = AI_MODELS.speech;
+  let heard: SpeechResult;
+  try {
+    heard = await provider.transcribe({ model: speech.id, options: speech.options, audio });
+  } catch (error) {
+    console.error(what + ' ha fallado', error);
+    await refund(deps.db, userId, reservation);
+    return reply({ error: TEXT.voiceFailed }, 502);
+  }
+  // Si el modelo no dice lo que dura, se cuenta como el máximo.
+  const seconds = Math.min(heard.seconds ?? AI_LIMITS.voice.maxSeconds, AI_LIMITS.voice.maxSeconds * 2);
+  const neurons = (seconds / 60) * speech.neuronsPerAudioMinute;
+  const transcript = cleanTranscript(heard.text).slice(0, AI_LIMITS.messageChars);
+  if (!transcript) {
+    await settle(deps.db, userId, reservation, neurons);
+    return reply({ error: TEXT.voiceEmpty, remaining: reservation.remaining }, 422);
+  }
+  return { reservation, transcript, neurons };
+}
+
+/** Dictar: solo pasa a texto. El texto vuelve a la caja del chat; no se envía ni se guarda nada. */
+async function dictate(body: DictateBody, userId: string, deps: AiDeps, provider: AiProvider, now: Date, limits: Limits): Promise<Response> {
+  const heard = await listen(body.audio, userId, deps, provider, now, limits, 'Dictar');
+  if (heard instanceof Response) return heard;
+  await settle(deps.db, userId, heard.reservation, heard.neurons);
+  return reply({ text: heard.transcript, remaining: heard.reservation.remaining });
+}
+
+async function exercise(body: ExerciseBody, userId: string, deps: AiDeps, provider: AiProvider, now: Date, limits: Limits): Promise<Response> {
   if (body.mode === 'ask' && !body.question?.trim()) return reply({ error: TEXT.empty }, 400);
   // Primero el ejercicio: si no existe, no se gasta ninguna pregunta.
   const context = await loadExerciseContext(deps.assets, body.subject, body.exerciseId);
   if (!context) return reply({ error: TEXT.noExercise }, 404);
-  const reservation = await reserve(deps.db, userId, now);
+  const reservation = await reserve(deps.db, userId, now, limits);
   if (!reservation.ok) return reply({ error: LIMIT_MESSAGES[reservation.reason], limit: true }, 429);
   const model = AI_MODELS.vision;
   const request: AiRequest = {
@@ -332,12 +360,13 @@ async function describePhoto(provider: AiProvider, photo: string): Promise<Descr
   return { text: cleanDescription(text), neurons: estimateNeurons(model, usage) };
 }
 
-async function chat(body: ChatBody, userId: string, deps: AiDeps, provider: AiProvider, now: Date): Promise<Response> {
+async function chat(body: ChatBody, userId: string, deps: AiDeps, provider: AiProvider, now: Date, limits: Limits): Promise<Response> {
   const message = body.message.trim();
   const photo = body.photo;
   if (!message && !photo) return reply({ error: TEXT.empty }, 400);
-  const reservation = await reserve(deps.db, userId, now, AI_LIMITS, photo ? AI_LIMITS.photo.cost : 1);
-  // Si le quedan preguntas pero no para una foto, el chat no se bloquea: puede preguntar sin foto.
+  // Un mensaje con foto gasta una foto de su cupo, no una pregunta.
+  const reservation = await reserve(deps.db, userId, now, limits, photo ? 0 : 1, photo ? 1 : 0);
+  // Sin fotos, el chat no se bloquea: puede preguntar sin foto.
   if (!reservation.ok) return reply({ error: LIMIT_MESSAGES[reservation.reason], limit: reservation.reason !== 'photo' }, 429);
   let turn: Turn;
   let profile: StudentProfile;
@@ -368,11 +397,18 @@ async function chat(body: ChatBody, userId: string, deps: AiDeps, provider: AiPr
     userId,
     now,
     tools: tools === 'on',
+    limits,
     shown,
     extra,
     messages: chatMessages(profile, turn.history, message, photo, { tools, ...(exercise ? { exercise } : {}) }),
   });
-  const start: StreamEvent = { type: 'start', remaining: reservation.remaining, conversationId: turn.conversationId, title: turn.title };
+  const start: StreamEvent = {
+    type: 'start',
+    remaining: reservation.remaining,
+    photos: reservation.photosRemaining,
+    conversationId: turn.conversationId,
+    title: turn.title,
+  };
   return stream(deps, steps, start, {
     done: async (answer, cards) => {
       await saveAnswer(deps.db, userId, turn.conversationId, answer, deps.now?.() ?? new Date(), cards);
@@ -438,7 +474,7 @@ type Extra = { reservation: Reservation | null };
 const NO_ROOM = 'Hoy no le quedan preguntas para consultar herramientas. Díselo y ayúdale sin esos datos.';
 
 /**
- * Pregunta con herramientas: en cada vuelta la IA puede pedir herramientas; el servidor
+ * Profesor IA con herramientas: en cada vuelta la IA puede pedir herramientas; el servidor
  * las ejecuta (solo leen, y solo los datos del alumno que pregunta) y le pasa los
  * resultados. Como mucho AI_LIMITS.tools.maxRounds vueltas; en la siguiente tiene que
  * responder. Usarlas cuenta AI_LIMITS.tools.cost preguntas más, una vez por respuesta.
@@ -451,6 +487,7 @@ async function* toolRounds(o: {
   now: Date;
   messages: AiMessage[];
   tools: boolean;
+  limits: Limits;
   shown: Set<string>;
   extra: Extra;
 }): AsyncGenerator<Step> {
@@ -475,7 +512,7 @@ async function* toolRounds(o: {
     if (!offer || !calls.length) return;
 
     const first = !o.extra.reservation;
-    o.extra.reservation ??= await reserve(o.deps.db, o.userId, o.now, AI_LIMITS, AI_LIMITS.tools.cost);
+    o.extra.reservation ??= await reserve(o.deps.db, o.userId, o.now, o.limits, AI_LIMITS.tools.cost);
     const allowed = o.extra.reservation.ok;
     const results: string[] = [];
     const images: string[] = [];

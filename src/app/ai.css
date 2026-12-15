@@ -1,4 +1,4 @@
-/* IA: «Explícame este ejercicio» (Biblioteca) y el apartado «Pregunta».
+/* IA: «Explícame este ejercicio» (Biblioteca) y el apartado «Profesor IA».
  * Usa los colores y piezas de globals.css y grades.css (panel, primary, icon-button,
  * inline-confirm…). En ordenador e iPad nada hace scroll de página: solo la lista de
  * mensajes y el enunciado tienen scroll propio. */
@@ -223,7 +223,7 @@
   color: var(--faint-2);
   cursor: default;
 }
-/* Fotos (Pregunta) */
+/* Fotos (Profesor IA) */
 .ai-composer.photos {
   padding-left: 6px;
 }
@@ -243,6 +243,30 @@
 .ai-attach:hover:not(:disabled) {
   background: var(--soft);
   color: var(--ink);
+}
+/* Micrófono (dictar): el texto entendido se queda en la caja */
+.ai-mic {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ai-mic:hover:not(:disabled) {
+  background: var(--soft);
+  color: var(--ink);
+}
+.ai-mic.recording {
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  font-weight: 600;
 }
 .ai-attached {
   position: relative;
@@ -367,7 +391,7 @@
   font-style: normal;
 }
 
-/* Tarjetas de ejercicios (Pregunta) */
+/* Tarjetas de ejercicios (Profesor IA) */
 .ai-cards {
   list-style: none;
   margin: 12px 0 2px;
@@ -594,7 +618,7 @@
   background: var(--tint);
 }
 
-/* Pregunta: conversaciones a un lado y chat al otro */
+/* Profesor IA: conversaciones a un lado y chat al otro */
 .ask-screen {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);

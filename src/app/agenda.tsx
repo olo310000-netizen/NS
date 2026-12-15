@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { CalendarDays, CalendarSync, Check, ChevronLeft, ChevronRight, Plus, RefreshCw, Timer } from 'lucide-react';
 import { colors, subjects } from '../lib/subjects';
+import { toneStyle } from './tone';
 import { canMove, movedDates, movedText, shiftDay } from '../lib/agenda-move';
 import type { GradesSummary } from '../lib/grades-model';
 import { ExamGrade } from './grades-agenda';
@@ -286,7 +287,7 @@ export default function Agenda({
                       <CalendarSync size={10} aria-hidden="true" /> Google Calendar
                     </span>
                   ) : (
-                    <span style={{ background: colors[item.subject] }}>{subjects[item.subject]}</span>
+                    <span className="tone" style={toneStyle(colors[item.subject])}>{subjects[item.subject]}</span>
                   )}
                 </div>
                 {fromGoogle(item) ? (
@@ -429,8 +430,8 @@ export default function Agenda({
                   {entries.slice(0, limit).map(item => (
                     <button
                       key={item.id}
-                      className={'cal-event' + (item.status === 'done' ? ' done' : '') + (fromGoogle(item) ? ' from-google' : '') + dragClass(item)}
-                      style={fromGoogle(item) ? undefined : { background: colors[item.subject] }}
+                      className={'cal-event' + (item.status === 'done' ? ' done' : '') + (fromGoogle(item) ? ' from-google' : ' tone') + dragClass(item)}
+                      style={fromGoogle(item) ? undefined : toneStyle(colors[item.subject])}
                       title={fromGoogle(item) ? `${item.title} · Google Calendar` : fit ? item.title : undefined}
                       onClick={() => {
                         onSelect(day);
@@ -460,12 +461,8 @@ export default function Agenda({
 
       {drag && (
         <div
-          className="drag-ghost"
-          style={{
-            left: drag.x,
-            top: drag.y,
-            background: colors[drag.item.subject],
-          }}
+          className="drag-ghost tone"
+          style={toneStyle(colors[drag.item.subject], { left: drag.x, top: drag.y })}
           aria-hidden="true"
         >
           {drag.item.title}

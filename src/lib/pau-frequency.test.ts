@@ -51,7 +51,7 @@ test('cuentan las convocatorias reales; no los modelos, ni los criterios, ni los
   assert.equal(result.exams, 2);
   assert.deepEqual(result.years, [2024, 2025]);
   // El modelo de 2027 no cuenta: ni sube «última vez» ni añade «Redox».
-  assert.deepEqual(result.topics, [{ topic: 'Ácidos', exams: 2, last: 2025 }]);
+  assert.deepEqual(result.topics, [{ topic: 'Ácidos', exams: 2, last: 2025, recent: 1 }]);
 });
 
 test('un tema cuenta una vez por examen, con el último año en que salió', () => {
@@ -67,9 +67,9 @@ test('un tema cuenta una vez por examen, con el último año en que salió', () 
   const { topics, exams: total } = pauFrequency('quimica', exams, exercises);
   assert.equal(total, 4);
   assert.deepEqual(topics, [
-    { topic: 'Redox', exams: 2, last: 2025 },
-    { topic: 'Ácidos', exams: 2, last: 2024 },
-    { topic: 'Orgánica', exams: 1, last: 2026 },
+    { topic: 'Redox', exams: 2, last: 2025, recent: 1 },
+    { topic: 'Ácidos', exams: 2, last: 2024, recent: 0 },
+    { topic: 'Orgánica', exams: 1, last: 2026, recent: 1 },
   ]);
 });
 
@@ -140,4 +140,58 @@ test('aviso: temas en revisión para las asignaturas con errores conocidos', () 
   assert.ok(reviewed, 'hay al menos una asignatura en revisión');
   const data = subject(12, i => [['Ácidos'], [i % 3 ? 'Redox' : 'Orgánica'], ['Equilibrio']]);
   assert.equal(pauFrequency(reviewed, data.exams, data.exercises).warning, 'en-revision');
+});
+
+// ---------- Desde siempre y modelo nuevo; tipos; grupos y fuera del temario ----------
+import { NEW_MODEL_FROM, isOutOfSyllabus, topicGroup } from './pau-syllabus.ts';
+
+test('dos datos por tema: desde siempre y modelo nuevo (2025 en adelante)', () => {
+  assert.equal(NEW_MODEL_FROM, 2025);
+  const exams = [exam('a', 2023), exam('b', 2024), exam('c', 2025), exam('d', 2026), exam('m', 2026, { variant: 'modelo' })];
+  const exercises = [
+    exercise('a', 2023, ['Ácidos']),
+    exercise('b', 2024, ['Ácidos', 'Redox']),
+    exercise('c', 2025, ['Redox'], { types: [{ topic: 'Redox', type: 'Ajuste' }] }),
+    exercise('d', 2026, ['Redox', 'Ácidos'], { types: [{ topic: 'Redox', type: 'Ajuste' }, { topic: 'Redox', type: 'Pila' }] }),
+    exercise('m', 2026, ['Ácidos']),
+  ];
+  const result = pauFrequency('quimica', exams, exercises);
+  assert.deepEqual(result.recent, { from: 2025, exams: 2, years: [2025, 2026] });
+  assert.deepEqual(result.topics, [
+    {
+      topic: 'Redox',
+      exams: 3,
+      last: 2026,
+      recent: 2,
+      types: [
+        { type: 'Ajuste', exams: 2, last: 2026, recent: 2 },
+        { type: 'Pila', exams: 1, last: 2026, recent: 1 },
+      ],
+    },
+    { topic: 'Ácidos', exams: 3, last: 2026, recent: 1 },
+  ]);
+});
+
+test('Filosofía 2026-27: grupos de autores y Tomás de Aquino fuera del temario', () => {
+  assert.equal(topicGroup('filosofia', 'Platón'), 'Grupo 1');
+  assert.equal(topicGroup('filosofia', 'Ortega y Gasset'), 'Grupo 1');
+  assert.equal(topicGroup('filosofia', 'Hannah Arendt'), 'Grupo 2');
+  assert.equal(topicGroup('filosofia', 'Kant'), 'Grupo 2');
+  assert.equal(topicGroup('filosofia', 'Disertación'), undefined);
+  assert.equal(topicGroup('quimica', 'Platón'), undefined);
+  assert.equal(isOutOfSyllabus('filosofia', 'Tomás de Aquino'), true);
+  assert.equal(isOutOfSyllabus('filosofia', 'Platón'), false);
+
+  const exams = [exam('a', 2024, { subject: 'filosofia' }), exam('b', 2025, { subject: 'filosofia' })];
+  const exercises = [
+    exercise('a', 2024, ['Tomás de Aquino'], { subject: 'filosofia' }),
+    exercise('a', 2024, ['Platón'], { subject: 'filosofia' }),
+    exercise('b', 2025, ['Platón'], { subject: 'filosofia' }),
+  ];
+  const result = pauFrequency('filosofia', exams, exercises);
+  // Fuera del temario: sale en «desde siempre», al final, y no cuenta en el modelo nuevo.
+  assert.deepEqual(result.topics, [
+    { topic: 'Platón', exams: 2, last: 2025, recent: 1, group: 'Grupo 1' },
+    { topic: 'Tomás de Aquino', exams: 1, last: 2024, outOfSyllabus: true },
+  ]);
 });

@@ -104,7 +104,7 @@ export default function CalendarSettings({ status, signedIn, onReload }: { statu
       <section className="settings-block">
         <h3>Google Calendar en tu agenda</h3>
         {!status?.importEnabled ? (
-          <p>La importación desde Google Calendar aún no está activada.</p>
+          <p>La importación desde Google Calendar aún no está activada: falta el secreto CALENDAR_KEY.</p>
         ) : google ? (
           <>
             <p className={'settings-status' + (google.status === 'error' ? ' error' : '')} role="status">

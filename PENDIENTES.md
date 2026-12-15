@@ -4,9 +4,9 @@ Cosas vistas al trabajar en una tarea que quedan para otra. Cuando se haga una, 
 
 ## Pantallas sin scroll (principio de diseño de CLAUDE.md)
 
-Todas las secciones caben ya en 1366×768, 1920×1080 e iPad (horizontal y vertical): Agenda, Biblioteca, Calculadora, Notas, Pregunta y Ajustes.
+Todas las secciones caben ya en 1366×768, 1920×1080 e iPad (horizontal y vertical): Agenda, Biblioteca, Calculadora, Notas, Profesor IA y Ajustes.
 
-- La regla `main.fit-screen` sigue en `grades.css` aunque la usan Notas, la Agenda, Pregunta, la Biblioteca y la Calculadora: pasarla a `globals.css` (escrito en unas pocas líneas muy largas) cuando se ordene ese archivo.
+- La regla `main.fit-screen` sigue en `grades.css` aunque la usan Notas, la Agenda, el Profesor IA, la Biblioteca y la Calculadora: pasarla a `globals.css` (escrito en unas pocas líneas muy largas) cuando se ordene ese archivo.
 - **Calculadora**: las piezas de antes (`.pau-simple`, `.score-simple`…) siguen en `globals.css` y los pasos en `calculator.css`. Juntarlas cuando se ordene `globals.css`.
 
 ## Modo concentración
@@ -28,12 +28,15 @@ Todas las secciones caben ya en 1366×768, 1920×1080 e iPad (horizontal y verti
 
 - **Enunciados largos**: las páginas enteras (Filosofía, Historia, Inglés) y algunos ejercicios de Física no caben en el recuadro: se desplazan dentro de él, como un visor. Al separarlas en ejercicios sueltos se verán enteras.
 - **«Qué cae más» solo cuenta lo que hay en la Biblioteca**: si faltan exámenes de algún año (ver docs/PAU-DATOS.md), los porcentajes son de los que hay. En Matemáticas II, Física, Tecnología, Inglés y Dibujo no hay porcentajes hasta limpiar los temas.
+- **Segundo nivel (tipo de ejercicio)**: ya está preparado (campo `types` de cada ejercicio, `types` de cada tema en `frequency` y la vista de tipos al pulsar un tema), pero solo hay datos de tres tipos de Matemáticas II («Optimización», «Áreas entre curvas» y «Sistemas de ecuaciones»). Se rellena en la fase de datos en `src/data/pau-topics.json` (`types` o un `{topic, type}` en `rename`).
+- **Filosofía**: «Modelo nuevo» cuenta desde 2025 (`NEW_MODEL_FROM` en `src/lib/pau-syllabus.ts`). Tomás de Aquino sigue en la Biblioteca con la etiqueta «Fuera del temario actual»; cuando haya simulacros (Plan de estudio) tienen que saltarse sus ejercicios (`exerciseOutOfSyllabus`). Los grupos son los de 2026-27: si cambian, se tocan en ese archivo.
 - La etiqueta «Este tema ha salido en el …» usa el primer tema del ejercicio con datos cuando no se entra por un tema (desde un examen o desde el chat).
 
 ## Resto de la app
 
 - **`savePlan` sin usar** en `src/lib/planner.ts`: solo lo usa `src/app/mcp/`, que no se compila (planes de ChatGPT de la versión anterior). Borrarlo junto con los archivos que no se usan.
 - **Filas antiguas `grade:*`** en la tabla `settings`: eran notas de prueba del sistema anterior. La app ya no las lee ni las envía, pero siguen en D1. Borrarlas cuando se decida (`DELETE FROM settings WHERE key LIKE 'grade:%'`).
+- **Iconos repetidos en la barra lateral**: Calculadora PAU y Notas tienen el mismo icono.
 - **Exámenes de varios días** en la Agenda: para los avisos y para "Poner nota" cuenta el día en que empiezan.
 - **Arrastrar en la Agenda**: solo se puede soltar en un día del mes o la semana que se ven. Para llevar un bloque a otro mes, «Editar / mover».
 - **Fechas en los formularios**: el `<input type="date">` sale con el formato del idioma del navegador (en un navegador en inglés, mes/día/año).
@@ -45,7 +48,12 @@ El detalle, con números, está en `docs/PAU-DATOS.md`.
 - **Fuentes en formatos antiguos**: los datos se siguen editando en los archivos de antes y `build:pau` los convierte. Cuando haya que editar mucho, pasar a editar directamente un formato propio y retirar las fuentes viejas.
 - **Criterios de Inglés 2025 como exámenes**: 8 entradas «Criterios …» salen como exámenes. Deberían ser el campo `criteria` de su examen (y entonces sobran como exámenes; comprobar antes si hay progreso guardado con sus ids).
 - **Exámenes «Modelo oficial» sin nombre** (Matemáticas II y Física 2020–2021) y nombres de convocatoria sin formato común: poner la convocatoria correcta en las fuentes.
-- **Temas**: 36 ejercicios de Tecnología con temas de Matemáticas (vienen de `web/pau-exercises-extra.json`), temas con nombre de id en Inglés, nombres que se solapan y cajones genéricos. Hace falta una lista fija de temas por asignatura.
+- **Temas**: los arreglos de temas van en `src/data/pau-topics.json` (renombrar, tema de cada ejercicio, tipos e instrucciones del examen que no son ejercicios). Ya están juntos los duplicados de Matemáticas II y fuera los cajones «Problemas de examen» (Matemáticas, Tecnología) y «Cuestiones de examen» (Biología). Queda:
+  - **Matemáticas II**: 154 de 366 ejercicios tienen el tema puesto de forma automática (por palabras): por eso todavía no enseña porcentajes. Revisarlos a mano.
+  - **Biología**: «Biología celular» y «Biología celular y molecular» se solapan.
+  - **Tecnología**: los 45 ejercicios de los cajones se han repartido por palabras y corregido a mano, pero los nombres de los temas (los de las fuentes) no son una lista fija: sigue «en revisión» en `TOPICS_UNDER_REVIEW`.
+  - **Física**: 8 ejercicios sin tema; temas automáticos.
+  - Temas con nombre de id en Inglés. Hace falta una lista fija de temas por asignatura.
 - **Recortes de criterios cortados**: la Biblioteca ya los muestra junto a la solución (y la IA los recibe), pero 153 de los 239 miden menos de 40 px: una o dos líneas, y a veces la segunda partida por la mitad (p. ej. `web/exercises/matematicas-2026-24f6f1f0f6-p1-1-0-criteria-1.png`). Hay que volver a recortarlos con el criterio entero de cada ejercicio. Debajo sigue el enlace al PDF oficial de criterios.
 - **PDF oficiales sin enlazar**: 17 (criterios de Matemáticas II 2021–2022, Física 2022 y 2025, Inglés 2021–2022 y la tabla de la normal de 2025). Enlazarlos a su examen (`criteria`) para que la Biblioteca y la IA los usen. Los `.txt` de Filosofía e Historia ya están enlazados (`text` y `criteriaText`).
 - **Puntuación**: ningún ejercicio tiene `points`; saldrá al transcribir los enunciados.
@@ -78,6 +86,8 @@ El detalle, con números, está en `docs/PAU-DATOS.md`.
 - **Moderación**: solo las instrucciones de sistema. Se podría pasar la pregunta por un modelo de moderación (Llama Guard, también en Workers AI) antes de responder, a costa de más neuronas.
 - **Solución de Dibujo en SVG**: la única solución en imagen (`/eje-radical.svg`) no se manda a la IA porque los modelos solo leen PNG, JPEG o WebP.
 - **Días en UTC**: los límites diarios se reinician a las 00:00 UTC (01:00 o 02:00 en España), como el contador de neuronas de Cloudflare.
+- **Límites de la beta**: 50 preguntas y 10 fotos al día por alumno, con el mismo tope de la app (9.000 neuronas). Con muchos alumnos a la vez se llega antes al tope de la app que al de cada uno: mirar el uso en /admin y bajar las preguntas si hace falta (se cambian allí, sin publicar).
+- **Sin preguntas, aún se pueden mandar las fotos que queden** (cupo aparte). Si hace falta, que una foto cuente también como pregunta.
 - **Fotos sin probar con la IA real**: la calidad de la descripción que se guarda, que ignore de verdad los datos personales y cuánto tarda con fotos de 1600 px por el binding.
 - **Las preguntas de seguimiento no vuelven a mandar la foto**, solo su descripción. Si la IA se pierde en la segunda pregunta, se puede volver a adjuntar.
 - **Fotos HEIC en ordenador**: si el navegador no sabe abrirlas (Chrome o Firefox en Windows), sale un error y hay que mandarla en JPEG o PNG. En iPhone y iPad no pasa: la cámara y la galería ya dan JPEG.
@@ -94,14 +104,16 @@ El detalle, con números, está en `docs/PAU-DATOS.md`.
 - **Las neuronas salen de los tokens** que devuelve Workers AI (con el precio del modelo de `config.ts`); si algún día la respuesta trae las neuronas, se usan esas.
 - **Dibujo**: 24 láminas solo tienen PDF (sin imagen) y no entran.
 - Integrar el progreso en `/admin` cuando exista.
+- **El tope de la app se puede cambiar desde /admin**: la transcripción lo lee de D1 en cada pasada (siempre deja `keepForStudents` para los alumnos).
 
-## Agenda por voz
+## Agenda por voz y dictar
 
 - **Sin probar en Safari de iPad o iPhone**: aquí solo hay Chromium. El código graba en `audio/mp4` cuando no hay `webm` (Safari), sin trozos (`start()` sin intervalo), y Whisper entiende ese formato (probado por la API REST con un `.mp4` AAC). Falta probar en un iPad de verdad que pide el micrófono, graba, para a los 60 s y que la transcripción es buena.
 - **Sin probar con la IA real en la app**: por la API REST, Whisper turbo transcribió bien los audios de prueba (`webm` y `mp4`) y Gemma con `response_format` sacó bien la lista. Falta en producción: el binding `AI` con audio en base64, acentos y ruido de clase, y cuánto tarda.
 - **Una grabación en silencio cuenta como pregunta** (Whisper ya ha gastado neuronas). Si falla Gemma, no cuenta.
 - **Coste**: unas 47 neuronas por minuto de audio más 5–8 de Gemma (≈20 una frase de 15 s; ≈57 un minuto entero). Cuenta como 1 pregunta (`AI_LIMITS.voice` en `config.ts`).
 - **Fechas dudosas**: si no se entiende el día, se pone hoy con «Fecha (revísala)». El alumno siempre revisa antes de añadir.
+- **Dictar en el Profesor IA** (micrófono junto a enviar): misma grabación (`src/app/voice-recorder.ts`) y solo Whisper, unas 47 neuronas por minuto. Cuenta como 1 pregunta. Probado en local con un micrófono falso de Chromium. Falta en «Explícame» (no se pidió) y en el chat del Plan de estudio cuando exista.
 
 ## Calendario (Google Calendar por iCal)
 
@@ -125,6 +137,11 @@ El detalle, con números, está en `docs/PAU-DATOS.md`.
 
 - **Borrar los datos también borra el contador de preguntas a la IA de ese día** (tabla `ai_usage`), así que quien borra todo puede volver a preguntar ese día. El tope diario de toda la app (fila `*`) se mantiene.
 - **La descarga no lleva el enlace iCal ni la dirección de Google Calendar** (son secretos; se ven en Ajustes → Calendario) ni las claves de las suscripciones de notificaciones.
+
+## Modo oscuro con color
+
+- **Tonos oscuros calculados** (`src/lib/tones.ts`): el mismo tono de cada asignatura, más oscuro (OKLab). Se aplican con `toneStyle` (`src/app/tone.ts`) y la clase `tone`. Están en la Agenda, la Biblioteca, el Profesor IA y Notas. Los puntos del modo concentración y algunas etiquetas pequeñas siguen con el color claro.
+- Si se añade una asignatura con un color muy claro o muy gris, comprobar que el test de `tones.test.ts` sigue pasando (contraste con el texto y con la tarjeta).
 
 ## Modo claro
 

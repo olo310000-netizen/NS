@@ -66,7 +66,11 @@ export const NOTIFICATION_DEFAULTS: NotificationSettings = {
   streak: false,
 };
 
-export type PushStatus = { enabled: boolean; publicKey: string; devices: number; settings: NotificationSettings };
+/** missing: secretos VAPID que faltan (solo los nombres), para decir en Ajustes por qué no están activadas. */
+export type PushStatus = { enabled: boolean; publicKey: string; devices: number; settings: NotificationSettings; missing: string[] };
+
+/** Secretos que hacen falta para las notificaciones. */
+export const VAPID_SECRETS = ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT'];
 export type DueKind = 'exam' | 'tasks' | 'weekly' | 'streak';
 export type Due = { kind: DueKind; ref: string };
 export type AgendaRow = { title: string; date: string; endDate: string; start: string; kind: string; status: string };
@@ -176,12 +180,12 @@ async function deviceCount(db: D1Database, userId: string): Promise<number> {
   return (await db.prepare('SELECT count(*) AS n FROM push_subscriptions WHERE user_id=?').bind(userId).first<number>('n')) ?? 0;
 }
 
-export async function pushStatus(db: D1Database, userId: string, vapid: VapidConfig | null): Promise<PushStatus> {
+export async function pushStatus(db: D1Database, userId: string, vapid: VapidConfig | null, missing: string[] = []): Promise<PushStatus> {
   const [devices, raw] = await Promise.all([
     deviceCount(db, userId),
     db.prepare("SELECT value FROM settings WHERE user_id=? AND key='notifications'").bind(userId).first<string>('value'),
   ]);
-  return { enabled: !!vapid, publicKey: vapid?.publicKey ?? '', devices, settings: parseNotificationSettings(raw) };
+  return { enabled: !!vapid, publicKey: vapid?.publicKey ?? '', devices, settings: parseNotificationSettings(raw), missing: vapid ? [] : missing };
 }
 
 /**

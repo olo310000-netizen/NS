@@ -1,7 +1,8 @@
-/** Ejercicios de la Biblioteca en el chat de Pregunta: tarjetas de una respuesta y el ejercicio de la conversación. */
+/** Ejercicios de la Biblioteca en el chat del Profesor IA: tarjetas de una respuesta y el ejercicio de la conversación. */
 import { ArrowUpRight } from 'lucide-react';
 import type { ExerciseCard } from '../lib/ai/shared';
 import { colors, subjects } from '../lib/subjects';
+import { toneStyle } from './tone';
 
 export type OpenExercise = (card: ExerciseCard) => void;
 
@@ -12,7 +13,7 @@ export function ExerciseCards({ cards, onOpen }: { cards: ExerciseCard[]; onOpen
       {cards.map(card => (
         <li key={card.id} className="ai-card">
           <span className="ai-card-thumb">{card.image && <img src={card.image} alt="" loading="lazy" />}</span>
-          <span className="ai-card-subject" style={{ background: colors[card.subject] }}>
+          <span className="ai-card-subject tone" style={toneStyle(colors[card.subject])}>
             {subjects[card.subject] ?? card.subject}
           </span>
           <strong>{card.number}</strong>
@@ -35,7 +36,7 @@ export function ExerciseStrip({ card, onOpen }: { card: ExerciseCard; onOpen: Op
     <div className="ask-exercise">
       {card.image && <img src={card.image} alt="" />}
       <div>
-        <span className="ai-card-subject" style={{ background: colors[card.subject] }}>
+        <span className="ai-card-subject tone" style={toneStyle(colors[card.subject])}>
           {subjects[card.subject] ?? card.subject}
         </span>
         <strong>

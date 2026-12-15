@@ -1,9 +1,8 @@
-/** Piezas comunes de los dos chats de IA (Explícame y Pregunta). */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+/** Piezas comunes de los dos chats de IA (Explícame y Profesor IA). */
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowUp, Image as ImageIcon, ImagePlus, X } from 'lucide-react';
-import { AI_LIMITS } from '../lib/ai/config';
 import { splitPhoto } from '../lib/ai/photo';
-import { MESSAGE_CHARS, TOOL_STATUS, type ChatTurn, type StreamEvent } from '../lib/ai/shared';
+import { LIMIT_MESSAGES, MESSAGE_CHARS, TOOL_STATUS, type ChatTurn, type StreamEvent } from '../lib/ai/shared';
 import { ExerciseCards, type OpenExercise } from './ai-cards';
 import { Markdown } from './ai-markdown';
 import { firstImage } from './ai-photo';
@@ -64,12 +63,13 @@ export function historyOf(messages: ChatMessage[]): ChatTurn[] {
   return turns;
 }
 
-/** Estado de un chat: mensajes, si está respondiendo, avisos y preguntas que quedan hoy. */
+/** Estado de un chat: mensajes, si está respondiendo, avisos y preguntas (y fotos) que quedan hoy. */
 export function useAiChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
+  const [photos, setPhotos] = useState<number | null>(null);
   const controller = useRef<AbortController | null>(null);
 
   // Al cerrar el panel se deja de escuchar (el servidor termina y guarda la respuesta igual).
@@ -94,6 +94,7 @@ export function useAiChat() {
           const last = (change: (m: ChatMessage) => ChatMessage) => setMessages(list => list.map((m, i) => (i === list.length - 1 ? change(m) : m)));
           if (event.type === 'start') {
             setRemaining(event.remaining);
+            if (event.photos !== undefined) setPhotos(event.photos);
             onEvent?.(event);
           } else if (event.type === 'done') onEvent?.(event);
           else if (event.type === 'text') {
@@ -109,6 +110,7 @@ export function useAiChat() {
       );
     } catch (error) {
       if (error instanceof AiError && error.limit) setRemaining(0);
+      if (error instanceof AiError && error.message === LIMIT_MESSAGES.photo) setPhotos(0);
       setNotice({ text: error instanceof AiError ? error.message : OFFLINE, limit: error instanceof AiError && error.limit });
     } finally {
       if (controller.current === current) {
@@ -128,10 +130,10 @@ export function useAiChat() {
     setMessages(list);
   }
 
-  return { messages, busy, notice, setNotice, remaining, setRemaining, send, reset };
+  return { messages, busy, notice, setNotice, remaining, setRemaining, photos, setPhotos, send, reset };
 }
 
-/** onOpen: abrir en la Biblioteca un ejercicio de las tarjetas (Pregunta). */
+/** onOpen: abrir en la Biblioteca un ejercicio de las tarjetas (Profesor IA). */
 export function Messages({ messages, label, onOpen }: { messages: ChatMessage[]; label: string; onOpen?: OpenExercise }) {
   const box = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
@@ -193,7 +195,7 @@ function Question({ message }: { message: ChatMessage }) {
   );
 }
 
-/** Foto que se va a mandar con el mensaje (Pregunta). */
+/** Foto que se va a mandar con el mensaje (Profesor IA). */
 export type PhotoSlot = {
   photo: string | null;
   /** Se ha elegido, pegado o arrastrado una imagen. */
@@ -201,9 +203,12 @@ export type PhotoSlot = {
   onRemove: () => void;
   /** Se está preparando (reduciendo). */
   loading?: boolean;
+  /** Fotos que le quedan hoy (cupo aparte: no gastan preguntas). */
+  left?: number | null;
 };
 
-const PHOTO_LABEL = `Añadir foto (cuenta como ${AI_LIMITS.photo.cost} preguntas)`;
+const photoLabel = (left?: number | null) =>
+  left === null || left === undefined ? 'Añadir foto' : left === 1 ? 'Añadir foto (te queda 1 hoy)' : `Añadir foto (te quedan ${left} hoy)`;
 
 export function Composer({
   value,
@@ -212,6 +217,7 @@ export function Composer({
   disabled,
   placeholder,
   photo,
+  mic,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -220,6 +226,8 @@ export function Composer({
   placeholder: string;
   /** Si se da, se pueden mandar fotos: botón, pegar en la caja (y arrastrar, en el panel). */
   photo?: PhotoSlot;
+  /** Botón del micrófono (dictar), al lado de enviar. */
+  mic?: ReactNode;
 }) {
   const input = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -248,7 +256,14 @@ export function Composer({
       )}
       {photo && (
         <>
-          <button type="button" className="ai-attach" aria-label={PHOTO_LABEL} title={PHOTO_LABEL} disabled={disabled} onClick={() => picker.current?.click()}>
+          <button
+            type="button"
+            className="ai-attach"
+            aria-label={photoLabel(photo.left)}
+            title={photoLabel(photo.left)}
+            disabled={disabled || photo.left === 0}
+            onClick={() => picker.current?.click()}
+          >
             <ImagePlus size={18} />
           </button>
           {/* accept="image/*": en iPad y móvil deja elegir entre la cámara y la galería. */}
@@ -287,6 +302,7 @@ export function Composer({
           }
         }}
       />
+      {mic}
       <button type="submit" className="ai-send" aria-label="Enviar" disabled={!ready}>
         <ArrowUp size={17} />
       </button>

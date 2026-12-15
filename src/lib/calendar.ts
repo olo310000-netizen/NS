@@ -65,7 +65,7 @@ const MESSAGES = {
   network: 'No se ha podido conectar con Google Calendar. Vuelve a intentarlo en un rato.',
   tooBig: 'Tu calendario es demasiado grande para importarlo.',
   notCalendar: 'Esa dirección no devuelve un calendario.',
-  disabled: 'La importación desde Google Calendar aún no está activada.',
+  disabled: 'La importación desde Google Calendar aún no está activada: falta el secreto CALENDAR_KEY.',
   tooSoon: 'Acabas de sincronizar. Espera un minuto.',
   notConnected: 'No tienes ningún Google Calendar conectado.',
   reconnect: 'No se ha podido leer la dirección guardada. Desconecta y vuelve a conectar tu Google Calendar.',

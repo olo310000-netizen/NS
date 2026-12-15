@@ -29,6 +29,7 @@ import {
   type TranscribeLimits,
 } from './transcribe-store.ts';
 import { readCompletion } from './workers-ai.ts';
+import { saveLimits } from './limits.ts';
 
 const WEB = new URL('../../../web/', import.meta.url);
 const at = (iso: string) => new Date(iso);
@@ -405,6 +406,15 @@ test('siempre quedan 4.000 neuronas para los alumnos ese día', async () => {
     .bind(appCap - 10)
     .run();
   assert.equal((await runTranscription({ db: d, provider, assets, now: at('2027-01-15T02:12:00Z'), limits: LIMITS })).skipped, 'sin neuronas');
+});
+
+test('el tope global cambiado desde /admin también cuenta de madrugada', async () => {
+  const d = await db();
+  const { provider } = testProvider();
+  const assets = fakeAssets({ lengua: ['l1', 'l2', 'l3'] });
+  // Con un tope de la app menor que lo que se guarda para los alumnos, no cabe ninguno.
+  await saveLimits(d, { globalDailyNeurons: AI_LIMITS.transcribe.keepForStudents }, NIGHT);
+  assert.equal((await runTranscription({ db: d, provider, assets, now: NIGHT })).skipped, 'sin neuronas');
 });
 
 test('una pasada que se cortó: sus ejercicios pasan a error y se reintentan la noche siguiente', async () => {

@@ -7,6 +7,7 @@ import {pushFetcher,sendDueNotifications,vapidFromEnv} from './lib/notifications
 import {exportUserData} from './lib/my-data';
 import {TRANSCRIBE_CRON,inTranscribeWindow} from './lib/ai/transcribe';
 import {handleTranscriptions,runTranscription} from './lib/ai/transcribe-store';
+import {missingSecrets,missingText} from './lib/secrets';
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
 async function hash(value:string){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,'0')).join('')}
 function cookie(req:Request,key:string){return (req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(key+'='))?.slice(key.length+1)||''}
@@ -32,7 +33,7 @@ export default {async scheduled(controller:ScheduledController,env:any,ctx:Execu
 async fetch(req:Request,env:any,ctx:ExecutionContext){
  const url=new URL(req.url),path=url.pathname,callback=url.origin+'/auth/callback';
  if(path==='/auth/start'){
-  if(!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET)return new Response('Norte Student está instalado. Falta configurar el acceso con Google.',{status:503});
+  const missing=missingSecrets(env,['GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET']);if(missing.length)return new Response('Norte Student está instalado, pero falta configurar el acceso con Google. '+missingText(missing),{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
   const state=token(),u=new URL('https://accounts.google.com/o/oauth2/v2/auth');
   u.search=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:callback,response_type:'code',scope:'openid email',state}).toString();
   return redirect(u.href,[login+'='+state+settings+'; Max-Age=600'])

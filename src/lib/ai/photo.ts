@@ -1,5 +1,5 @@
 /**
- * Fotos del chat de Pregunta. La foto solo va a la IA con el mensaje: no se guarda. En el
+ * Fotos del chat del Profesor IA. La foto solo va a la IA con el mensaje: no se guarda. En el
  * historial queda una nota con una descripción breve que hace la IA, por ejemplo:
  * «[Foto: Ejercicio de derivadas de una función racional]». Funciones puras (navegador y Worker).
  */

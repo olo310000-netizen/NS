@@ -5,6 +5,7 @@ import { migrate } from '../migrations.ts';
 import { schemaSql, testDb } from '../test-d1.ts';
 import { chooseProvider, handleAi, type AiDeps } from './api.ts';
 import { AI_LIMITS } from './config.ts';
+import { saveLimits } from './limits.ts';
 import type { AssetFetcher } from './exercise.ts';
 import { FAKE_DESCRIPTION, fakeProvider } from './fake.ts';
 import { MARKERS, NO_TOOLS } from './prompts.ts';
@@ -55,6 +56,8 @@ const answer = (list: StreamEvent[]) => list.map(event => (event.type === 'text'
 
 const usage = (db: D1Database, user: string) =>
   db.prepare('SELECT messages, neurons FROM ai_usage WHERE user_id = ? AND day = ?').bind(user, DAY).first<{ messages: number; neurons: number }>();
+const photosUsed = (db: D1Database, user: string) =>
+  db.prepare('SELECT photos FROM ai_usage WHERE user_id = ? AND day = ?').bind(user, DAY).first<number>('photos');
 
 /** Proveedor de prueba que manda los eventos que se le dan y, si se pide, falla al final. */
 function scripted(list: AiEvent[], fail = false): AiProvider {
@@ -316,12 +319,13 @@ function watching() {
 const isDescribe = (request: AiRequest) => JSON.stringify(request.messages).includes(MARKERS.describe);
 const images = (request: AiRequest) => request.messages.flatMap(m => (typeof m.content === 'string' ? [] : m.content.filter(p => p.type === 'image_url')));
 
-test('chat con foto: la foto llega a la IA, cuenta como 2 preguntas y en el historial queda una descripción, no la foto', async () => {
+test('chat con foto: la foto llega a la IA, gasta una foto del cupo (no preguntas) y en el historial queda una descripción', async () => {
   const { seen, provider } = watching();
   const { db, deps, settled } = await setup(provider);
   const list = await events(await handleAi(post({ action: 'chat', message: '¿Cómo empiezo?', photo: BIG_PHOTO }), 'ana', deps));
   await settled();
-  assert.deepEqual(list[0].type === 'start' && list[0].remaining, AI_LIMITS.studentDailyMessages - AI_LIMITS.photo.cost);
+  assert.deepEqual(list[0].type === 'start' && list[0].remaining, AI_LIMITS.studentDailyMessages);
+  assert.deepEqual(list[0].type === 'start' && list[0].photos, AI_LIMITS.photo.dailyLimit - 1);
   assert.equal(list.at(-1)?.type, 'done');
   assert.match(answer(list), /He recibido 1 imagen/);
   const main = seen.find(request => !isDescribe(request))!;
@@ -329,7 +333,8 @@ test('chat con foto: la foto llega a la IA, cuenta como 2 preguntas y en el hist
   assert.ok(JSON.stringify(main.messages[0]).includes('datos personales'));
   const describe = seen.find(isDescribe)!;
   assert.equal(images(describe).length, 1);
-  assert.equal((await usage(db, 'ana'))?.messages, AI_LIMITS.photo.cost);
+  assert.equal((await usage(db, 'ana'))?.messages, 0);
+  assert.equal(await photosUsed(db, 'ana'), 1);
   const id = list[0].type === 'start' ? list[0].conversationId : '';
   const read = await json(handleAi(get('?conversation=' + id), 'ana', deps));
   assert.equal(read.conversation.messages[0].content, `[Foto: ${FAKE_DESCRIPTION}]\n\n¿Cómo empiezo?`);
@@ -367,24 +372,34 @@ test('si no se puede describir la foto, se guarda la nota sin descripción', asy
   assert.equal(read.conversation.messages[0].content, '[Foto]\n\nHola');
 });
 
-test('si solo le queda una pregunta, la foto no entra: aviso claro, sin bloquear el chat', async () => {
-  const { db, deps } = await setup();
-  await db
-    .prepare('INSERT INTO ai_usage (user_id, day, messages, neurons) VALUES (?, ?, ?, 0)')
-    .bind('ana', DAY, AI_LIMITS.studentDailyMessages - 1)
-    .run();
+test('con las fotos de hoy gastadas, la foto no entra: aviso claro, sin bloquear el chat', async () => {
+  const { db, deps, settled } = await setup();
+  await db.prepare('INSERT INTO ai_usage (user_id, day, messages, neurons, photos) VALUES (?, ?, 0, 0, ?)').bind('ana', DAY, AI_LIMITS.photo.dailyLimit).run();
   const response = await handleAi(post({ action: 'chat', message: 'Hola', photo: PHOTO }), 'ana', deps);
   assert.equal(response.status, 429);
   assert.deepEqual(await json(response), { error: LIMIT_MESSAGES.photo, limit: false });
-  assert.equal((await usage(db, 'ana'))?.messages, AI_LIMITS.studentDailyMessages - 1);
+  // Sin foto, sigue pudiendo preguntar.
+  const list = await events(await handleAi(post({ action: 'chat', message: 'Hola' }), 'ana', deps));
+  await settled();
+  assert.equal(list.at(-1)?.type, 'done');
 });
 
-test('si la IA falla con una foto: no gasta las preguntas ni deja la conversación', async () => {
+test('sin preguntas, todavía puede mandar fotos', async () => {
+  const { db, deps, settled } = await setup();
+  await db.prepare('INSERT INTO ai_usage (user_id, day, messages, neurons) VALUES (?, ?, ?, 0)').bind('ana', DAY, AI_LIMITS.studentDailyMessages).run();
+  const list = await events(await handleAi(post({ action: 'chat', message: 'Mira', photo: PHOTO }), 'ana', deps));
+  await settled();
+  assert.equal(list.at(-1)?.type, 'done');
+  assert.equal(await photosUsed(db, 'ana'), 1);
+});
+
+test('si la IA falla con una foto: no gasta la foto ni deja la conversación', async () => {
   const { db, deps, settled } = await setup();
   const list = await events(await handleAi(post({ action: 'chat', message: 'Prueba #fallo', photo: PHOTO }), 'ana', deps));
   await settled();
   assert.equal(list.at(-1)?.type, 'error');
   assert.equal((await usage(db, 'ana'))?.messages, 0);
+  assert.equal(await photosUsed(db, 'ana'), 0);
   assert.deepEqual((await json(handleAi(get(), 'ana', deps))).conversations, []);
 });
 
@@ -401,7 +416,7 @@ test('fotos no válidas o demasiado grandes, y el resto de peticiones siguen con
   assert.equal(await usage(db, 'ana'), null);
 });
 
-// ---------- Herramientas en Pregunta ----------
+// ---------- Herramientas en el Profesor IA ----------
 
 /** Guarda lo que se le pide a la IA (para comprobar las vueltas y las herramientas). */
 function recording(inner: AiProvider = fakeProvider()) {
@@ -648,4 +663,68 @@ test('voz: con las preguntas de hoy gastadas no se graba', async () => {
   const response = await handleAi(post({ action: 'voice', audio: audio() }), 'ana', deps);
   assert.equal(response.status, 429);
   assert.equal(((await response.json()) as any).error, LIMIT_MESSAGES.student);
+});
+
+// ---------- Límites cambiados desde /admin ----------
+
+test('los límites guardados en D1 cuentan sin tocar código', async () => {
+  const { db, deps, settled } = await setup();
+  await saveLimits(db, { studentDailyMessages: 2, photoDailyLimit: 1 }, NOW);
+  const listed = await json(handleAi(get(), 'ana', deps));
+  assert.equal(listed.remaining, 2);
+  assert.equal(listed.limit, 2);
+  assert.deepEqual(listed.photos, { remaining: 1, limit: 1 });
+  const first = await events(await handleAi(post({ action: 'chat', message: 'Hola' }), 'ana', deps));
+  await settled();
+  assert.deepEqual(first[0].type === 'start' && first[0].remaining, 1);
+  await events(await handleAi(post({ action: 'chat', message: 'Hola' }), 'ana', deps));
+  await settled();
+  const blocked = await handleAi(post({ action: 'chat', message: 'Hola' }), 'ana', deps);
+  assert.equal(blocked.status, 429);
+});
+
+// ---------- Dictar en los chats ----------
+
+test('dictar: el audio pasa a texto, gasta una pregunta, no se guarda nada y no usa el modelo de texto', async () => {
+  const { seen, provider } = watching();
+  const speaking: AiProvider = { ...provider, transcribe: fakeProvider().transcribe };
+  const { db, deps } = await setup(speaking);
+  const result = await json(handleAi(post({ action: 'dictate', audio: audio('¿Cómo se calcula el pH de un tampón?') }), 'ana', deps));
+  assert.deepEqual(result, { text: '¿Cómo se calcula el pH de un tampón?', remaining: AI_LIMITS.studentDailyMessages - 1 });
+  assert.equal(seen.length, 0, 'solo se pasa a texto');
+  const used = await usage(db, 'ana');
+  assert.equal(used?.messages, 1);
+  assert.ok(used!.neurons > 0 && used!.neurons < AI_LIMITS.reserveNeurons);
+  assert.equal(await db.prepare('SELECT COUNT(*) AS n FROM ai_messages').first<number>('n'), 0);
+  assert.equal(await db.prepare('SELECT COUNT(*) AS n FROM ai_conversations').first<number>('n'), 0);
+});
+
+test('dictar: si no se oye nada, lo dice y cuenta; si falla la IA, no cuenta', async () => {
+  const { db, deps } = await setup();
+  const empty = await handleAi(post({ action: 'dictate', audio: audio(undefined, 500) }), 'ana', deps);
+  assert.equal(empty.status, 422);
+  assert.match(((await empty.json()) as any).error, /No te he entendido/);
+  assert.equal((await usage(db, 'ana'))?.messages, 1);
+  const failing: AiProvider = {
+    name: 'voz rota',
+    stream: fakeProvider().stream,
+    transcribe: async () => {
+      throw new Error('caída');
+    },
+  };
+  const { db: db2, deps: deps2 } = await setup(failing);
+  const broken = await handleAi(post({ action: 'dictate', audio: audio('Hola') }), 'ana', deps2);
+  assert.equal(broken.status, 502);
+  assert.match(((await broken.json()) as any).error, /esta vez no cuenta/);
+  assert.equal((await usage(db2, 'ana'))?.messages, 0);
+});
+
+test('dictar: con las preguntas de hoy gastadas no se graba, y el audio tiene su propio límite', async () => {
+  const { db, deps } = await setup();
+  const big = await handleAi(post({ action: 'dictate', audio: 'A'.repeat(AI_LIMITS.voice.maxChars + 4) }), 'ana', deps);
+  assert.equal(big.status, 400);
+  await db.prepare('INSERT INTO ai_usage (user_id, day, messages, neurons) VALUES (?, ?, ?, 0)').bind('ana', DAY, AI_LIMITS.studentDailyMessages).run();
+  const response = await handleAi(post({ action: 'dictate', audio: audio('Hola') }), 'ana', deps);
+  assert.equal(response.status, 429);
+  assert.deepEqual(await response.json(), { error: LIMIT_MESSAGES.student, limit: true });
 });

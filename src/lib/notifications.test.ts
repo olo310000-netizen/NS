@@ -199,7 +199,7 @@ test(`como mucho ${PUSH_LIMITS.maxDevices} dispositivos por alumno (se quitan lo
 test('estado y ajustes guardados', async () => {
   const d = await db();
   const v = await config();
-  assert.deepEqual(await pushStatus(d, 'ana', null), { enabled: false, publicKey: '', devices: 0, settings: NOTIFICATION_DEFAULTS });
+  assert.deepEqual(await pushStatus(d, 'ana', null, ['VAPID_SUBJECT']), { enabled: false, publicKey: '', devices: 0, settings: NOTIFICATION_DEFAULTS, missing: ['VAPID_SUBJECT'] });
   await saveNotificationSettings(d, 'ana', { ...NOTIFICATION_DEFAULTS, examTime: '20:30', weekly: false });
   assert.deepEqual((await pushStatus(d, 'ana', v)).settings, { ...NOTIFICATION_DEFAULTS, examTime: '20:30', weekly: false });
   assert.equal((await pushStatus(d, 'ana', v)).publicKey, v.publicKey);

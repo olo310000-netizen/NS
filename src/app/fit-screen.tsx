@@ -1,5 +1,5 @@
 // Piezas para que cada pantalla quepa en la ventana sin scroll (principio de diseño de CLAUDE.md).
-// Las usan Notas, la Agenda, Pregunta y la Biblioteca.
+// Las usan Notas, la Agenda, el Profesor IA y la Biblioteca.
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 

@@ -1,4 +1,4 @@
-/** Fotos del chat de Pregunta: se reducen en el navegador antes de mandarlas (lado máximo y JPEG). */
+/** Fotos del chat del Profesor IA: se reducen en el navegador antes de mandarlas (lado máximo y JPEG). */
 import { AI_LIMITS } from '../lib/ai/config';
 import { fitSize } from '../lib/ai/photo';
 

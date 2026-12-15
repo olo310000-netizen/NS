@@ -4,6 +4,7 @@
  */
 import {
   PAU_DATA_VERSION,
+  compareExams,
   pauSubjectFile,
   type PauAnswerKey,
   type PauCut,
@@ -81,6 +82,38 @@ export type Extras = {
   educaia: Record<string, string>;
   /** Textos sacados de los PDF locales: rutas de los .txt que hay al lado de cada PDF. */
   texts: Set<string>;
+  /** Arreglos de temas (src/data/pau-topics.json). */
+  topicFixes?: TopicFixes;
+}
+
+/** src/data/pau-topics.json: temas duplicados, temas de ejercicios concretos, tipos e instrucciones del examen. */
+export type TopicFixes = {
+  /** Por asignatura: tema antiguo → tema nuevo, o {topic, type} si el antiguo pasa a ser el tipo de ejercicio. */
+  rename: Record<string, Record<string, string | { topic: string; type: string }>>;
+  /** Temas de un ejercicio concreto (mandan sobre los de las fuentes). */
+  exercises: Record<string, string[]>;
+  /** Tipos de ejercicio de un ejercicio concreto (cada uno, dentro de uno de sus temas). */
+  types: Record<string, ExerciseType[]>;
+  /** Entradas que son instrucciones del examen: no salen en la Biblioteca. */
+  instructions: string[];
+};
+
+/** Temas (y tipos) de un ejercicio tras aplicar los arreglos. */
+type ExerciseType = { topic: string; type: string };
+
+export function applyTopicFixes(subject: string, id: string, topics: string[], fixes?: TopicFixes): { topics: string[]; types?: ExerciseType[] } {
+  if (!fixes) return { topics };
+  const rename = fixes.rename[subject] ?? {};
+  const types: ExerciseType[] = [...(fixes.types[id] ?? [])];
+  const renamed = (fixes.exercises[id] ?? topics).map(topic => {
+    const to = rename[topic];
+    if (!to) return topic;
+    if (typeof to === 'string') return to;
+    types.push({ topic: to.topic, type: to.type });
+    return to.topic;
+  });
+  const unique = <T>(list: T[]) => [...new Map(list.map(item => [JSON.stringify(item), item])).values()];
+  return { topics: unique(renamed), ...(types.length ? { types: unique(types) } : {}) };
 }
 
 /** El .txt que hay al lado de un PDF local, si existe. */
@@ -216,7 +249,8 @@ export function toExercise(exam: LegacyExam, exercise: LegacyExercise, extras: E
   if (exercise.prompt && exercise.extractedText) throw new Error(`Ejercicio ${id}: tiene dos enunciados en texto`);
   // Igual que hacía la Biblioteca: lo revisado (pau-current-solutions) manda.
   const current = extras.current[id];
-  const topics = current?.topics ?? (exercise.topic ? [exercise.topic] : exercise.topics ?? []);
+  const fixed = applyTopicFixes(exam.subject, id, current?.topics ?? (exercise.topic ? [exercise.topic] : exercise.topics ?? []), extras.topicFixes);
+  const topics = fixed.topics;
   const solution = current?.solution ?? exercise.solution;
   const number = exercise.number || exercise.title || '';
   const statement = exercise.prompt
@@ -239,7 +273,8 @@ export function toExercise(exam: LegacyExam, exercise: LegacyExercise, extras: E
     number,
     block: parseBlock(number),
     topics,
-    topicsAuto: exercise.classification === AUTO_TOPICS && !current?.topics ? (true as const) : undefined,
+    types: fixed.types,
+    topicsAuto: exercise.classification === AUTO_TOPICS && !current?.topics && !extras.topicFixes?.exercises[id] ? (true as const) : undefined,
     cut: cutOf({ id, number, snippetType: exercise.snippetType }),
     page: exercise.page,
     original: exercise.url || exam.url,
@@ -268,8 +303,13 @@ export function buildPauData(catalog: LegacyExam[], extras: Extras, order: reado
     .filter(subject => bySubject.has(subject))
     .map(subject => {
       const legacy = bySubject.get(subject)!;
-      const exams = legacy.map(exam => toExam(exam, extras));
-      const exercises = legacy.flatMap(exam => exam.exercises.map(exercise => toExercise(exam, exercise, extras)));
+      // Del más nuevo al más viejo; los ejercicios, en el orden de su examen. Las instrucciones del examen no entran.
+      const exams = legacy.map(exam => toExam(exam, extras)).sort(compareExams);
+      const order = new Map(exams.map((exam, i) => [exam.id, i]));
+      const skip = new Set(extras.topicFixes?.instructions ?? []);
+      const exercises = [...legacy]
+        .sort((a, b) => order.get(a.id)! - order.get(b.id)!)
+        .flatMap(exam => exam.exercises.filter(exercise => !skip.has(exercise.id)).map(exercise => toExercise(exam, exercise, extras)));
       return { version: PAU_DATA_VERSION, subject, exams, exercises, frequency: pauFrequency(subject, exams, exercises) } satisfies PauSubjectData;
     });
   const index: PauIndex = {

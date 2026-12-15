@@ -8081,7 +8081,7 @@ var MESSAGES = {
   network: "No se ha podido conectar con Google Calendar. Vuelve a intentarlo en un rato.",
   tooBig: "Tu calendario es demasiado grande para importarlo.",
   notCalendar: "Esa direcci\xF3n no devuelve un calendario.",
-  disabled: "La importaci\xF3n desde Google Calendar a\xFAn no est\xE1 activada.",
+  disabled: "La importaci\xF3n desde Google Calendar a\xFAn no est\xE1 activada: falta el secreto CALENDAR_KEY.",
   tooSoon: "Acabas de sincronizar. Espera un minuto.",
   notConnected: "No tienes ning\xFAn Google Calendar conectado.",
   reconnect: "No se ha podido leer la direcci\xF3n guardada. Desconecta y vuelve a conectar tu Google Calendar.",
@@ -8399,6 +8399,7 @@ var NOTIFICATION_DEFAULTS = {
   weekly: true,
   streak: false
 };
+var VAPID_SECRETS = ["VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"];
 var MESSAGES2 = {
   disabled: "Las notificaciones a\xFAn no est\xE1n activadas.",
   invalid: "Tu navegador no ha dado una suscripci\xF3n v\xE1lida. Vuelve a intentarlo.",
@@ -8487,12 +8488,12 @@ function parseSubscription(input) {
 async function deviceCount(db2, userId) {
   return await db2.prepare("SELECT count(*) AS n FROM push_subscriptions WHERE user_id=?").bind(userId).first("n") ?? 0;
 }
-async function pushStatus(db2, userId, vapid2) {
+async function pushStatus(db2, userId, vapid2, missing = []) {
   const [devices, raw] = await Promise.all([
     deviceCount(db2, userId),
     db2.prepare("SELECT value FROM settings WHERE user_id=? AND key='notifications'").bind(userId).first("value")
   ]);
-  return { enabled: !!vapid2, publicKey: vapid2?.publicKey ?? "", devices, settings: parseNotificationSettings(raw) };
+  return { enabled: !!vapid2, publicKey: vapid2?.publicKey ?? "", devices, settings: parseNotificationSettings(raw), missing: vapid2 ? [] : missing };
 }
 async function subscribePush(db2, userId, input, now, vapid2, fetcher) {
   if (!vapid2) throw new UserError(MESSAGES2.disabled);
@@ -8628,6 +8629,20 @@ function pushFetcher(devOrigin) {
     const target = new URL(url);
     return fetch(devOrigin + target.pathname + target.search, init);
   };
+}
+
+// src/lib/secrets.ts
+function secretValue(env3, name) {
+  const value = env3[name];
+  return typeof value === "string" ? value.trim() : "";
+}
+function missingSecrets(env3, names) {
+  return names.filter((name) => !secretValue(env3, name));
+}
+function missingText(names) {
+  if (!names.length) return "";
+  if (names.length === 1) return `Falta el secreto ${names[0]}.`;
+  return `Faltan los secretos ${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}.`;
 }
 
 // src/lib/my-data.ts
@@ -8796,7 +8811,7 @@ async function GET(userId) {
   if (!u) return reply({ error: "Inicia sesi\xF3n para cargar tu espacio." }, 401);
   try {
     const now = /* @__PURE__ */ new Date();
-    const [workspace, calendar, notifications, week, streak] = await Promise.all([readWorkspace(u.userId), calendarStatus(db(), u.userId, !!calendarKey()), pushStatus(db(), u.userId, vapid()), focusWeek(db(), u.userId, now), readStreak(db(), u.userId, now)]);
+    const [workspace, calendar, notifications, week, streak] = await Promise.all([readWorkspace(u.userId), calendarStatus(db(), u.userId, !!calendarKey()), pushStatus(db(), u.userId, vapid(), missingSecrets(env2, VAPID_SECRETS)), focusWeek(db(), u.userId, now), readStreak(db(), u.userId, now)]);
     return reply({ ...workspace, calendar, notifications, focus: { week }, streak });
   } catch {
     return reply({ error: "No se pudo cargar tu espacio. Tus datos no se han cambiado." }, 503);
@@ -8872,17 +8887,22 @@ async function POST(req, userId) {
 }
 
 // schema.sql
-var schema_default = "CREATE TABLE IF NOT EXISTS `entries` (\n	`id` text NOT NULL,\n	`user_id` text NOT NULL,\n	`title` text NOT NULL,\n	`subject` text NOT NULL,\n	`date` text NOT NULL,\n	`start` text DEFAULT '' NOT NULL,\n	`end` text DEFAULT '' NOT NULL,\n	`end_date` text DEFAULT '' NOT NULL,\n	`notes` text DEFAULT '' NOT NULL,\n	`kind` text DEFAULT 'study' NOT NULL,\n	`status` text DEFAULT 'pending' NOT NULL,\n	`source` text DEFAULT 'web' NOT NULL,\n	`external_id` text DEFAULT '' NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `progress` (\n	`user_id` text NOT NULL,\n	`id` text NOT NULL,\n	`status` text NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `settings` (\n	`user_id` text NOT NULL,\n	`key` text NOT NULL,\n	`value` text NOT NULL,\n	PRIMARY KEY(`user_id`, `key`)\n);\nCREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, account TEXT NOT NULL, expires INTEGER NOT NULL);\nCREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);\n-- Notas: cada nota o recuperaci\xF3n es una fila. kind: nota, recuperacion_trimestre o\n-- recuperacion_final (esta con term = 0). entry_id enlaza la nota con un examen de la\n-- Agenda (id de entries); vac\xEDo si no est\xE1 enlazada. Al borrar el examen, la nota se\n-- queda y solo se vac\xEDa entry_id.\nCREATE TABLE IF NOT EXISTS grade_items (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	kind TEXT DEFAULT 'nota' NOT NULL,\n	term INTEGER NOT NULL,\n	category TEXT DEFAULT '' NOT NULL,\n	title TEXT NOT NULL,\n	date TEXT NOT NULL,\n	mark REAL NOT NULL,\n	weight REAL DEFAULT 1 NOT NULL,\n	entry_id TEXT DEFAULT '' NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\n-- Notas: configuraci\xF3n de cada asignatura (categor\xEDas, modo, recuperaciones,\n-- objetivos) en JSON validado con zod. Las asignaturas propias (id \"propia-<uuid>\")\n-- existen porque tienen fila aqu\xED.\nCREATE TABLE IF NOT EXISTS subject_grading (\n	user_id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	config TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, subject)\n);\n-- Migraciones que no se pueden repetir (ALTER\u2026): el Worker apunta aqu\xED las que ya ha\n-- aplicado. Ver src/lib/migrations.ts. Este archivo solo puede tener CREATE \u2026 IF NOT EXISTS.\nCREATE TABLE IF NOT EXISTS migrations (\n	id TEXT PRIMARY KEY,\n	applied_at TEXT NOT NULL\n);\n-- IA: uso por d\xEDa (UTC, como el contador de neuronas de Workers AI). Una fila por alumno\n-- y d\xEDa; la fila con user_id '*' es el total del d\xEDa. neurons es una estimaci\xF3n.\nCREATE TABLE IF NOT EXISTS ai_usage (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	messages INTEGER DEFAULT 0 NOT NULL,\n	neurons REAL DEFAULT 0 NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- IA: conversaciones del apartado Pregunta y sus mensajes (role: user o assistant).\n-- La migraci\xF3n 2026-12-ia-tarjetas (src/lib/migrations.ts) a\xF1ade ai_conversations.exercise\n-- (tarjeta del ejercicio, en JSON) y ai_messages.cards (tarjetas de la respuesta, en JSON).\nCREATE TABLE IF NOT EXISTS ai_conversations (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	title TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE TABLE IF NOT EXISTS ai_messages (\n	user_id TEXT NOT NULL,\n	conversation_id TEXT NOT NULL,\n	seq INTEGER NOT NULL,\n	role TEXT NOT NULL,\n	content TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, conversation_id, seq)\n);\n-- Calendario: enlace iCal personal y secreto de cada alumno (/ical/<token>.ics) con sus\n-- ex\xE1menes y tareas. Al regenerarlo cambia el token y el anterior deja de funcionar.\nCREATE TABLE IF NOT EXISTS calendar_feeds (\n	user_id TEXT PRIMARY KEY,\n	token TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE UNIQUE INDEX IF NOT EXISTS calendar_feeds_token ON calendar_feeds(token);\n-- Calendario: \xABDirecci\xF3n secreta en formato iCal\xBB del Google Calendar del alumno, cifrada\n-- (AES-GCM; clave en el secreto CALENDAR_KEY). El cron la revisa cada 30 minutos e importa\n-- los eventos a entries (source 'google', external_id = UID). status: ok o error.\nCREATE TABLE IF NOT EXISTS calendar_imports (\n	user_id TEXT PRIMARY KEY,\n	url TEXT NOT NULL,\n	status TEXT DEFAULT 'ok' NOT NULL,\n	error TEXT DEFAULT '' NOT NULL,\n	events INTEGER DEFAULT 0 NOT NULL,\n	synced_at TEXT DEFAULT '' NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS entries_source ON entries(user_id, source);\n-- Notificaciones Web Push: una fila por navegador o dispositivo en el que el alumno las ha\n-- activado (endpoint y claves de la suscripci\xF3n). Se borran si el servicio dice que caduc\xF3.\nCREATE TABLE IF NOT EXISTS push_subscriptions (\n	endpoint TEXT PRIMARY KEY,\n	user_id TEXT NOT NULL,\n	p256dh TEXT NOT NULL,\n	auth TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS push_subscriptions_user ON push_subscriptions(user_id);\n-- Notificaciones ya enviadas (para no repetir): kind exam, tasks, weekly o streak; ref es el d\xEDa al\n-- que se refiere. Se borran a las dos semanas. Lo que elige el alumno va en settings (notifications).\nCREATE TABLE IF NOT EXISTS push_sent (\n	user_id TEXT NOT NULL,\n	kind TEXT NOT NULL,\n	ref TEXT NOT NULL,\n	sent_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, kind, ref)\n);\n-- Modo concentraci\xF3n: cada bloque de estudio completado (src/lib/focus-store.ts). day es el\n-- d\xEDa en hora de Madrid en que acab\xF3; minutes, los minutos de estudio (sin pausas ni descanso).\nCREATE TABLE IF NOT EXISTS focus_sessions (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	minutes INTEGER NOT NULL,\n	started_at TEXT NOT NULL,\n	ended_at TEXT NOT NULL,\n	day TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE INDEX IF NOT EXISTS focus_sessions_day ON focus_sessions(user_id, day);\n-- Racha: d\xEDas (hora de Madrid) en que el alumno ha hecho algo que cuenta: una sesi\xF3n de\n-- concentraci\xF3n completa, marcar un ejercicio como hecho o completar una tarea (src/lib/streak.ts).\nCREATE TABLE IF NOT EXISTS activity_days (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	first_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- Transcripci\xF3n nocturna de los ejercicios que solo tienen imagen (src/lib/ai/transcribe-store.ts).\n-- No son datos de alumnos. status: pendiente, en_curso, hecho, dudoso o error; queue, el orden\n-- (asignatura y Biblioteca); images, las rutas en JSON; night, el d\xEDa del \xFAltimo intento (de\n-- madrugada, el de UTC es el de Madrid); note, por qu\xE9 es dudosa o el error.\nCREATE TABLE IF NOT EXISTS exercise_transcriptions (\n	exercise_id TEXT PRIMARY KEY,\n	subject TEXT NOT NULL,\n	queue INTEGER NOT NULL,\n	images TEXT NOT NULL,\n	status TEXT NOT NULL,\n	text TEXT,\n	model TEXT,\n	neurons REAL DEFAULT 0 NOT NULL,\n	attempts INTEGER DEFAULT 0 NOT NULL,\n	night TEXT,\n	note TEXT,\n	updated_at TEXT\n);\nCREATE INDEX IF NOT EXISTS exercise_transcriptions_queue ON exercise_transcriptions(status, queue);\n-- Asignaturas ya en la cola: exercises es el n\xFAmero de ejercicios de index.json al prepararla.\nCREATE TABLE IF NOT EXISTS transcription_subjects (\n	subject TEXT PRIMARY KEY,\n	exercises INTEGER NOT NULL,\n	candidates INTEGER NOT NULL,\n	prepared_at TEXT NOT NULL\n);\n";
+var schema_default = "CREATE TABLE IF NOT EXISTS `entries` (\n	`id` text NOT NULL,\n	`user_id` text NOT NULL,\n	`title` text NOT NULL,\n	`subject` text NOT NULL,\n	`date` text NOT NULL,\n	`start` text DEFAULT '' NOT NULL,\n	`end` text DEFAULT '' NOT NULL,\n	`end_date` text DEFAULT '' NOT NULL,\n	`notes` text DEFAULT '' NOT NULL,\n	`kind` text DEFAULT 'study' NOT NULL,\n	`status` text DEFAULT 'pending' NOT NULL,\n	`source` text DEFAULT 'web' NOT NULL,\n	`external_id` text DEFAULT '' NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `progress` (\n	`user_id` text NOT NULL,\n	`id` text NOT NULL,\n	`status` text NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `settings` (\n	`user_id` text NOT NULL,\n	`key` text NOT NULL,\n	`value` text NOT NULL,\n	PRIMARY KEY(`user_id`, `key`)\n);\nCREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, account TEXT NOT NULL, expires INTEGER NOT NULL);\nCREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);\n-- Notas: cada nota o recuperaci\xF3n es una fila. kind: nota, recuperacion_trimestre o\n-- recuperacion_final (esta con term = 0). entry_id enlaza la nota con un examen de la\n-- Agenda (id de entries); vac\xEDo si no est\xE1 enlazada. Al borrar el examen, la nota se\n-- queda y solo se vac\xEDa entry_id.\nCREATE TABLE IF NOT EXISTS grade_items (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	kind TEXT DEFAULT 'nota' NOT NULL,\n	term INTEGER NOT NULL,\n	category TEXT DEFAULT '' NOT NULL,\n	title TEXT NOT NULL,\n	date TEXT NOT NULL,\n	mark REAL NOT NULL,\n	weight REAL DEFAULT 1 NOT NULL,\n	entry_id TEXT DEFAULT '' NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\n-- Notas: configuraci\xF3n de cada asignatura (categor\xEDas, modo, recuperaciones,\n-- objetivos) en JSON validado con zod. Las asignaturas propias (id \"propia-<uuid>\")\n-- existen porque tienen fila aqu\xED.\nCREATE TABLE IF NOT EXISTS subject_grading (\n	user_id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	config TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, subject)\n);\n-- Migraciones que no se pueden repetir (ALTER\u2026): el Worker apunta aqu\xED las que ya ha\n-- aplicado. Ver src/lib/migrations.ts. Este archivo solo puede tener CREATE \u2026 IF NOT EXISTS.\nCREATE TABLE IF NOT EXISTS migrations (\n	id TEXT PRIMARY KEY,\n	applied_at TEXT NOT NULL\n);\n-- IA: uso por d\xEDa (UTC, como el contador de neuronas de Workers AI). Una fila por alumno\n-- y d\xEDa; la fila con user_id '*' es el total del d\xEDa. neurons es una estimaci\xF3n.\n-- La migraci\xF3n 2026-12-ia-fotos a\xF1ade photos (fotos del d\xEDa, con su propio cupo).\nCREATE TABLE IF NOT EXISTS ai_usage (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	messages INTEGER DEFAULT 0 NOT NULL,\n	neurons REAL DEFAULT 0 NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- IA: conversaciones del apartado Pregunta y sus mensajes (role: user o assistant).\n-- La migraci\xF3n 2026-12-ia-tarjetas (src/lib/migrations.ts) a\xF1ade ai_conversations.exercise\n-- (tarjeta del ejercicio, en JSON) y ai_messages.cards (tarjetas de la respuesta, en JSON).\nCREATE TABLE IF NOT EXISTS ai_conversations (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	title TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE TABLE IF NOT EXISTS ai_messages (\n	user_id TEXT NOT NULL,\n	conversation_id TEXT NOT NULL,\n	seq INTEGER NOT NULL,\n	role TEXT NOT NULL,\n	content TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, conversation_id, seq)\n);\n-- Calendario: enlace iCal personal y secreto de cada alumno (/ical/<token>.ics) con sus\n-- ex\xE1menes y tareas. Al regenerarlo cambia el token y el anterior deja de funcionar.\nCREATE TABLE IF NOT EXISTS calendar_feeds (\n	user_id TEXT PRIMARY KEY,\n	token TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE UNIQUE INDEX IF NOT EXISTS calendar_feeds_token ON calendar_feeds(token);\n-- Calendario: \xABDirecci\xF3n secreta en formato iCal\xBB del Google Calendar del alumno, cifrada\n-- (AES-GCM; clave en el secreto CALENDAR_KEY). El cron la revisa cada 30 minutos e importa\n-- los eventos a entries (source 'google', external_id = UID). status: ok o error.\nCREATE TABLE IF NOT EXISTS calendar_imports (\n	user_id TEXT PRIMARY KEY,\n	url TEXT NOT NULL,\n	status TEXT DEFAULT 'ok' NOT NULL,\n	error TEXT DEFAULT '' NOT NULL,\n	events INTEGER DEFAULT 0 NOT NULL,\n	synced_at TEXT DEFAULT '' NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS entries_source ON entries(user_id, source);\n-- Notificaciones Web Push: una fila por navegador o dispositivo en el que el alumno las ha\n-- activado (endpoint y claves de la suscripci\xF3n). Se borran si el servicio dice que caduc\xF3.\nCREATE TABLE IF NOT EXISTS push_subscriptions (\n	endpoint TEXT PRIMARY KEY,\n	user_id TEXT NOT NULL,\n	p256dh TEXT NOT NULL,\n	auth TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS push_subscriptions_user ON push_subscriptions(user_id);\n-- Notificaciones ya enviadas (para no repetir): kind exam, tasks, weekly o streak; ref es el d\xEDa al\n-- que se refiere. Se borran a las dos semanas. Lo que elige el alumno va en settings (notifications).\nCREATE TABLE IF NOT EXISTS push_sent (\n	user_id TEXT NOT NULL,\n	kind TEXT NOT NULL,\n	ref TEXT NOT NULL,\n	sent_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, kind, ref)\n);\n-- Modo concentraci\xF3n: cada bloque de estudio completado (src/lib/focus-store.ts). day es el\n-- d\xEDa en hora de Madrid en que acab\xF3; minutes, los minutos de estudio (sin pausas ni descanso).\nCREATE TABLE IF NOT EXISTS focus_sessions (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	minutes INTEGER NOT NULL,\n	started_at TEXT NOT NULL,\n	ended_at TEXT NOT NULL,\n	day TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE INDEX IF NOT EXISTS focus_sessions_day ON focus_sessions(user_id, day);\n-- Racha: d\xEDas (hora de Madrid) en que el alumno ha hecho algo que cuenta: una sesi\xF3n de\n-- concentraci\xF3n completa, marcar un ejercicio como hecho o completar una tarea (src/lib/streak.ts).\nCREATE TABLE IF NOT EXISTS activity_days (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	first_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- Transcripci\xF3n nocturna de los ejercicios que solo tienen imagen (src/lib/ai/transcribe-store.ts).\n-- No son datos de alumnos. status: pendiente, en_curso, hecho, dudoso o error; queue, el orden\n-- (asignatura y Biblioteca); images, las rutas en JSON; night, el d\xEDa del \xFAltimo intento (de\n-- madrugada, el de UTC es el de Madrid); note, por qu\xE9 es dudosa o el error.\nCREATE TABLE IF NOT EXISTS exercise_transcriptions (\n	exercise_id TEXT PRIMARY KEY,\n	subject TEXT NOT NULL,\n	queue INTEGER NOT NULL,\n	images TEXT NOT NULL,\n	status TEXT NOT NULL,\n	text TEXT,\n	model TEXT,\n	neurons REAL DEFAULT 0 NOT NULL,\n	attempts INTEGER DEFAULT 0 NOT NULL,\n	night TEXT,\n	note TEXT,\n	updated_at TEXT\n);\nCREATE INDEX IF NOT EXISTS exercise_transcriptions_queue ON exercise_transcriptions(status, queue);\n-- Asignaturas ya en la cola: exercises es el n\xFAmero de ejercicios de index.json al prepararla.\nCREATE TABLE IF NOT EXISTS transcription_subjects (\n	subject TEXT PRIMARY KEY,\n	exercises INTEGER NOT NULL,\n	candidates INTEGER NOT NULL,\n	prepared_at TEXT NOT NULL\n);\n-- Ajustes de toda la app que se cambian desde /admin sin tocar c\xF3digo (no son de ning\xFAn\n-- alumno). ai_limits: l\xEDmites de la IA (JSON; ver src/lib/ai/limits.ts).\nCREATE TABLE IF NOT EXISTS app_settings (\n	key TEXT PRIMARY KEY,\n	value TEXT NOT NULL,\n	updated_at TEXT NOT NULL\n);\n";
 
 // src/lib/migrations.ts
 var MIGRATIONS = [
   {
-    // Pregunta: tarjetas de ejercicios de cada respuesta y el ejercicio de la conversación («Seguir en el chat»).
+    // Profesor IA: tarjetas de ejercicios de cada respuesta y el ejercicio de la conversación («Seguir en el chat»).
     id: "2026-12-ia-tarjetas",
     statements: [
       "ALTER TABLE ai_messages ADD COLUMN cards TEXT DEFAULT '' NOT NULL",
       "ALTER TABLE ai_conversations ADD COLUMN exercise TEXT DEFAULT '' NOT NULL"
     ]
+  },
+  {
+    // Profesor IA: fotos de cada día, con su propio cupo (AI_LIMITS.photo.dailyLimit).
+    id: "2026-12-ia-fotos",
+    statements: ["ALTER TABLE ai_usage ADD COLUMN photos INTEGER DEFAULT 0 NOT NULL"]
   }
 ];
 function schemaStatements(sql) {
@@ -8940,15 +8960,19 @@ var AI_MODELS = {
   transcribe: gemma4
 };
 var AI_LIMITS = {
-  /** Mensajes al día por alumno (cada respuesta de la IA cuenta uno). */
-  studentDailyMessages: 15,
+  /**
+   * Preguntas al día por alumno (cada respuesta de la IA cuenta una). Este número y los de
+   * photo.dailyLimit y globalDailyNeurons son los de partida: se cambian desde /admin sin
+   * tocar código (se guardan en D1, tabla app_settings; ver limits.ts).
+   */
+  studentDailyMessages: 50,
   /** Tope de neuronas al día para toda la app. El plan gratuito de Workers AI da 10.000. */
   globalDailyNeurons: 9e3,
   /** Neuronas que se apartan al empezar cada respuesta; al terminar se ajustan a lo gastado. */
   reserveNeurons: 40,
   /** Tokens máximos de cada respuesta. */
   maxOutputTokens: { explain: 1400, hint: 450, ask: 900, chat: 900 },
-  /** Conversaciones guardadas por alumno en Pregunta. */
+  /** Conversaciones guardadas por alumno en el Profesor IA. */
   conversationsPerStudent: 30,
   /** Mensajes (del alumno y de la IA) por conversación. */
   messagesPerConversation: 40,
@@ -8961,7 +8985,7 @@ var AI_LIMITS = {
   /** Caracteres como mucho de cada texto de contexto (enunciado, solución, criterios). */
   contextChars: 7e3,
   /**
-   * Herramientas de Pregunta (function calling): la IA consulta la Biblioteca, los temas que
+   * Herramientas del Profesor IA (function calling): la IA consulta la Biblioteca, los temas que
    * caen y el progreso y las notas del alumno. Solo leen.
    */
   tools: {
@@ -8972,10 +8996,10 @@ var AI_LIMITS = {
     /** Herramientas como mucho en cada vuelta. */
     maxCalls: 3
   },
-  /** Fotos en Pregunta (una por mensaje). La foto no se guarda: en el historial queda una descripción breve. */
+  /** Fotos en el Profesor IA (una por mensaje). La foto no se guarda: en el historial queda una descripción breve. */
   photo: {
-    /** Preguntas del límite diario que gasta un mensaje con foto. */
-    cost: 2,
+    /** Fotos al día por alumno: un cupo aparte, un mensaje con foto no gasta preguntas. */
+    dailyLimit: 10,
     /** El navegador la reduce a este lado máximo (px) y la pasa a JPEG con esta calidad. */
     maxSide: 1600,
     quality: 0.8,
@@ -8985,11 +9009,12 @@ var AI_LIMITS = {
     describeTokens: 60
   },
   /**
-   * Añadir a la Agenda por voz: el audio pasa a texto (AI_MODELS.speech) y el modelo de
-   * texto saca la lista de exámenes y tareas. El audio no se guarda en ningún sitio.
+   * Voz. Añadir a la Agenda por voz: el audio pasa a texto (AI_MODELS.speech) y el modelo de
+   * texto saca la lista de exámenes y tareas. Dictar en los chats (micrófono del Profesor IA):
+   * solo pasa a texto, que se queda en la caja para revisarlo. El audio no se guarda nunca.
    */
   voice: {
-    /** Preguntas del límite diario que gasta cada grabación. */
+    /** Preguntas del límite diario que gasta cada grabación (Agenda por voz y dictar). */
     cost: 1,
     /** Segundos como mucho de cada grabación (el navegador para solo). */
     maxSeconds: 60,
@@ -9222,6 +9247,8 @@ var pauExerciseSchema = object({
   /** Bloque u opción, si el número lo indica («A», «B», «I»…). */
   block: text.optional(),
   topics: array(text),
+  /** Tipo de ejercicio dentro del tema («Optimización», «Áreas entre curvas»…): segundo nivel de «Qué cae más». */
+  types: array(object({ topic: text, type: text }).strict()).optional(),
   /** Los temas se pusieron buscando palabras del enunciado: conviene revisarlos. */
   topicsAuto: literal(true).optional(),
   cut: _enum(PAU_CUTS),
@@ -9261,10 +9288,20 @@ var pauFrequencySchema = object({
       topic: text,
       exams: number2().int().positive(),
       last: year,
+      /** En cuántos exámenes del modelo nuevo (desde `recent.from`) ha salido. */
+      recent: number2().int().nonnegative().optional(),
       /** Agrupa preguntas de varios temas («Cuestiones de química»): no se ordena. */
-      generic: literal(true).optional()
+      generic: literal(true).optional(),
+      /** Grupo del temario actual (autores de Filosofía). */
+      group: text.optional(),
+      /** Ya no entra en la PAU: sale al final y no cuenta en el modelo nuevo. */
+      outOfSyllabus: literal(true).optional(),
+      /** Segundo nivel: tipos de ejercicio de este tema, de más a menos exámenes (se rellena en la fase de datos). */
+      types: array(object({ type: text, exams: number2().int().positive(), last: year, recent: number2().int().nonnegative().optional() }).strict()).optional()
     }).strict()
-  )
+  ),
+  /** Exámenes del modelo nuevo que cuentan (desde el año `from`). */
+  recent: object({ from: year, exams: number2().int().nonnegative(), years: tuple([year, year]).optional() }).strict().optional()
 }).strict();
 var pauSubjectDataSchema = object({
   version: literal(PAU_DATA_VERSION),
@@ -9435,7 +9472,7 @@ var MAX_CARDS = 3;
 var TOOL_NAMES = ["buscar_ejercicios", "temas_frecuentes", "mi_progreso", "abrir_ejercicio"];
 var LIMIT_MESSAGES = {
   student: "Has usado tus preguntas de hoy. Vuelve ma\xF1ana.",
-  photo: "Una foto cuenta como 2 preguntas y hoy te queda 1. Escribe tu duda sin foto o vuelve ma\xF1ana.",
+  photo: "Ya has mandado todas tus fotos de hoy. Escribe tu duda sin foto o vuelve ma\xF1ana.",
   global: "Hoy ya se han hecho muchas preguntas en Norte y la IA necesita descansar. Vuelve ma\xF1ana."
 };
 
@@ -10123,38 +10160,95 @@ function fakeProvider({ delayMs = 0 } = {}) {
 
 // src/lib/ai/limits.ts
 var GLOBAL = "*";
-var utcDay = (now) => now.toISOString().slice(0, 10);
-var ADD = `INSERT INTO ai_usage (user_id, day, messages, neurons) VALUES (?, ?, ?, ?)
-ON CONFLICT(user_id, day) DO UPDATE SET messages = messages + excluded.messages, neurons = neurons + excluded.neurons`;
-async function reserve(db2, userId, now = /* @__PURE__ */ new Date(), limits = AI_LIMITS, count3 = 1) {
-  const day2 = utcDay(now);
-  const reserved = limits.reserveNeurons * count3;
-  const student = await db2.prepare(ADD + " WHERE messages + excluded.messages <= ? RETURNING messages").bind(userId, day2, count3, reserved, limits.studentDailyMessages).first();
-  if (!student) {
-    const used = await db2.prepare("SELECT messages FROM ai_usage WHERE user_id = ? AND day = ?").bind(userId, day2).first("messages") ?? 0;
-    return { ok: false, reason: used < limits.studentDailyMessages ? "photo" : "student" };
+var DEFAULT_LIMITS = {
+  studentDailyMessages: AI_LIMITS.studentDailyMessages,
+  photoDailyLimit: AI_LIMITS.photo.dailyLimit,
+  globalDailyNeurons: AI_LIMITS.globalDailyNeurons,
+  reserveNeurons: AI_LIMITS.reserveNeurons
+};
+var editableLimits = object({
+  studentDailyMessages: number2().int().min(0).max(1e3),
+  photoDailyLimit: number2().int().min(0).max(200),
+  globalDailyNeurons: number2().int().min(0).max(1e6)
+}).partial().strict();
+var LIMITS_KEY = "ai_limits";
+async function readLimits(db2) {
+  const value = await db2.prepare("SELECT value FROM app_settings WHERE key = ?").bind(LIMITS_KEY).first("value");
+  if (!value) return { ...DEFAULT_LIMITS };
+  try {
+    return { ...DEFAULT_LIMITS, ...editableLimits.parse(JSON.parse(value)) };
+  } catch {
+    return { ...DEFAULT_LIMITS };
   }
-  const global = await db2.prepare(ADD + " WHERE neurons < ? RETURNING neurons").bind(GLOBAL, day2, count3, reserved, limits.globalDailyNeurons).first();
+}
+var utcDay = (now) => now.toISOString().slice(0, 10);
+var ADD = `INSERT INTO ai_usage (user_id, day, messages, neurons, photos) VALUES (?, ?, ?, ?, ?)
+ON CONFLICT(user_id, day) DO UPDATE SET messages = messages + excluded.messages, neurons = neurons + excluded.neurons, photos = photos + excluded.photos`;
+async function reserve(db2, userId, now = /* @__PURE__ */ new Date(), limits = DEFAULT_LIMITS, count3 = 1, photos = 0) {
+  const day2 = utcDay(now);
+  const reserved = limits.reserveNeurons * Math.max(1, count3 + photos);
+  if (photos > limits.photoDailyLimit) return { ok: false, reason: "photo" };
+  if (count3 > limits.studentDailyMessages) return { ok: false, reason: "student" };
+  const student = await db2.prepare(ADD + " WHERE messages + excluded.messages <= ? AND photos + excluded.photos <= ? RETURNING messages, photos").bind(userId, day2, count3, reserved, photos, limits.studentDailyMessages, limits.photoDailyLimit).first();
+  if (!student) {
+    const used = await db2.prepare("SELECT photos FROM ai_usage WHERE user_id = ? AND day = ?").bind(userId, day2).first("photos");
+    return { ok: false, reason: photos && (used ?? 0) + photos > limits.photoDailyLimit ? "photo" : "student" };
+  }
+  const global = await db2.prepare(ADD + " WHERE neurons < ? RETURNING neurons").bind(GLOBAL, day2, count3, reserved, photos, limits.globalDailyNeurons).first();
   if (!global) {
-    await db2.prepare("UPDATE ai_usage SET messages = MAX(0, messages - ?), neurons = MAX(0, neurons - ?) WHERE user_id = ? AND day = ?").bind(count3, reserved, userId, day2).run();
+    await db2.prepare("UPDATE ai_usage SET messages = MAX(0, messages - ?), neurons = MAX(0, neurons - ?), photos = MAX(0, photos - ?) WHERE user_id = ? AND day = ?").bind(count3, reserved, photos, userId, day2).run();
     return { ok: false, reason: "global" };
   }
-  return { ok: true, remaining: Math.max(0, limits.studentDailyMessages - student.messages), day: day2, reserved, count: count3 };
+  return {
+    ok: true,
+    remaining: Math.max(0, limits.studentDailyMessages - student.messages),
+    photosRemaining: Math.max(0, limits.photoDailyLimit - student.photos),
+    day: day2,
+    reserved,
+    count: count3,
+    photos
+  };
 }
 async function settle2(db2, userId, reservation, neurons) {
   await db2.prepare("UPDATE ai_usage SET neurons = MAX(0, neurons + ?) WHERE day = ? AND user_id IN (?, ?)").bind(neurons - reservation.reserved, reservation.day, userId, GLOBAL).run();
 }
 async function refund(db2, userId, reservation) {
-  await db2.prepare("UPDATE ai_usage SET messages = MAX(0, messages - ?), neurons = MAX(0, neurons - ?) WHERE day = ? AND user_id IN (?, ?)").bind(reservation.count, reservation.reserved, reservation.day, userId, GLOBAL).run();
+  await db2.prepare(
+    "UPDATE ai_usage SET messages = MAX(0, messages - ?), neurons = MAX(0, neurons - ?), photos = MAX(0, photos - ?) WHERE day = ? AND user_id IN (?, ?)"
+  ).bind(reservation.count, reservation.reserved, reservation.photos, reservation.day, userId, GLOBAL).run();
 }
-async function readUsage(db2, userId, now = /* @__PURE__ */ new Date(), limits = AI_LIMITS) {
-  const used = await db2.prepare("SELECT messages FROM ai_usage WHERE user_id = ? AND day = ?").bind(userId, utcDay(now)).first("messages") ?? 0;
-  return { remaining: Math.max(0, limits.studentDailyMessages - used), limit: limits.studentDailyMessages };
+async function readUsage(db2, userId, now = /* @__PURE__ */ new Date(), limits = DEFAULT_LIMITS) {
+  const used = await db2.prepare("SELECT messages, photos FROM ai_usage WHERE user_id = ? AND day = ?").bind(userId, utcDay(now)).first();
+  return {
+    remaining: Math.max(0, limits.studentDailyMessages - (used?.messages ?? 0)),
+    limit: limits.studentDailyMessages,
+    photos: { remaining: Math.max(0, limits.photoDailyLimit - (used?.photos ?? 0)), limit: limits.photoDailyLimit }
+  };
 }
 function estimateNeurons(model, usage) {
   if (typeof usage.neurons === "number") return usage.neurons;
   return (usage.promptTokens * model.neuronsPerMillion.input + usage.completionTokens * model.neuronsPerMillion.output) / 1e6;
 }
+
+// src/lib/pau-syllabus.ts
+var NEW_MODEL_FROM = 2025;
+var TOPIC_GROUPS = {
+  filosofia: {
+    Plat\u00F3n: "Grupo 1",
+    Descartes: "Grupo 1",
+    Nietzsche: "Grupo 1",
+    "Ortega y Gasset": "Grupo 1",
+    Arist\u00F3teles: "Grupo 2",
+    Locke: "Grupo 2",
+    Kant: "Grupo 2",
+    "Hannah Arendt": "Grupo 2"
+  }
+};
+var OUT_OF_SYLLABUS = {
+  filosofia: ["Tom\xE1s de Aquino"]
+};
+var topicGroup = (subject, topic) => TOPIC_GROUPS[subject]?.[topic];
+var isOutOfSyllabus = (subject, topic) => !!OUT_OF_SYLLABUS[subject]?.includes(topic);
 
 // src/lib/pau-frequency.ts
 var FREQUENCY_RULES = {
@@ -10168,7 +10262,7 @@ var FREQUENCY_RULES = {
   examPartShare: 0.9
 };
 var TOPICS_UNDER_REVIEW = {
-  tecnologia: "En 2024 y 2025 muchos ejercicios tienen temas de Matem\xE1ticas II (\xABFunciones y derivadas\xBB, \xABIntegrales\xBB, \xABGeometr\xEDa\xBB) y otros nombres que no coinciden con los de 2026."
+  tecnologia: "Los nombres de los temas de 2024 y 2025 no coinciden del todo con los de 2026 (p. ej., \xABM\xE1quinas y energ\xEDa\xBB y \xABM\xE1quinas t\xE9rmicas\xBB). Los temas de Matem\xE1ticas que ten\xEDan algunos ejercicios ya est\xE1n corregidos (src/data/pau-topics.json)."
 };
 var countsAsExam = (exam) => exam.variant !== "modelo" && !/^criterios\b/i.test(exam.session.trim());
 var plain4 = (text3 = "") => text3.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
@@ -10179,23 +10273,53 @@ function pauFrequency(subject, exams, exercises) {
   const examIds = new Set(entries.map((exercise2) => exercise2.examId));
   const total = examIds.size;
   if (!total) return { exams: 0, warning: "pocos-examenes", topics: [] };
+  const row = () => ({ exams: /* @__PURE__ */ new Set(), recent: /* @__PURE__ */ new Set(), last: 0, types: /* @__PURE__ */ new Map() });
+  const add = (target, examId, year2, outside) => {
+    target.exams.add(examId);
+    if (year2 >= NEW_MODEL_FROM && !outside) target.recent.add(examId);
+    target.last = Math.max(target.last, year2);
+  };
   const byTopic = /* @__PURE__ */ new Map();
   for (const exercise2 of entries) {
     const year2 = counted.get(exercise2.examId).year;
     for (const topic of exercise2.topics) {
-      const row = byTopic.get(topic) ?? { exams: /* @__PURE__ */ new Set(), last: year2 };
-      row.exams.add(exercise2.examId);
-      row.last = Math.max(row.last, year2);
-      byTopic.set(topic, row);
+      const outside = isOutOfSyllabus(subject, topic);
+      const current = byTopic.get(topic) ?? row();
+      add(current, exercise2.examId, year2, outside);
+      for (const { type } of (exercise2.types ?? []).filter((t) => t.topic === topic)) {
+        const typeRow = current.types.get(type) ?? row();
+        add(typeRow, exercise2.examId, year2, outside);
+        current.types.set(type, typeRow);
+      }
+      byTopic.set(topic, current);
     }
   }
+  const recentIds = [...examIds].filter((id2) => counted.get(id2).year >= NEW_MODEL_FROM);
+  const recentYears = recentIds.map((id2) => counted.get(id2).year);
+  const withRecent = recentIds.length > 0;
   const name = subjects[subject];
-  const topics = [...byTopic].map(([topic, row]) => ({ topic, exams: row.exams.size, last: row.last, ...isGenericTopic(topic, name) ? { generic: true } : {} })).sort((a, b) => b.exams - a.exams || b.last - a.last || a.topic.localeCompare(b.topic, "es"));
+  const byCount = (a, b) => b.exams - a.exams || b.last - a.last || (b.recent ?? 0) - (a.recent ?? 0);
+  const topics = [...byTopic].map(([topic, data]) => {
+    const outside = isOutOfSyllabus(subject, topic);
+    const group = topicGroup(subject, topic);
+    const types = [...data.types].map(([type, t]) => ({ type, exams: t.exams.size, last: t.last, ...withRecent && !outside ? { recent: t.recent.size } : {} })).sort((a, b) => byCount(a, b) || a.type.localeCompare(b.type, "es"));
+    return {
+      topic,
+      exams: data.exams.size,
+      last: data.last,
+      ...withRecent && !outside ? { recent: data.recent.size } : {},
+      ...isGenericTopic(topic, name) ? { generic: true } : {},
+      ...group ? { group } : {},
+      ...outside ? { outOfSyllabus: true } : {},
+      ...types.length ? { types } : {}
+    };
+  }).sort((a, b) => Number(!!a.outOfSyllabus) - Number(!!b.outOfSyllabus) || byCount(a, b) || a.topic.localeCompare(b.topic, "es"));
   const years = [...examIds].map((id2) => counted.get(id2).year);
   const specific = topics.filter((topic) => !topic.generic);
   const autoShare = entries.filter((exercise2) => exercise2.topicsAuto).length / entries.length;
   const warning = total < FREQUENCY_RULES.minExams ? "pocos-examenes" : TOPICS_UNDER_REVIEW[subject] ? "en-revision" : autoShare >= FREQUENCY_RULES.maxAutoShare ? "temas-automaticos" : specific.length < FREQUENCY_RULES.minTopics ? "sin-temas" : specific.every((topic) => topic.exams / total >= FREQUENCY_RULES.examPartShare) ? "partes-del-examen" : void 0;
-  return { exams: total, years: [Math.min(...years), Math.max(...years)], ...warning ? { warning } : {}, topics };
+  const recent = { from: NEW_MODEL_FROM, exams: recentIds.length, ...withRecent ? { years: [Math.min(...recentYears), Math.max(...recentYears)] } : {} };
+  return { exams: total, years: [Math.min(...years), Math.max(...years)], ...warning ? { warning } : {}, topics, recent };
 }
 var topicShare = (topicExams, total) => total ? Math.round(topicExams / total * 100) : 0;
 function frequencyWarningText(warning, subjectName) {
@@ -10435,8 +10559,12 @@ async function frequentTopics(args, ctx) {
   const rows = [...frequency.topics.filter((topic) => !topic.generic), ...frequency.topics.filter((topic) => topic.generic)].map((topic) => ({
     tema: pauTopicName(topic.topic),
     ...reliable ? { examenes: topic.exams, porcentaje: `${topicShare(topic.exams, frequency.exams)} %` } : {},
+    ...reliable && frequency.recent?.exams && topic.recent != null ? { modelo_nuevo: `${topic.recent} de ${frequency.recent.exams} (${topicShare(topic.recent, frequency.recent.exams)} %)` } : {},
     ultima_vez: topic.last,
     ...topic.generic ? { generico: true } : {},
+    ...topic.group ? { grupo: topic.group } : {},
+    ...topic.outOfSyllabus ? { fuera_del_temario: true } : {},
+    ...topic.types?.length ? { tipos: topic.types.map((t) => `${t.type}: ${t.exams}`) } : {},
     ejercicios: counts.get(topic.topic)?.ejercicios ?? 0,
     por_anio: counts.get(topic.topic)?.por_anio ?? {}
   }));
@@ -10444,7 +10572,7 @@ async function frequentTopics(args, ctx) {
     asignatura: subjects[args.asignatura],
     examenes: frequency.exams,
     anios: frequency.years ? `${frequency.years[0]}\u2013${frequency.years[1]}` : "",
-    explicacion: "examenes: ex\xE1menes reales de la PAU de Andaluc\xEDa en la Biblioteca (ordinaria y extraordinaria, con suplentes, reservas e incidencias; sin modelos). Por tema, en cu\xE1ntos ha salido (aunque fuera en una de las opciones), qu\xE9 porcentaje es y la \xFAltima vez. Es un dato hist\xF3rico: no quiere decir que vaya a caer. generico: agrupa preguntas de varios temas. por_anio: ejercicios del tema cada a\xF1o, por convocatoria.",
+    explicacion: "examenes: ex\xE1menes reales de la PAU de Andaluc\xEDa en la Biblioteca (ordinaria y extraordinaria, con suplentes, reservas e incidencias; sin modelos). Por tema, en cu\xE1ntos ha salido (aunque fuera en una de las opciones), qu\xE9 porcentaje es y la \xFAltima vez. Es un dato hist\xF3rico: no quiere decir que vaya a caer. modelo_nuevo: lo mismo solo con los ex\xE1menes del modelo actual (desde 2025). generico: agrupa preguntas de varios temas. grupo: grupo del temario actual. fuera_del_temario: ya no entra en la PAU (no lo recomiendes para estudiar). tipos: tipos de ejercicio del tema. por_anio: ejercicios del tema cada a\xF1o, por convocatoria.",
     ...frequency.warning ? { aviso: frequencyWarningText(frequency.warning, subjects[args.asignatura]) } : {},
     temas: rows
   });
@@ -10715,6 +10843,7 @@ var TEXT = {
 var reply2 = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "private, no-store" } });
 var question = string2().max(AI_LIMITS.messageChars, TEXT.long);
 var turn = object({ role: _enum(["user", "assistant"]), content: string2().min(1).max(8e3) }).strict();
+var audio = string2().min(1, TEXT.audioInvalid).max(AI_LIMITS.voice.maxChars, TEXT.audioBig).regex(/^[A-Za-z0-9+/]+={0,2}$/, TEXT.audioInvalid);
 var bodySchema = discriminatedUnion("action", [
   object({
     action: literal("exercise"),
@@ -10736,10 +10865,8 @@ var bodySchema = discriminatedUnion("action", [
     exerciseId: string2().min(1).max(200),
     history: array(turn).max(AI_LIMITS.historyMessages).default([])
   }).strict(),
-  object({
-    action: literal("voice"),
-    audio: string2().min(1, TEXT.audioInvalid).max(AI_LIMITS.voice.maxChars, TEXT.audioBig).regex(/^[A-Za-z0-9+/]+={0,2}$/, TEXT.audioInvalid)
-  }).strict(),
+  object({ action: literal("voice"), audio }).strict(),
+  object({ action: literal("dictate"), audio }).strict(),
   object({ action: literal("delete"), id: string2().min(1).max(100) }).strict(),
   object({ action: literal("delete_all") }).strict()
 ]);
@@ -10753,7 +10880,10 @@ async function handleAi(req, userId, deps) {
         const conversation = await readConversation(deps.db, userId, id2.slice(0, 100));
         return conversation ? reply2({ conversation }) : reply2({ error: TEXT.noConversation }, 404);
       }
-      const [conversations, usage] = await Promise.all([listConversations(deps.db, userId), readUsage(deps.db, userId, now)]);
+      const [conversations, usage] = await Promise.all([
+        listConversations(deps.db, userId),
+        readLimits(deps.db).then((limits2) => readUsage(deps.db, userId, now, limits2))
+      ]);
       return reply2({ conversations, ...usage });
     }
     if (req.method !== "POST") return new Response(null, { status: 405 });
@@ -10767,8 +10897,8 @@ async function handleAi(req, userId, deps) {
     } catch {
       return reply2({ error: TEXT.invalid }, 400);
     }
-    const { photo, audio } = data ?? {};
-    const big = (typeof photo === "string" ? photo.length : 0) + (typeof audio === "string" ? audio.length : 0);
+    const { photo, audio: audio2 } = data ?? {};
+    const big = (typeof photo === "string" ? photo.length : 0) + (typeof audio2 === "string" ? audio2.length : 0);
     if (raw.length - big > MAX_BODY) return tooBig();
     let body;
     try {
@@ -10791,9 +10921,11 @@ async function handleAi(req, userId, deps) {
       return reply2(await createExerciseConversation(deps.db, userId, card, body.history, now));
     }
     if (!deps.provider) return reply2({ error: TEXT.noProvider }, 503);
-    if (body.action === "exercise") return await exercise(body, userId, deps, deps.provider, now);
-    if (body.action === "voice") return await voice(body, userId, deps, deps.provider, now);
-    return await chat(body, userId, deps, deps.provider, now);
+    const limits = await readLimits(deps.db);
+    if (body.action === "exercise") return await exercise(body, userId, deps, deps.provider, now, limits);
+    if (body.action === "voice") return await voice(body, userId, deps, deps.provider, now, limits);
+    if (body.action === "dictate") return await dictate(body, userId, deps, deps.provider, now, limits);
+    return await chat(body, userId, deps, deps.provider, now, limits);
   } catch (error2) {
     if (error2 instanceof ChatError) return reply2({ error: error2.message }, 400);
     console.error("Error en /api/ai", error2);
@@ -10807,31 +10939,17 @@ async function courseSubjects(db2, userId) {
   const ids = parseCourse(settings2.course) === 1 ? selectedFirstYear(track, settings2.first_year_subjects) : selectedSubjects(track, settings2.selected_subjects);
   return ids.flatMap((id2) => subjects[id2] ? [{ id: id2, name: subjects[id2] }] : []);
 }
-async function voice(body, userId, deps, provider, now) {
-  if (!provider.transcribe) return reply2({ error: TEXT.noProvider }, 503);
-  const reservation = await reserve(deps.db, userId, now, AI_LIMITS, AI_LIMITS.voice.cost);
-  if (!reservation.ok) return reply2({ error: LIMIT_MESSAGES[reservation.reason], limit: true }, 429);
-  const speech = AI_MODELS.speech;
-  let neurons = 0;
+async function voice(body, userId, deps, provider, now, limits) {
+  const heard = await listen(body.audio, userId, deps, provider, now, limits, "A\xF1adir por voz");
+  if (heard instanceof Response) return heard;
+  const { reservation, transcript } = heard;
+  let neurons = heard.neurons;
   const failed = async (error2) => {
     console.error("A\xF1adir por voz ha fallado", error2);
     await refund(deps.db, userId, reservation);
-    if (neurons) await settle2(deps.db, userId, { day: reservation.day, reserved: 0 }, neurons);
+    await settle2(deps.db, userId, { day: reservation.day, reserved: 0 }, neurons);
     return reply2({ error: TEXT.voiceFailed }, 502);
   };
-  let heard;
-  try {
-    heard = await provider.transcribe({ model: speech.id, options: speech.options, audio: body.audio });
-  } catch (error2) {
-    return failed(error2);
-  }
-  const seconds = Math.min(heard.seconds ?? AI_LIMITS.voice.maxSeconds, AI_LIMITS.voice.maxSeconds * 2);
-  neurons += seconds / 60 * speech.neuronsPerAudioMinute;
-  const transcript = cleanTranscript(heard.text).slice(0, AI_LIMITS.messageChars);
-  if (!transcript) {
-    await settle2(deps.db, userId, reservation, neurons);
-    return reply2({ error: TEXT.voiceEmpty, remaining: reservation.remaining }, 422);
-  }
   const context = { today: madridDayTime(now.getTime()).day, subjects: await courseSubjects(deps.db, userId) };
   const model = AI_MODELS.text;
   const request = {
@@ -10860,11 +10978,39 @@ async function voice(body, userId, deps, provider, now) {
   if (!items.length) return reply2({ error: TEXT.voiceNothing, transcript, remaining: reservation.remaining }, 422);
   return reply2({ items, transcript, remaining: reservation.remaining });
 }
-async function exercise(body, userId, deps, provider, now) {
+async function listen(audio2, userId, deps, provider, now, limits, what) {
+  if (!provider.transcribe) return reply2({ error: TEXT.noProvider }, 503);
+  const reservation = await reserve(deps.db, userId, now, limits, AI_LIMITS.voice.cost);
+  if (!reservation.ok) return reply2({ error: LIMIT_MESSAGES[reservation.reason], limit: true }, 429);
+  const speech = AI_MODELS.speech;
+  let heard;
+  try {
+    heard = await provider.transcribe({ model: speech.id, options: speech.options, audio: audio2 });
+  } catch (error2) {
+    console.error(what + " ha fallado", error2);
+    await refund(deps.db, userId, reservation);
+    return reply2({ error: TEXT.voiceFailed }, 502);
+  }
+  const seconds = Math.min(heard.seconds ?? AI_LIMITS.voice.maxSeconds, AI_LIMITS.voice.maxSeconds * 2);
+  const neurons = seconds / 60 * speech.neuronsPerAudioMinute;
+  const transcript = cleanTranscript(heard.text).slice(0, AI_LIMITS.messageChars);
+  if (!transcript) {
+    await settle2(deps.db, userId, reservation, neurons);
+    return reply2({ error: TEXT.voiceEmpty, remaining: reservation.remaining }, 422);
+  }
+  return { reservation, transcript, neurons };
+}
+async function dictate(body, userId, deps, provider, now, limits) {
+  const heard = await listen(body.audio, userId, deps, provider, now, limits, "Dictar");
+  if (heard instanceof Response) return heard;
+  await settle2(deps.db, userId, heard.reservation, heard.neurons);
+  return reply2({ text: heard.transcript, remaining: heard.reservation.remaining });
+}
+async function exercise(body, userId, deps, provider, now, limits) {
   if (body.mode === "ask" && !body.question?.trim()) return reply2({ error: TEXT.empty }, 400);
   const context = await loadExerciseContext(deps.assets, body.subject, body.exerciseId);
   if (!context) return reply2({ error: TEXT.noExercise }, 404);
-  const reservation = await reserve(deps.db, userId, now);
+  const reservation = await reserve(deps.db, userId, now, limits);
   if (!reservation.ok) return reply2({ error: LIMIT_MESSAGES[reservation.reason], limit: true }, 429);
   const model = AI_MODELS.vision;
   const request = {
@@ -10915,11 +11061,11 @@ async function describePhoto(provider, photo) {
   usage ??= { promptTokens: promptTokens(request.messages), completionTokens: Math.ceil(text3.length / 4) };
   return { text: cleanDescription(text3), neurons: estimateNeurons(model, usage) };
 }
-async function chat(body, userId, deps, provider, now) {
+async function chat(body, userId, deps, provider, now, limits) {
   const message = body.message.trim();
   const photo = body.photo;
   if (!message && !photo) return reply2({ error: TEXT.empty }, 400);
-  const reservation = await reserve(deps.db, userId, now, AI_LIMITS, photo ? AI_LIMITS.photo.cost : 1);
+  const reservation = await reserve(deps.db, userId, now, limits, photo ? 0 : 1, photo ? 1 : 0);
   if (!reservation.ok) return reply2({ error: LIMIT_MESSAGES[reservation.reason], limit: reservation.reason !== "photo" }, 429);
   let turn2;
   let profile;
@@ -10945,11 +11091,18 @@ async function chat(body, userId, deps, provider, now) {
     userId,
     now,
     tools: tools === "on",
+    limits,
     shown,
     extra,
     messages: chatMessages(profile, turn2.history, message, photo, { tools, ...exercise2 ? { exercise: exercise2 } : {} })
   });
-  const start = { type: "start", remaining: reservation.remaining, conversationId: turn2.conversationId, title: turn2.title };
+  const start = {
+    type: "start",
+    remaining: reservation.remaining,
+    photos: reservation.photosRemaining,
+    conversationId: turn2.conversationId,
+    title: turn2.title
+  };
   return stream(deps, steps, start, {
     done: async (answer, cards) => {
       await saveAnswer(deps.db, userId, turn2.conversationId, answer, deps.now?.() ?? /* @__PURE__ */ new Date(), cards);
@@ -11016,7 +11169,7 @@ async function* toolRounds(o) {
     }
     if (!offer || !calls.length) return;
     const first = !o.extra.reservation;
-    o.extra.reservation ??= await reserve(o.deps.db, o.userId, o.now, AI_LIMITS, AI_LIMITS.tools.cost);
+    o.extra.reservation ??= await reserve(o.deps.db, o.userId, o.now, o.limits, AI_LIMITS.tools.cost);
     const allowed = o.extra.reservation.ok;
     const results = [];
     const images = [];
@@ -11236,10 +11389,10 @@ async function transcribeOne(deps, item, day2, limits) {
 }
 async function runTranscription(deps) {
   const { db: db2, provider, assets, now } = deps;
-  const limits = deps.limits ?? LIMITS;
   const summary = { hecho: 0, dudoso: 0, error: 0, neurons: 0 };
-  if (!inTranscribeWindow(now, limits.window)) return { ...summary, skipped: "fuera de la franja" };
+  if (!inTranscribeWindow(now, (deps.limits ?? LIMITS).window)) return { ...summary, skipped: "fuera de la franja" };
   if (!provider?.complete) return { ...summary, skipped: "sin IA" };
+  const limits = deps.limits ?? { ...LIMITS, globalDailyNeurons: (await readLimits(db2)).globalDailyNeurons };
   await releaseStale(db2, now, limits);
   const prepared = await prepareNextSubject(db2, assets, now);
   if (prepared) summary.prepared = prepared;
@@ -11394,7 +11547,8 @@ var cloud_worker_default = {
   async fetch(req, env3, ctx) {
     const url = new URL(req.url), path = url.pathname, callback = url.origin + "/auth/callback";
     if (path === "/auth/start") {
-      if (!env3.GOOGLE_CLIENT_ID || !env3.GOOGLE_CLIENT_SECRET) return new Response("Norte Student est\xE1 instalado. Falta configurar el acceso con Google.", { status: 503 });
+      const missing = missingSecrets(env3, ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"]);
+      if (missing.length) return new Response("Norte Student est\xE1 instalado, pero falta configurar el acceso con Google. " + missingText(missing), { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
       const state = token(), u = new URL("https://accounts.google.com/o/oauth2/v2/auth");
       u.search = new URLSearchParams({ client_id: env3.GOOGLE_CLIENT_ID, redirect_uri: callback, response_type: "code", scope: "openid email", state }).toString();
       return redirect(u.href, [login + "=" + state + settings + "; Max-Age=600"]);

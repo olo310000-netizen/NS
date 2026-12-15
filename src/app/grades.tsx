@@ -11,6 +11,7 @@ import { summarizeGrades } from '../lib/grades-model';
 import type { GradeSubject, GradesSummary } from '../lib/grades-model';
 import { MAX_ALERTS, buildAlerts } from '../lib/grades-alerts';
 import type { AgendaEntry, AlertKind, GradeAlert } from '../lib/grades-alerts';
+import { toneStyle } from './tone';
 import { scenarioWithOfficialMean } from '../lib/pau-scenario';
 import SubjectView, { NoteDialog } from './grades-subject';
 import type { SubjectTab } from './grades-subject';
@@ -470,7 +471,7 @@ function SubjectGrid({ subjects, fit, onOpen }: { subjects: GradeSubject[]; fit:
 function SubjectCard({ subject, onOpen }: { subject: GradeSubject; onOpen: () => void }) {
   const { final, hasMarks } = subject.score;
   return (
-    <button className="subject-card grade-card" style={{ background: subject.color }} onClick={onOpen}>
+    <button className="subject-card grade-card tone" style={toneStyle(subject.color)} onClick={onOpen}>
       <strong>{subject.name}</strong>
       {hasMarks ? <span className="grade-card-mark">{formatGrade(final.value)}</span> : <span className="grade-card-mark no-marks">Sin notas</span>}
       <span className="grade-card-meta">

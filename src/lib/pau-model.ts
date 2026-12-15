@@ -120,6 +120,8 @@ export const pauExerciseSchema = z
     /** Bloque u opción, si el número lo indica («A», «B», «I»…). */
     block: text.optional(),
     topics: z.array(text),
+    /** Tipo de ejercicio dentro del tema («Optimización», «Áreas entre curvas»…): segundo nivel de «Qué cae más». */
+    types: z.array(z.object({ topic: text, type: text }).strict()).optional(),
     /** Los temas se pusieron buscando palabras del enunciado: conviene revisarlos. */
     topicsAuto: z.literal(true).optional(),
     cut: z.enum(PAU_CUTS),
@@ -171,11 +173,23 @@ export const pauFrequencySchema = z
           topic: text,
           exams: z.number().int().positive(),
           last: year,
+          /** En cuántos exámenes del modelo nuevo (desde `recent.from`) ha salido. */
+          recent: z.number().int().nonnegative().optional(),
           /** Agrupa preguntas de varios temas («Cuestiones de química»): no se ordena. */
           generic: z.literal(true).optional(),
+          /** Grupo del temario actual (autores de Filosofía). */
+          group: text.optional(),
+          /** Ya no entra en la PAU: sale al final y no cuenta en el modelo nuevo. */
+          outOfSyllabus: z.literal(true).optional(),
+          /** Segundo nivel: tipos de ejercicio de este tema, de más a menos exámenes (se rellena en la fase de datos). */
+          types: z
+            .array(z.object({ type: text, exams: z.number().int().positive(), last: year, recent: z.number().int().nonnegative().optional() }).strict())
+            .optional(),
         })
         .strict(),
     ),
+    /** Exámenes del modelo nuevo que cuentan (desde el año `from`). */
+    recent: z.object({ from: year, exams: z.number().int().nonnegative(), years: z.tuple([year, year]).optional() }).strict().optional(),
   })
   .strict();
 
@@ -217,3 +231,19 @@ export type PauFrequencyWarning = (typeof PAU_FREQUENCY_WARNINGS)[number];
 export type PauSubjectSummary = z.infer<typeof pauSubjectSummarySchema>;
 export type PauIndex = z.infer<typeof pauIndexSchema>;
 export type PauCut = (typeof PAU_CUTS)[number];
+
+/** Orden de las convocatorias dentro de un año, de la más nueva a la más vieja (el modelo se publica antes del curso). */
+const CALL_ORDER: Record<string, number> = { extraordinaria: 0, ordinaria: 1 };
+const VARIANT_ORDER: Record<string, number> = { titular: 0, suplente: 1, reserva: 2, incidencias: 3, incompatibilidad: 4 };
+
+/** Exámenes del más nuevo al más viejo: año, convocatoria (la extraordinaria es después), titular antes que suplente… y el modelo al final de su año. */
+export function compareExams(a: PauExam, b: PauExam): number {
+  const modelo = (exam: PauExam) => Number(exam.variant === 'modelo');
+  return (
+    b.year - a.year ||
+    modelo(a) - modelo(b) ||
+    (CALL_ORDER[a.call ?? ''] ?? 2) - (CALL_ORDER[b.call ?? ''] ?? 2) ||
+    (VARIANT_ORDER[a.variant ?? ''] ?? 5) - (VARIANT_ORDER[b.variant ?? ''] ?? 5) ||
+    a.session.localeCompare(b.session, 'es', { numeric: true })
+  );
+}

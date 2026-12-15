@@ -3,6 +3,193 @@
  "subject": "arte",
  "exams": [
   {
+   "id": "arte-2027-modelo",
+   "subject": "arte",
+   "year": 2027,
+   "session": "Modelo",
+   "variant": "modelo",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2027-modelo-examen-criterios-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
+   }
+  },
+  {
+   "id": "arte-2026-extraordinaria",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-extraordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
+   }
+  },
+  {
+   "id": "arte-2026-ordinaria",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-ordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
+   }
+  },
+  {
+   "id": "arte-2026-reserva2",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Reserva 2",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-reserva2-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
+   }
+  },
+  {
+   "id": "arte-2026-modelo",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Modelo",
+   "variant": "modelo",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-modelo-examen-criterios-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
+   }
+  },
+  {
+   "id": "arte-2025-extraordinaria",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-extraordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
+   }
+  },
+  {
+   "id": "arte-2025-ordinaria",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-ordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
+   }
+  },
+  {
+   "id": "arte-2025-reserva1",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 1",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva1-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
+   }
+  },
+  {
+   "id": "arte-2025-reserva2",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 2",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva2-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
+   }
+  },
+  {
+   "id": "arte-2025-reserva3",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 3",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva3-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
+   }
+  },
+  {
+   "id": "arte-2025-reserva4",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 4",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva4-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
+   }
+  },
+  {
+   "id": "arte-2025-modelo",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Modelo",
+   "variant": "modelo",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-modelo-examen-criterios-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
+   }
+  },
+  {
+   "id": "arte-2024-extraordinaria",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "call": "extraordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-extraordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
+   }
+  },
+  {
+   "id": "arte-2024-ordinaria",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Ordinaria",
+   "call": "ordinaria",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-ordinaria-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
+   }
+  },
+  {
+   "id": "arte-2024-reserva2",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Reserva 2",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva2-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
+   }
+  },
+  {
+   "id": "arte-2024-reserva3",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Reserva 3",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva3-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
+   }
+  },
+  {
+   "id": "arte-2024-reserva4",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Reserva 4",
+   "variant": "reserva",
+   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva4-examen-es.pdf",
+   "source": {
+    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
+   }
+  },
+  {
    "id": "arte-2023-extraordinaria",
    "subject": "arte",
    "year": 2023,
@@ -67,196 +254,2346 @@
    "source": {
     "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
    }
-  },
-  {
-   "id": "arte-2024-extraordinaria",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Extraordinaria",
-   "call": "extraordinaria",
-   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-extraordinaria-examen-es.pdf",
-   "source": {
-    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
-   }
-  },
-  {
-   "id": "arte-2024-ordinaria",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Ordinaria",
-   "call": "ordinaria",
-   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-ordinaria-examen-es.pdf",
-   "source": {
-    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
-   }
-  },
-  {
-   "id": "arte-2024-reserva2",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Reserva 2",
-   "variant": "reserva",
-   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva2-examen-es.pdf",
-   "source": {
-    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
-   }
-  },
-  {
-   "id": "arte-2024-reserva3",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Reserva 3",
-   "variant": "reserva",
-   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva3-examen-es.pdf",
-   "source": {
-    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
-   }
-  },
-  {
-   "id": "arte-2024-reserva4",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Reserva 4",
-   "variant": "reserva",
-   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva4-examen-es.pdf",
-   "source": {
-    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
-   }
-  },
-  {
-   "id": "arte-2025-extraordinaria",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Extraordinaria",
-   "call": "extraordinaria",
-   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-extraordinaria-examen-es.pdf",
-   "source": {
-    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
-   }
-  },
-  {
-   "id": "arte-2025-modelo",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Modelo",
-   "variant": "modelo",
-   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-modelo-examen-criterios-es.pdf",
-   "source": {
-    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
-   }
-  },
-  {
-   "id": "arte-2025-ordinaria",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Ordinaria",
-   "call": "ordinaria",
-   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-ordinaria-examen-es.pdf",
-   "source": {
-    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
-   }
-  },
-  {
-   "id": "arte-2025-reserva1",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 1",
-   "variant": "reserva",
-   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva1-examen-es.pdf",
-   "source": {
-    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
-   }
-  },
-  {
-   "id": "arte-2025-reserva2",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 2",
-   "variant": "reserva",
-   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva2-examen-es.pdf",
-   "source": {
-    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
-   }
-  },
-  {
-   "id": "arte-2025-reserva3",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 3",
-   "variant": "reserva",
-   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva3-examen-es.pdf",
-   "source": {
-    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
-   }
-  },
-  {
-   "id": "arte-2025-reserva4",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 4",
-   "variant": "reserva",
-   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva4-examen-es.pdf",
-   "source": {
-    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
-   }
-  },
-  {
-   "id": "arte-2026-extraordinaria",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Extraordinaria",
-   "call": "extraordinaria",
-   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-extraordinaria-examen-es.pdf",
-   "source": {
-    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
-   }
-  },
-  {
-   "id": "arte-2026-modelo",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Modelo",
-   "variant": "modelo",
-   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-modelo-examen-criterios-es.pdf",
-   "source": {
-    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
-   }
-  },
-  {
-   "id": "arte-2026-ordinaria",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Ordinaria",
-   "call": "ordinaria",
-   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-ordinaria-examen-es.pdf",
-   "source": {
-    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
-   }
-  },
-  {
-   "id": "arte-2026-reserva2",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Reserva 2",
-   "variant": "reserva",
-   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-reserva2-examen-es.pdf",
-   "source": {
-    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
-   }
-  },
-  {
-   "id": "arte-2027-modelo",
-   "subject": "arte",
-   "year": 2027,
-   "session": "Modelo",
-   "variant": "modelo",
-   "pdf": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2027-modelo-examen-criterios-es.pdf",
-   "source": {
-    "page": "https://farmeandopau.com/examenes/andalucia/historia-arte/"
-   }
   }
  ],
  "exercises": [
+  {
+   "id": "arte-2027-modelo-original-1",
+   "examId": "arte-2027-modelo",
+   "subject": "arte",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Enunciado 1",
+   "topics": [
+    "Arte clásico"
+   ],
+   "cut": "ejercicio",
+   "page": 17,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2027-modelo-examen-criterios-es.pdf#page=17",
+   "images": [
+    "/pau-practice/arte-2027-modelo/1.webp"
+   ],
+   "solution": {
+    "text": "El Partenón de Atenas reúne una estructura dórica con un friso jónico.",
+    "steps": [
+     "En la polis griega, el templo albergaba la imagen de la divinidad. El sistema adintelado y las proporciones entre soporte y entablamento distinguen los órdenes.",
+     "El dórico carece de basa y presenta triglifos y metopas. El jónico usa basa, volutas y un friso corrido. El corintio se distingue por sus capiteles de acanto.",
+     "En la Atenas de Pericles, Ictino y Calícrates proyectaron para Atenea un templo de mármol períptero y octástilo. La ligera curvatura del estilóbato y el éntasis corrigen la percepción del conjunto."
+    ],
+    "source": "IA",
+    "review": "Comentario modelo de Norte Student."
+   }
+  },
+  {
+   "id": "arte-2027-modelo-original-2",
+   "examId": "arte-2027-modelo",
+   "subject": "arte",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Enunciado 2",
+   "topics": [
+    "Renacimiento"
+   ],
+   "cut": "ejercicio",
+   "page": 17,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2027-modelo-examen-criterios-es.pdf#page=17",
+   "images": [
+    "/pau-practice/arte-2027-modelo/2.webp"
+   ],
+   "solution": {
+    "text": "Miguel Ángel renovó la escultura del Renacimiento italiano al convertir el cuerpo humano en vehículo de tensión espiritual y psicológica.",
+    "steps": [
+     "La Piedad del Vaticano organiza a María y Cristo en un grupo piramidal de mármol pulido. El contraste entre los amplios pliegues y el torso de Cristo refuerza la serenidad del duelo.",
+     "En el David, el contrapposto deriva de modelos antiguos, mientras la mirada concentrada y la mano tensa sitúan la acción antes del combate. La figura adquirió un significado cívico en Florencia.",
+     "El Moisés combina la postura sedente con el giro de la cabeza y la energía contenida. Ejemplifica la terribilità de la madurez del artista."
+    ],
+    "source": "IA",
+    "review": "Comentario modelo de Norte Student."
+   }
+  },
+  {
+   "id": "arte-2027-modelo-original-3",
+   "examId": "arte-2027-modelo",
+   "subject": "arte",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Enunciado 3",
+   "topics": [
+    "Arte contemporáneo"
+   ],
+   "cut": "ejercicio",
+   "page": 17,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2027-modelo-examen-criterios-es.pdf#page=17",
+   "images": [
+    "/pau-practice/arte-2027-modelo/3.webp"
+   ],
+   "solution": {
+    "text": "El cubismo, impulsado por Picasso y Braque en París a comienzos del siglo XX, cuestionó el punto de vista único de la perspectiva tradicional.",
+    "steps": [
+     "La huella de Cézanne se aprecia en la reconstrucción geométrica del volumen. Las señoritas de Aviñón anticipa la ruptura espacial.",
+     "En la fase analítica, los planos fragmentan el objeto y se interpenetran con el fondo. Una paleta sobria facilita la lectura de esa estructura.",
+     "En la fase sintética, planos más amplios, signos y materiales pegados reconstruyen el objeto. El collage introduce fragmentos reales en la superficie del cuadro."
+    ],
+    "source": "IA",
+    "review": "Comentario modelo de Norte Student."
+   }
+  },
+  {
+   "id": "arte-2027-modelo-original-4",
+   "examId": "arte-2027-modelo",
+   "subject": "arte",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Imagen A",
+   "topics": [
+    "Arte clásico"
+   ],
+   "cut": "ejercicio",
+   "page": 17,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2027-modelo-examen-criterios-es.pdf#page=17",
+   "images": [
+    "/pau-practice/arte-2027-modelo/4.webp"
+   ],
+   "solution": {
+    "text": "Augusto de Prima Porta. Retrato imperial romano en mármol, de comienzos del siglo I d. C.",
+    "steps": [
+     "El emperador levanta el brazo para dirigirse a las tropas. El contrapposto y el cuerpo idealizado evocan la escultura clásica griega.",
+     "La coraza representa la recuperación de las insignias romanas entregadas por los partos. El pequeño Cupido junto a la pierna remite al vínculo de la familia imperial con Venus.",
+     "La imagen vincula autoridad militar, legitimación divina y promesa de paz."
+    ],
+    "source": "IA",
+    "review": "Comentario modelo de Norte Student."
+   }
+  },
+  {
+   "id": "arte-2027-modelo-original-5",
+   "examId": "arte-2027-modelo",
+   "subject": "arte",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Imagen B",
+   "topics": [
+    "Arte medieval"
+   ],
+   "cut": "ejercicio",
+   "page": 17,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2027-modelo-examen-criterios-es.pdf#page=17",
+   "images": [
+    "/pau-practice/arte-2027-modelo/5.webp"
+   ],
+   "solution": {
+    "text": "Cristo en majestad del ábside de Sant Climent de Taüll, pintura mural románica catalana de hacia 1123.",
+    "steps": [
+     "Cristo domina la composición frontal dentro de una mandorla. Bendice con la mano derecha y muestra un libro con la izquierda.",
+     "La simetría, los perfiles gruesos y las bandas de color ordenan la superficie. El tamaño mayor de Cristo establece una jerarquía espiritual.",
+     "En la cabecera del templo, la imagen comunica la visión apocalíptica de Cristo rodeado de los símbolos de los evangelistas."
+    ],
+    "source": "IA",
+    "review": "Comentario modelo de Norte Student."
+   }
+  },
+  {
+   "id": "arte-2027-modelo-original-6",
+   "examId": "arte-2027-modelo",
+   "subject": "arte",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Imagen C",
+   "topics": [
+    "Barroco"
+   ],
+   "cut": "ejercicio",
+   "page": 17,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2027-modelo-examen-criterios-es.pdf#page=17",
+   "images": [
+    "/pau-practice/arte-2027-modelo/6.webp"
+   ],
+   "solution": {
+    "text": "Las hilanderas o La fábula de Aracne, de Diego Velázquez. Óleo barroco español del siglo XVII.",
+    "steps": [
+     "En primer plano se ve un taller de hilado. En la estancia iluminada del fondo se desarrolla el episodio mitológico que da otra lectura al trabajo cotidiano.",
+     "La rueda borrosa sugiere movimiento. La pincelada suelta, la luz y la sucesión de planos producen profundidad atmosférica.",
+     "La relación entre tejido, tapiz y pintura permite interpretar el cuadro como una reflexión sobre la creación artística."
+    ],
+    "source": "IA",
+    "review": "Comentario modelo de Norte Student."
+   }
+  },
+  {
+   "id": "arte-2027-modelo-original-7",
+   "examId": "arte-2027-modelo",
+   "subject": "arte",
+   "year": 2027,
+   "session": "Modelo",
+   "number": "Imagen D",
+   "topics": [
+    "Siglos XVIII y XIX"
+   ],
+   "cut": "ejercicio",
+   "page": 17,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2027-modelo-examen-criterios-es.pdf#page=17",
+   "images": [
+    "/pau-practice/arte-2027-modelo/7.webp"
+   ],
+   "solution": {
+    "text": "Torre Eiffel, París. Torre de hierro erigida para la Exposición Universal de 1889 por la empresa de Gustave Eiffel.",
+    "steps": [
+     "Cuatro apoyos abiertos y curvos convergen en un fuste vertical. La trama metálica visible aligera el aspecto de una estructura monumental.",
+     "La celosía y las uniones remachadas permiten distribuir esfuerzos y reducir la superficie expuesta al viento.",
+     "La obra convierte una estructura de ingeniería en monumento público de la industrialización."
+    ],
+    "source": "IA",
+    "review": "Comentario modelo de Norte Student."
+   }
+  },
+  {
+   "id": "arte-2026-extraordinaria-original-1",
+   "examId": "arte-2026-extraordinaria",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Imagen A",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-extraordinaria/1-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2026-extraordinaria-original-2",
+   "examId": "arte-2026-extraordinaria",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Imagen B",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-extraordinaria/2-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2026-extraordinaria-original-3",
+   "examId": "arte-2026-extraordinaria",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Imagen C",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-extraordinaria/3-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2026-extraordinaria-original-4",
+   "examId": "arte-2026-extraordinaria",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Imagen D",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-extraordinaria/4-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2026-extraordinaria-original-5",
+   "examId": "arte-2026-extraordinaria",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Enunciado 1",
+   "topics": [
+    "Renacimiento"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-extraordinaria/5-1.webp"
+   ],
+   "solution": {
+    "text": "Brunelleschi y Miguel Ángel representan dos momentos del Renacimiento: el equilibrio proporcional del Quattrocento y la tensión plástica del Cinquecento.",
+    "steps": [
+     "Brunelleschi resolvió la cúpula florentina con doble cascarón y nervios. En San Lorenzo la repetición modular hace visible la lógica del edificio.",
+     "Miguel Ángel trató el muro como materia escultórica en la Biblioteca Laurenciana, con columnas encastradas y escalera invasiva. En San Pedro de Roma devolvió unidad al proyecto alrededor de la gran cúpula."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2026-extraordinaria-original-6",
+   "examId": "arte-2026-extraordinaria",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Enunciado 2",
+   "topics": [
+    "Renacimiento"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-extraordinaria/6-1.webp"
+   ],
+   "solution": {
+    "text": "Los primitivos flamencos del siglo XV unieron observación minuciosa, simbolismo y veladuras al óleo sobre tabla.",
+    "steps": [
+     "La demanda de cortes, burguesía y comunidades religiosas favoreció retratos y retablos. El óleo distingue texturas y reflejos mediante capas translúcidas.",
+     "El Políptico del Cordero Místico de Gante se vincula a Hubert y Jan van Eyck. En el retrato de los Arnolfini, Jan amplía el interior doméstico mediante el espejo convexo y demuestra su precisión descriptiva."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2026-extraordinaria-original-7",
+   "examId": "arte-2026-extraordinaria",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Extraordinaria",
+   "number": "Enunciado 3",
+   "topics": [
+    "Arte clásico"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-extraordinaria/7-1.webp"
+   ],
+   "solution": {
+    "text": "Roma usó el retrato para conservar la identidad familiar y el relieve histórico para construir memoria pública.",
+    "steps": [
+     "En la República, arrugas y facciones individualizadas expresaban experiencia cívica. El Augusto de Prima Porta combina parecido, canon griego y gesto de mando para legitimar al emperador.",
+     "La procesión del Ara Pacis integra a la familia imperial en una ceremonia de paz. La columna de Trajano cuenta en un friso helicoidal las guerras dacias y repite la figura del emperador."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2026-ordinaria-original-1",
+   "examId": "arte-2026-ordinaria",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Imagen A",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-ordinaria/1-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2026-ordinaria-original-2",
+   "examId": "arte-2026-ordinaria",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Imagen B",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-ordinaria/2-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2026-ordinaria-original-3",
+   "examId": "arte-2026-ordinaria",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Imagen C",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-ordinaria/3-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2026-ordinaria-original-4",
+   "examId": "arte-2026-ordinaria",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Imagen D",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-ordinaria/4-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2026-ordinaria-Enunciado 1",
+   "examId": "arte-2026-ordinaria",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Enunciado 1",
+   "topics": [
+    "Arte medieval"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-ordinaria/5-1.webp"
+   ],
+   "statement": {
+    "text": "Explica la mezquita de Córdoba como ejemplo de arquitectura emiral y califal.",
+    "origin": "resumen"
+   },
+   "solution": {
+    "text": "Modelo: la mezquita aljama expresa el crecimiento de Córdoba y el poder omeya. Su sala hipóstila emiral se transformó con las ampliaciones califales sin perder el ritmo modular inicial.",
+    "steps": [
+     "Con Abderramán I se construyó la primera sala, con columnas, pilares superpuestos y dobles arquerías de herradura y medio punto. La alternancia de dovelas acentúa su ritmo.",
+     "Abderramán II prolongó las naves; Abderramán III amplió el patio y erigió el alminar.",
+     "Alhakén II enriqueció la maqsura y el mihrab con arcos entrecruzados, bóvedas nervadas y mosaicos. Almanzor amplió lateralmente hacia el este: el mihrab quedó descentrado."
+    ],
+    "source": "IA",
+    "review": "Desarrollo propio sobre el original; no es una corrección oficial."
+   }
+  },
+  {
+   "id": "arte-2026-ordinaria-original-6",
+   "examId": "arte-2026-ordinaria",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Enunciado 2",
+   "topics": [
+    "Renacimiento"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-ordinaria/6-1.webp"
+   ],
+   "solution": {
+    "text": "Pasa del equilibrio y acabado pulido de su primera etapa a figuras de mayor tensión y a una expresividad que llega a prescindir del acabado clásico.",
+    "steps": [
+     "En la Piedad del Vaticano, la composición piramidal reúne a madre e hijo en una forma estable. El David muestra el instante anterior al combate: contrapposto, mirada y tensión en las manos.",
+     "El Moisés concentra una energía contenida en el giro de la cabeza y la musculatura. En la Piedad Rondanini, la verticalidad y la fusión de los cuerpos convierten la fragilidad en el centro expresivo."
+    ],
+    "source": "IA",
+    "review": "Resolución propuesta del apartado indicado."
+   }
+  },
+  {
+   "id": "arte-2026-ordinaria-original-7",
+   "examId": "arte-2026-ordinaria",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Ordinaria",
+   "number": "Enunciado 3",
+   "topics": [
+    "Renacimiento"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-ordinaria/7-1.webp"
+   ],
+   "solution": {
+    "text": "Goya (1746–1828) pasó de la observación de costumbres y corte a una pintura crítica de la guerra, el miedo y la superstición.",
+    "steps": [
+     "Los cartones para tapices, como El quitasol, muestran una paleta luminosa. La familia de Carlos IV individualiza gestos y rostros dentro del retrato oficial.",
+     "Los Caprichos usan aguafuerte y aguatinta para satirizar prejuicios. El 3 de mayo de 1808 enfrenta el rostro iluminado del fusilado a la fila anónima de soldados. Las Pinturas negras intensifican la pincelada y la subjetividad, como en Saturno."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2026-reserva2-original-1",
+   "examId": "arte-2026-reserva2",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Imagen A",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-reserva2/1-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2026-reserva2-original-2",
+   "examId": "arte-2026-reserva2",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Imagen B",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-reserva2/2-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2026-reserva2-original-3",
+   "examId": "arte-2026-reserva2",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Imagen C",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-reserva2/3-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2026-reserva2-original-4",
+   "examId": "arte-2026-reserva2",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Imagen D",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-reserva2/4-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2026-reserva2-original-5",
+   "examId": "arte-2026-reserva2",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Enunciado 2",
+   "topics": [
+    "Renacimiento"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-reserva2/5-1.webp"
+   ],
+   "solution": {
+    "text": "Miguel Ángel convirtió la anatomía clásica en lenguaje de tensión espiritual y psicológica.",
+    "steps": [
+     "En la Piedad vaticana, el grupo piramidal y el contraste entre paños y torso combinan dolor y serenidad. El David, en contrapposto, concentra la tensión en la mirada y las manos antes del combate.",
+     "El Moisés gira la cabeza y tensa el cuerpo pese a estar sentado: esta energía contenida caracteriza su terribilità. Las tumbas de los Médici vinculan figura, arquitectura y alegoría del tiempo."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2026-reserva2-original-6",
+   "examId": "arte-2026-reserva2",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Reserva 2",
+   "number": "Enunciado 3",
+   "topics": [
+    "Renacimiento"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2026-reserva2/6-1.webp"
+   ],
+   "solution": {
+    "text": "Goya (1746–1828) pasó de la observación de costumbres y corte a una pintura crítica de la guerra, el miedo y la superstición.",
+    "steps": [
+     "Los cartones para tapices, como El quitasol, muestran una paleta luminosa. La familia de Carlos IV individualiza gestos y rostros dentro del retrato oficial.",
+     "Los Caprichos usan aguafuerte y aguatinta para satirizar prejuicios. El 3 de mayo de 1808 enfrenta el rostro iluminado del fusilado a la fila anónima de soldados. Las Pinturas negras intensifican la pincelada y la subjetividad, como en Saturno."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2026-modelo-original-1",
+   "examId": "arte-2026-modelo",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Enunciado 1",
+   "topics": [
+    "Arte clásico"
+   ],
+   "cut": "ejercicio",
+   "page": 16,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-modelo-examen-criterios-es.pdf#page=16",
+   "images": [
+    "/pau-practice/arte-2026-modelo/1.webp"
+   ],
+   "solution": {
+    "text": "El Partenón de Atenas reúne una estructura dórica con un friso jónico.",
+    "steps": [
+     "En la polis griega, el templo albergaba la imagen de la divinidad. El sistema adintelado y las proporciones entre soporte y entablamento distinguen los órdenes.",
+     "El dórico carece de basa y presenta triglifos y metopas. El jónico usa basa, volutas y un friso corrido. El corintio se distingue por sus capiteles de acanto.",
+     "En la Atenas de Pericles, Ictino y Calícrates proyectaron para Atenea un templo de mármol períptero y octástilo. La ligera curvatura del estilóbato y el éntasis corrigen la percepción del conjunto."
+    ],
+    "source": "IA",
+    "review": "Comentario modelo de Norte Student."
+   }
+  },
+  {
+   "id": "arte-2026-modelo-original-2",
+   "examId": "arte-2026-modelo",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Enunciado 2",
+   "topics": [
+    "Renacimiento"
+   ],
+   "cut": "ejercicio",
+   "page": 16,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-modelo-examen-criterios-es.pdf#page=16",
+   "images": [
+    "/pau-practice/arte-2026-modelo/2.webp"
+   ],
+   "solution": {
+    "text": "Miguel Ángel renovó la escultura del Renacimiento italiano al convertir el cuerpo humano en vehículo de tensión espiritual y psicológica.",
+    "steps": [
+     "La Piedad del Vaticano organiza a María y Cristo en un grupo piramidal de mármol pulido. El contraste entre los amplios pliegues y el torso de Cristo refuerza la serenidad del duelo.",
+     "En el David, el contrapposto deriva de modelos antiguos, mientras la mirada concentrada y la mano tensa sitúan la acción antes del combate. La figura adquirió un significado cívico en Florencia.",
+     "El Moisés combina la postura sedente con el giro de la cabeza y la energía contenida. Ejemplifica la terribilità de la madurez del artista."
+    ],
+    "source": "IA",
+    "review": "Comentario modelo de Norte Student."
+   }
+  },
+  {
+   "id": "arte-2026-modelo-original-3",
+   "examId": "arte-2026-modelo",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Enunciado 3",
+   "topics": [
+    "Arte contemporáneo"
+   ],
+   "cut": "ejercicio",
+   "page": 16,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-modelo-examen-criterios-es.pdf#page=16",
+   "images": [
+    "/pau-practice/arte-2026-modelo/3.webp"
+   ],
+   "solution": {
+    "text": "El cubismo, impulsado por Picasso y Braque en París a comienzos del siglo XX, cuestionó el punto de vista único de la perspectiva tradicional.",
+    "steps": [
+     "La huella de Cézanne se aprecia en la reconstrucción geométrica del volumen. Las señoritas de Aviñón anticipa la ruptura espacial.",
+     "En la fase analítica, los planos fragmentan el objeto y se interpenetran con el fondo. Una paleta sobria facilita la lectura de esa estructura.",
+     "En la fase sintética, planos más amplios, signos y materiales pegados reconstruyen el objeto. El collage introduce fragmentos reales en la superficie del cuadro."
+    ],
+    "source": "IA",
+    "review": "Comentario modelo de Norte Student."
+   }
+  },
+  {
+   "id": "arte-2026-modelo-original-4",
+   "examId": "arte-2026-modelo",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Imagen A",
+   "topics": [
+    "Arte clásico"
+   ],
+   "cut": "ejercicio",
+   "page": 16,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-modelo-examen-criterios-es.pdf#page=16",
+   "images": [
+    "/pau-practice/arte-2026-modelo/4.webp"
+   ],
+   "solution": {
+    "text": "Augusto de Prima Porta. Retrato imperial romano en mármol, de comienzos del siglo I d. C.",
+    "steps": [
+     "El emperador levanta el brazo para dirigirse a las tropas. El contrapposto y el cuerpo idealizado evocan la escultura clásica griega.",
+     "La coraza representa la recuperación de las insignias romanas entregadas por los partos. El pequeño Cupido junto a la pierna remite al vínculo de la familia imperial con Venus.",
+     "La imagen vincula autoridad militar, legitimación divina y promesa de paz."
+    ],
+    "source": "IA",
+    "review": "Comentario modelo de Norte Student."
+   }
+  },
+  {
+   "id": "arte-2026-modelo-original-5",
+   "examId": "arte-2026-modelo",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Imagen B",
+   "topics": [
+    "Arte medieval"
+   ],
+   "cut": "ejercicio",
+   "page": 16,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-modelo-examen-criterios-es.pdf#page=16",
+   "images": [
+    "/pau-practice/arte-2026-modelo/5.webp"
+   ],
+   "solution": {
+    "text": "Cristo en majestad del ábside de Sant Climent de Taüll, pintura mural románica catalana de hacia 1123.",
+    "steps": [
+     "Cristo domina la composición frontal dentro de una mandorla. Bendice con la mano derecha y muestra un libro con la izquierda.",
+     "La simetría, los perfiles gruesos y las bandas de color ordenan la superficie. El tamaño mayor de Cristo establece una jerarquía espiritual.",
+     "En la cabecera del templo, la imagen comunica la visión apocalíptica de Cristo rodeado de los símbolos de los evangelistas."
+    ],
+    "source": "IA",
+    "review": "Comentario modelo de Norte Student."
+   }
+  },
+  {
+   "id": "arte-2026-modelo-original-6",
+   "examId": "arte-2026-modelo",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Imagen C",
+   "topics": [
+    "Barroco"
+   ],
+   "cut": "ejercicio",
+   "page": 16,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-modelo-examen-criterios-es.pdf#page=16",
+   "images": [
+    "/pau-practice/arte-2026-modelo/6.webp"
+   ],
+   "solution": {
+    "text": "Las hilanderas o La fábula de Aracne, de Diego Velázquez. Óleo barroco español del siglo XVII.",
+    "steps": [
+     "En primer plano se ve un taller de hilado. En la estancia iluminada del fondo se desarrolla el episodio mitológico que da otra lectura al trabajo cotidiano.",
+     "La rueda borrosa sugiere movimiento. La pincelada suelta, la luz y la sucesión de planos producen profundidad atmosférica.",
+     "La relación entre tejido, tapiz y pintura permite interpretar el cuadro como una reflexión sobre la creación artística."
+    ],
+    "source": "IA",
+    "review": "Comentario modelo de Norte Student."
+   }
+  },
+  {
+   "id": "arte-2026-modelo-original-7",
+   "examId": "arte-2026-modelo",
+   "subject": "arte",
+   "year": 2026,
+   "session": "Modelo",
+   "number": "Imagen D",
+   "topics": [
+    "Siglos XVIII y XIX"
+   ],
+   "cut": "ejercicio",
+   "page": 16,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-modelo-examen-criterios-es.pdf#page=16",
+   "images": [
+    "/pau-practice/arte-2026-modelo/7.webp"
+   ],
+   "solution": {
+    "text": "Torre Eiffel, París. Torre de hierro erigida para la Exposición Universal de 1889 por la empresa de Gustave Eiffel.",
+    "steps": [
+     "Cuatro apoyos abiertos y curvos convergen en un fuste vertical. La trama metálica visible aligera el aspecto de una estructura monumental.",
+     "La celosía y las uniones remachadas permiten distribuir esfuerzos y reducir la superficie expuesta al viento.",
+     "La obra convierte una estructura de ingeniería en monumento público de la industrialización."
+    ],
+    "source": "IA",
+    "review": "Comentario modelo de Norte Student."
+   }
+  },
+  {
+   "id": "arte-2025-extraordinaria-original-1",
+   "examId": "arte-2025-extraordinaria",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Imagen A",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-extraordinaria/1-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-extraordinaria-original-2",
+   "examId": "arte-2025-extraordinaria",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Imagen B",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-extraordinaria/2-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-extraordinaria-original-3",
+   "examId": "arte-2025-extraordinaria",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Imagen C",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-extraordinaria/3-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-extraordinaria-original-4",
+   "examId": "arte-2025-extraordinaria",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Imagen D",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-extraordinaria/4-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-extraordinaria-original-5",
+   "examId": "arte-2025-extraordinaria",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Enunciado 1",
+   "topics": [
+    "Barroco"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-extraordinaria/5-1.webp"
+   ],
+   "solution": {
+    "text": "Bernini y Borromini transformaron la iglesia barroca romana mediante superficies curvas, geometría y luz.",
+    "steps": [
+     "En Sant’Andrea al Quirinale, el óvalo transversal de Bernini dirige la mirada hacia el altar; escultura, arquitectura y color producen una experiencia unitaria.",
+     "En San Carlo alle Quattro Fontane, Borromini encadena curvas cóncavas y convexas; la cúpula oval y los casetones decrecientes hacen parecer más alto el interior."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-extraordinaria-original-6",
+   "examId": "arte-2025-extraordinaria",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Enunciado 2",
+   "topics": [
+    "Barroco"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-extraordinaria/6-1.webp"
+   ],
+   "solution": {
+    "text": "Praxíteles pertenece al clasicismo tardío griego del siglo IV a. C. y humanizó la imagen de los dioses.",
+    "steps": [
+     "La curva praxiteliana desplaza la cadera y dibuja una S con apoyo lateral. El modelado suave proporciona gradaciones luminosas.",
+     "La Afrodita de Cnido muestra a la diosa desnuda en el contexto del baño; el Hermes con Dioniso niño, tradicionalmente atribuido al maestro, propone una relación cotidiana entre dioses."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-extraordinaria-original-7",
+   "examId": "arte-2025-extraordinaria",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Extraordinaria",
+   "number": "Enunciado 3",
+   "topics": [
+    "Arte clásico"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-extraordinaria/7-1.webp"
+   ],
+   "solution": {
+    "text": "Los primitivos flamencos del siglo XV unieron observación minuciosa, simbolismo y veladuras al óleo sobre tabla.",
+    "steps": [
+     "La demanda de cortes, burguesía y comunidades religiosas favoreció retratos y retablos. El óleo distingue texturas y reflejos mediante capas translúcidas.",
+     "El Políptico del Cordero Místico de Gante se vincula a Hubert y Jan van Eyck. En el retrato de los Arnolfini, Jan amplía el interior doméstico mediante el espejo convexo y demuestra su precisión descriptiva."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-ordinaria-original-1",
+   "examId": "arte-2025-ordinaria",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Imagen A",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-ordinaria/1-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-ordinaria-original-2",
+   "examId": "arte-2025-ordinaria",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Imagen B",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-ordinaria/2-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-ordinaria-original-3",
+   "examId": "arte-2025-ordinaria",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Imagen C",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-ordinaria/3-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-ordinaria-original-4",
+   "examId": "arte-2025-ordinaria",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Imagen D",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-ordinaria/4-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-ordinaria-original-5",
+   "examId": "arte-2025-ordinaria",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Enunciado 1",
+   "topics": [
+    "Arte clásico"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-ordinaria/5-1.webp"
+   ],
+   "solution": {
+    "text": "El Partenón es un templo dórico períptero y octástilo levantado en la Acrópolis ateniense por Ictino y Calícrates en el siglo V a. C.",
+    "steps": [
+     "El dórico carece de basa y alterna triglifos y metopas. El jónico tiene basa, volutas y friso corrido; el corintio presenta hojas de acanto en el capitel.",
+     "El Partenón incorpora un friso jónico interior. Curvatura del estilóbato y éntasis ajustan su percepción; la estatua de Atenea y el programa de Fidias unen culto e identidad cívica."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-ordinaria-original-6",
+   "examId": "arte-2025-ordinaria",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Enunciado 2",
+   "topics": [
+    "Renacimiento"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-ordinaria/6-1.webp"
+   ],
+   "solution": {
+    "text": "Miguel Ángel convirtió la anatomía clásica en lenguaje de tensión espiritual y psicológica.",
+    "steps": [
+     "En la Piedad vaticana, el grupo piramidal y el contraste entre paños y torso combinan dolor y serenidad. El David, en contrapposto, concentra la tensión en la mirada y las manos antes del combate.",
+     "El Moisés gira la cabeza y tensa el cuerpo pese a estar sentado: esta energía contenida caracteriza su terribilità. Las tumbas de los Médici vinculan figura, arquitectura y alegoría del tiempo."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-ordinaria-original-7",
+   "examId": "arte-2025-ordinaria",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Ordinaria",
+   "number": "Enunciado 3",
+   "topics": [
+    "Renacimiento"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-ordinaria/7-1.webp"
+   ],
+   "solution": {
+    "text": "Picasso y Braque desarrollaron el cubismo en París a comienzos del siglo XX, al reconstruir los objetos en planos y abandonar la perspectiva única.",
+    "steps": [
+     "Las señoritas de Aviñón anticipa la ruptura espacial. En el cubismo analítico la fragmentación y la paleta de grises y ocres revelan relaciones estructurales.",
+     "El cubismo sintético compone objetos con signos legibles y planos amplios. El collage y los papiers collés integran materiales reales, letras y papeles impresos."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-reserva1-original-1",
+   "examId": "arte-2025-reserva1",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Imagen A",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva1/1-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-reserva1-original-2",
+   "examId": "arte-2025-reserva1",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Imagen B",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva1/2-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-reserva1-original-3",
+   "examId": "arte-2025-reserva1",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Imagen C",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva1/3-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-reserva1-original-4",
+   "examId": "arte-2025-reserva1",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Imagen D",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva1/4-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-reserva1-original-5",
+   "examId": "arte-2025-reserva1",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Enunciado 1",
+   "topics": [
+    "Arte clásico"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva1/5-1.webp"
+   ],
+   "solution": {
+    "text": "Roma usó el retrato para conservar la identidad familiar y el relieve histórico para construir memoria pública.",
+    "steps": [
+     "En la República, arrugas y facciones individualizadas expresaban experiencia cívica. El Augusto de Prima Porta combina parecido, canon griego y gesto de mando para legitimar al emperador.",
+     "La procesión del Ara Pacis integra a la familia imperial en una ceremonia de paz. La columna de Trajano cuenta en un friso helicoidal las guerras dacias y repite la figura del emperador."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-reserva1-original-6",
+   "examId": "arte-2025-reserva1",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Enunciado 2",
+   "topics": [
+    "Arte clásico"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva1/6-1.webp"
+   ],
+   "solution": {
+    "text": "Masaccio y Botticelli encarnan la construcción espacial y la expresividad lineal del Quattrocento florentino.",
+    "steps": [
+     "En la Trinidad, Masaccio une perspectiva central y cuerpos modelados por luz. En El tributo presenta distintos momentos narrativos en un espacio continuo.",
+     "Botticelli privilegia línea sinuosa, ritmo y silueta estilizada. El nacimiento de Venus y La primavera recuperan temas mitológicos para la cultura humanista florentina."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-reserva1-original-7",
+   "examId": "arte-2025-reserva1",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 1",
+   "number": "Enunciado 3",
+   "topics": [
+    "Historia del Arte"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva1-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva1/7-1.webp"
+   ],
+   "solution": {
+    "text": "La industria del siglo XIX permitió estructuras de hierro y amplias superficies de vidrio destinadas a estaciones, mercados y exposiciones.",
+    "steps": [
+     "El esqueleto metálico concentra cargas, libera el muro y hace posibles grandes luces. El vidrio aporta iluminación y la prefabricación reduce tiempos de montaje.",
+     "El Crystal Palace de Paxton, construido para Londres en 1851, se compuso de módulos repetidos. La Galería de las Máquinas de París de 1889 ilustra la ampliación de los espacios diáfanos."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-reserva2-original-1",
+   "examId": "arte-2025-reserva2",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Imagen A",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva2/1-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-reserva2-original-2",
+   "examId": "arte-2025-reserva2",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Imagen B",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva2/2-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-reserva2-original-3",
+   "examId": "arte-2025-reserva2",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Imagen C",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva2/3-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-reserva2-original-4",
+   "examId": "arte-2025-reserva2",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Imagen D",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva2/4-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-reserva2-original-5",
+   "examId": "arte-2025-reserva2",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Enunciado 1",
+   "topics": [
+    "Arte medieval"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva2/5-1.webp"
+   ],
+   "solution": {
+    "text": "La mezquita de Córdoba expresa la evolución del poder omeya desde el emirato hasta el califato.",
+    "steps": [
+     "Abderramán I promovió la primera sala de oración. Las columnas y las dos alturas de arcos, de herradura y de medio punto, permiten ganar altura; las dovelas alternas articulan el interior.",
+     "Tras la ampliación de Abderramán II, Abderramán III intervino en patio y alminar. Alhakén II construyó la maqsura y el mihrab con mosaicos, arcos entrecruzados y cúpulas nervadas. Almanzor amplió hacia el este y dejó el mihrab descentrado."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-reserva2-original-6",
+   "examId": "arte-2025-reserva2",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Enunciado 2",
+   "topics": [
+    "Arte medieval"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva2/6-1.webp"
+   ],
+   "solution": {
+    "text": "La escultura clásica griega pasó del equilibrio ideal del siglo V a. C. a las actitudes íntimas del IV.",
+    "steps": [
+     "El Doríforo de Policleto aplica relaciones de proporción y contrapposto. Fidias dirigió la escultura del Partenón, donde frontones y friso vinculan anatomía ideal, mito y comunidad.",
+     "Praxíteles flexibilizó el cuerpo mediante apoyo lateral, curva de la cadera y modelado suave, como en la Afrodita de Cnido."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-reserva2-original-7",
+   "examId": "arte-2025-reserva2",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 2",
+   "number": "Enunciado 3",
+   "topics": [
+    "Siglos XVIII y XIX"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva2/7-1.webp"
+   ],
+   "solution": {
+    "text": "Goya (1746–1828) pasó de la observación de costumbres y corte a una pintura crítica de la guerra, el miedo y la superstición.",
+    "steps": [
+     "Los cartones para tapices, como El quitasol, muestran una paleta luminosa. La familia de Carlos IV individualiza gestos y rostros dentro del retrato oficial.",
+     "Los Caprichos usan aguafuerte y aguatinta para satirizar prejuicios. El 3 de mayo de 1808 enfrenta el rostro iluminado del fusilado a la fila anónima de soldados. Las Pinturas negras intensifican la pincelada y la subjetividad, como en Saturno."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-reserva3-original-1",
+   "examId": "arte-2025-reserva3",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Imagen A",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva3/1-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-reserva3-original-2",
+   "examId": "arte-2025-reserva3",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Imagen B",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva3/2-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-reserva3-original-3",
+   "examId": "arte-2025-reserva3",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Imagen C",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva3/3-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-reserva3-original-4",
+   "examId": "arte-2025-reserva3",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Imagen D",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva3/4-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-reserva3-original-5",
+   "examId": "arte-2025-reserva3",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Enunciado 1",
+   "topics": [
+    "Arte medieval"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva3/5-1.webp"
+   ],
+   "solution": {
+    "text": "La mezquita de Córdoba expresa la evolución del poder omeya desde el emirato hasta el califato.",
+    "steps": [
+     "Abderramán I promovió la primera sala de oración. Las columnas y las dos alturas de arcos, de herradura y de medio punto, permiten ganar altura; las dovelas alternas articulan el interior.",
+     "Tras la ampliación de Abderramán II, Abderramán III intervino en patio y alminar. Alhakén II construyó la maqsura y el mihrab con mosaicos, arcos entrecruzados y cúpulas nervadas. Almanzor amplió hacia el este y dejó el mihrab descentrado."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-reserva3-original-6",
+   "examId": "arte-2025-reserva3",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Enunciado 2",
+   "topics": [
+    "Renacimiento"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva3/6-1.webp"
+   ],
+   "solution": {
+    "text": "Miguel Ángel convirtió la anatomía clásica en lenguaje de tensión espiritual y psicológica.",
+    "steps": [
+     "En la Piedad vaticana, el grupo piramidal y el contraste entre paños y torso combinan dolor y serenidad. El David, en contrapposto, concentra la tensión en la mirada y las manos antes del combate.",
+     "El Moisés gira la cabeza y tensa el cuerpo pese a estar sentado: esta energía contenida caracteriza su terribilità. Las tumbas de los Médici vinculan figura, arquitectura y alegoría del tiempo."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-reserva3-original-7",
+   "examId": "arte-2025-reserva3",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 3",
+   "number": "Enunciado 3",
+   "topics": [
+    "Renacimiento"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva3/7-1.webp"
+   ],
+   "solution": {
+    "text": "Goya (1746–1828) pasó de la observación de costumbres y corte a una pintura crítica de la guerra, el miedo y la superstición.",
+    "steps": [
+     "Los cartones para tapices, como El quitasol, muestran una paleta luminosa. La familia de Carlos IV individualiza gestos y rostros dentro del retrato oficial.",
+     "Los Caprichos usan aguafuerte y aguatinta para satirizar prejuicios. El 3 de mayo de 1808 enfrenta el rostro iluminado del fusilado a la fila anónima de soldados. Las Pinturas negras intensifican la pincelada y la subjetividad, como en Saturno."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-reserva4-original-1",
+   "examId": "arte-2025-reserva4",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Imagen A",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva4/1-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-reserva4-original-2",
+   "examId": "arte-2025-reserva4",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Imagen B",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva4/2-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-reserva4-original-3",
+   "examId": "arte-2025-reserva4",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Imagen C",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva4/3-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-reserva4-original-4",
+   "examId": "arte-2025-reserva4",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Imagen D",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva4/4-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-reserva4-original-5",
+   "examId": "arte-2025-reserva4",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Enunciado 1",
+   "topics": [
+    "Historia del Arte"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva4/5-1.webp"
+   ],
+   "solution": {
+    "text": "La Alhambra combina fortaleza, residencia cortesana y sede del poder nazarí; el Generalife era una almunia de recreo y cultivo.",
+    "steps": [
+     "En Comares, el patio de los Arrayanes conduce al salón del trono. En el palacio de los Leones, la fuente y los canales ordenan el patio y sus espacios domésticos y representativos.",
+     "Yesería, epigrafía, alicatados y mocárabes cubren las superficies. El agua abastece los jardines, refresca y multiplica las fachadas mediante reflejos. El patio de la Acequia del Generalife reúne canales, huertos y pabellones."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-reserva4-original-6",
+   "examId": "arte-2025-reserva4",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Enunciado 2",
+   "topics": [
+    "Renacimiento"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva4/6-1.webp"
+   ],
+   "solution": {
+    "text": "Donatello renovó la escultura del Quattrocento florentino mediante estudio de la Antigüedad, naturalismo y expresividad.",
+    "steps": [
+     "En el San Jorge se concentra la tensión antes de la acción. En sus relieves, el schiacciato sugiere profundidad con mínimas diferencias de talla.",
+     "El David de bronce recupera desnudo exento y contrapposto. El Gattamelata de Padua retoma la estatua ecuestre antigua; la Magdalena penitente explora el ascetismo con madera tallada."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-reserva4-original-7",
+   "examId": "arte-2025-reserva4",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Reserva 4",
+   "number": "Enunciado 3",
+   "topics": [
+    "Renacimiento"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2025-reserva4/7-1.webp"
+   ],
+   "solution": {
+    "text": "Goya (1746–1828) pasó de la observación de costumbres y corte a una pintura crítica de la guerra, el miedo y la superstición.",
+    "steps": [
+     "Los cartones para tapices, como El quitasol, muestran una paleta luminosa. La familia de Carlos IV individualiza gestos y rostros dentro del retrato oficial.",
+     "Los Caprichos usan aguafuerte y aguatinta para satirizar prejuicios. El 3 de mayo de 1808 enfrenta el rostro iluminado del fusilado a la fila anónima de soldados. Las Pinturas negras intensifican la pincelada y la subjetividad, como en Saturno."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-modelo-original-1",
+   "examId": "arte-2025-modelo",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "Imagen A",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 14,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-modelo-examen-criterios-es.pdf#page=14",
+   "images": [
+    "/pau-practice/arte-2025-modelo/1-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-modelo-original-2",
+   "examId": "arte-2025-modelo",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "Imagen B",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 14,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-modelo-examen-criterios-es.pdf#page=14",
+   "images": [
+    "/pau-practice/arte-2025-modelo/2-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-modelo-original-3",
+   "examId": "arte-2025-modelo",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "Imagen C",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 14,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-modelo-examen-criterios-es.pdf#page=14",
+   "images": [
+    "/pau-practice/arte-2025-modelo/3-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-modelo-original-4",
+   "examId": "arte-2025-modelo",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "Imagen D",
+   "topics": [
+    "Comentario de obras"
+   ],
+   "cut": "ejercicio",
+   "page": 14,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-modelo-examen-criterios-es.pdf#page=14",
+   "images": [
+    "/pau-practice/arte-2025-modelo/4-1.webp"
+   ]
+  },
+  {
+   "id": "arte-2025-modelo-original-5",
+   "examId": "arte-2025-modelo",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "Enunciado 1",
+   "topics": [
+    "Arte clásico"
+   ],
+   "cut": "ejercicio",
+   "page": 14,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-modelo-examen-criterios-es.pdf#page=14",
+   "images": [
+    "/pau-practice/arte-2025-modelo/5-1.webp"
+   ],
+   "solution": {
+    "text": "La escultura clásica griega pasó del equilibrio ideal del siglo V a. C. a las actitudes íntimas del IV.",
+    "steps": [
+     "El Doríforo de Policleto aplica relaciones de proporción y contrapposto. Fidias dirigió la escultura del Partenón, donde frontones y friso vinculan anatomía ideal, mito y comunidad.",
+     "Praxíteles flexibilizó el cuerpo mediante apoyo lateral, curva de la cadera y modelado suave, como en la Afrodita de Cnido."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-modelo-original-6",
+   "examId": "arte-2025-modelo",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "Enunciado 2",
+   "topics": [
+    "Renacimiento"
+   ],
+   "cut": "ejercicio",
+   "page": 14,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-modelo-examen-criterios-es.pdf#page=14",
+   "images": [
+    "/pau-practice/arte-2025-modelo/6-1.webp"
+   ],
+   "solution": {
+    "text": "Brunelleschi y Miguel Ángel representan dos momentos del Renacimiento: el equilibrio proporcional del Quattrocento y la tensión plástica del Cinquecento.",
+    "steps": [
+     "Brunelleschi resolvió la cúpula florentina con doble cascarón y nervios. En San Lorenzo la repetición modular hace visible la lógica del edificio.",
+     "Miguel Ángel trató el muro como materia escultórica en la Biblioteca Laurenciana, con columnas encastradas y escalera invasiva. En San Pedro de Roma devolvió unidad al proyecto alrededor de la gran cúpula."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2025-modelo-original-7",
+   "examId": "arte-2025-modelo",
+   "subject": "arte",
+   "year": 2025,
+   "session": "Modelo",
+   "number": "Enunciado 3",
+   "topics": [
+    "Renacimiento"
+   ],
+   "cut": "ejercicio",
+   "page": 14,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-modelo-examen-criterios-es.pdf#page=14",
+   "images": [
+    "/pau-practice/arte-2025-modelo/7-1.webp"
+   ],
+   "solution": {
+    "text": "Caravaggio acercó la pintura religiosa al espectador mediante modelos cotidianos, gestos reconocibles y luz dirigida.",
+    "steps": [
+     "En La vocación de san Mateo, la luz atraviesa la penumbra y acompaña la mano de Cristo. El tenebrismo jerarquiza las figuras y fija un instante narrativo.",
+     "Artemisia Gentileschi adopta esa iluminación en Judit decapitando a Holofernes. El choque de diagonales y el esfuerzo físico de las mujeres intensifican la acción."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-extraordinaria-original-1",
+   "examId": "arte-2024-extraordinaria",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Enunciado 1",
+   "topics": [
+    "Arte clásico"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-extraordinaria/1-1.webp"
+   ],
+   "solution": {
+    "text": "Roma usó el retrato para conservar la identidad familiar y el relieve histórico para construir memoria pública.",
+    "steps": [
+     "En la República, arrugas y facciones individualizadas expresaban experiencia cívica. El Augusto de Prima Porta combina parecido, canon griego y gesto de mando para legitimar al emperador.",
+     "La procesión del Ara Pacis integra a la familia imperial en una ceremonia de paz. La columna de Trajano cuenta en un friso helicoidal las guerras dacias y repite la figura del emperador."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-extraordinaria-original-2",
+   "examId": "arte-2024-extraordinaria",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Enunciado 2",
+   "topics": [
+    "Barroco"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-extraordinaria/2-1.webp"
+   ],
+   "solution": {
+    "text": "Rubens y Rembrandt representan dos vertientes del Barroco del XVII, ligadas a públicos diferentes.",
+    "steps": [
+     "Rubens trabajó para cortes e iglesias de los Países Bajos meridionales. En el Descendimiento de la cruz usa diagonales, cuerpos vigorosos y color cálido para implicar al fiel.",
+     "Rembrandt trabajó en la República neerlandesa. La ronda de noche transforma el retrato colectivo de milicia en acción mediante luz y movimiento. Sus autorretratos tardíos exploran el paso del tiempo con empastes."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-extraordinaria-original-3",
+   "examId": "arte-2024-extraordinaria",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Enunciado 3",
+   "topics": [
+    "Barroco"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-extraordinaria/3-1.webp"
+   ],
+   "solution": {
+    "text": "Jacques-Louis David hizo de la pintura neoclásica un vehículo de virtud cívica y de representación del poder.",
+    "steps": [
+     "El juramento de los Horacios contrapone la firmeza masculina al duelo familiar mediante grupos claros, dibujo preciso y arquitectura romana.",
+     "La muerte de Marat convierte un episodio revolucionario en imagen de sacrificio mediante un fondo austero. La coronación de Napoleón aplica la claridad compositiva a la ceremonia imperial."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-extraordinaria-original-4",
+   "examId": "arte-2024-extraordinaria",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Extraordinaria",
+   "number": "Enunciado 4",
+   "topics": [
+    "Arte contemporáneo"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-extraordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-extraordinaria/4-1.webp"
+   ],
+   "solution": {
+    "text": "Le Corbusier aplicó el racionalismo a la vivienda de la sociedad industrial.",
+    "steps": [
+     "El hormigón armado independiza soportes y cerramientos. Sus cinco puntos son pilotis, planta libre, fachada libre, ventana corrida y cubierta jardín.",
+     "La Villa Savoye desarrolla estos principios en un volumen elevado recorrido por una rampa; la Unité d’habitation amplía esa investigación a la vivienda colectiva."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-ordinaria-original-1",
+   "examId": "arte-2024-ordinaria",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Enunciado 1",
+   "topics": [
+    "Arte clásico"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-ordinaria/1-1.webp"
+   ],
+   "solution": {
+    "text": "Policleto y Fidias encarnan ideales complementarios del clasicismo griego del siglo V a. C.",
+    "steps": [
+     "En el Doríforo, Policleto aplicó un canon de proporciones y un contrapposto que alterna tensión y relajación de miembros.",
+     "Fidias dirigió el programa escultórico del Partenón. El friso de las Panateneas y los frontones unen belleza ideal, paños adheridos al cuerpo y exaltación religiosa y cívica de Atenas."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-ordinaria-original-2",
+   "examId": "arte-2024-ordinaria",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Enunciado 2",
+   "topics": [
+    "Arte clásico"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-ordinaria/2-1.webp"
+   ],
+   "solution": {
+    "text": "En el Quattrocento italiano Brunelleschi y Alberti recuperaron las proporciones y órdenes clásicos.",
+    "steps": [
+     "Brunelleschi cubrió Santa Maria del Fiore con una cúpula de doble cascarón y nervios. En San Lorenzo, arcos, columnas y módulos repetidos hacen legible el espacio.",
+     "Alberti unificó la fachada de Santa Maria Novella mediante geometría y volutas. En el palacio Rucellai superpuso pilastras y cornisas para articular los pisos."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-ordinaria-original-3",
+   "examId": "arte-2024-ordinaria",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Enunciado 3",
+   "topics": [
+    "Barroco"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-ordinaria/3-1.webp"
+   ],
+   "solution": {
+    "text": "Caravaggio acercó la pintura religiosa al espectador mediante modelos cotidianos, gestos reconocibles y luz dirigida.",
+    "steps": [
+     "En La vocación de san Mateo, la luz atraviesa la penumbra y acompaña la mano de Cristo. El tenebrismo jerarquiza las figuras y fija un instante narrativo.",
+     "Artemisia Gentileschi adopta esa iluminación en Judit decapitando a Holofernes. El choque de diagonales y el esfuerzo físico de las mujeres intensifican la acción."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-ordinaria-original-4",
+   "examId": "arte-2024-ordinaria",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Ordinaria",
+   "number": "Enunciado 4",
+   "topics": [
+    "Barroco"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-ordinaria-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-ordinaria/4-1.webp"
+   ],
+   "solution": {
+    "text": "El impresionismo francés estudió la percepción cambiante de la luz y la vida moderna. La exposición independiente de 1874 dio visibilidad al grupo.",
+    "steps": [
+     "Monet repite motivos como la catedral de Ruan para registrar cambios atmosféricos. Renoir representa la luz filtrada sobre rostros y vestidos en el Baile del Moulin de la Galette.",
+     "Degas se interesa por ensayos y bailarinas; su dibujo firme, encuadres recortados y diagonales construyen una instantaneidad cuidadosamente preparada."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-reserva2-original-1",
+   "examId": "arte-2024-reserva2",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Enunciado 1",
+   "topics": [
+    "Arte clásico"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-reserva2/1-1.webp"
+   ],
+   "solution": {
+    "text": "Roma usó el retrato para conservar la identidad familiar y el relieve histórico para construir memoria pública.",
+    "steps": [
+     "En la República, arrugas y facciones individualizadas expresaban experiencia cívica. El Augusto de Prima Porta combina parecido, canon griego y gesto de mando para legitimar al emperador.",
+     "La procesión del Ara Pacis integra a la familia imperial en una ceremonia de paz. La columna de Trajano cuenta en un friso helicoidal las guerras dacias y repite la figura del emperador."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-reserva2-original-2",
+   "examId": "arte-2024-reserva2",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Enunciado 2",
+   "topics": [
+    "Arte clásico"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-reserva2/2-1.webp"
+   ],
+   "solution": {
+    "text": "En el Quattrocento italiano Brunelleschi y Alberti recuperaron las proporciones y órdenes clásicos.",
+    "steps": [
+     "Brunelleschi cubrió Santa Maria del Fiore con una cúpula de doble cascarón y nervios. En San Lorenzo, arcos, columnas y módulos repetidos hacen legible el espacio.",
+     "Alberti unificó la fachada de Santa Maria Novella mediante geometría y volutas. En el palacio Rucellai superpuso pilastras y cornisas para articular los pisos."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-reserva2-original-3",
+   "examId": "arte-2024-reserva2",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Enunciado 3",
+   "topics": [
+    "Barroco"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-reserva2/3-1.webp"
+   ],
+   "solution": {
+    "text": "Velázquez desarrolló una pintura basada en la observación, la luz y la relación entre imagen y espectador.",
+    "steps": [
+     "En El aguador de Sevilla diferencia barro, vidrio y piel mediante luz y textura. En Madrid se consolida como retratista de Felipe IV.",
+     "En La rendición de Breda humaniza la victoria mediante el encuentro de los generales. En Las meninas, espejo, miradas y autorretrato implican al espectador en el problema de la representación."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-reserva2-original-4",
+   "examId": "arte-2024-reserva2",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Reserva 2",
+   "number": "Enunciado 4",
+   "topics": [
+    "Barroco"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva2-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-reserva2/4-1.webp"
+   ],
+   "solution": {
+    "text": "El impresionismo francés estudió la percepción cambiante de la luz y la vida moderna. La exposición independiente de 1874 dio visibilidad al grupo.",
+    "steps": [
+     "Monet repite motivos como la catedral de Ruan para registrar cambios atmosféricos. Renoir representa la luz filtrada sobre rostros y vestidos en el Baile del Moulin de la Galette.",
+     "Degas se interesa por ensayos y bailarinas; su dibujo firme, encuadres recortados y diagonales construyen una instantaneidad cuidadosamente preparada."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-reserva3-original-1",
+   "examId": "arte-2024-reserva3",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Enunciado 1",
+   "topics": [
+    "Historia del Arte"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-reserva3/1-1.webp"
+   ],
+   "solution": {
+    "text": "La Alhambra combina fortaleza, residencia cortesana y sede del poder nazarí; el Generalife era una almunia de recreo y cultivo.",
+    "steps": [
+     "En Comares, el patio de los Arrayanes conduce al salón del trono. En el palacio de los Leones, la fuente y los canales ordenan el patio y sus espacios domésticos y representativos.",
+     "Yesería, epigrafía, alicatados y mocárabes cubren las superficies. El agua abastece los jardines, refresca y multiplica las fachadas mediante reflejos. El patio de la Acequia del Generalife reúne canales, huertos y pabellones."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-reserva3-original-2",
+   "examId": "arte-2024-reserva3",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Enunciado 2",
+   "topics": [
+    "Barroco"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-reserva3/2-1.webp"
+   ],
+   "solution": {
+    "text": "Bernini transformó la escultura barroca romana en acción ante el espectador.",
+    "steps": [
+     "En el David, el giro del cuerpo prepara el lanzamiento hacia el espacio exterior. En Apolo y Dafne, la metamorfosis de dedos en hojas y pies en raíces deja suspendido el desenlace del mito.",
+     "En el Éxtasis de santa Teresa, luz oculta, mármoles y palcos integran al espectador en la capilla Cornaro. Las diagonales y los paños agitados expresan la experiencia mística."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-reserva3-original-3",
+   "examId": "arte-2024-reserva3",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Enunciado 3",
+   "topics": [
+    "Renacimiento"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-reserva3/3-1.webp"
+   ],
+   "solution": {
+    "text": "En el siglo XVI, la arquitectura española pasó de las fachadas platerescas a la austeridad monumental de El Escorial.",
+    "steps": [
+     "La fachada de la Universidad de Salamanca aplica medallones, heráldica y grutescos sobre una estructura aún ligada al gótico. En Granada, Pedro Machuca inscribe el patio circular del palacio de Carlos V en un bloque cuadrado.",
+     "El Escorial, iniciado por Juan Bautista de Toledo y continuado por Juan de Herrera, reúne monasterio, palacio y basílica en una trama geométrica. El granito y los muros sobrios expresan el rigor de la monarquía de Felipe II."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-reserva3-original-4",
+   "examId": "arte-2024-reserva3",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Reserva 3",
+   "number": "Enunciado 4",
+   "topics": [
+    "Renacimiento"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva3-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-reserva3/4-1.webp"
+   ],
+   "solution": {
+    "text": "El impresionismo francés estudió la percepción cambiante de la luz y la vida moderna. La exposición independiente de 1874 dio visibilidad al grupo.",
+    "steps": [
+     "Monet repite motivos como la catedral de Ruan para registrar cambios atmosféricos. Renoir representa la luz filtrada sobre rostros y vestidos en el Baile del Moulin de la Galette.",
+     "Degas se interesa por ensayos y bailarinas; su dibujo firme, encuadres recortados y diagonales construyen una instantaneidad cuidadosamente preparada."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-reserva4-original-1",
+   "examId": "arte-2024-reserva4",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Enunciado 1",
+   "topics": [
+    "Historia del Arte"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-reserva4/1-1.webp"
+   ],
+   "solution": {
+    "text": "Los primitivos flamencos del siglo XV unieron observación minuciosa, simbolismo y veladuras al óleo sobre tabla.",
+    "steps": [
+     "La demanda de cortes, burguesía y comunidades religiosas favoreció retratos y retablos. El óleo distingue texturas y reflejos mediante capas translúcidas.",
+     "El Políptico del Cordero Místico de Gante se vincula a Hubert y Jan van Eyck. En el retrato de los Arnolfini, Jan amplía el interior doméstico mediante el espejo convexo y demuestra su precisión descriptiva."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-reserva4-original-2",
+   "examId": "arte-2024-reserva4",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Enunciado 2",
+   "topics": [
+    "Historia del Arte"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-reserva4/2-1.webp"
+   ],
+   "solution": {
+    "text": "En el Quattrocento italiano Brunelleschi y Alberti recuperaron las proporciones y órdenes clásicos.",
+    "steps": [
+     "Brunelleschi cubrió Santa Maria del Fiore con una cúpula de doble cascarón y nervios. En San Lorenzo, arcos, columnas y módulos repetidos hacen legible el espacio.",
+     "Alberti unificó la fachada de Santa Maria Novella mediante geometría y volutas. En el palacio Rucellai superpuso pilastras y cornisas para articular los pisos."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-reserva4-original-3",
+   "examId": "arte-2024-reserva4",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Enunciado 3",
+   "topics": [
+    "Barroco"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-reserva4/3-1.webp"
+   ],
+   "solution": {
+    "text": "Bernini transformó la escultura barroca romana en acción ante el espectador.",
+    "steps": [
+     "En el David, el giro del cuerpo prepara el lanzamiento hacia el espacio exterior. En Apolo y Dafne, la metamorfosis de dedos en hojas y pies en raíces deja suspendido el desenlace del mito.",
+     "En el Éxtasis de santa Teresa, luz oculta, mármoles y palcos integran al espectador en la capilla Cornaro. Las diagonales y los paños agitados expresan la experiencia mística."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
+  {
+   "id": "arte-2024-reserva4-original-4",
+   "examId": "arte-2024-reserva4",
+   "subject": "arte",
+   "year": 2024,
+   "session": "Reserva 4",
+   "number": "Enunciado 4",
+   "topics": [
+    "Barroco"
+   ],
+   "cut": "ejercicio",
+   "page": 1,
+   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva4-examen-es.pdf#page=1",
+   "images": [
+    "/pau-practice/arte-2024-reserva4/4-1.webp"
+   ],
+   "solution": {
+    "text": "Le Corbusier aplicó el racionalismo a la vivienda de la sociedad industrial.",
+    "steps": [
+     "El hormigón armado independiza soportes y cerramientos. Sus cinco puntos son pilotis, planta libre, fachada libre, ventana corrida y cubierta jardín.",
+     "La Villa Savoye desarrolla estos principios en un volumen elevado recorrido por una rampa; la Unité d’habitation amplía esa investigación a la vivienda colectiva."
+    ],
+    "source": "IA",
+    "review": "Respuesta modelo."
+   }
+  },
   {
    "id": "arte-2023-extraordinaria-original-1",
    "examId": "arte-2023-extraordinaria",
@@ -1271,2343 +3608,6 @@
     "source": "IA",
     "review": "Respuesta modelo."
    }
-  },
-  {
-   "id": "arte-2024-extraordinaria-original-1",
-   "examId": "arte-2024-extraordinaria",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Extraordinaria",
-   "number": "Enunciado 1",
-   "topics": [
-    "Arte clásico"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-extraordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-extraordinaria/1-1.webp"
-   ],
-   "solution": {
-    "text": "Roma usó el retrato para conservar la identidad familiar y el relieve histórico para construir memoria pública.",
-    "steps": [
-     "En la República, arrugas y facciones individualizadas expresaban experiencia cívica. El Augusto de Prima Porta combina parecido, canon griego y gesto de mando para legitimar al emperador.",
-     "La procesión del Ara Pacis integra a la familia imperial en una ceremonia de paz. La columna de Trajano cuenta en un friso helicoidal las guerras dacias y repite la figura del emperador."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2024-extraordinaria-original-2",
-   "examId": "arte-2024-extraordinaria",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Extraordinaria",
-   "number": "Enunciado 2",
-   "topics": [
-    "Barroco"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-extraordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-extraordinaria/2-1.webp"
-   ],
-   "solution": {
-    "text": "Rubens y Rembrandt representan dos vertientes del Barroco del XVII, ligadas a públicos diferentes.",
-    "steps": [
-     "Rubens trabajó para cortes e iglesias de los Países Bajos meridionales. En el Descendimiento de la cruz usa diagonales, cuerpos vigorosos y color cálido para implicar al fiel.",
-     "Rembrandt trabajó en la República neerlandesa. La ronda de noche transforma el retrato colectivo de milicia en acción mediante luz y movimiento. Sus autorretratos tardíos exploran el paso del tiempo con empastes."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2024-extraordinaria-original-3",
-   "examId": "arte-2024-extraordinaria",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Extraordinaria",
-   "number": "Enunciado 3",
-   "topics": [
-    "Barroco"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-extraordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-extraordinaria/3-1.webp"
-   ],
-   "solution": {
-    "text": "Jacques-Louis David hizo de la pintura neoclásica un vehículo de virtud cívica y de representación del poder.",
-    "steps": [
-     "El juramento de los Horacios contrapone la firmeza masculina al duelo familiar mediante grupos claros, dibujo preciso y arquitectura romana.",
-     "La muerte de Marat convierte un episodio revolucionario en imagen de sacrificio mediante un fondo austero. La coronación de Napoleón aplica la claridad compositiva a la ceremonia imperial."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2024-extraordinaria-original-4",
-   "examId": "arte-2024-extraordinaria",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Extraordinaria",
-   "number": "Enunciado 4",
-   "topics": [
-    "Arte contemporáneo"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-extraordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-extraordinaria/4-1.webp"
-   ],
-   "solution": {
-    "text": "Le Corbusier aplicó el racionalismo a la vivienda de la sociedad industrial.",
-    "steps": [
-     "El hormigón armado independiza soportes y cerramientos. Sus cinco puntos son pilotis, planta libre, fachada libre, ventana corrida y cubierta jardín.",
-     "La Villa Savoye desarrolla estos principios en un volumen elevado recorrido por una rampa; la Unité d’habitation amplía esa investigación a la vivienda colectiva."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2024-ordinaria-original-1",
-   "examId": "arte-2024-ordinaria",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Ordinaria",
-   "number": "Enunciado 1",
-   "topics": [
-    "Arte clásico"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-ordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-ordinaria/1-1.webp"
-   ],
-   "solution": {
-    "text": "Policleto y Fidias encarnan ideales complementarios del clasicismo griego del siglo V a. C.",
-    "steps": [
-     "En el Doríforo, Policleto aplicó un canon de proporciones y un contrapposto que alterna tensión y relajación de miembros.",
-     "Fidias dirigió el programa escultórico del Partenón. El friso de las Panateneas y los frontones unen belleza ideal, paños adheridos al cuerpo y exaltación religiosa y cívica de Atenas."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2024-ordinaria-original-2",
-   "examId": "arte-2024-ordinaria",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Ordinaria",
-   "number": "Enunciado 2",
-   "topics": [
-    "Arte clásico"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-ordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-ordinaria/2-1.webp"
-   ],
-   "solution": {
-    "text": "En el Quattrocento italiano Brunelleschi y Alberti recuperaron las proporciones y órdenes clásicos.",
-    "steps": [
-     "Brunelleschi cubrió Santa Maria del Fiore con una cúpula de doble cascarón y nervios. En San Lorenzo, arcos, columnas y módulos repetidos hacen legible el espacio.",
-     "Alberti unificó la fachada de Santa Maria Novella mediante geometría y volutas. En el palacio Rucellai superpuso pilastras y cornisas para articular los pisos."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2024-ordinaria-original-3",
-   "examId": "arte-2024-ordinaria",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Ordinaria",
-   "number": "Enunciado 3",
-   "topics": [
-    "Barroco"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-ordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-ordinaria/3-1.webp"
-   ],
-   "solution": {
-    "text": "Caravaggio acercó la pintura religiosa al espectador mediante modelos cotidianos, gestos reconocibles y luz dirigida.",
-    "steps": [
-     "En La vocación de san Mateo, la luz atraviesa la penumbra y acompaña la mano de Cristo. El tenebrismo jerarquiza las figuras y fija un instante narrativo.",
-     "Artemisia Gentileschi adopta esa iluminación en Judit decapitando a Holofernes. El choque de diagonales y el esfuerzo físico de las mujeres intensifican la acción."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2024-ordinaria-original-4",
-   "examId": "arte-2024-ordinaria",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Ordinaria",
-   "number": "Enunciado 4",
-   "topics": [
-    "Barroco"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-ordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-ordinaria/4-1.webp"
-   ],
-   "solution": {
-    "text": "El impresionismo francés estudió la percepción cambiante de la luz y la vida moderna. La exposición independiente de 1874 dio visibilidad al grupo.",
-    "steps": [
-     "Monet repite motivos como la catedral de Ruan para registrar cambios atmosféricos. Renoir representa la luz filtrada sobre rostros y vestidos en el Baile del Moulin de la Galette.",
-     "Degas se interesa por ensayos y bailarinas; su dibujo firme, encuadres recortados y diagonales construyen una instantaneidad cuidadosamente preparada."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2024-reserva2-original-1",
-   "examId": "arte-2024-reserva2",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Reserva 2",
-   "number": "Enunciado 1",
-   "topics": [
-    "Arte clásico"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva2-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-reserva2/1-1.webp"
-   ],
-   "solution": {
-    "text": "Roma usó el retrato para conservar la identidad familiar y el relieve histórico para construir memoria pública.",
-    "steps": [
-     "En la República, arrugas y facciones individualizadas expresaban experiencia cívica. El Augusto de Prima Porta combina parecido, canon griego y gesto de mando para legitimar al emperador.",
-     "La procesión del Ara Pacis integra a la familia imperial en una ceremonia de paz. La columna de Trajano cuenta en un friso helicoidal las guerras dacias y repite la figura del emperador."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2024-reserva2-original-2",
-   "examId": "arte-2024-reserva2",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Reserva 2",
-   "number": "Enunciado 2",
-   "topics": [
-    "Arte clásico"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva2-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-reserva2/2-1.webp"
-   ],
-   "solution": {
-    "text": "En el Quattrocento italiano Brunelleschi y Alberti recuperaron las proporciones y órdenes clásicos.",
-    "steps": [
-     "Brunelleschi cubrió Santa Maria del Fiore con una cúpula de doble cascarón y nervios. En San Lorenzo, arcos, columnas y módulos repetidos hacen legible el espacio.",
-     "Alberti unificó la fachada de Santa Maria Novella mediante geometría y volutas. En el palacio Rucellai superpuso pilastras y cornisas para articular los pisos."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2024-reserva2-original-3",
-   "examId": "arte-2024-reserva2",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Reserva 2",
-   "number": "Enunciado 3",
-   "topics": [
-    "Barroco"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva2-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-reserva2/3-1.webp"
-   ],
-   "solution": {
-    "text": "Velázquez desarrolló una pintura basada en la observación, la luz y la relación entre imagen y espectador.",
-    "steps": [
-     "En El aguador de Sevilla diferencia barro, vidrio y piel mediante luz y textura. En Madrid se consolida como retratista de Felipe IV.",
-     "En La rendición de Breda humaniza la victoria mediante el encuentro de los generales. En Las meninas, espejo, miradas y autorretrato implican al espectador en el problema de la representación."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2024-reserva2-original-4",
-   "examId": "arte-2024-reserva2",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Reserva 2",
-   "number": "Enunciado 4",
-   "topics": [
-    "Barroco"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva2-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-reserva2/4-1.webp"
-   ],
-   "solution": {
-    "text": "El impresionismo francés estudió la percepción cambiante de la luz y la vida moderna. La exposición independiente de 1874 dio visibilidad al grupo.",
-    "steps": [
-     "Monet repite motivos como la catedral de Ruan para registrar cambios atmosféricos. Renoir representa la luz filtrada sobre rostros y vestidos en el Baile del Moulin de la Galette.",
-     "Degas se interesa por ensayos y bailarinas; su dibujo firme, encuadres recortados y diagonales construyen una instantaneidad cuidadosamente preparada."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2024-reserva3-original-1",
-   "examId": "arte-2024-reserva3",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Reserva 3",
-   "number": "Enunciado 1",
-   "topics": [
-    "Historia del Arte"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva3-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-reserva3/1-1.webp"
-   ],
-   "solution": {
-    "text": "La Alhambra combina fortaleza, residencia cortesana y sede del poder nazarí; el Generalife era una almunia de recreo y cultivo.",
-    "steps": [
-     "En Comares, el patio de los Arrayanes conduce al salón del trono. En el palacio de los Leones, la fuente y los canales ordenan el patio y sus espacios domésticos y representativos.",
-     "Yesería, epigrafía, alicatados y mocárabes cubren las superficies. El agua abastece los jardines, refresca y multiplica las fachadas mediante reflejos. El patio de la Acequia del Generalife reúne canales, huertos y pabellones."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2024-reserva3-original-2",
-   "examId": "arte-2024-reserva3",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Reserva 3",
-   "number": "Enunciado 2",
-   "topics": [
-    "Barroco"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva3-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-reserva3/2-1.webp"
-   ],
-   "solution": {
-    "text": "Bernini transformó la escultura barroca romana en acción ante el espectador.",
-    "steps": [
-     "En el David, el giro del cuerpo prepara el lanzamiento hacia el espacio exterior. En Apolo y Dafne, la metamorfosis de dedos en hojas y pies en raíces deja suspendido el desenlace del mito.",
-     "En el Éxtasis de santa Teresa, luz oculta, mármoles y palcos integran al espectador en la capilla Cornaro. Las diagonales y los paños agitados expresan la experiencia mística."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2024-reserva3-original-3",
-   "examId": "arte-2024-reserva3",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Reserva 3",
-   "number": "Enunciado 3",
-   "topics": [
-    "Renacimiento"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva3-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-reserva3/3-1.webp"
-   ],
-   "solution": {
-    "text": "En el siglo XVI, la arquitectura española pasó de las fachadas platerescas a la austeridad monumental de El Escorial.",
-    "steps": [
-     "La fachada de la Universidad de Salamanca aplica medallones, heráldica y grutescos sobre una estructura aún ligada al gótico. En Granada, Pedro Machuca inscribe el patio circular del palacio de Carlos V en un bloque cuadrado.",
-     "El Escorial, iniciado por Juan Bautista de Toledo y continuado por Juan de Herrera, reúne monasterio, palacio y basílica en una trama geométrica. El granito y los muros sobrios expresan el rigor de la monarquía de Felipe II."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2024-reserva3-original-4",
-   "examId": "arte-2024-reserva3",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Reserva 3",
-   "number": "Enunciado 4",
-   "topics": [
-    "Renacimiento"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva3-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-reserva3/4-1.webp"
-   ],
-   "solution": {
-    "text": "El impresionismo francés estudió la percepción cambiante de la luz y la vida moderna. La exposición independiente de 1874 dio visibilidad al grupo.",
-    "steps": [
-     "Monet repite motivos como la catedral de Ruan para registrar cambios atmosféricos. Renoir representa la luz filtrada sobre rostros y vestidos en el Baile del Moulin de la Galette.",
-     "Degas se interesa por ensayos y bailarinas; su dibujo firme, encuadres recortados y diagonales construyen una instantaneidad cuidadosamente preparada."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2024-reserva4-original-1",
-   "examId": "arte-2024-reserva4",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Reserva 4",
-   "number": "Enunciado 1",
-   "topics": [
-    "Historia del Arte"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva4-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-reserva4/1-1.webp"
-   ],
-   "solution": {
-    "text": "Los primitivos flamencos del siglo XV unieron observación minuciosa, simbolismo y veladuras al óleo sobre tabla.",
-    "steps": [
-     "La demanda de cortes, burguesía y comunidades religiosas favoreció retratos y retablos. El óleo distingue texturas y reflejos mediante capas translúcidas.",
-     "El Políptico del Cordero Místico de Gante se vincula a Hubert y Jan van Eyck. En el retrato de los Arnolfini, Jan amplía el interior doméstico mediante el espejo convexo y demuestra su precisión descriptiva."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2024-reserva4-original-2",
-   "examId": "arte-2024-reserva4",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Reserva 4",
-   "number": "Enunciado 2",
-   "topics": [
-    "Historia del Arte"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva4-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-reserva4/2-1.webp"
-   ],
-   "solution": {
-    "text": "En el Quattrocento italiano Brunelleschi y Alberti recuperaron las proporciones y órdenes clásicos.",
-    "steps": [
-     "Brunelleschi cubrió Santa Maria del Fiore con una cúpula de doble cascarón y nervios. En San Lorenzo, arcos, columnas y módulos repetidos hacen legible el espacio.",
-     "Alberti unificó la fachada de Santa Maria Novella mediante geometría y volutas. En el palacio Rucellai superpuso pilastras y cornisas para articular los pisos."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2024-reserva4-original-3",
-   "examId": "arte-2024-reserva4",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Reserva 4",
-   "number": "Enunciado 3",
-   "topics": [
-    "Barroco"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva4-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-reserva4/3-1.webp"
-   ],
-   "solution": {
-    "text": "Bernini transformó la escultura barroca romana en acción ante el espectador.",
-    "steps": [
-     "En el David, el giro del cuerpo prepara el lanzamiento hacia el espacio exterior. En Apolo y Dafne, la metamorfosis de dedos en hojas y pies en raíces deja suspendido el desenlace del mito.",
-     "En el Éxtasis de santa Teresa, luz oculta, mármoles y palcos integran al espectador en la capilla Cornaro. Las diagonales y los paños agitados expresan la experiencia mística."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2024-reserva4-original-4",
-   "examId": "arte-2024-reserva4",
-   "subject": "arte",
-   "year": 2024,
-   "session": "Reserva 4",
-   "number": "Enunciado 4",
-   "topics": [
-    "Barroco"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2024-reserva4-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2024-reserva4/4-1.webp"
-   ],
-   "solution": {
-    "text": "Le Corbusier aplicó el racionalismo a la vivienda de la sociedad industrial.",
-    "steps": [
-     "El hormigón armado independiza soportes y cerramientos. Sus cinco puntos son pilotis, planta libre, fachada libre, ventana corrida y cubierta jardín.",
-     "La Villa Savoye desarrolla estos principios en un volumen elevado recorrido por una rampa; la Unité d’habitation amplía esa investigación a la vivienda colectiva."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-extraordinaria-original-1",
-   "examId": "arte-2025-extraordinaria",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Extraordinaria",
-   "number": "Imagen A",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-extraordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-extraordinaria/1-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-extraordinaria-original-2",
-   "examId": "arte-2025-extraordinaria",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Extraordinaria",
-   "number": "Imagen B",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-extraordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-extraordinaria/2-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-extraordinaria-original-3",
-   "examId": "arte-2025-extraordinaria",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Extraordinaria",
-   "number": "Imagen C",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-extraordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-extraordinaria/3-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-extraordinaria-original-4",
-   "examId": "arte-2025-extraordinaria",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Extraordinaria",
-   "number": "Imagen D",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-extraordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-extraordinaria/4-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-extraordinaria-original-5",
-   "examId": "arte-2025-extraordinaria",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Extraordinaria",
-   "number": "Enunciado 1",
-   "topics": [
-    "Barroco"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-extraordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-extraordinaria/5-1.webp"
-   ],
-   "solution": {
-    "text": "Bernini y Borromini transformaron la iglesia barroca romana mediante superficies curvas, geometría y luz.",
-    "steps": [
-     "En Sant’Andrea al Quirinale, el óvalo transversal de Bernini dirige la mirada hacia el altar; escultura, arquitectura y color producen una experiencia unitaria.",
-     "En San Carlo alle Quattro Fontane, Borromini encadena curvas cóncavas y convexas; la cúpula oval y los casetones decrecientes hacen parecer más alto el interior."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-extraordinaria-original-6",
-   "examId": "arte-2025-extraordinaria",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Extraordinaria",
-   "number": "Enunciado 2",
-   "topics": [
-    "Barroco"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-extraordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-extraordinaria/6-1.webp"
-   ],
-   "solution": {
-    "text": "Praxíteles pertenece al clasicismo tardío griego del siglo IV a. C. y humanizó la imagen de los dioses.",
-    "steps": [
-     "La curva praxiteliana desplaza la cadera y dibuja una S con apoyo lateral. El modelado suave proporciona gradaciones luminosas.",
-     "La Afrodita de Cnido muestra a la diosa desnuda en el contexto del baño; el Hermes con Dioniso niño, tradicionalmente atribuido al maestro, propone una relación cotidiana entre dioses."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-extraordinaria-original-7",
-   "examId": "arte-2025-extraordinaria",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Extraordinaria",
-   "number": "Enunciado 3",
-   "topics": [
-    "Arte clásico"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-extraordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-extraordinaria/7-1.webp"
-   ],
-   "solution": {
-    "text": "Los primitivos flamencos del siglo XV unieron observación minuciosa, simbolismo y veladuras al óleo sobre tabla.",
-    "steps": [
-     "La demanda de cortes, burguesía y comunidades religiosas favoreció retratos y retablos. El óleo distingue texturas y reflejos mediante capas translúcidas.",
-     "El Políptico del Cordero Místico de Gante se vincula a Hubert y Jan van Eyck. En el retrato de los Arnolfini, Jan amplía el interior doméstico mediante el espejo convexo y demuestra su precisión descriptiva."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-modelo-original-1",
-   "examId": "arte-2025-modelo",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Modelo",
-   "number": "Imagen A",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 14,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-modelo-examen-criterios-es.pdf#page=14",
-   "images": [
-    "/pau-practice/arte-2025-modelo/1-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-modelo-original-2",
-   "examId": "arte-2025-modelo",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Modelo",
-   "number": "Imagen B",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 14,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-modelo-examen-criterios-es.pdf#page=14",
-   "images": [
-    "/pau-practice/arte-2025-modelo/2-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-modelo-original-3",
-   "examId": "arte-2025-modelo",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Modelo",
-   "number": "Imagen C",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 14,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-modelo-examen-criterios-es.pdf#page=14",
-   "images": [
-    "/pau-practice/arte-2025-modelo/3-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-modelo-original-4",
-   "examId": "arte-2025-modelo",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Modelo",
-   "number": "Imagen D",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 14,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-modelo-examen-criterios-es.pdf#page=14",
-   "images": [
-    "/pau-practice/arte-2025-modelo/4-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-modelo-original-5",
-   "examId": "arte-2025-modelo",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Modelo",
-   "number": "Enunciado 1",
-   "topics": [
-    "Arte clásico"
-   ],
-   "cut": "ejercicio",
-   "page": 14,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-modelo-examen-criterios-es.pdf#page=14",
-   "images": [
-    "/pau-practice/arte-2025-modelo/5-1.webp"
-   ],
-   "solution": {
-    "text": "La escultura clásica griega pasó del equilibrio ideal del siglo V a. C. a las actitudes íntimas del IV.",
-    "steps": [
-     "El Doríforo de Policleto aplica relaciones de proporción y contrapposto. Fidias dirigió la escultura del Partenón, donde frontones y friso vinculan anatomía ideal, mito y comunidad.",
-     "Praxíteles flexibilizó el cuerpo mediante apoyo lateral, curva de la cadera y modelado suave, como en la Afrodita de Cnido."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-modelo-original-6",
-   "examId": "arte-2025-modelo",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Modelo",
-   "number": "Enunciado 2",
-   "topics": [
-    "Renacimiento"
-   ],
-   "cut": "ejercicio",
-   "page": 14,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-modelo-examen-criterios-es.pdf#page=14",
-   "images": [
-    "/pau-practice/arte-2025-modelo/6-1.webp"
-   ],
-   "solution": {
-    "text": "Brunelleschi y Miguel Ángel representan dos momentos del Renacimiento: el equilibrio proporcional del Quattrocento y la tensión plástica del Cinquecento.",
-    "steps": [
-     "Brunelleschi resolvió la cúpula florentina con doble cascarón y nervios. En San Lorenzo la repetición modular hace visible la lógica del edificio.",
-     "Miguel Ángel trató el muro como materia escultórica en la Biblioteca Laurenciana, con columnas encastradas y escalera invasiva. En San Pedro de Roma devolvió unidad al proyecto alrededor de la gran cúpula."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-modelo-original-7",
-   "examId": "arte-2025-modelo",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Modelo",
-   "number": "Enunciado 3",
-   "topics": [
-    "Renacimiento"
-   ],
-   "cut": "ejercicio",
-   "page": 14,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-modelo-examen-criterios-es.pdf#page=14",
-   "images": [
-    "/pau-practice/arte-2025-modelo/7-1.webp"
-   ],
-   "solution": {
-    "text": "Caravaggio acercó la pintura religiosa al espectador mediante modelos cotidianos, gestos reconocibles y luz dirigida.",
-    "steps": [
-     "En La vocación de san Mateo, la luz atraviesa la penumbra y acompaña la mano de Cristo. El tenebrismo jerarquiza las figuras y fija un instante narrativo.",
-     "Artemisia Gentileschi adopta esa iluminación en Judit decapitando a Holofernes. El choque de diagonales y el esfuerzo físico de las mujeres intensifican la acción."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-ordinaria-original-1",
-   "examId": "arte-2025-ordinaria",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Ordinaria",
-   "number": "Imagen A",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-ordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-ordinaria/1-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-ordinaria-original-2",
-   "examId": "arte-2025-ordinaria",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Ordinaria",
-   "number": "Imagen B",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-ordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-ordinaria/2-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-ordinaria-original-3",
-   "examId": "arte-2025-ordinaria",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Ordinaria",
-   "number": "Imagen C",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-ordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-ordinaria/3-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-ordinaria-original-4",
-   "examId": "arte-2025-ordinaria",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Ordinaria",
-   "number": "Imagen D",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-ordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-ordinaria/4-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-ordinaria-original-5",
-   "examId": "arte-2025-ordinaria",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Ordinaria",
-   "number": "Enunciado 1",
-   "topics": [
-    "Arte clásico"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-ordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-ordinaria/5-1.webp"
-   ],
-   "solution": {
-    "text": "El Partenón es un templo dórico períptero y octástilo levantado en la Acrópolis ateniense por Ictino y Calícrates en el siglo V a. C.",
-    "steps": [
-     "El dórico carece de basa y alterna triglifos y metopas. El jónico tiene basa, volutas y friso corrido; el corintio presenta hojas de acanto en el capitel.",
-     "El Partenón incorpora un friso jónico interior. Curvatura del estilóbato y éntasis ajustan su percepción; la estatua de Atenea y el programa de Fidias unen culto e identidad cívica."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-ordinaria-original-6",
-   "examId": "arte-2025-ordinaria",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Ordinaria",
-   "number": "Enunciado 2",
-   "topics": [
-    "Renacimiento"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-ordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-ordinaria/6-1.webp"
-   ],
-   "solution": {
-    "text": "Miguel Ángel convirtió la anatomía clásica en lenguaje de tensión espiritual y psicológica.",
-    "steps": [
-     "En la Piedad vaticana, el grupo piramidal y el contraste entre paños y torso combinan dolor y serenidad. El David, en contrapposto, concentra la tensión en la mirada y las manos antes del combate.",
-     "El Moisés gira la cabeza y tensa el cuerpo pese a estar sentado: esta energía contenida caracteriza su terribilità. Las tumbas de los Médici vinculan figura, arquitectura y alegoría del tiempo."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-ordinaria-original-7",
-   "examId": "arte-2025-ordinaria",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Ordinaria",
-   "number": "Enunciado 3",
-   "topics": [
-    "Renacimiento"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-ordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-ordinaria/7-1.webp"
-   ],
-   "solution": {
-    "text": "Picasso y Braque desarrollaron el cubismo en París a comienzos del siglo XX, al reconstruir los objetos en planos y abandonar la perspectiva única.",
-    "steps": [
-     "Las señoritas de Aviñón anticipa la ruptura espacial. En el cubismo analítico la fragmentación y la paleta de grises y ocres revelan relaciones estructurales.",
-     "El cubismo sintético compone objetos con signos legibles y planos amplios. El collage y los papiers collés integran materiales reales, letras y papeles impresos."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-reserva1-original-1",
-   "examId": "arte-2025-reserva1",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 1",
-   "number": "Imagen A",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva1-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva1/1-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-reserva1-original-2",
-   "examId": "arte-2025-reserva1",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 1",
-   "number": "Imagen B",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva1-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva1/2-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-reserva1-original-3",
-   "examId": "arte-2025-reserva1",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 1",
-   "number": "Imagen C",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva1-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva1/3-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-reserva1-original-4",
-   "examId": "arte-2025-reserva1",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 1",
-   "number": "Imagen D",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva1-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva1/4-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-reserva1-original-5",
-   "examId": "arte-2025-reserva1",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 1",
-   "number": "Enunciado 1",
-   "topics": [
-    "Arte clásico"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva1-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva1/5-1.webp"
-   ],
-   "solution": {
-    "text": "Roma usó el retrato para conservar la identidad familiar y el relieve histórico para construir memoria pública.",
-    "steps": [
-     "En la República, arrugas y facciones individualizadas expresaban experiencia cívica. El Augusto de Prima Porta combina parecido, canon griego y gesto de mando para legitimar al emperador.",
-     "La procesión del Ara Pacis integra a la familia imperial en una ceremonia de paz. La columna de Trajano cuenta en un friso helicoidal las guerras dacias y repite la figura del emperador."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-reserva1-original-6",
-   "examId": "arte-2025-reserva1",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 1",
-   "number": "Enunciado 2",
-   "topics": [
-    "Arte clásico"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva1-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva1/6-1.webp"
-   ],
-   "solution": {
-    "text": "Masaccio y Botticelli encarnan la construcción espacial y la expresividad lineal del Quattrocento florentino.",
-    "steps": [
-     "En la Trinidad, Masaccio une perspectiva central y cuerpos modelados por luz. En El tributo presenta distintos momentos narrativos en un espacio continuo.",
-     "Botticelli privilegia línea sinuosa, ritmo y silueta estilizada. El nacimiento de Venus y La primavera recuperan temas mitológicos para la cultura humanista florentina."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-reserva1-original-7",
-   "examId": "arte-2025-reserva1",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 1",
-   "number": "Enunciado 3",
-   "topics": [
-    "Historia del Arte"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva1-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva1/7-1.webp"
-   ],
-   "solution": {
-    "text": "La industria del siglo XIX permitió estructuras de hierro y amplias superficies de vidrio destinadas a estaciones, mercados y exposiciones.",
-    "steps": [
-     "El esqueleto metálico concentra cargas, libera el muro y hace posibles grandes luces. El vidrio aporta iluminación y la prefabricación reduce tiempos de montaje.",
-     "El Crystal Palace de Paxton, construido para Londres en 1851, se compuso de módulos repetidos. La Galería de las Máquinas de París de 1889 ilustra la ampliación de los espacios diáfanos."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-reserva2-original-1",
-   "examId": "arte-2025-reserva2",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 2",
-   "number": "Imagen A",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva2-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva2/1-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-reserva2-original-2",
-   "examId": "arte-2025-reserva2",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 2",
-   "number": "Imagen B",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva2-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva2/2-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-reserva2-original-3",
-   "examId": "arte-2025-reserva2",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 2",
-   "number": "Imagen C",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva2-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva2/3-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-reserva2-original-4",
-   "examId": "arte-2025-reserva2",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 2",
-   "number": "Imagen D",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva2-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva2/4-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-reserva2-original-5",
-   "examId": "arte-2025-reserva2",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 2",
-   "number": "Enunciado 1",
-   "topics": [
-    "Arte medieval"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva2-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva2/5-1.webp"
-   ],
-   "solution": {
-    "text": "La mezquita de Córdoba expresa la evolución del poder omeya desde el emirato hasta el califato.",
-    "steps": [
-     "Abderramán I promovió la primera sala de oración. Las columnas y las dos alturas de arcos, de herradura y de medio punto, permiten ganar altura; las dovelas alternas articulan el interior.",
-     "Tras la ampliación de Abderramán II, Abderramán III intervino en patio y alminar. Alhakén II construyó la maqsura y el mihrab con mosaicos, arcos entrecruzados y cúpulas nervadas. Almanzor amplió hacia el este y dejó el mihrab descentrado."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-reserva2-original-6",
-   "examId": "arte-2025-reserva2",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 2",
-   "number": "Enunciado 2",
-   "topics": [
-    "Arte medieval"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva2-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva2/6-1.webp"
-   ],
-   "solution": {
-    "text": "La escultura clásica griega pasó del equilibrio ideal del siglo V a. C. a las actitudes íntimas del IV.",
-    "steps": [
-     "El Doríforo de Policleto aplica relaciones de proporción y contrapposto. Fidias dirigió la escultura del Partenón, donde frontones y friso vinculan anatomía ideal, mito y comunidad.",
-     "Praxíteles flexibilizó el cuerpo mediante apoyo lateral, curva de la cadera y modelado suave, como en la Afrodita de Cnido."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-reserva2-original-7",
-   "examId": "arte-2025-reserva2",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 2",
-   "number": "Enunciado 3",
-   "topics": [
-    "Siglos XVIII y XIX"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva2-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva2/7-1.webp"
-   ],
-   "solution": {
-    "text": "Goya (1746–1828) pasó de la observación de costumbres y corte a una pintura crítica de la guerra, el miedo y la superstición.",
-    "steps": [
-     "Los cartones para tapices, como El quitasol, muestran una paleta luminosa. La familia de Carlos IV individualiza gestos y rostros dentro del retrato oficial.",
-     "Los Caprichos usan aguafuerte y aguatinta para satirizar prejuicios. El 3 de mayo de 1808 enfrenta el rostro iluminado del fusilado a la fila anónima de soldados. Las Pinturas negras intensifican la pincelada y la subjetividad, como en Saturno."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-reserva3-original-1",
-   "examId": "arte-2025-reserva3",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 3",
-   "number": "Imagen A",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva3-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva3/1-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-reserva3-original-2",
-   "examId": "arte-2025-reserva3",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 3",
-   "number": "Imagen B",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva3-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva3/2-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-reserva3-original-3",
-   "examId": "arte-2025-reserva3",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 3",
-   "number": "Imagen C",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva3-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva3/3-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-reserva3-original-4",
-   "examId": "arte-2025-reserva3",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 3",
-   "number": "Imagen D",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva3-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva3/4-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-reserva3-original-5",
-   "examId": "arte-2025-reserva3",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 3",
-   "number": "Enunciado 1",
-   "topics": [
-    "Arte medieval"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva3-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva3/5-1.webp"
-   ],
-   "solution": {
-    "text": "La mezquita de Córdoba expresa la evolución del poder omeya desde el emirato hasta el califato.",
-    "steps": [
-     "Abderramán I promovió la primera sala de oración. Las columnas y las dos alturas de arcos, de herradura y de medio punto, permiten ganar altura; las dovelas alternas articulan el interior.",
-     "Tras la ampliación de Abderramán II, Abderramán III intervino en patio y alminar. Alhakén II construyó la maqsura y el mihrab con mosaicos, arcos entrecruzados y cúpulas nervadas. Almanzor amplió hacia el este y dejó el mihrab descentrado."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-reserva3-original-6",
-   "examId": "arte-2025-reserva3",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 3",
-   "number": "Enunciado 2",
-   "topics": [
-    "Renacimiento"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva3-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva3/6-1.webp"
-   ],
-   "solution": {
-    "text": "Miguel Ángel convirtió la anatomía clásica en lenguaje de tensión espiritual y psicológica.",
-    "steps": [
-     "En la Piedad vaticana, el grupo piramidal y el contraste entre paños y torso combinan dolor y serenidad. El David, en contrapposto, concentra la tensión en la mirada y las manos antes del combate.",
-     "El Moisés gira la cabeza y tensa el cuerpo pese a estar sentado: esta energía contenida caracteriza su terribilità. Las tumbas de los Médici vinculan figura, arquitectura y alegoría del tiempo."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-reserva3-original-7",
-   "examId": "arte-2025-reserva3",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 3",
-   "number": "Enunciado 3",
-   "topics": [
-    "Renacimiento"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva3-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva3/7-1.webp"
-   ],
-   "solution": {
-    "text": "Goya (1746–1828) pasó de la observación de costumbres y corte a una pintura crítica de la guerra, el miedo y la superstición.",
-    "steps": [
-     "Los cartones para tapices, como El quitasol, muestran una paleta luminosa. La familia de Carlos IV individualiza gestos y rostros dentro del retrato oficial.",
-     "Los Caprichos usan aguafuerte y aguatinta para satirizar prejuicios. El 3 de mayo de 1808 enfrenta el rostro iluminado del fusilado a la fila anónima de soldados. Las Pinturas negras intensifican la pincelada y la subjetividad, como en Saturno."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-reserva4-original-1",
-   "examId": "arte-2025-reserva4",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 4",
-   "number": "Imagen A",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva4-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva4/1-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-reserva4-original-2",
-   "examId": "arte-2025-reserva4",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 4",
-   "number": "Imagen B",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva4-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva4/2-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-reserva4-original-3",
-   "examId": "arte-2025-reserva4",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 4",
-   "number": "Imagen C",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva4-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva4/3-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-reserva4-original-4",
-   "examId": "arte-2025-reserva4",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 4",
-   "number": "Imagen D",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva4-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva4/4-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2025-reserva4-original-5",
-   "examId": "arte-2025-reserva4",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 4",
-   "number": "Enunciado 1",
-   "topics": [
-    "Historia del Arte"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva4-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva4/5-1.webp"
-   ],
-   "solution": {
-    "text": "La Alhambra combina fortaleza, residencia cortesana y sede del poder nazarí; el Generalife era una almunia de recreo y cultivo.",
-    "steps": [
-     "En Comares, el patio de los Arrayanes conduce al salón del trono. En el palacio de los Leones, la fuente y los canales ordenan el patio y sus espacios domésticos y representativos.",
-     "Yesería, epigrafía, alicatados y mocárabes cubren las superficies. El agua abastece los jardines, refresca y multiplica las fachadas mediante reflejos. El patio de la Acequia del Generalife reúne canales, huertos y pabellones."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-reserva4-original-6",
-   "examId": "arte-2025-reserva4",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 4",
-   "number": "Enunciado 2",
-   "topics": [
-    "Renacimiento"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva4-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva4/6-1.webp"
-   ],
-   "solution": {
-    "text": "Donatello renovó la escultura del Quattrocento florentino mediante estudio de la Antigüedad, naturalismo y expresividad.",
-    "steps": [
-     "En el San Jorge se concentra la tensión antes de la acción. En sus relieves, el schiacciato sugiere profundidad con mínimas diferencias de talla.",
-     "El David de bronce recupera desnudo exento y contrapposto. El Gattamelata de Padua retoma la estatua ecuestre antigua; la Magdalena penitente explora el ascetismo con madera tallada."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2025-reserva4-original-7",
-   "examId": "arte-2025-reserva4",
-   "subject": "arte",
-   "year": 2025,
-   "session": "Reserva 4",
-   "number": "Enunciado 3",
-   "topics": [
-    "Renacimiento"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2025-reserva4-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2025-reserva4/7-1.webp"
-   ],
-   "solution": {
-    "text": "Goya (1746–1828) pasó de la observación de costumbres y corte a una pintura crítica de la guerra, el miedo y la superstición.",
-    "steps": [
-     "Los cartones para tapices, como El quitasol, muestran una paleta luminosa. La familia de Carlos IV individualiza gestos y rostros dentro del retrato oficial.",
-     "Los Caprichos usan aguafuerte y aguatinta para satirizar prejuicios. El 3 de mayo de 1808 enfrenta el rostro iluminado del fusilado a la fila anónima de soldados. Las Pinturas negras intensifican la pincelada y la subjetividad, como en Saturno."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2026-extraordinaria-original-1",
-   "examId": "arte-2026-extraordinaria",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Extraordinaria",
-   "number": "Imagen A",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-extraordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-extraordinaria/1-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2026-extraordinaria-original-2",
-   "examId": "arte-2026-extraordinaria",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Extraordinaria",
-   "number": "Imagen B",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-extraordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-extraordinaria/2-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2026-extraordinaria-original-3",
-   "examId": "arte-2026-extraordinaria",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Extraordinaria",
-   "number": "Imagen C",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-extraordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-extraordinaria/3-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2026-extraordinaria-original-4",
-   "examId": "arte-2026-extraordinaria",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Extraordinaria",
-   "number": "Imagen D",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-extraordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-extraordinaria/4-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2026-extraordinaria-original-5",
-   "examId": "arte-2026-extraordinaria",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Extraordinaria",
-   "number": "Enunciado 1",
-   "topics": [
-    "Renacimiento"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-extraordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-extraordinaria/5-1.webp"
-   ],
-   "solution": {
-    "text": "Brunelleschi y Miguel Ángel representan dos momentos del Renacimiento: el equilibrio proporcional del Quattrocento y la tensión plástica del Cinquecento.",
-    "steps": [
-     "Brunelleschi resolvió la cúpula florentina con doble cascarón y nervios. En San Lorenzo la repetición modular hace visible la lógica del edificio.",
-     "Miguel Ángel trató el muro como materia escultórica en la Biblioteca Laurenciana, con columnas encastradas y escalera invasiva. En San Pedro de Roma devolvió unidad al proyecto alrededor de la gran cúpula."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2026-extraordinaria-original-6",
-   "examId": "arte-2026-extraordinaria",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Extraordinaria",
-   "number": "Enunciado 2",
-   "topics": [
-    "Renacimiento"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-extraordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-extraordinaria/6-1.webp"
-   ],
-   "solution": {
-    "text": "Los primitivos flamencos del siglo XV unieron observación minuciosa, simbolismo y veladuras al óleo sobre tabla.",
-    "steps": [
-     "La demanda de cortes, burguesía y comunidades religiosas favoreció retratos y retablos. El óleo distingue texturas y reflejos mediante capas translúcidas.",
-     "El Políptico del Cordero Místico de Gante se vincula a Hubert y Jan van Eyck. En el retrato de los Arnolfini, Jan amplía el interior doméstico mediante el espejo convexo y demuestra su precisión descriptiva."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2026-extraordinaria-original-7",
-   "examId": "arte-2026-extraordinaria",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Extraordinaria",
-   "number": "Enunciado 3",
-   "topics": [
-    "Arte clásico"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-extraordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-extraordinaria/7-1.webp"
-   ],
-   "solution": {
-    "text": "Roma usó el retrato para conservar la identidad familiar y el relieve histórico para construir memoria pública.",
-    "steps": [
-     "En la República, arrugas y facciones individualizadas expresaban experiencia cívica. El Augusto de Prima Porta combina parecido, canon griego y gesto de mando para legitimar al emperador.",
-     "La procesión del Ara Pacis integra a la familia imperial en una ceremonia de paz. La columna de Trajano cuenta en un friso helicoidal las guerras dacias y repite la figura del emperador."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2026-modelo-original-1",
-   "examId": "arte-2026-modelo",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Modelo",
-   "number": "Enunciado 1",
-   "topics": [
-    "Arte clásico"
-   ],
-   "cut": "ejercicio",
-   "page": 16,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-modelo-examen-criterios-es.pdf#page=16",
-   "images": [
-    "/pau-practice/arte-2026-modelo/1.webp"
-   ],
-   "solution": {
-    "text": "El Partenón de Atenas reúne una estructura dórica con un friso jónico.",
-    "steps": [
-     "En la polis griega, el templo albergaba la imagen de la divinidad. El sistema adintelado y las proporciones entre soporte y entablamento distinguen los órdenes.",
-     "El dórico carece de basa y presenta triglifos y metopas. El jónico usa basa, volutas y un friso corrido. El corintio se distingue por sus capiteles de acanto.",
-     "En la Atenas de Pericles, Ictino y Calícrates proyectaron para Atenea un templo de mármol períptero y octástilo. La ligera curvatura del estilóbato y el éntasis corrigen la percepción del conjunto."
-    ],
-    "source": "IA",
-    "review": "Comentario modelo de Norte Student."
-   }
-  },
-  {
-   "id": "arte-2026-modelo-original-2",
-   "examId": "arte-2026-modelo",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Modelo",
-   "number": "Enunciado 2",
-   "topics": [
-    "Renacimiento"
-   ],
-   "cut": "ejercicio",
-   "page": 16,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-modelo-examen-criterios-es.pdf#page=16",
-   "images": [
-    "/pau-practice/arte-2026-modelo/2.webp"
-   ],
-   "solution": {
-    "text": "Miguel Ángel renovó la escultura del Renacimiento italiano al convertir el cuerpo humano en vehículo de tensión espiritual y psicológica.",
-    "steps": [
-     "La Piedad del Vaticano organiza a María y Cristo en un grupo piramidal de mármol pulido. El contraste entre los amplios pliegues y el torso de Cristo refuerza la serenidad del duelo.",
-     "En el David, el contrapposto deriva de modelos antiguos, mientras la mirada concentrada y la mano tensa sitúan la acción antes del combate. La figura adquirió un significado cívico en Florencia.",
-     "El Moisés combina la postura sedente con el giro de la cabeza y la energía contenida. Ejemplifica la terribilità de la madurez del artista."
-    ],
-    "source": "IA",
-    "review": "Comentario modelo de Norte Student."
-   }
-  },
-  {
-   "id": "arte-2026-modelo-original-3",
-   "examId": "arte-2026-modelo",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Modelo",
-   "number": "Enunciado 3",
-   "topics": [
-    "Arte contemporáneo"
-   ],
-   "cut": "ejercicio",
-   "page": 16,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-modelo-examen-criterios-es.pdf#page=16",
-   "images": [
-    "/pau-practice/arte-2026-modelo/3.webp"
-   ],
-   "solution": {
-    "text": "El cubismo, impulsado por Picasso y Braque en París a comienzos del siglo XX, cuestionó el punto de vista único de la perspectiva tradicional.",
-    "steps": [
-     "La huella de Cézanne se aprecia en la reconstrucción geométrica del volumen. Las señoritas de Aviñón anticipa la ruptura espacial.",
-     "En la fase analítica, los planos fragmentan el objeto y se interpenetran con el fondo. Una paleta sobria facilita la lectura de esa estructura.",
-     "En la fase sintética, planos más amplios, signos y materiales pegados reconstruyen el objeto. El collage introduce fragmentos reales en la superficie del cuadro."
-    ],
-    "source": "IA",
-    "review": "Comentario modelo de Norte Student."
-   }
-  },
-  {
-   "id": "arte-2026-modelo-original-4",
-   "examId": "arte-2026-modelo",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Modelo",
-   "number": "Imagen A",
-   "topics": [
-    "Arte clásico"
-   ],
-   "cut": "ejercicio",
-   "page": 16,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-modelo-examen-criterios-es.pdf#page=16",
-   "images": [
-    "/pau-practice/arte-2026-modelo/4.webp"
-   ],
-   "solution": {
-    "text": "Augusto de Prima Porta. Retrato imperial romano en mármol, de comienzos del siglo I d. C.",
-    "steps": [
-     "El emperador levanta el brazo para dirigirse a las tropas. El contrapposto y el cuerpo idealizado evocan la escultura clásica griega.",
-     "La coraza representa la recuperación de las insignias romanas entregadas por los partos. El pequeño Cupido junto a la pierna remite al vínculo de la familia imperial con Venus.",
-     "La imagen vincula autoridad militar, legitimación divina y promesa de paz."
-    ],
-    "source": "IA",
-    "review": "Comentario modelo de Norte Student."
-   }
-  },
-  {
-   "id": "arte-2026-modelo-original-5",
-   "examId": "arte-2026-modelo",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Modelo",
-   "number": "Imagen B",
-   "topics": [
-    "Arte medieval"
-   ],
-   "cut": "ejercicio",
-   "page": 16,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-modelo-examen-criterios-es.pdf#page=16",
-   "images": [
-    "/pau-practice/arte-2026-modelo/5.webp"
-   ],
-   "solution": {
-    "text": "Cristo en majestad del ábside de Sant Climent de Taüll, pintura mural románica catalana de hacia 1123.",
-    "steps": [
-     "Cristo domina la composición frontal dentro de una mandorla. Bendice con la mano derecha y muestra un libro con la izquierda.",
-     "La simetría, los perfiles gruesos y las bandas de color ordenan la superficie. El tamaño mayor de Cristo establece una jerarquía espiritual.",
-     "En la cabecera del templo, la imagen comunica la visión apocalíptica de Cristo rodeado de los símbolos de los evangelistas."
-    ],
-    "source": "IA",
-    "review": "Comentario modelo de Norte Student."
-   }
-  },
-  {
-   "id": "arte-2026-modelo-original-6",
-   "examId": "arte-2026-modelo",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Modelo",
-   "number": "Imagen C",
-   "topics": [
-    "Barroco"
-   ],
-   "cut": "ejercicio",
-   "page": 16,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-modelo-examen-criterios-es.pdf#page=16",
-   "images": [
-    "/pau-practice/arte-2026-modelo/6.webp"
-   ],
-   "solution": {
-    "text": "Las hilanderas o La fábula de Aracne, de Diego Velázquez. Óleo barroco español del siglo XVII.",
-    "steps": [
-     "En primer plano se ve un taller de hilado. En la estancia iluminada del fondo se desarrolla el episodio mitológico que da otra lectura al trabajo cotidiano.",
-     "La rueda borrosa sugiere movimiento. La pincelada suelta, la luz y la sucesión de planos producen profundidad atmosférica.",
-     "La relación entre tejido, tapiz y pintura permite interpretar el cuadro como una reflexión sobre la creación artística."
-    ],
-    "source": "IA",
-    "review": "Comentario modelo de Norte Student."
-   }
-  },
-  {
-   "id": "arte-2026-modelo-original-7",
-   "examId": "arte-2026-modelo",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Modelo",
-   "number": "Imagen D",
-   "topics": [
-    "Siglos XVIII y XIX"
-   ],
-   "cut": "ejercicio",
-   "page": 16,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-modelo-examen-criterios-es.pdf#page=16",
-   "images": [
-    "/pau-practice/arte-2026-modelo/7.webp"
-   ],
-   "solution": {
-    "text": "Torre Eiffel, París. Torre de hierro erigida para la Exposición Universal de 1889 por la empresa de Gustave Eiffel.",
-    "steps": [
-     "Cuatro apoyos abiertos y curvos convergen en un fuste vertical. La trama metálica visible aligera el aspecto de una estructura monumental.",
-     "La celosía y las uniones remachadas permiten distribuir esfuerzos y reducir la superficie expuesta al viento.",
-     "La obra convierte una estructura de ingeniería en monumento público de la industrialización."
-    ],
-    "source": "IA",
-    "review": "Comentario modelo de Norte Student."
-   }
-  },
-  {
-   "id": "arte-2026-ordinaria-original-1",
-   "examId": "arte-2026-ordinaria",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Ordinaria",
-   "number": "Imagen A",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-ordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-ordinaria/1-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2026-ordinaria-original-2",
-   "examId": "arte-2026-ordinaria",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Ordinaria",
-   "number": "Imagen B",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-ordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-ordinaria/2-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2026-ordinaria-original-3",
-   "examId": "arte-2026-ordinaria",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Ordinaria",
-   "number": "Imagen C",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-ordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-ordinaria/3-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2026-ordinaria-original-4",
-   "examId": "arte-2026-ordinaria",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Ordinaria",
-   "number": "Imagen D",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-ordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-ordinaria/4-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2026-ordinaria-Enunciado 1",
-   "examId": "arte-2026-ordinaria",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Ordinaria",
-   "number": "Enunciado 1",
-   "topics": [
-    "Arte medieval"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-ordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-ordinaria/5-1.webp"
-   ],
-   "statement": {
-    "text": "Explica la mezquita de Córdoba como ejemplo de arquitectura emiral y califal.",
-    "origin": "resumen"
-   },
-   "solution": {
-    "text": "Modelo: la mezquita aljama expresa el crecimiento de Córdoba y el poder omeya. Su sala hipóstila emiral se transformó con las ampliaciones califales sin perder el ritmo modular inicial.",
-    "steps": [
-     "Con Abderramán I se construyó la primera sala, con columnas, pilares superpuestos y dobles arquerías de herradura y medio punto. La alternancia de dovelas acentúa su ritmo.",
-     "Abderramán II prolongó las naves; Abderramán III amplió el patio y erigió el alminar.",
-     "Alhakén II enriqueció la maqsura y el mihrab con arcos entrecruzados, bóvedas nervadas y mosaicos. Almanzor amplió lateralmente hacia el este: el mihrab quedó descentrado."
-    ],
-    "source": "IA",
-    "review": "Desarrollo propio sobre el original; no es una corrección oficial."
-   }
-  },
-  {
-   "id": "arte-2026-ordinaria-original-6",
-   "examId": "arte-2026-ordinaria",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Ordinaria",
-   "number": "Enunciado 2",
-   "topics": [
-    "Renacimiento"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-ordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-ordinaria/6-1.webp"
-   ],
-   "solution": {
-    "text": "Pasa del equilibrio y acabado pulido de su primera etapa a figuras de mayor tensión y a una expresividad que llega a prescindir del acabado clásico.",
-    "steps": [
-     "En la Piedad del Vaticano, la composición piramidal reúne a madre e hijo en una forma estable. El David muestra el instante anterior al combate: contrapposto, mirada y tensión en las manos.",
-     "El Moisés concentra una energía contenida en el giro de la cabeza y la musculatura. En la Piedad Rondanini, la verticalidad y la fusión de los cuerpos convierten la fragilidad en el centro expresivo."
-    ],
-    "source": "IA",
-    "review": "Resolución propuesta del apartado indicado."
-   }
-  },
-  {
-   "id": "arte-2026-ordinaria-original-7",
-   "examId": "arte-2026-ordinaria",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Ordinaria",
-   "number": "Enunciado 3",
-   "topics": [
-    "Renacimiento"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-ordinaria-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-ordinaria/7-1.webp"
-   ],
-   "solution": {
-    "text": "Goya (1746–1828) pasó de la observación de costumbres y corte a una pintura crítica de la guerra, el miedo y la superstición.",
-    "steps": [
-     "Los cartones para tapices, como El quitasol, muestran una paleta luminosa. La familia de Carlos IV individualiza gestos y rostros dentro del retrato oficial.",
-     "Los Caprichos usan aguafuerte y aguatinta para satirizar prejuicios. El 3 de mayo de 1808 enfrenta el rostro iluminado del fusilado a la fila anónima de soldados. Las Pinturas negras intensifican la pincelada y la subjetividad, como en Saturno."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2026-reserva2-original-1",
-   "examId": "arte-2026-reserva2",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Reserva 2",
-   "number": "Imagen A",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-reserva2-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-reserva2/1-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2026-reserva2-original-2",
-   "examId": "arte-2026-reserva2",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Reserva 2",
-   "number": "Imagen B",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-reserva2-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-reserva2/2-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2026-reserva2-original-3",
-   "examId": "arte-2026-reserva2",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Reserva 2",
-   "number": "Imagen C",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-reserva2-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-reserva2/3-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2026-reserva2-original-4",
-   "examId": "arte-2026-reserva2",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Reserva 2",
-   "number": "Imagen D",
-   "topics": [
-    "Comentario de obras"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-reserva2-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-reserva2/4-1.webp"
-   ]
-  },
-  {
-   "id": "arte-2026-reserva2-original-5",
-   "examId": "arte-2026-reserva2",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Reserva 2",
-   "number": "Enunciado 2",
-   "topics": [
-    "Renacimiento"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-reserva2-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-reserva2/5-1.webp"
-   ],
-   "solution": {
-    "text": "Miguel Ángel convirtió la anatomía clásica en lenguaje de tensión espiritual y psicológica.",
-    "steps": [
-     "En la Piedad vaticana, el grupo piramidal y el contraste entre paños y torso combinan dolor y serenidad. El David, en contrapposto, concentra la tensión en la mirada y las manos antes del combate.",
-     "El Moisés gira la cabeza y tensa el cuerpo pese a estar sentado: esta energía contenida caracteriza su terribilità. Las tumbas de los Médici vinculan figura, arquitectura y alegoría del tiempo."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2026-reserva2-original-6",
-   "examId": "arte-2026-reserva2",
-   "subject": "arte",
-   "year": 2026,
-   "session": "Reserva 2",
-   "number": "Enunciado 3",
-   "topics": [
-    "Renacimiento"
-   ],
-   "cut": "ejercicio",
-   "page": 1,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2026-reserva2-examen-es.pdf#page=1",
-   "images": [
-    "/pau-practice/arte-2026-reserva2/6-1.webp"
-   ],
-   "solution": {
-    "text": "Goya (1746–1828) pasó de la observación de costumbres y corte a una pintura crítica de la guerra, el miedo y la superstición.",
-    "steps": [
-     "Los cartones para tapices, como El quitasol, muestran una paleta luminosa. La familia de Carlos IV individualiza gestos y rostros dentro del retrato oficial.",
-     "Los Caprichos usan aguafuerte y aguatinta para satirizar prejuicios. El 3 de mayo de 1808 enfrenta el rostro iluminado del fusilado a la fila anónima de soldados. Las Pinturas negras intensifican la pincelada y la subjetividad, como en Saturno."
-    ],
-    "source": "IA",
-    "review": "Respuesta modelo."
-   }
-  },
-  {
-   "id": "arte-2027-modelo-original-1",
-   "examId": "arte-2027-modelo",
-   "subject": "arte",
-   "year": 2027,
-   "session": "Modelo",
-   "number": "Enunciado 1",
-   "topics": [
-    "Arte clásico"
-   ],
-   "cut": "ejercicio",
-   "page": 17,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2027-modelo-examen-criterios-es.pdf#page=17",
-   "images": [
-    "/pau-practice/arte-2027-modelo/1.webp"
-   ],
-   "solution": {
-    "text": "El Partenón de Atenas reúne una estructura dórica con un friso jónico.",
-    "steps": [
-     "En la polis griega, el templo albergaba la imagen de la divinidad. El sistema adintelado y las proporciones entre soporte y entablamento distinguen los órdenes.",
-     "El dórico carece de basa y presenta triglifos y metopas. El jónico usa basa, volutas y un friso corrido. El corintio se distingue por sus capiteles de acanto.",
-     "En la Atenas de Pericles, Ictino y Calícrates proyectaron para Atenea un templo de mármol períptero y octástilo. La ligera curvatura del estilóbato y el éntasis corrigen la percepción del conjunto."
-    ],
-    "source": "IA",
-    "review": "Comentario modelo de Norte Student."
-   }
-  },
-  {
-   "id": "arte-2027-modelo-original-2",
-   "examId": "arte-2027-modelo",
-   "subject": "arte",
-   "year": 2027,
-   "session": "Modelo",
-   "number": "Enunciado 2",
-   "topics": [
-    "Renacimiento"
-   ],
-   "cut": "ejercicio",
-   "page": 17,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2027-modelo-examen-criterios-es.pdf#page=17",
-   "images": [
-    "/pau-practice/arte-2027-modelo/2.webp"
-   ],
-   "solution": {
-    "text": "Miguel Ángel renovó la escultura del Renacimiento italiano al convertir el cuerpo humano en vehículo de tensión espiritual y psicológica.",
-    "steps": [
-     "La Piedad del Vaticano organiza a María y Cristo en un grupo piramidal de mármol pulido. El contraste entre los amplios pliegues y el torso de Cristo refuerza la serenidad del duelo.",
-     "En el David, el contrapposto deriva de modelos antiguos, mientras la mirada concentrada y la mano tensa sitúan la acción antes del combate. La figura adquirió un significado cívico en Florencia.",
-     "El Moisés combina la postura sedente con el giro de la cabeza y la energía contenida. Ejemplifica la terribilità de la madurez del artista."
-    ],
-    "source": "IA",
-    "review": "Comentario modelo de Norte Student."
-   }
-  },
-  {
-   "id": "arte-2027-modelo-original-3",
-   "examId": "arte-2027-modelo",
-   "subject": "arte",
-   "year": 2027,
-   "session": "Modelo",
-   "number": "Enunciado 3",
-   "topics": [
-    "Arte contemporáneo"
-   ],
-   "cut": "ejercicio",
-   "page": 17,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2027-modelo-examen-criterios-es.pdf#page=17",
-   "images": [
-    "/pau-practice/arte-2027-modelo/3.webp"
-   ],
-   "solution": {
-    "text": "El cubismo, impulsado por Picasso y Braque en París a comienzos del siglo XX, cuestionó el punto de vista único de la perspectiva tradicional.",
-    "steps": [
-     "La huella de Cézanne se aprecia en la reconstrucción geométrica del volumen. Las señoritas de Aviñón anticipa la ruptura espacial.",
-     "En la fase analítica, los planos fragmentan el objeto y se interpenetran con el fondo. Una paleta sobria facilita la lectura de esa estructura.",
-     "En la fase sintética, planos más amplios, signos y materiales pegados reconstruyen el objeto. El collage introduce fragmentos reales en la superficie del cuadro."
-    ],
-    "source": "IA",
-    "review": "Comentario modelo de Norte Student."
-   }
-  },
-  {
-   "id": "arte-2027-modelo-original-4",
-   "examId": "arte-2027-modelo",
-   "subject": "arte",
-   "year": 2027,
-   "session": "Modelo",
-   "number": "Imagen A",
-   "topics": [
-    "Arte clásico"
-   ],
-   "cut": "ejercicio",
-   "page": 17,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2027-modelo-examen-criterios-es.pdf#page=17",
-   "images": [
-    "/pau-practice/arte-2027-modelo/4.webp"
-   ],
-   "solution": {
-    "text": "Augusto de Prima Porta. Retrato imperial romano en mármol, de comienzos del siglo I d. C.",
-    "steps": [
-     "El emperador levanta el brazo para dirigirse a las tropas. El contrapposto y el cuerpo idealizado evocan la escultura clásica griega.",
-     "La coraza representa la recuperación de las insignias romanas entregadas por los partos. El pequeño Cupido junto a la pierna remite al vínculo de la familia imperial con Venus.",
-     "La imagen vincula autoridad militar, legitimación divina y promesa de paz."
-    ],
-    "source": "IA",
-    "review": "Comentario modelo de Norte Student."
-   }
-  },
-  {
-   "id": "arte-2027-modelo-original-5",
-   "examId": "arte-2027-modelo",
-   "subject": "arte",
-   "year": 2027,
-   "session": "Modelo",
-   "number": "Imagen B",
-   "topics": [
-    "Arte medieval"
-   ],
-   "cut": "ejercicio",
-   "page": 17,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2027-modelo-examen-criterios-es.pdf#page=17",
-   "images": [
-    "/pau-practice/arte-2027-modelo/5.webp"
-   ],
-   "solution": {
-    "text": "Cristo en majestad del ábside de Sant Climent de Taüll, pintura mural románica catalana de hacia 1123.",
-    "steps": [
-     "Cristo domina la composición frontal dentro de una mandorla. Bendice con la mano derecha y muestra un libro con la izquierda.",
-     "La simetría, los perfiles gruesos y las bandas de color ordenan la superficie. El tamaño mayor de Cristo establece una jerarquía espiritual.",
-     "En la cabecera del templo, la imagen comunica la visión apocalíptica de Cristo rodeado de los símbolos de los evangelistas."
-    ],
-    "source": "IA",
-    "review": "Comentario modelo de Norte Student."
-   }
-  },
-  {
-   "id": "arte-2027-modelo-original-6",
-   "examId": "arte-2027-modelo",
-   "subject": "arte",
-   "year": 2027,
-   "session": "Modelo",
-   "number": "Imagen C",
-   "topics": [
-    "Barroco"
-   ],
-   "cut": "ejercicio",
-   "page": 17,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2027-modelo-examen-criterios-es.pdf#page=17",
-   "images": [
-    "/pau-practice/arte-2027-modelo/6.webp"
-   ],
-   "solution": {
-    "text": "Las hilanderas o La fábula de Aracne, de Diego Velázquez. Óleo barroco español del siglo XVII.",
-    "steps": [
-     "En primer plano se ve un taller de hilado. En la estancia iluminada del fondo se desarrolla el episodio mitológico que da otra lectura al trabajo cotidiano.",
-     "La rueda borrosa sugiere movimiento. La pincelada suelta, la luz y la sucesión de planos producen profundidad atmosférica.",
-     "La relación entre tejido, tapiz y pintura permite interpretar el cuadro como una reflexión sobre la creación artística."
-    ],
-    "source": "IA",
-    "review": "Comentario modelo de Norte Student."
-   }
-  },
-  {
-   "id": "arte-2027-modelo-original-7",
-   "examId": "arte-2027-modelo",
-   "subject": "arte",
-   "year": 2027,
-   "session": "Modelo",
-   "number": "Imagen D",
-   "topics": [
-    "Siglos XVIII y XIX"
-   ],
-   "cut": "ejercicio",
-   "page": 17,
-   "original": "https://farmeandopau.com/examenes/andalucia/historia-arte/historia-arte-2027-modelo-examen-criterios-es.pdf#page=17",
-   "images": [
-    "/pau-practice/arte-2027-modelo/7.webp"
-   ],
-   "solution": {
-    "text": "Torre Eiffel, París. Torre de hierro erigida para la Exposición Universal de 1889 por la empresa de Gustave Eiffel.",
-    "steps": [
-     "Cuatro apoyos abiertos y curvos convergen en un fuste vertical. La trama metálica visible aligera el aspecto de una estructura monumental.",
-     "La celosía y las uniones remachadas permiten distribuir esfuerzos y reducir la superficie expuesta al viento.",
-     "La obra convierte una estructura de ingeniería en monumento público de la industrialización."
-    ],
-    "source": "IA",
-    "review": "Comentario modelo de Norte Student."
-   }
   }
  ],
  "frequency": {
@@ -3620,44 +3620,60 @@
    {
     "topic": "Comentario de obras",
     "exams": 15,
-    "last": 2026
+    "last": 2026,
+    "recent": 9
    },
    {
     "topic": "Arte clásico",
     "exams": 10,
-    "last": 2026
+    "last": 2026,
+    "recent": 4
    },
    {
     "topic": "Renacimiento",
     "exams": 9,
-    "last": 2026
+    "last": 2026,
+    "recent": 6
    },
    {
     "topic": "Barroco",
     "exams": 9,
-    "last": 2025
+    "last": 2025,
+    "recent": 1
    },
    {
     "topic": "Historia del Arte",
     "exams": 6,
     "last": 2025,
+    "recent": 2,
     "generic": true
    },
    {
     "topic": "Siglos XVIII y XIX",
     "exams": 6,
-    "last": 2025
+    "last": 2025,
+    "recent": 1
    },
    {
     "topic": "Arte medieval",
     "exams": 4,
-    "last": 2026
+    "last": 2026,
+    "recent": 3
    },
    {
     "topic": "Arte contemporáneo",
     "exams": 1,
-    "last": 2024
+    "last": 2024,
+    "recent": 0
    }
-  ]
+  ],
+  "recent": {
+   "from": 2025,
+   "exams": 9,
+   "years": [
+    2025,
+    2026
+   ]
+  }
  }
 }

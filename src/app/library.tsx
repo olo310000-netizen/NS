@@ -2,10 +2,12 @@
 // En ordenador e iPad la página no hace scroll: las listas se paginan según el hueco que hay
 // (useElementSize + usePages) y los ejercicios se pasan con flechas o con ← → del teclado.
 import { useEffect, useState, type CSSProperties } from 'react';
-import { ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, FileText, RefreshCw, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, FileText, RefreshCw, Sparkles, X } from 'lucide-react';
 import { colors, subjects } from '../lib/subjects';
+import { toneStyle } from './tone';
 import { pauTopicName, type PauExam, type PauExercise, type PauFrequency } from '../lib/pau-model';
 import { frequencyWarningText, topicShare } from '../lib/pau-frequency';
+import { OUT_OF_SYLLABUS_LABEL, exerciseOutOfSyllabus, isOutOfSyllabus, topicGroup } from '../lib/pau-syllabus';
 import { usePauLibrary } from './pau-library';
 import { ExamAnswers, ExternalAnswer, ReadingKey, hasLinkedAnswer } from './exam-answers';
 import { Pager, Tabs, fitCount, useElementSize, useFitScreen, usePages } from './fit-screen';
@@ -194,7 +196,7 @@ function SubjectGrid({ allowed, library, onOpen }: { allowed: string[]; library:
           {list.slice(grid.start, grid.end).map(s => {
             const summary = library.summary(s);
             return (
-              <button type="button" className="subject-card" style={{ background: colors[s] }} onClick={() => onOpen(s)} key={s}>
+              <button type="button" className="subject-card tone" style={toneStyle(colors[s])} onClick={() => onOpen(s)} key={s}>
                 <BookOpen size={30} />
                 <ArrowUpRight size={22} />
                 <strong>{subjects[s]}</strong>
@@ -264,18 +266,21 @@ function SubjectView({
 }
 
 function TopicGrid({ subject, library, onTopic }: { subject: string; library: LibraryData; onTopic: (topic: string) => void }) {
-  const grid = useGrid(library.topics.length, { width: 220, height: 112, gap: 14, maxCols: 4 });
+  // Lo que ya no entra en la PAU, al final.
+  const topicsInOrder = [...library.topics].sort((a, b) => Number(isOutOfSyllabus(subject, a)) - Number(isOutOfSyllabus(subject, b)));
+  const grid = useGrid(topicsInOrder.length, { width: 220, height: 112, gap: 14, maxCols: 4 });
   return (
     <>
       <div className="library-body">
         <div className="library-grid topic-grid" ref={grid.ref} style={grid.style}>
-          {library.topics.slice(grid.start, grid.end).map(topic => {
+          {topicsInOrder.slice(grid.start, grid.end).map(topic => {
             const list = library.exercises.filter(e => e.topics.includes(topic));
             return (
-              <button type="button" className="subject-card" style={{ background: colors[subject] }} key={topic} onClick={() => onTopic(topic)}>
+              <button type="button" className="subject-card tone" style={toneStyle(colors[subject])} key={topic} onClick={() => onTopic(topic)}>
                 <ArrowUpRight size={20} />
                 <strong>{pauTopicName(topic)}</strong>
                 <small>
+                  <TopicTags subject={subject} topic={topic} />
                   {plural(list.length, 'entrada', 'entradas')} · {list.filter(e => e.solution).length} con solución
                 </small>
               </button>
@@ -335,7 +340,7 @@ function ExamGrid({
               return (
                 <article className="panel exam" key={exam.id}>
                   <div className="exam-meta">
-                    <span style={{ background: colors[subject] }}>{exam.year}</span>
+                    <span className="tone" style={toneStyle(colors[subject])}>{exam.year}</span>
                   </div>
                   <h3>{exam.session}</h3>
                   <div className="exam-actions">
@@ -369,47 +374,114 @@ function ExamGrid({
   );
 }
 
+type FrequencyRow = PauFrequency['topics'][number];
+type FrequencyOrder = 'siempre' | 'nuevo';
+const ORDER_TABS: { id: FrequencyOrder; label: string }[] = [
+  { id: 'siempre', label: 'Desde siempre' },
+  { id: 'nuevo', label: 'Modelo nuevo' },
+];
+
+/** Etiquetas discretas de un tema: grupo del temario (Filosofía) o fuera del temario. */
+function TopicTags({ subject, topic }: { subject: string; topic: string }) {
+  const group = topicGroup(subject, topic);
+  if (isOutOfSyllabus(subject, topic)) return <span className="topic-tag off">{OUT_OF_SYLLABUS_LABEL}</span>;
+  return group ? <span className="topic-tag">{group}</span> : null;
+}
+
 function FrequencyView({ subject, frequency, onTopic }: { subject: string; frequency?: PauFrequency; onTopic: (topic: string) => void }) {
   const name = subjects[subject];
+  const [order, setOrder] = useState<FrequencyOrder>('siempre');
+  // Segundo nivel: tipos de ejercicio de un tema (se rellenan en la fase de datos).
+  const [open, setOpen] = useState<FrequencyRow | null>(null);
   const specific = frequency?.topics.filter(t => !t.generic) ?? [];
   const generic = frequency?.topics.filter(t => t.generic) ?? [];
   const warning = frequency?.warning;
-  // Sin porcentajes, el orden por frecuencia también engañaría: por nombre.
-  const rows = warning ? [...specific].sort((a, b) => pauTopicName(a.topic).localeCompare(pauTopicName(b.topic), 'es')) : specific;
-  const list = useRows(rows.length, 46, 6);
+  const recent = frequency?.recent?.exams ? frequency.recent : null;
+  // Sin porcentajes, el orden por frecuencia también engañaría: por nombre. Lo que está fuera del temario, al final.
+  const rows = warning
+    ? [...specific].sort((a, b) => Number(!!a.outOfSyllabus) - Number(!!b.outOfSyllabus) || pauTopicName(a.topic).localeCompare(pauTopicName(b.topic), 'es'))
+    : order === 'nuevo' && recent
+      ? [...specific].sort((a, b) => Number(!!a.outOfSyllabus) - Number(!!b.outOfSyllabus) || (b.recent ?? 0) - (a.recent ?? 0) || b.exams - a.exams)
+      : specific;
+  const shown = open ? (open.types ?? []).map(t => ({ ...t, topic: t.type })) : rows;
+  const list = useRows(shown.length, 46, 6);
   if (!frequency) return <div className="library-body empty">No hay datos de esta asignatura.</div>;
+  const since = recent ? `${recent.from}→` : '';
   return (
     <>
-      <p className={warning ? 'frequency-intro warning' : 'frequency-intro'}>
-        {warning
-          ? frequencyWarningText(warning, name)
-          : `De los ${frequency.exams} exámenes de ${yearsText(frequency.years)} (sin contar los modelos), en cuántos ha salido cada tema, aunque fuera como opción.`}
-      </p>
+      <div className="frequency-head">
+        <p className={warning ? 'frequency-intro warning' : 'frequency-intro'}>
+          {open
+            ? `${pauTopicName(open.topic)}: tipos de ejercicio`
+            : warning
+              ? frequencyWarningText(warning, name)
+              : `En cuántos de los ${frequency.exams} exámenes de ${yearsText(frequency.years)} ha salido cada tema (sin modelos)${recent ? ` y en cuántos de los ${recent.exams} del modelo nuevo (${since})` : ''}.`}
+        </p>
+        {open ? (
+          <button type="button" className="text-button" onClick={() => setOpen(null)}>
+            <ArrowLeft size={14} /> Todos los temas
+          </button>
+        ) : (
+          !warning && recent && <Tabs tabs={ORDER_TABS} value={order} onChange={setOrder} label="Ordenar por" />
+        )}
+      </div>
       <div className="library-body">
         <ol className={warning ? 'frequency-list plain' : 'frequency-list'} ref={list.ref}>
-          {rows.slice(list.start, list.end).map(row => {
+          {!warning && (
+            <li className="frequency-columns" aria-hidden="true">
+              <span>{open ? 'Tipo' : 'Tema'}</span>
+              <span>Desde siempre</span>
+              <span>{recent ? `Modelo nuevo (${since})` : ''}</span>
+              <span />
+            </li>
+          )}
+          {shown.slice(list.start, list.end).map(row => {
             const percent = topicShare(row.exams, frequency.exams);
+            const newPercent = recent && row.recent != null ? topicShare(row.recent, recent.exams) : null;
+            const types = !open && 'types' in row && row.types?.length ? row : null;
+            const label = warning
+              ? `${pauTopicName(row.topic)}: última vez en ${row.last}`
+              : `${pauTopicName(row.topic)}: en ${row.exams} de ${frequency.exams} exámenes (${percent} %)` +
+                (newPercent != null ? `; en el modelo nuevo, en ${row.recent} de ${recent!.exams} (${newPercent} %)` : '') +
+                `; última vez en ${row.last}`;
             return (
               <li key={row.topic}>
-                <button
-                  type="button"
-                  onClick={() => onTopic(row.topic)}
-                  aria-label={
-                    warning
-                      ? `${pauTopicName(row.topic)}: última vez en ${row.last}`
-                      : `${pauTopicName(row.topic)}: en ${row.exams} de ${frequency.exams} exámenes (${percent} %), última vez en ${row.last}`
-                  }
-                >
-                  <span className="frequency-topic">{pauTopicName(row.topic)}</span>
+                <button type="button" onClick={() => (types ? setOpen(types as FrequencyRow) : onTopic(open ? open.topic : row.topic))} aria-label={label} title={label}>
+                  <span className="frequency-topic">
+                    {pauTopicName(row.topic)}
+                    {!open && <TopicTags subject={subject} topic={row.topic} />}
+                  </span>
                   {!warning && (
                     <>
-                      <span className="frequency-bar" aria-hidden="true">
-                        <span style={{ width: `${Math.max(percent, 1)}%` }} />
+                      <span className="frequency-share">
+                        <span className="frequency-bar" aria-hidden="true">
+                          <span style={{ width: `${Math.max(percent, 1)}%` }} />
+                        </span>
+                        <b>{percent} %</b>
                       </span>
-                      <b>{percent} %</b>
+                      <span className="frequency-share recent">
+                        {newPercent != null ? (
+                          <>
+                            <span className="frequency-bar" aria-hidden="true">
+                              <span style={{ width: `${Math.max(newPercent, 1)}%` }} />
+                            </span>
+                            <b>{newPercent} %</b>
+                          </>
+                        ) : recent ? (
+                          <b className="none">—</b>
+                        ) : null}
+                      </span>
                     </>
                   )}
-                  <small>última vez: {row.last}</small>
+                  <small>
+                    {types ? (
+                      <>
+                        {types.types!.length} {types.types!.length === 1 ? 'tipo' : 'tipos'} <ChevronRight size={12} />
+                      </>
+                    ) : (
+                      `última vez: ${row.last}`
+                    )}
+                  </small>
                 </button>
               </li>
             );
@@ -417,7 +489,7 @@ function FrequencyView({ subject, frequency, onTopic }: { subject: string; frequ
         </ol>
       </div>
       <div className="library-foot">
-        {!warning && generic.length > 0 && (
+        {!warning && !open && generic.length > 0 && (
           <p className="frequency-note">
             {generic.map(t => `«${pauTopicName(t.topic)}»`).join(', ')} no {generic.length === 1 ? 'entra' : 'entran'}:{' '}
             {generic.length === 1 ? 'agrupa' : 'agrupan'} preguntas de varios temas.
@@ -578,11 +650,14 @@ function ExerciseCard({
     <article className={'panel exercise-card' + (open ? ' with-solution' : '')}>
       <header>
         <div>
-          <span className="exercise-index" style={{ background: colors[subject] }}>
+          <span className="exercise-index tone" style={toneStyle(colors[subject])}>
             {String(number).padStart(2, '0')}
           </span>
           <div>
-            <h3>{e.number}</h3>
+            <h3>
+              {e.number}
+              {exerciseOutOfSyllabus(subject, e.topics) && <span className="topic-tag off">{OUT_OF_SYLLABUS_LABEL}</span>}
+            </h3>
             <p>
               {e.year} · {e.session}
             </p>

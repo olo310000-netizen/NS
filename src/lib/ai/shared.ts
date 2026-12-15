@@ -30,12 +30,13 @@ export const TOOL_STATUS: Record<ToolName, string> = {
   abrir_ejercicio: 'Abriendo el ejercicio…',
 };
 
-/** cards: los ejercicios que salieron como tarjetas en esa respuesta (Pregunta). */
+/** cards: los ejercicios que salieron como tarjetas en esa respuesta (Profesor IA). */
 export type ChatTurn = { role: 'user' | 'assistant'; content: string; cards?: ExerciseCard[] };
 
 /** Cada línea del streaming que manda /api/ai (NDJSON). */
 export type StreamEvent =
-  | { type: 'start'; remaining: number; conversationId?: string; title?: string }
+  /** photos: fotos que le quedan hoy (Profesor IA). */
+  | { type: 'start'; remaining: number; photos?: number; conversationId?: string; title?: string }
   | { type: 'text'; text: string }
   /** La IA consulta una herramienta (y cuánto le queda al alumno hoy, si ha cambiado). */
   | { type: 'tool'; name: ToolName; remaining?: number }
@@ -47,6 +48,6 @@ export type StreamEvent =
 
 export const LIMIT_MESSAGES = {
   student: 'Has usado tus preguntas de hoy. Vuelve mañana.',
-  photo: 'Una foto cuenta como 2 preguntas y hoy te queda 1. Escribe tu duda sin foto o vuelve mañana.',
+  photo: 'Ya has mandado todas tus fotos de hoy. Escribe tu duda sin foto o vuelve mañana.',
   global: 'Hoy ya se han hecho muchas preguntas en Norte y la IA necesita descansar. Vuelve mañana.',
 };

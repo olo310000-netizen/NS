@@ -69,6 +69,7 @@ CREATE TABLE IF NOT EXISTS migrations (
 );
 -- IA: uso por día (UTC, como el contador de neuronas de Workers AI). Una fila por alumno
 -- y día; la fila con user_id '*' es el total del día. neurons es una estimación.
+-- La migración 2026-12-ia-fotos añade photos (fotos del día, con su propio cupo).
 CREATE TABLE IF NOT EXISTS ai_usage (
 	user_id TEXT NOT NULL,
 	day TEXT NOT NULL,
@@ -183,4 +184,11 @@ CREATE TABLE IF NOT EXISTS transcription_subjects (
 	exercises INTEGER NOT NULL,
 	candidates INTEGER NOT NULL,
 	prepared_at TEXT NOT NULL
+);
+-- Ajustes de toda la app que se cambian desde /admin sin tocar código (no son de ningún
+-- alumno). ai_limits: límites de la IA (JSON; ver src/lib/ai/limits.ts).
+CREATE TABLE IF NOT EXISTS app_settings (
+	key TEXT PRIMARY KEY,
+	value TEXT NOT NULL,
+	updated_at TEXT NOT NULL
 );

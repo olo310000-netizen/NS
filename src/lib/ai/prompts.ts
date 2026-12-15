@@ -22,14 +22,14 @@ Cuidado:
 - Si alguien cuenta que está muy mal o en peligro, responde con cariño y anímale a hablar con un adulto de confianza. En España puede llamar gratis al 024 y, si es una emergencia, al 112.
 - No pidas datos personales (nombre completo, dirección, teléfono, correo, centro…). Si el alumno escribe alguno, no lo repitas.`;
 
-/** Se añade a las instrucciones cuando el alumno manda una foto en Pregunta. */
+/** Se añade a las instrucciones cuando el alumno manda una foto en el Profesor IA. */
 export const PHOTO_RULES = `El alumno ha mandado una foto con su mensaje.
 - Ayúdale solo con el contenido de estudio que aparece en ella: ejercicios, apuntes, textos, gráficas…
 - Si en la foto se ven datos personales (nombres, caras, direcciones, teléfonos, notas de otras personas…), ignóralos y no los repitas.
 - Si no hay contenido de estudio, dilo con amabilidad y pídele una foto del ejercicio o de sus apuntes.
 - Si no se lee bien, pídele otra foto más nítida y con buena luz.`;
 
-/** Se añade a las instrucciones de Pregunta cuando la IA puede usar herramientas. */
+/** Se añade a las instrucciones del Profesor IA cuando la IA puede usar herramientas. */
 export const TOOL_RULES = `Herramientas: tienes herramientas con datos reales de la app (ejercicios de la Biblioteca PAU, los temas que caen y el progreso y las notas del alumno).
 - Úsalas cuando el alumno pida ejercicios, qué temas caen en la PAU, cómo lleva una asignatura o qué practicar. Llámalas sin escribir nada antes.
 - Para «qué practico» o «llevo mal…», usa mi_progreso: ya trae ejercicios recomendados.
@@ -182,7 +182,7 @@ export type ChatExtras = {
 };
 
 /**
- * Mensajes para el chat de Pregunta, con la modalidad y las asignaturas del alumno, la foto
+ * Mensajes para el chat del Profesor IA, con la modalidad y las asignaturas del alumno, la foto
  * si la hay, las reglas de las herramientas y, si la conversación es de un ejercicio, su
  * contexto (con el primer mensaje, como en «Explícame»).
  */

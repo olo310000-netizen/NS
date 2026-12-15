@@ -1,5 +1,5 @@
 /**
- * Apartado «Pregunta»: chat para dudas de estudio. Lista de conversaciones a un lado
+ * Apartado «Profesor IA»: chat para dudas de estudio. Lista de conversaciones a un lado
  * (paginada, sin scroll) y la conversación al otro. En móvil se ve una cosa u otra.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -8,6 +8,7 @@ import type { ConversationSummary } from '../lib/ai/chat-store';
 import { LIMIT_MESSAGES, type ExerciseCard } from '../lib/ai/shared';
 import { ExerciseStrip, type OpenExercise } from './ai-cards';
 import { ChatFooter, Composer, Messages, useAiChat, type ChatMessage } from './ai-chat';
+import { DictateButton, appendDictation } from './ai-dictate';
 import { PhotoError, firstImage, preparePhoto } from './ai-photo';
 import { apiJson, errorText } from './api-client';
 import { ConfirmButton, Pager, fitCount, useElementSize, useFitScreen, usePages } from './grades-ui';
@@ -61,10 +62,15 @@ export default function AskScreen({ signedIn, onOpenExercise, openId }: { signed
   useEffect(() => {
     if (!signedIn) return;
     fetch('/api/ai')
-      .then(response => (response.ok ? (response.json() as Promise<{ conversations: ConversationSummary[]; remaining: number }>) : Promise.reject(response)))
+      .then(response =>
+        response.ok
+          ? (response.json() as Promise<{ conversations: ConversationSummary[]; remaining: number; photos?: { remaining: number } }>)
+          : Promise.reject(response),
+      )
       .then(data => {
         setConversations(data.conversations);
         chat.setRemaining(data.remaining);
+        chat.setPhotos(data.photos?.remaining ?? null);
         if (data.remaining === 0) chat.setNotice({ text: LIMIT_MESSAGES.student, limit: true });
       })
       .catch(() => chat.setNotice({ text: 'No se han podido cargar tus conversaciones.' }))
@@ -168,7 +174,9 @@ export default function AskScreen({ signedIn, onOpenExercise, openId }: { signed
     setShowChat(false);
   }
 
-  const blocked = chat.remaining === 0;
+  // Sin preguntas, todavía puede mandar las fotos que le queden (cupo aparte).
+  const noQuestions = chat.remaining === 0;
+  const blocked = noQuestions && !chat.photos;
   const title = conversations.find(c => c.id === active)?.title;
   return (
     <div className={'ask-screen' + (showChat ? ' show-chat' : '')}>
@@ -226,7 +234,7 @@ export default function AskScreen({ signedIn, onOpenExercise, openId }: { signed
           event.preventDefault();
           setDragging(false);
           const file = firstImage(event.dataTransfer.files);
-          if (file && signedIn && !chat.busy && !blocked) pickPhoto(file);
+          if (file && signedIn && !chat.busy && !blocked && chat.photos !== 0) pickPhoto(file);
         }}
       >
         <button type="button" className="text-button ask-back" onClick={() => setShowChat(false)}>
@@ -248,7 +256,15 @@ export default function AskScreen({ signedIn, onOpenExercise, openId }: { signed
           onSend={send}
           disabled={!signedIn || chat.busy || blocked}
           placeholder="Escribe tu duda"
-          photo={{ photo, loading: preparing, onPick: pickPhoto, onRemove: () => setPhoto(null) }}
+          photo={{ photo, loading: preparing, onPick: pickPhoto, onRemove: () => setPhoto(null), left: chat.photos }}
+          mic={
+            <DictateButton
+              disabled={!signedIn || chat.busy || noQuestions}
+              onText={text => setDraft(current => appendDictation(current, text))}
+              onError={text => chat.setNotice(text ? { text } : null)}
+              onRemaining={chat.setRemaining}
+            />
+          }
         />
       </section>
     </div>

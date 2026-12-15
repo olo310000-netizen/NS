@@ -1,5 +1,5 @@
 /**
- * Herramientas que puede usar la IA en Pregunta (function calling). Las ejecuta el servidor
+ * Herramientas que puede usar la IA en el Profesor IA (function calling). Las ejecuta el servidor
  * con datos reales: la Biblioteca (web/pau-data) y, solo del alumno que pregunta, su
  * progreso (tabla progress) y sus notas. Solo leen: nunca cambian nada.
  *
@@ -327,8 +327,14 @@ async function frequentTopics(args: Args<'temas_frecuentes'>, ctx: ToolContext):
   const rows = [...frequency.topics.filter(topic => !topic.generic), ...frequency.topics.filter(topic => topic.generic)].map(topic => ({
     tema: pauTopicName(topic.topic),
     ...(reliable ? { examenes: topic.exams, porcentaje: `${topicShare(topic.exams, frequency.exams)} %` } : {}),
+    ...(reliable && frequency.recent?.exams && topic.recent != null
+      ? { modelo_nuevo: `${topic.recent} de ${frequency.recent.exams} (${topicShare(topic.recent, frequency.recent.exams)} %)` }
+      : {}),
     ultima_vez: topic.last,
     ...(topic.generic ? { generico: true } : {}),
+    ...(topic.group ? { grupo: topic.group } : {}),
+    ...(topic.outOfSyllabus ? { fuera_del_temario: true } : {}),
+    ...(topic.types?.length ? { tipos: topic.types.map(t => `${t.type}: ${t.exams}`) } : {}),
     ejercicios: counts.get(topic.topic)?.ejercicios ?? 0,
     por_anio: counts.get(topic.topic)?.por_anio ?? {},
   }));
@@ -337,7 +343,7 @@ async function frequentTopics(args: Args<'temas_frecuentes'>, ctx: ToolContext):
     examenes: frequency.exams,
     anios: frequency.years ? `${frequency.years[0]}–${frequency.years[1]}` : '',
     explicacion:
-      'examenes: exámenes reales de la PAU de Andalucía en la Biblioteca (ordinaria y extraordinaria, con suplentes, reservas e incidencias; sin modelos). Por tema, en cuántos ha salido (aunque fuera en una de las opciones), qué porcentaje es y la última vez. Es un dato histórico: no quiere decir que vaya a caer. generico: agrupa preguntas de varios temas. por_anio: ejercicios del tema cada año, por convocatoria.',
+      'examenes: exámenes reales de la PAU de Andalucía en la Biblioteca (ordinaria y extraordinaria, con suplentes, reservas e incidencias; sin modelos). Por tema, en cuántos ha salido (aunque fuera en una de las opciones), qué porcentaje es y la última vez. Es un dato histórico: no quiere decir que vaya a caer. modelo_nuevo: lo mismo solo con los exámenes del modelo actual (desde 2025). generico: agrupa preguntas de varios temas. grupo: grupo del temario actual. fuera_del_temario: ya no entra en la PAU (no lo recomiendes para estudiar). tipos: tipos de ejercicio del tema. por_anio: ejercicios del tema cada año, por convocatoria.',
     ...(frequency.warning ? { aviso: frequencyWarningText(frequency.warning, subjects[args.asignatura]) } : {}),
     temas: rows,
   });

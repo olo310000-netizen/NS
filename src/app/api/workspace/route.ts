@@ -6,7 +6,8 @@ import * as z from "../../../lib/zod-es.ts";
 import {readBody,UserError} from "../../../lib/http.ts";
 import {env} from "cloudflare:workers";
 import {calendarFetcher,calendarStatus,connectGoogle,disconnectGoogle,ensureFeed,manualSync} from "../../../lib/calendar.ts";
-import {pushFetcher,pushStatus,saveNotificationSettings,subscribePush,unsubscribePush,vapidFromEnv} from "../../../lib/notifications.ts";
+import {VAPID_SECRETS,pushFetcher,pushStatus,saveNotificationSettings,subscribePush,unsubscribePush,vapidFromEnv} from "../../../lib/notifications.ts";
+import {missingSecrets} from "../../../lib/secrets.ts";
 import {DELETE_WORD,deleteUserData} from "../../../lib/my-data.ts";
 import {focusWeek,saveFocusSession,saveFocusSettings} from "../../../lib/focus-store.ts";
 import {readStreak} from "../../../lib/streak.ts";
@@ -18,7 +19,7 @@ const vapid=()=>vapidFromEnv(env as {VAPID_PUBLIC_KEY?:string;VAPID_PRIVATE_KEY?
 const push=(url:string,init?:RequestInit)=>pushFetcher((env as {PUSH_DEV_ORIGIN?:string}).PUSH_DEV_ORIGIN)(url,init);
 export const dynamic="force-dynamic";
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
-export async function GET(userId:string){const u=userId ? {userId} : null;if(!u)return reply({error:"Inicia sesión para cargar tu espacio."},401);try{const now=new Date();const [workspace,calendar,notifications,week,streak]=await Promise.all([readWorkspace(u.userId),calendarStatus(db(),u.userId,!!calendarKey()),pushStatus(db(),u.userId,vapid()),focusWeek(db(),u.userId,now),readStreak(db(),u.userId,now)]);return reply({...workspace,calendar,notifications,focus:{week},streak});}catch{return reply({error:"No se pudo cargar tu espacio. Tus datos no se han cambiado."},503);}}
+export async function GET(userId:string){const u=userId ? {userId} : null;if(!u)return reply({error:"Inicia sesión para cargar tu espacio."},401);try{const now=new Date();const [workspace,calendar,notifications,week,streak]=await Promise.all([readWorkspace(u.userId),calendarStatus(db(),u.userId,!!calendarKey()),pushStatus(db(),u.userId,vapid(),missingSecrets(env as unknown as Record<string,unknown>,VAPID_SECRETS)),focusWeek(db(),u.userId,now),readStreak(db(),u.userId,now)]);return reply({...workspace,calendar,notifications,focus:{week},streak});}catch{return reply({error:"No se pudo cargar tu espacio. Tus datos no se han cambiado."},503);}}
 export async function POST(req:Request,userId:string){const u=userId ? {userId} : null;if(!u)return reply({error:"Inicia sesión para guardar."},401);if(req.headers.get("origin")!==new URL(req.url).origin)return reply({error:"Origen no autorizado"},403);try{
  // Tope de 30 KB aunque la petición no diga su tamaño (Content-Length).
  const raw=await readBody(req,30000);if(raw===null)return reply({error:"Demasiados datos de una vez."},413);let body:any;try{body=JSON.parse(raw);}catch{return reply({error:"Los datos no son válidos. Recarga la página y vuelve a intentarlo."},400);}

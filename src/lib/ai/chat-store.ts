@@ -1,4 +1,4 @@
-/** Conversaciones del apartado Pregunta en D1 (tablas ai_conversations y ai_messages). */
+/** Conversaciones del apartado Profesor IA en D1 (tablas ai_conversations y ai_messages). */
 import { AI_LIMITS } from './config.ts';
 import { subjects } from '../subjects.ts';
 import type { ChatTurn, ExerciseCard } from './shared.ts';
@@ -116,7 +116,7 @@ export async function startTurn(
 }
 
 /**
- * «Seguir en el chat»: crea una conversación de Pregunta para un ejercicio de la Biblioteca,
+ * «Seguir en el chat»: crea una conversación del Profesor IA para un ejercicio de la Biblioteca,
  * con lo que se habló en «Explícame» (si se habló algo). No gasta preguntas.
  */
 export async function createExerciseConversation(

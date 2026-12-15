@@ -41,7 +41,7 @@ const whisperTurbo: SpeechModel = {
 };
 
 /**
- * text: chat de Pregunta. vision: «Explícame este ejercicio» (lee las imágenes del
+ * text: chat del Profesor IA. vision: «Explícame este ejercicio» (lee las imágenes del
  * enunciado, la solución y los criterios). Hoy los dos son Gemma 4 26B: es el más barato
  * de los que se probaron, escribe bien en español y lee fórmulas de imágenes.
  */
@@ -54,15 +54,19 @@ export const AI_MODELS: { text: AiModel; vision: AiModel; speech: SpeechModel; t
 };
 
 export const AI_LIMITS = {
-  /** Mensajes al día por alumno (cada respuesta de la IA cuenta uno). */
-  studentDailyMessages: 15,
+  /**
+   * Preguntas al día por alumno (cada respuesta de la IA cuenta una). Este número y los de
+   * photo.dailyLimit y globalDailyNeurons son los de partida: se cambian desde /admin sin
+   * tocar código (se guardan en D1, tabla app_settings; ver limits.ts).
+   */
+  studentDailyMessages: 50,
   /** Tope de neuronas al día para toda la app. El plan gratuito de Workers AI da 10.000. */
   globalDailyNeurons: 9000,
   /** Neuronas que se apartan al empezar cada respuesta; al terminar se ajustan a lo gastado. */
   reserveNeurons: 40,
   /** Tokens máximos de cada respuesta. */
   maxOutputTokens: { explain: 1400, hint: 450, ask: 900, chat: 900 },
-  /** Conversaciones guardadas por alumno en Pregunta. */
+  /** Conversaciones guardadas por alumno en el Profesor IA. */
   conversationsPerStudent: 30,
   /** Mensajes (del alumno y de la IA) por conversación. */
   messagesPerConversation: 40,
@@ -75,7 +79,7 @@ export const AI_LIMITS = {
   /** Caracteres como mucho de cada texto de contexto (enunciado, solución, criterios). */
   contextChars: 7000,
   /**
-   * Herramientas de Pregunta (function calling): la IA consulta la Biblioteca, los temas que
+   * Herramientas del Profesor IA (function calling): la IA consulta la Biblioteca, los temas que
    * caen y el progreso y las notas del alumno. Solo leen.
    */
   tools: {
@@ -86,10 +90,10 @@ export const AI_LIMITS = {
     /** Herramientas como mucho en cada vuelta. */
     maxCalls: 3,
   },
-  /** Fotos en Pregunta (una por mensaje). La foto no se guarda: en el historial queda una descripción breve. */
+  /** Fotos en el Profesor IA (una por mensaje). La foto no se guarda: en el historial queda una descripción breve. */
   photo: {
-    /** Preguntas del límite diario que gasta un mensaje con foto. */
-    cost: 2,
+    /** Fotos al día por alumno: un cupo aparte, un mensaje con foto no gasta preguntas. */
+    dailyLimit: 10,
     /** El navegador la reduce a este lado máximo (px) y la pasa a JPEG con esta calidad. */
     maxSide: 1600,
     quality: 0.8,
@@ -99,11 +103,12 @@ export const AI_LIMITS = {
     describeTokens: 60,
   },
   /**
-   * Añadir a la Agenda por voz: el audio pasa a texto (AI_MODELS.speech) y el modelo de
-   * texto saca la lista de exámenes y tareas. El audio no se guarda en ningún sitio.
+   * Voz. Añadir a la Agenda por voz: el audio pasa a texto (AI_MODELS.speech) y el modelo de
+   * texto saca la lista de exámenes y tareas. Dictar en los chats (micrófono del Profesor IA):
+   * solo pasa a texto, que se queda en la caja para revisarlo. El audio no se guarda nunca.
    */
   voice: {
-    /** Preguntas del límite diario que gasta cada grabación. */
+    /** Preguntas del límite diario que gasta cada grabación (Agenda por voz y dictar). */
     cost: 1,
     /** Segundos como mucho de cada grabación (el navegador para solo). */
     maxSeconds: 60,

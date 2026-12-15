@@ -144,7 +144,18 @@ async function notify(title: string, body: string) {
 
 export type Focus = ReturnType<typeof useFocus>;
 
-export function useFocus({ signedIn, settings, onSaved }: { signedIn: boolean; settings: FocusSettings; onSaved: (saved: FocusSaved) => void }) {
+export function useFocus({
+  signedIn,
+  settings,
+  onSaved,
+  onSettings,
+}: {
+  signedIn: boolean;
+  settings: FocusSettings;
+  onSaved: (saved: FocusSaved) => void;
+  /** Duraciones elegidas al empezar (si cambian, se guardan como las nuevas de Ajustes → Concentración). */
+  onSettings?: (settings: FocusSettings) => void;
+}) {
   const [timer, setTimer] = useState<FocusTimer | null>(readTimer);
   const [now, setNow] = useState(() => Date.now());
   const [open, setOpen] = useState(false);
@@ -238,9 +249,13 @@ export function useFocus({ signedIn, settings, onSaved }: { signedIn: boolean; s
       setOpen(true);
     },
     hide: () => setOpen(false),
-    start(subject: string, title: string) {
+    start(subject: string, title: string, durations: FocusSettings = settings) {
       primeSound();
-      save(startFocus({ id: crypto.randomUUID(), subject, title }, settings, Date.now()));
+      save(startFocus({ id: crypto.randomUUID(), subject, title }, durations, Date.now()));
+      if (durations.study !== settings.study || durations.rest !== settings.rest) {
+        onSettings?.(durations);
+        if (signedIn) void postJson(API, { action: 'focus_settings', value: durations }).catch(() => undefined);
+      }
     },
     pause: () => timer && save(pauseFocus(timer, Date.now())),
     resume: () => timer && save(resumeFocus(timer, Date.now())),
@@ -283,10 +298,14 @@ export function FocusButton({ focus }: { focus: Focus }) {
 
 // ---------- Pantalla de concentración ----------
 
+const withCurrent = (list: number[], value: number) => (list.includes(value) ? list : [...list, value].sort((a, b) => a - b));
+
 export function FocusScreen({ focus, subjectIds, week }: { focus: Focus; subjectIds: string[]; week: FocusWeek }) {
   const { timer, remaining, preset, settings } = focus;
   const options = ['general', ...subjectIds.filter(id => id !== 'general')];
   const [subject, setSubject] = useState(preset?.subject && options.includes(preset.subject) ? preset.subject : (preset?.subject ?? options[0]));
+  const [study, setStudy] = useState(settings.study);
+  const [rest, setRest] = useState(settings.rest);
   useEffect(() => {
     if (preset?.subject) setSubject(preset.subject);
   }, [preset]);
@@ -324,10 +343,29 @@ export function FocusScreen({ focus, subjectIds, week }: { focus: Focus; subject
               </select>
             </label>
             {preset?.title && <p className="focus-task">{preset.title}</p>}
-            <p className="focus-plan">
-              {settings.study} min de estudio · {settings.rest} de descanso
-            </p>
-            <button type="button" className="primary focus-start" onClick={() => focus.start(subject, preset?.subject === subject ? preset.title : '')}>
+            <div className="focus-durations">
+              <label>
+                Estudio
+                <select value={study} onChange={event => setStudy(Number(event.target.value))}>
+                  {withCurrent(FOCUS_STUDY_OPTIONS, study).map(n => (
+                    <option key={n} value={n}>
+                      {n} min
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Descanso
+                <select value={rest} onChange={event => setRest(Number(event.target.value))}>
+                  {withCurrent(FOCUS_REST_OPTIONS, rest).map(n => (
+                    <option key={n} value={n}>
+                      {n} min
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <button type="button" className="primary focus-start" onClick={() => focus.start(subject, preset?.subject === subject ? preset.title : '', { study, rest })}>
               <Play size={16} aria-hidden="true" /> Empezar
             </button>
             {total > 0 && <p className="focus-week-total">Esta semana: {hoursText(total)}</p>}
@@ -464,7 +502,6 @@ export function FocusSettingsPanel({
       setError(errorText(e));
     }
   }
-  const withCurrent = (list: number[], value: number) => (list.includes(value) ? list : [...list, value].sort((a, b) => a - b));
   return (
     <div className="panel focus-settings">
       <section className="settings-block">

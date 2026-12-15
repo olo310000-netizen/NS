@@ -205,3 +205,56 @@ test('ejercicio: un campo desconocido en la solución es un error, no se pierde 
   const solution = { source: 'IA', result: 'R', steps: [], review: '', nueva: 'x' } as never;
   assert.throws(() => toExercise(exam, exercise({ solution }), extras()), /nueva/);
 });
+
+// ---------- Arreglos de temas (src/data/pau-topics.json) ----------
+import { applyTopicFixes, buildPauData, type TopicFixes } from './pau-convert.ts';
+
+const fixes: TopicFixes = {
+  rename: { matematicas: { Límites: 'Límites y continuidad', Optimización: { topic: 'Derivadas y aplicaciones', type: 'Optimización' } } },
+  exercises: { 'mat-3': ['Integrales y áreas'] },
+  types: { 'mat-4': [{ topic: 'Integrales y áreas', type: 'Área entre curvas' }] },
+  instructions: ['mat-cabecera'],
+};
+
+test('temas: se renombran los duplicados y un tema antiguo puede pasar a tipo de ejercicio', () => {
+  assert.deepEqual(applyTopicFixes('matematicas', 'mat-1', ['Límites'], fixes), { topics: ['Límites y continuidad'] });
+  assert.deepEqual(applyTopicFixes('matematicas', 'mat-2', ['Optimización', 'Derivadas y aplicaciones'], fixes), {
+    topics: ['Derivadas y aplicaciones'],
+    types: [{ topic: 'Derivadas y aplicaciones', type: 'Optimización' }],
+  });
+  // Los de un ejercicio concreto mandan; los tipos sueltos se añaden.
+  assert.deepEqual(applyTopicFixes('matematicas', 'mat-3', ['Problemas de examen'], fixes), { topics: ['Integrales y áreas'] });
+  assert.deepEqual(applyTopicFixes('matematicas', 'mat-4', ['Integrales y áreas'], fixes), { topics: ['Integrales y áreas'], types: [{ topic: 'Integrales y áreas', type: 'Área entre curvas' }] });
+  // Otra asignatura no se toca.
+  assert.deepEqual(applyTopicFixes('fisica', 'fis-1', ['Límites'], fixes), { topics: ['Límites'] });
+});
+
+test('build: exámenes del más nuevo al más viejo y sin las instrucciones del examen', () => {
+  const legacy = (id: string, year: number, session: string, exercises: LegacyExercise[] = []): LegacyExam => ({
+    id,
+    subject: 'matematicas',
+    year,
+    session,
+    url: `/pau/${id}.pdf`,
+    sourcePage: 'https://example.org',
+    exercises,
+  });
+  const ej = (id: string, number: string): LegacyExercise => ({ id, number, title: number, topics: ['Límites'], imageUrls: [`/x/${id}.webp`] });
+  const catalog = [
+    legacy('m-2024-o', 2024, 'Ordinaria', [ej('mat-1', 'Ejercicio 1')]),
+    legacy('m-2026-modelo', 2026, 'Modelo'),
+    legacy('m-2026-o', 2026, 'Ordinaria · Titular', [ej('mat-cabecera', 'Ejercicio 1'), ej('mat-5', 'Ejercicio 1.1')]),
+    legacy('m-2026-e', 2026, 'Extraordinaria · Titular'),
+    legacy('m-2026-os', 2026, 'Ordinaria · Suplente'),
+  ];
+  const { subjects } = buildPauData(catalog, extras({ topicFixes: fixes }), ['matematicas']);
+  assert.deepEqual(
+    subjects[0].exams.map(exam => exam.id),
+    ['m-2026-e', 'm-2026-o', 'm-2026-os', 'm-2026-modelo', 'm-2024-o'],
+  );
+  assert.deepEqual(
+    subjects[0].exercises.map(exercise => exercise.id),
+    ['mat-5', 'mat-1'],
+  );
+  assert.deepEqual(subjects[0].exercises[0].topics, ['Límites y continuidad']);
+});

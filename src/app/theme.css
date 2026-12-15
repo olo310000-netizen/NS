@@ -119,8 +119,6 @@
   --chart-term-3: #84b9f3;
   --chart-grid: #2f3129;
   --chart-cross: #55574c;
-  /* Capa sobre los colores pastel de cada asignatura: en oscuro se ven como un tono oscuro de su color. */
-  --subject-veil: #1f201bd6;
 }
 
 /* Campos sin fondo propio: que no salgan blancos en oscuro (:where no pesa: cualquier regla propia gana). */
@@ -129,14 +127,14 @@
   color: var(--ink);
 }
 
-/* Fondos pastel de asignatura (van en línea; el !important gana al «background» en línea). */
-:root[data-theme='dark'] :is(.subject-card, .cal-event, .drag-ghost, .exercise-index, .task-time span, .exam-meta span, .ai-card-subject) {
-  background-image: linear-gradient(var(--subject-veil), var(--subject-veil)) !important;
+/* Fondos de asignatura (clase «tone», src/app/tone.ts): en oscuro, la versión oscura de su color (src/lib/tones.ts). */
+:root[data-theme='dark'] .tone {
+  --tone-bg: var(--tone-dark);
 }
 
 /* Borde de color de la asignatura (cabecera de una asignatura en Notas): un tono oscuro de su color. */
 :root[data-theme='dark'] .grade-subject-head {
-  border-top-color: color-mix(in srgb, var(--subject) 40%, var(--card)) !important;
+  border-top-color: color-mix(in srgb, var(--subject) 55%, #000) !important;
 }
 
 /* Recortes de exámenes y criterios: son escaneos en blanco; se atenúan un poco para no deslumbrar. */

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import type { NotificationSettings, PushStatus } from '../lib/notifications';
 import { b64urlDecode } from '../lib/web-push';
 import { errorText, postJson } from './api-client';
+import { missingText } from '../lib/secrets';
 
 const API = '/api/workspace';
 // Las mismas horas que acepta el servidor (EXAM_TIMES y TASK_TIMES de src/lib/notifications.ts).
@@ -131,7 +132,7 @@ export default function NotificationSettingsPanel({
   }
 
   let state;
-  if (!enabled) state = <p>Las notificaciones aún no están activadas.</p>;
+  if (!enabled) state = <p>Las notificaciones aún no están activadas. {missingText(status?.missing ?? [])}</p>;
   else if (support === 'checking') state = null;
   else if (support === 'ios') state = <p>En iPhone y iPad funcionan con la app en la pantalla de inicio: Compartir → Añadir a pantalla de inicio.</p>;
   else if (support === 'unsupported') state = <p>Este navegador no permite notificaciones.</p>;

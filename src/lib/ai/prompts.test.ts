@@ -140,7 +140,7 @@ test('descripción de la foto: pide una frase corta sin datos personales y lleva
   assert.deepEqual(message.content[1], { type: 'image_url', image_url: { url: PHOTO } });
 });
 
-test('Pregunta con herramientas: reglas para usarlas, o aviso si hoy no puede', () => {
+test('Profesor IA con herramientas: reglas para usarlas, o aviso si hoy no puede', () => {
   const [on] = chatMessages({ subjects: [] }, [], 'Dame un ejercicio de integrales', undefined, { tools: 'on' });
   assert.ok(String(on.content).includes(TOOL_RULES));
   const [limit] = chatMessages({ subjects: [] }, [], 'Dame un ejercicio', undefined, { tools: 'limit' });

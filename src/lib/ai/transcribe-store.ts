@@ -15,7 +15,7 @@ import { pauSubjectFile } from '../pau-model.ts';
 import { subjects } from '../subjects.ts';
 import { AI_LIMITS, AI_MODELS } from './config.ts';
 import { imageDataUrl, type AssetFetcher } from './exercise.ts';
-import { estimateNeurons, utcDay } from './limits.ts';
+import { estimateNeurons, readLimits, utcDay } from './limits.ts';
 import type { AiProvider, AiUsage } from './provider.ts';
 import {
   TRANSCRIBE_SUBJECTS,
@@ -203,10 +203,11 @@ async function transcribeOne(
 /** Una pasada del cron. */
 export async function runTranscription(deps: TranscribeDeps): Promise<RunSummary> {
   const { db, provider, assets, now } = deps;
-  const limits = deps.limits ?? LIMITS;
   const summary: RunSummary = { hecho: 0, dudoso: 0, error: 0, neurons: 0 };
-  if (!inTranscribeWindow(now, limits.window)) return { ...summary, skipped: 'fuera de la franja' };
+  if (!inTranscribeWindow(now, (deps.limits ?? LIMITS).window)) return { ...summary, skipped: 'fuera de la franja' };
   if (!provider?.complete) return { ...summary, skipped: 'sin IA' };
+  // El tope de la app es el de /admin, si se ha cambiado.
+  const limits = deps.limits ?? { ...LIMITS, globalDailyNeurons: (await readLimits(db)).globalDailyNeurons };
   await releaseStale(db, now, limits);
   const prepared = await prepareNextSubject(db, assets, now);
   if (prepared) summary.prepared = prepared;

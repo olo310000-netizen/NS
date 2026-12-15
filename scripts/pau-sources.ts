@@ -13,7 +13,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { Extras, LegacyExam, LegacyExamInfo, LegacyExercise } from './pau-convert.ts';
+import type { Extras, LegacyExam, LegacyExamInfo, LegacyExercise, TopicFixes } from './pau-convert.ts';
 import type { PauAnswerKey } from '../src/lib/pau-model.ts';
 
 /** Archivos de los que salen los datos (para el informe y para saber qué vigilar). */
@@ -35,6 +35,7 @@ export const PAU_SOURCES = [
   'src/lib/grammar-keys.json',
   'src/lib/solved-links.json',
   'src/lib/educaia-links.json',
+  'src/data/pau-topics.json',
 ] as const;
 
 /** Fusiona por número: el ejercicio recortado completa al que ya había y conserva su id y su solución. */
@@ -107,6 +108,7 @@ export async function loadLegacy(root: string): Promise<{ catalog: LegacyExam[];
     exerciseLinks: links.exercise,
     educaia: json<Record<string, string>>('src/lib/educaia-links.json'),
     texts: textFiles(join(root, 'web'), '/pau'),
+    topicFixes: json<TopicFixes>('src/data/pau-topics.json'),
   };
   return { catalog, extras };
 }
