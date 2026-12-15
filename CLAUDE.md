@@ -1,31 +1,38 @@
 # Norte Student
 
-App web para estudiantes de **2º de Bachillerato en Andalucía**. Toda la interfaz está en **español** y tiene que funcionar bien en móvil y tablet (mucha gente la usa desde el iPad o el teléfono).
+App web para estudiantes de **Bachillerato en Andalucía** (sobre todo de 2.º, con la PAU; también de 1.º). Toda la interfaz está en **español** y tiene que funcionar bien en móvil y tablet (mucha gente la usa desde el iPad o el teléfono).
 
 Secciones (barra lateral):
 
-- **Agenda**: tareas, estudio y exámenes en un calendario.
+- **Agenda**: tareas, estudio y exámenes en un calendario, con la cuenta atrás de la PAU. Los bloques se arrastran a otro día; los eventos importados de Google Calendar se ven pero no se editan.
 - **Biblioteca PAU**: exámenes completos de la PAU de Andalucía y ejercicios por tema, con soluciones. En cada ejercicio, «Explícame» abre un chat con la IA.
 - **Calculadora PAU**: nota de acceso y de admisión.
-- **Notas**: notas del curso por asignatura (de la PAU y propias), con categorías y porcentajes, trimestres, recuperaciones, objetivos y medias de 2.º y de Bachillerato.
+- **Notas**: notas del curso por asignatura (de la PAU y propias), con categorías y porcentajes, trimestres, recuperaciones, objetivos y medias de 2.º y de Bachillerato. Las notas de 1.º van aparte (sus asignaturas tienen ids propios, `…-1`) y dan la media de 1.º.
 - **Pregunta**: chat con la IA para dudas de estudio, con historial de conversaciones.
-- **Ajustes**: modalidad de Bachillerato y asignaturas elegidas.
+- **Ajustes** (un apartado cada vez): curso (1.º o 2.º), modalidad y asignaturas de cada curso; Calendario (Google Calendar por iCal en los dos sentidos); Notificaciones; Mis datos (descargar o borrar todo). Arriba, la apariencia.
 
 ## Tecnología
 
 - Frontend: React 19 + TypeScript, empaquetado con esbuild. Iconos: `lucide-react`. Validación: `zod`.
 - Estilos: Tailwind CSS v4 + CSS propio (la mayoría son clases propias, no utilidades de Tailwind).
-- Backend: Cloudflare Worker (`src/cloud-worker.ts`) con base de datos D1 (SQLite) y login con Google OAuth.
+- Backend: Cloudflare Worker (`src/cloud-worker.ts`) con base de datos D1 (SQLite) y login con Google OAuth. Un Cron Trigger cada 30 minutos (`triggers` en `wrangler.json`) importa los calendarios de Google y manda las notificaciones.
+- App instalable (PWA): `web/manifest.webmanifest`, iconos en `web/icons/` y `web/sw.js` (solo notificaciones: no guarda nada en caché, así nunca enseña datos viejos). Notificaciones Web Push con VAPID hechas con Web Crypto (`src/lib/web-push.ts`, sin librerías).
 - IA: Cloudflare Workers AI (binding `AI`). Fórmulas con KaTeX.
 
 ## Estructura
 
 ```
 src/client.tsx              entrada del frontend → monta src/app/study-v2.tsx
-src/app/study-v2.tsx        pantalla principal: navegación, Agenda, Biblioteca PAU
+src/app/study-v2.tsx        pantalla principal: navegación, Biblioteca PAU y apartados de Ajustes
+src/app/agenda.tsx          Agenda: planning del día, calendario (mes o semana), cuenta atrás PAU, arrastrar con Deshacer, eventos de Google (agenda.css)
+src/app/api-client.ts       peticiones a la API desde el navegador: errores siempre en español (errorText)
 src/app/grades.tsx          sección Notas: vista general y avisos (grades-subject.tsx asignatura, grades-config.tsx configuración, grades-charts.tsx gráficas SVG, grades-agenda.tsx botón de nota en la Agenda, grades-ui.tsx piezas: ventanas, pestañas, paginador)
 src/app/pau-calculator.tsx  Calculadora PAU
-src/app/subject-settings.tsx, bach-track-picker.tsx   Ajustes
+src/app/settings.tsx        Ajustes: pestañas de apartados (settings.css)
+src/app/subject-settings.tsx, bach-track-picker.tsx   Ajustes: curso, modalidad y asignaturas de 1.º y 2.º
+src/app/calendar-settings.tsx   Ajustes > Calendario: enlace iCal propio y conectar Google Calendar
+src/app/notification-settings.tsx   Ajustes > Notificaciones: activar en este dispositivo y qué recibir
+src/app/my-data-settings.tsx   Ajustes > Mis datos: descargar (/api/export) y borrar todo (escribir BORRAR)
 src/app/theme-settings.tsx, theme.ts   apariencia (Claro, Oscuro o Automático): selector de Ajustes y cómo se aplica
 src/app/pau-library.ts      carga los datos de la Biblioteca (índice al abrir, asignatura al entrar)
 src/app/exam-answers.tsx    respuestas de la Biblioteca (claves oficiales, enlaces a soluciones)
@@ -35,6 +42,14 @@ src/app/ai-chat.tsx, ai-markdown.tsx   piezas de los chats: streaming, mensajes,
 src/app/ai-cards.tsx        tarjetas de ejercicios en Pregunta («Abrir en la Biblioteca») y franja del ejercicio de la conversación
 src/lib/ai/                 IA: config.ts (modelos y límites), prompts.ts (instrucciones), api.ts (/api/ai), exercise.ts (contexto del ejercicio), tools.ts (herramientas del chat), photo.ts (fotos de Pregunta), limits.ts, chat-store.ts, markdown.ts, workers-ai.ts y fake.ts (proveedores)
 src/lib/migrations.ts       aplica schema.sql y las migraciones al arrancar el Worker
+src/lib/zod-es.ts           zod 4 con mensajes en español: importa siempre `* as z from './zod-es.ts'`, no de 'zod'
+src/lib/http.ts             UserError (mensaje que ve el alumno) y readBody (lee el cuerpo con tope, aunque no haya Content-Length)
+src/lib/pau-dates.ts        fechas de la PAU por curso (BOJA) y cuenta atrás; para un curso nuevo, añade una entrada
+src/lib/agenda-move.ts      mover bloques de la Agenda a otro día (puro)
+src/lib/calendar.ts         enlace iCal propio (feed) e importación de Google Calendar (conectar, sincronizar, cron); ical-parse.ts lee .ics (con RRULE), ical-export.ts escribe el feed, tz.ts zonas horarias, secret-box.ts cifra la URL de Google (AES-GCM)
+src/lib/web-push.ts         Web Push: cifrado aes128gcm (RFC 8291) y firma VAPID con Web Crypto
+src/lib/notifications.ts    notificaciones: suscripciones, qué recibir, qué toca enviar (hora de Madrid) y envío desde el cron
+src/lib/my-data.ts          Mis datos: exportar a JSON y borrar todo lo de un alumno (USER_TABLES: todas las tablas con datos de usuario)
 src/app/api/workspace/route.ts   API: GET y POST /api/workspace (POST con campo "action")
 src/lib/planner.ts          acceso a D1 (readWorkspace, saveEntry…)
 src/lib/grades-math.ts      cálculos de Notas (puro, sin dependencias), también «¿qué nota necesito?»; grades-alerts.ts avisos; grades-format.ts formato de notas; grades-schema.ts zod; grades-store.ts D1; grades-model.ts une datos y asignaturas
@@ -44,12 +59,13 @@ src/lib/subjects.ts         ids, nombres y colores de las asignaturas
 src/lib/bach-track.ts       modalidades y asignaturas por defecto
 src/lib/theme.ts            apariencias y cuál toca (puro)
 src/lib/*.json, src/data/   fuentes de los datos PAU (catálogo, índices, claves, enlaces); no se publican
-scripts/                    datos PAU: build-pau-data.ts (genera), check-pau.ts (valida), report-pau.ts (informe) y sus tests
+scripts/                    datos PAU: build-pau-data.ts (genera), check-pau.ts (valida), report-pau.ts (informe) y sus tests; vapid-keys.ts genera las claves de las notificaciones
 docs/PAU-DATOS.md           informe de los datos PAU (generado con npm run report:pau)
-src/cloud-worker.ts         Worker: login Google, sesiones, API y archivos estáticos
-src/styles.css              entrada de estilos (importa app/globals.css, app/theme.css, app/access.css, app/grades.css y app/ai.css)
+src/cloud-worker.ts         Worker: login Google, sesiones, API, /api/export, /ical/<token>.ics, cron (scheduled) y archivos estáticos
+src/styles.css              entrada de estilos (importa app/globals.css, theme.css, access.css, grades.css, ai.css, settings.css y agenda.css)
 src/app/theme.css           colores de la app en variables, en claro y en oscuro
 web/                        lo que se publica (estáticos + compilados)
+web/sw.js, web/manifest.webmanifest, web/icons/   app instalable y notificaciones (iconos hechos a partir de norte-compass)
 web/pau-data/               datos PAU unificados que lee la Biblioteca (generados)
 web/katex/                  KaTeX copiado de node_modules (generado)
 schema.sql                  tablas de D1
@@ -72,11 +88,18 @@ npm run build:pau    solo genera web/pau-data a partir de las fuentes
 npm run check:pau    valida web/pau-data (esquema, ids, rutas, duplicados y que esté al día)
 npm run report:pau   vuelve a escribir docs/PAU-DATOS.md
 npm run dev          compila y arranca wrangler dev en local con la IA falsa
+npm run vapid:keys   genera un par de claves VAPID para las notificaciones
 ```
 
 Los tests y los scripts se ejecutan sin compilar (`node --experimental-strip-types`): los módulos que usan (`src/lib/grades-*.ts`, `src/lib/pau-model.ts`, `src/lib/ai/*.ts`, `scripts/*.ts`) importan con extensión `.ts`, usan `import type` para los tipos y no dependen de React ni de `cloudflare:workers`.
 
 Para probar en local, el `wrangler.json` del repo tiene la base de datos D1 de **producción** y el binding `AI`: no lo uses para pruebas con datos. Usa un config temporal fuera del repo con `d1_databases` (otro `database_id`), sin `ai` y con `"vars": {"AI_PROVIDER": "fake"}`. El Worker crea las tablas solo en la primera petición. Crea una sesión de prueba en la tabla `sessions` (el campo digest es el SHA-256 de la cookie `__Host-norte-session`). No subas ese config al repo.
+
+Calendario, notificaciones y cron en local (solo en el config temporal, nunca en el del repo):
+
+- `vars`: `CALENDAR_KEY` (cualquier clave de prueba), `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT` (de `npm run vapid:keys`).
+- `CALENDAR_DEV_ORIGIN` (p. ej. `http://127.0.0.1:8799`): las descargas de `https://calendar.google.com/...` se piden a ese origen con la misma ruta, para servir un `.ics` de prueba. `PUSH_DEV_ORIGIN` hace lo mismo con los envíos de notificaciones (un receptor falso). Sin estas variables no cambia nada.
+- El cron: `wrangler dev … --test-scheduled` y después `GET /__scheduled?cron=*/30+*+*+*+*`. En el registro salen las líneas `cron calendarios` y `cron notificaciones`.
 
 Publicar: cada push a `main` se publica solo (Workers Builds ejecuta `npm run build` y `npx wrangler deploy`). El dueño pasa los cambios a `main` tras revisarlos: trabaja en tu rama, no hagas push a `main` y no despliegues tú. (`Publicar.command`, ver `LEEME.txt`, también publica desde un Mac.)
 
@@ -85,6 +108,10 @@ Publicar: cada push a `main` se publica solo (Workers Builds ejecuta `npm run bu
 - Tablas en `schema.sql`: `entries` (agenda), `progress` (ejercicios hechos), `settings` (clave-valor por usuario) y `sessions`.
 - Notas: `grade_items` (notas y recuperaciones) y `subject_grading` (configuración por asignatura en JSON). La apariencia va en `settings` con la clave `theme` (`light`, `dark` o `auto`) y también en `localStorage` (`norte-theme`), que un script de `web/index.html` lee antes de pintar para que no haya destello. La media de 1.º va en `settings` con la clave `grades_first_year` y los avisos descartados con la clave `grades_dismissed`. `grade_items.entry_id` enlaza una nota con un examen de la Agenda (vacío si no lo está); al borrar el examen, la nota se queda y solo se desenlaza. Las filas antiguas `grade:<uuid>` de `settings` eran de prueba: la app ya no las lee, pero no se han borrado.
 - IA: `ai_usage` (preguntas y neuronas por alumno y día; la fila `*` es el total de la app), `ai_conversations` (con `exercise`: la tarjeta del ejercicio si viene de «Seguir en el chat») y `ai_messages` (con `cards`: las tarjetas de ejercicios de la respuesta, en JSON) (historial de Pregunta). El historial de «Explícame» no se guarda, salvo que el alumno pulse «Seguir en el chat».
+- Curso y asignaturas: claves de `settings` `course` (`1` o `2`), `bach_track`, `selected_subjects` (2.º) y `first_year_subjects` (1.º). Qué notificaciones quiere recibir: clave `notifications` (JSON).
+- Calendario: `calendar_feeds` (token del enlace iCal personal; regenerarlo invalida el anterior) y `calendar_imports` (dirección iCal de Google **cifrada** con AES-GCM y la clave del secreto `CALENDAR_KEY`; estado de la última sincronización). Los eventos importados van en `entries` con `source = 'google'` y `external_id` = UID del evento: la importación solo crea, cambia o borra filas con `source = 'google'`, nunca las de la app.
+- Notificaciones: `push_subscriptions` (una por dispositivo; se borran cuando el servicio responde 404/410) y `push_sent` (qué se ha enviado, para no repetir; se limpia sola a los 14 días).
+- **Mis datos** (`src/lib/my-data.ts`): `USER_TABLES` lista todas las tablas con datos de usuario. **Si añades una tabla con datos de un alumno, añádela ahí** (un test comprueba que no falta ninguna) para que se descargue y se borre con «Borrar mis datos».
 - **Nunca se pueden perder datos de usuarios.**
 - **Migraciones automáticas**: Workers Builds no ejecuta `schema.sql`, así que el Worker lo aplica solo (`ensureSchema` en `src/lib/migrations.ts`), una vez por instancia, antes de la primera petición que usa D1. `schema.sql` sigue siendo la referencia y **solo puede tener** `CREATE TABLE/INDEX … IF NOT EXISTS` (si no, la API responde con error). Lo que no se puede repetir (un `ALTER TABLE … ADD COLUMN`, pasar datos de una tabla a otra…) va en `MIGRATIONS` de `src/lib/migrations.ts` con un id nuevo: se aplica una sola vez y queda apuntado en la tabla `migrations`. Nunca cambies ni borres una migración ya publicada.
 - Toda entrada en el servidor se valida con zod. Límite de 30 KB por petición POST.
@@ -112,6 +139,14 @@ Publicar: cada push a `main` se publica solo (Workers Builds ejecuta `npm run bu
 - **Herramientas de Pregunta** (`src/lib/ai/tools.ts`, function calling de Workers AI): `buscar_ejercicios`, `temas_frecuentes`, `mi_progreso` y `abrir_ejercicio`. Las ejecuta el servidor con los datos reales (`web/pau-data` y D1); **solo leen** y solo ven los datos del alumno que pregunta (`user_id`). Las tarjetas de ejercicios (máx. 3 por respuesta) las construye el servidor, nunca el modelo. Una respuesta que usa herramientas cuenta como 1 pregunta más (`AI_LIMITS.tools` en `config.ts`); si al alumno no le queda margen, no se le ofrecen.
 - **«Seguir en el chat»** (panel «Explícame»): crea una conversación de Pregunta con la tarjeta del ejercicio y lo hablado. En esa conversación, cada pregunta lleva el contexto del ejercicio (enunciado, imágenes, solución y criterios), como «Explícame».
 - Las respuestas llegan en streaming (una línea JSON por evento) y se pintan con markdown propio (`src/lib/ai/markdown.ts`, sin HTML) y KaTeX.
+
+## Calendario y notificaciones
+
+- **Secretos de Cloudflare** (`npx wrangler secret put NOMBRE` o en el panel del Worker): `CALENDAR_KEY` (32 bytes en base64: `openssl rand -base64 32`; si se cambia, las direcciones de Google guardadas dejan de abrirse y cada alumno tiene que volver a pegarla), `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY` (`npm run vapid:keys`; si se cambian, cada alumno tiene que volver a activar las notificaciones) y `VAPID_SUBJECT` (`mailto:` de contacto). Sin ellos, Ajustes dice que esa parte «aún no está activada» y el cron se la salta.
+- **Enlace iCal propio** (`/ical/<token>.ics`): solo exámenes y tareas de la app (no lo importado de Google), en hora de Europe/Madrid. El token es largo y aleatorio; es lo único que protege el enlace.
+- **Importar de Google**: solo direcciones `https://calendar.google.com/calendar/ical/...`, con tope de tamaño y de tiempo (`CALENDAR_LIMITS` en `calendar.ts`). Solo de 30 días atrás a 6 meses adelante. «Desconectar» borra la dirección y todo lo importado.
+- **Notificaciones**: solo a servicios de push conocidos (`checkPushEndpoint` en `web-push.ts`). Lo que toca enviar se calcula en hora de Madrid (`dueNotifications`). Cada aviso enviado se apunta en `push_sent` y no se repite; si el envío falla, se reintenta en las siguientes pasadas del cron durante 3 horas (`PUSH_LIMITS`).
+- En iPhone y iPad solo funcionan con la app en la pantalla de inicio (iOS 16.4 o posterior).
 
 ## Principios de diseño
 

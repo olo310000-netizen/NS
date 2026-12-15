@@ -64,7 +64,7 @@
   min-width: 220px;
 }
 .subject-settings fieldset {
-  margin: 22px 0 18px;
+  margin: 18px 0 14px;
 }
 .settings-legend {
   display: flex;
@@ -142,7 +142,8 @@
   color: var(--faint) !important;
   margin-top: 8px;
 }
-@media (max-width: 760px) {
+/* iPad vertical y móvil: los apartados van arriba, en fila, y el contenido usa todo el ancho. */
+@media (max-width: 1000px) {
   .settings-screen {
     grid-template-columns: 1fr;
     gap: 14px;
@@ -157,6 +158,8 @@
     padding: 9px 11px;
     font-size: 12px;
   }
+}
+@media (max-width: 760px) {
   .settings-content > .panel {
     padding: 18px;
   }
