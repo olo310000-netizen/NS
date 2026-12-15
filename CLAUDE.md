@@ -6,7 +6,7 @@ Secciones (barra lateral):
 
 - **Agenda**: tareas, estudio y exámenes en un calendario, con la cuenta atrás de la PAU. Los bloques se arrastran a otro día; los eventos importados de Google Calendar se ven pero no se editan. «Añadir por voz» (micrófono): se dicta y la IA propone un borrador que se revisa antes de guardar.
 - **Biblioteca PAU**: por asignatura, temas, exámenes completos y «Qué cae más» (en cuántos exámenes ha salido cada tema). Los ejercicios se ven de uno en uno, con flechas (y ← → en el teclado) y soluciones. En cada ejercicio, «Explícame» abre un chat con la IA.
-- **Calculadora PAU**: nota de acceso y de admisión.
+- **Calculadora PAU**: nota de acceso y de admisión, por pasos (Bachillerato, fase de acceso, admisión y objetivo) con el resultado siempre a la vista.
 - **Notas**: notas del curso por asignatura (de la PAU y propias), con categorías y porcentajes, trimestres, recuperaciones, objetivos y medias de 2.º y de Bachillerato. Las notas de 1.º van aparte (sus asignaturas tienen ids propios, `…-1`) y dan la media de 1.º.
 - **Pregunta**: chat con la IA para dudas de estudio, con historial de conversaciones.
 - **Ajustes** (un apartado cada vez): curso (1.º o 2.º), modalidad y asignaturas de cada curso; Calendario (Google Calendar por iCal en los dos sentidos); Notificaciones; Mis datos (descargar o borrar todo). Arriba, la apariencia.
@@ -30,7 +30,7 @@ src/app/agenda-voice.tsx    Agenda: añadir por voz (grabar con MediaRecorder y 
 src/app/fit-screen.tsx      piezas para que la pantalla quepa en la ventana: FIT_QUERY, useFitScreen, useElementSize, usePages, Pager, Tabs
 src/app/api-client.ts       peticiones a la API desde el navegador: errores siempre en español (errorText)
 src/app/grades.tsx          sección Notas: vista general y avisos (grades-subject.tsx asignatura, grades-config.tsx configuración, grades-charts.tsx gráficas SVG, grades-agenda.tsx botón de nota en la Agenda, grades-ui.tsx piezas: ventanas, pestañas, paginador)
-src/app/pau-calculator.tsx  Calculadora PAU
+src/app/pau-calculator.tsx  Calculadora PAU: un paso cada vez y el resultado al lado (calculator.css)
 src/app/settings.tsx        Ajustes: pestañas de apartados (settings.css)
 src/app/subject-settings.tsx, bach-track-picker.tsx   Ajustes: curso, modalidad y asignaturas de 1.º y 2.º
 src/app/calendar-settings.tsx   Ajustes > Calendario: enlace iCal propio y conectar Google Calendar
@@ -67,7 +67,7 @@ src/lib/*.json, src/data/   fuentes de los datos PAU (catálogo, índices, clave
 scripts/                    datos PAU: build-pau-data.ts (genera), check-pau.ts (valida), report-pau.ts (informe) y sus tests; vapid-keys.ts genera las claves de las notificaciones
 docs/PAU-DATOS.md           informe de los datos PAU (generado con npm run report:pau)
 src/cloud-worker.ts         Worker: login Google, sesiones, API, /api/export, /ical/<token>.ics, cron (scheduled) y archivos estáticos
-src/styles.css              entrada de estilos (importa app/globals.css, theme.css, access.css, grades.css, ai.css, settings.css y agenda.css)
+src/styles.css              entrada de estilos (importa app/globals.css, theme.css, access.css, grades.css, ai.css, settings.css, agenda.css, library.css y calculator.css)
 src/app/theme.css           colores de la app en variables, en claro y en oscuro
 web/                        lo que se publica (estáticos + compilados)
 web/sw.js, web/manifest.webmanifest, web/icons/   app instalable y notificaciones (iconos hechos a partir de norte-compass)
@@ -169,8 +169,8 @@ Publicar: cada push a `main` se publica solo (Workers Builds ejecuta `npm run bu
 - Si algo no cabe, no se alarga la página: se divide en pestañas o pasos, o se pagina (por ejemplo, "1 de 3" con flechas).
 - El diseño se adapta al **alto** de la ventana, no solo al ancho. Pruébalo en 1366×768, 1920×1080 e iPad horizontal (1080×810) y vertical (810×1080).
 - En móvil se permite scroll, pero con la misma navegación por clics.
-- Cómo se hace (Notas, Agenda, Pregunta, Biblioteca): `main.fit-screen` ocupa el alto de la ventana con `@media (min-width: 761px) and (min-height: 560px)` (`src/app/grades.css`); la misma consulta está en `FIT_QUERY` de `src/app/fit-screen.tsx` (tienen que coincidir). Las listas miden su hueco con `useElementSize` y reparten en páginas con `usePages` y `Pager`; los formularios van en ventanas (`Modal` de `grades-ui.tsx`). Un contenido largo que no se puede partir (el enunciado de un ejercicio) se desplaza dentro de su recuadro, como un visor, sin mover la página.
-- Las secciones que aún no lo cumplen están en `PENDIENTES.md`.
+- Cómo se hace (Notas, Agenda, Pregunta, Biblioteca, Calculadora): `main.fit-screen` ocupa el alto de la ventana con `@media (min-width: 761px) and (min-height: 560px)` (`src/app/grades.css`); la misma consulta está en `FIT_QUERY` de `src/app/fit-screen.tsx` (tienen que coincidir). Las listas miden su hueco con `useElementSize` y reparten en páginas con `usePages` y `Pager`; los formularios van en ventanas (`Modal` de `grades-ui.tsx`). Un contenido largo que no se puede partir (el enunciado de un ejercicio) se desplaza dentro de su recuadro, como un visor, sin mover la página.
+- Todas las secciones lo cumplen; lo que queda por ordenar está en `PENDIENTES.md`.
 
 ## Forma de trabajar
 

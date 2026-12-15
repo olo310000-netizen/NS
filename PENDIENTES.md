@@ -2,16 +2,12 @@
 
 Cosas vistas al trabajar en una tarea que quedan para otra. Cuando se haga una, se borra de aquí.
 
-## Pantallas que aún hacen scroll (principio de diseño de CLAUDE.md)
+## Pantallas sin scroll (principio de diseño de CLAUDE.md)
 
-Medido con datos de ejemplo: lo que sobra de la página por debajo de la ventana, en píxeles. Agenda, Notas, Ajustes, Pregunta y la Biblioteca ya caben en los cuatro tamaños.
+Todas las secciones caben ya en 1366×768, 1920×1080 e iPad (horizontal y vertical): Agenda, Biblioteca, Calculadora, Notas, Pregunta y Ajustes.
 
-| Pantalla | 1366×768 | 1920×1080 | iPad horizontal | iPad vertical |
-|---|---|---|---|---|
-| Calculadora PAU | 998 | 648 | 956 | 1151 |
-
-- **Calculadora PAU**: es un formulario largo (fase de acceso, fase de admisión, resultado). Pasarlo a pasos o pestañas, con el resultado siempre a la vista.
-- La regla `main.fit-screen` sigue en `grades.css` aunque la usan Notas, la Agenda, Pregunta y la Biblioteca: pasarla a `globals.css` (escrito en unas pocas líneas muy largas) cuando se ordene ese archivo.
+- La regla `main.fit-screen` sigue en `grades.css` aunque la usan Notas, la Agenda, Pregunta, la Biblioteca y la Calculadora: pasarla a `globals.css` (escrito en unas pocas líneas muy largas) cuando se ordene ese archivo.
+- **Calculadora**: las piezas de antes (`.pau-simple`, `.score-simple`…) siguen en `globals.css` y los pasos en `calculator.css`. Juntarlas cuando se ordene `globals.css`.
 
 ## Biblioteca
 
