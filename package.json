@@ -13,6 +13,7 @@
     "test": "node --test --experimental-strip-types \"src/**/*.test.ts\" \"scripts/**/*.test.ts\"",
     "check:pau": "node --experimental-strip-types --no-warnings scripts/check-pau.ts",
     "report:pau": "node --experimental-strip-types --no-warnings scripts/report-pau.ts",
+    "vapid:keys": "node --experimental-strip-types --no-warnings scripts/vapid-keys.ts",
     "dev": "npm run build && wrangler dev --local --var AI_PROVIDER:fake"
   },
   "dependencies": {

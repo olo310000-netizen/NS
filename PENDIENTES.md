@@ -82,6 +82,16 @@ El detalle, con números, está en `docs/PAU-DATOS.md`.
 - **Repeticiones poco comunes**: de las reglas de repetición se entienden frecuencia, intervalo, número de veces, fecha final, días de la semana (también «el segundo martes»), días del mes y meses. Con otras partes (`BYSETPOS`, `BYWEEKNO`, `BYYEARDAY`, horas) solo se importa la primera fecha.
 - Los eventos de Google entran como «personal», sin asignatura.
 
+## App instalable y notificaciones
+
+- **Sin probar con un servicio de notificaciones real**: en local se probó todo con un servicio falso (cifrado igual que el ejemplo del RFC 8291, firma VAPID, cron, caducadas) y el service worker en Chromium. Falta ver que llegan de verdad en Android, iPhone/iPad (app en la pantalla de inicio, iOS 16.4 o posterior), Chrome, Firefox y Safari en Mac.
+- **30 envíos por pasada del cron** (`PUSH_LIMITS.maxSends` en `src/lib/notifications.ts`), por el límite de subpeticiones del plan gratuito. Si a la misma hora tocan más, el resto sale en la pasada siguiente (media hora después); pasadas 3 horas, ese aviso ya no se manda. En Workers Paid se puede subir.
+- **Horas cada media hora**: el cron va cada 30 minutos, así que las horas que se pueden elegir son en punto o y media.
+- **El resumen del domingo no se manda si la semana está vacía**, ni el de tareas si no hay ninguna.
+- **Cambiar las claves VAPID** deja sin valor todas las suscripciones: cada alumno tiene que volver a pulsar «Activar».
+- **Iniciar sesión desde la app instalada en iPhone** (el acceso con Google sale de la app y vuelve): sin probar. La sesión dura 7 días, también en la app instalada.
+- **Colores de arranque**: el manifest solo admite uno (el claro); la barra de la app sí sigue al tema elegido.
+
 ## Modo claro
 
 - **Texto blanco sobre naranja** (botones principales): en claro el contraste es 3,2 (vale para texto grande y en negrita). En oscuro ya usa `--accent-fill`, más hondo (4,7). Si se quiere igual en claro, basta con oscurecer `--accent-fill` en `:root` de `src/app/theme.css`.

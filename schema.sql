@@ -117,3 +117,22 @@ CREATE TABLE IF NOT EXISTS calendar_imports (
 	created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS entries_source ON entries(user_id, source);
+-- Notificaciones Web Push: una fila por navegador o dispositivo en el que el alumno las ha
+-- activado (endpoint y claves de la suscripción). Se borran si el servicio dice que caducó.
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+	endpoint TEXT PRIMARY KEY,
+	user_id TEXT NOT NULL,
+	p256dh TEXT NOT NULL,
+	auth TEXT NOT NULL,
+	created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS push_subscriptions_user ON push_subscriptions(user_id);
+-- Notificaciones ya enviadas (para no repetir): kind exam, tasks o weekly; ref es el día al
+-- que se refiere. Se borran a las dos semanas. Lo que elige el alumno va en settings (notifications).
+CREATE TABLE IF NOT EXISTS push_sent (
+	user_id TEXT NOT NULL,
+	kind TEXT NOT NULL,
+	ref TEXT NOT NULL,
+	sent_at TEXT NOT NULL,
+	PRIMARY KEY(user_id, kind, ref)
+);

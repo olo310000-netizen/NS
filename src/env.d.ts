@@ -13,6 +13,12 @@ declare namespace Cloudflare {
     CALENDAR_KEY?: string;
     /** Solo en local (config temporal): descarga los calendarios de este origen en vez de calendar.google.com. */
     CALENDAR_DEV_ORIGIN?: string;
+    /** Secretos de las notificaciones Web Push: claves VAPID en base64url y contacto (mailto:…). */
+    VAPID_PUBLIC_KEY?: string;
+    VAPID_PRIVATE_KEY?: string;
+    VAPID_SUBJECT?: string;
+    /** Solo en local (config temporal): manda las notificaciones a este origen en vez de al servicio del navegador. */
+    PUSH_DEV_ORIGIN?: string;
   }
 }
 

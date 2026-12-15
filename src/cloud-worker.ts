@@ -3,17 +3,19 @@ import schema from '../schema.sql';
 import {ensureSchema} from './lib/migrations';
 import {chooseProvider,handleAi} from './lib/ai/api';
 import {calendarFetcher,feedFor,syncDueCalendars} from './lib/calendar';
+import {pushFetcher,sendDueNotifications,vapidFromEnv} from './lib/notifications';
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
 async function hash(value:string){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,'0')).join('')}
 function cookie(req:Request,key:string){return (req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(key+'='))?.slice(key.length+1)||''}
 function redirect(url:string,cookies:string[]=[]){const h=new Headers({'Location':url,'Cache-Control':'no-store','Referrer-Policy':'no-referrer'});for(const c of cookies)h.append('Set-Cookie',c);return new Response(null,{status:302,headers:h})}
 const settings='; Secure; HttpOnly; SameSite=Lax; Path=/';
 const login='__Host-norte-login',session='__Host-norte-session';
-// Cron (wrangler.json, cada 30 minutos): importa los Google Calendar que toca. Cada parte va
-// por separado para que, si una falla, las demás sigan.
+// Cron (wrangler.json, cada 30 minutos): importa los Google Calendar que toca y manda las
+// notificaciones. Cada parte va por separado para que, si una falla, la otra siga.
 async function cron(env:any,now:Date){
  await ensureSchema(env.DB,schema);
  try{const calendars=await syncDueCalendars(env.DB,(env.CALENDAR_KEY||'').trim(),calendarFetcher(env.CALENDAR_DEV_ORIGIN),now);console.log('cron calendarios',JSON.stringify(calendars))}catch(e){console.error('cron calendarios',e)}
+ try{const sent=await sendDueNotifications(env.DB,vapidFromEnv(env),pushFetcher(env.PUSH_DEV_ORIGIN),now);console.log('cron notificaciones',JSON.stringify(sent))}catch(e){console.error('cron notificaciones',e)}
 }
 export default {async scheduled(controller:ScheduledController,env:any,ctx:ExecutionContext){ctx.waitUntil(cron(env,new Date(controller.scheduledTime)))},
 async fetch(req:Request,env:any,ctx:ExecutionContext){
