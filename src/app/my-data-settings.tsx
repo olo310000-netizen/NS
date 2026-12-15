@@ -45,7 +45,7 @@ export default function MyDataSettings({ signedIn }: { signedIn: boolean }) {
     <div className="panel my-data">
       <section className="settings-block">
         <h3>Descargar mis datos</h3>
-        <p>Tu agenda, notas, ajustes, progreso y chats con la IA, en un archivo JSON.</p>
+        <p>Tu agenda, notas, ajustes, progreso, sesiones de concentración y chats con la IA, en un archivo JSON.</p>
         <div className="settings-actions">
           {signedIn ? (
             <a className="small with-icon button-link" href="/api/export" download>

@@ -6025,6 +6025,9 @@ var ZodUUID = /* @__PURE__ */ $constructor("ZodUUID", (inst, def) => {
   $ZodUUID.init(inst, def);
   ZodStringFormat.init(inst, def);
 });
+function uuid2(params) {
+  return _uuid(ZodUUID, params);
+}
 var ZodURL = /* @__PURE__ */ $constructor("ZodURL", (inst, def) => {
   $ZodURL.init(inst, def);
   ZodStringFormat.init(inst, def);
@@ -6343,6 +6346,14 @@ function object(shape, params) {
     ...util_exports.normalizeParams(params)
   };
   return new ZodObject(def);
+}
+function strictObject(shape, params) {
+  return new ZodObject({
+    type: "object",
+    shape,
+    catchall: never(),
+    ...util_exports.normalizeParams(params)
+  });
 }
 var ZodUnion = /* @__PURE__ */ $constructor("ZodUnion", (inst, def) => {
   $ZodUnion.init(inst, def);
@@ -6689,12 +6700,37 @@ function preprocess(fn, schema) {
   });
 }
 
+// node_modules/zod/v4/classic/iso.js
+var iso_exports = {};
+__export(iso_exports, {
+  ZodISODate: () => ZodISODate,
+  ZodISODateTime: () => ZodISODateTime,
+  ZodISODuration: () => ZodISODuration,
+  ZodISOTime: () => ZodISOTime,
+  date: () => date2,
+  datetime: () => datetime2,
+  duration: () => duration2,
+  time: () => time2
+});
+function datetime2(params) {
+  return _isoDateTime(ZodISODateTime, params);
+}
+function date2(params) {
+  return _isoDate(ZodISODate, params);
+}
+function time2(params) {
+  return _isoTime(ZodISOTime, params);
+}
+function duration2(params) {
+  return _isoDuration(ZodISODuration, params);
+}
+
 // node_modules/zod/v4/classic/coerce.js
 var coerce_exports = {};
 __export(coerce_exports, {
   bigint: () => bigint2,
   boolean: () => boolean3,
-  date: () => date2,
+  date: () => date3,
   number: () => number3,
   string: () => string3
 });
@@ -6710,7 +6746,7 @@ function boolean3(params) {
 function bigint2(params) {
   return _coercedBigint(ZodBigInt, params);
 }
-function date2(params) {
+function date3(params) {
   return _coercedDate(ZodDate, params);
 }
 
@@ -7027,8 +7063,8 @@ var isCustomSubject = (id2) => id2.startsWith(CUSTOM_SUBJECT_PREFIX) && UUID.tes
 var es = (message) => ({ error: message });
 var hasTwoDecimals = (value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
 var isRealDate = (value) => {
-  const date3 = /* @__PURE__ */ new Date(value + "T00:00:00Z");
-  return !Number.isNaN(date3.getTime()) && date3.toISOString().slice(0, 10) === value;
+  const date4 = /* @__PURE__ */ new Date(value + "T00:00:00Z");
+  return !Number.isNaN(date4.getTime()) && date4.toISOString().slice(0, 10) === value;
 };
 function gradeNumber(label) {
   return number2(es(`${label}: escribe un n\xFAmero del 0 al 10.`)).min(0, `${label}: el m\xEDnimo es 0.`).max(10, `${label}: el m\xE1ximo es 10.`).refine(hasTwoDecimals, `${label}: usa como mucho dos decimales.`);
@@ -7374,8 +7410,8 @@ var UserError = class extends Error {
 
 // src/lib/planner.ts
 var day = string2().regex(/^\d{4}-\d{2}-\d{2}$/).refine((s) => !isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s, "Fecha inv\xE1lida");
-var time2 = string2().regex(/^(|([01]\d|2[0-3]):[0-5]\d)$/);
-var entrySchema = object({ id: string2().min(1).max(180).optional(), title: string2().trim().min(1).max(180), subject: _enum(agendaSubjectIds).default("general"), date: day, start: time2.default(""), end: time2.default(""), endDate: union([day, literal("")]).default(""), notes: string2().max(4e3).default(""), kind: _enum(["study", "exam", "task", "personal"]).default("study") }).refine((e) => !e.start && !e.end || !!e.start && !!e.end && e.end > e.start, "Indica inicio y final; el final debe ser posterior.").refine((e) => !e.endDate || e.endDate >= e.date, "La fecha final no puede ser anterior.");
+var time3 = string2().regex(/^(|([01]\d|2[0-3]):[0-5]\d)$/);
+var entrySchema = object({ id: string2().min(1).max(180).optional(), title: string2().trim().min(1).max(180), subject: _enum(agendaSubjectIds).default("general"), date: day, start: time3.default(""), end: time3.default(""), endDate: union([day, literal("")]).default(""), notes: string2().max(4e3).default(""), kind: _enum(["study", "exam", "task", "personal"]).default("study") }).refine((e) => !e.start && !e.end || !!e.start && !!e.end && e.end > e.start, "Indica inicio y final; el final debe ser posterior.").refine((e) => !e.endDate || e.endDate >= e.date, "La fecha final no puede ser anterior.");
 function db() {
   if (!env.DB) throw new Error("Almacenamiento no disponible. Int\xE9ntalo de nuevo.");
   return env.DB;
@@ -7445,8 +7481,8 @@ import { env as env2 } from "cloudflare:workers";
 // src/lib/agenda-move.ts
 var DAY = 864e5;
 function utc(day2) {
-  const [year2, month, date3] = day2.split("-").map(Number);
-  return Date.UTC(year2, month - 1, date3);
+  const [year2, month, date4] = day2.split("-").map(Number);
+  return Date.UTC(year2, month - 1, date4);
 }
 function shiftDay(day2, n) {
   return new Date(utc(day2) + n * DAY).toISOString().slice(0, 10);
@@ -7478,7 +7514,7 @@ var MADRID_TZ = [
 ];
 var escapeText = (text3) => text3.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 var compactDay = (day2) => day2.replace(/-/g, "");
-var utcStamp = (date3) => date3.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+var utcStamp = (date4) => date4.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 function nextDay(day2) {
   const [y, m, d] = day2.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
@@ -7640,9 +7676,9 @@ function zoneOf(tzid) {
 function parseTime(value, params) {
   const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/.exec(value.trim());
   if (!m) return null;
-  const date3 = `${m[1]}-${m[2]}-${m[3]}`;
-  if (!m[4] || params.VALUE === "DATE") return { date: date3, time: "", zone: "" };
-  return { date: date3, time: `${m[4]}:${m[5]}:${m[6]}`, zone: m[7] ? "UTC" : zoneOf(params.TZID) };
+  const date4 = `${m[1]}-${m[2]}-${m[3]}`;
+  if (!m[4] || params.VALUE === "DATE") return { date: date4, time: "", zone: "" };
+  return { date: date4, time: `${m[4]}:${m[5]}:${m[6]}`, zone: m[7] ? "UTC" : zoneOf(params.TZID) };
 }
 function parseDuration(value) {
   const m = /^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(value.trim());
@@ -7716,8 +7752,8 @@ function parseIcs(text3) {
         break;
       case "EXDATE":
         for (const piece of value.split(",")) {
-          const time3 = parseTime(piece, line.params);
-          if (time3) current.exdates.push(time3);
+          const time4 = parseTime(piece, line.params);
+          if (time4) current.exdates.push(time4);
         }
         break;
       case "RECURRENCE-ID":
@@ -7738,14 +7774,14 @@ var weekday = (day2) => {
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 };
 var daysInMonth = (year2, month) => new Date(Date.UTC(year2, month, 0)).getUTCDate();
-function instant(time3) {
-  const [y, m, d] = splitDay(time3.date);
-  if (!time3.time) return Date.UTC(y, m - 1, d);
-  const [hh, mm, ss] = time3.time.split(":").map(Number);
-  return time3.zone === "UTC" ? Date.UTC(y, m - 1, d, hh, mm, ss) : zonedToUtc(y, m, d, hh, mm, ss, time3.zone || MADRID);
+function instant(time4) {
+  const [y, m, d] = splitDay(time4.date);
+  if (!time4.time) return Date.UTC(y, m - 1, d);
+  const [hh, mm, ss] = time4.time.split(":").map(Number);
+  return time4.zone === "UTC" ? Date.UTC(y, m - 1, d, hh, mm, ss) : zonedToUtc(y, m, d, hh, mm, ss, time4.zone || MADRID);
 }
-var keyOf = (time3) => time3.time ? "t" + instant(time3) : "d" + time3.date;
-var stamp = (time3) => time3.date.replace(/-/g, "") + (time3.time ? "T" + time3.time.replace(/:/g, "") : "");
+var keyOf = (time4) => time4.time ? "t" + instant(time4) : "d" + time4.date;
+var stamp = (time4) => time4.date.replace(/-/g, "") + (time4.time ? "T" + time4.time.replace(/:/g, "") : "");
 var WEEKDAYS = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
 var SUPPORTED = /* @__PURE__ */ new Set(["FREQ", "INTERVAL", "COUNT", "UNTIL", "BYDAY", "BYMONTHDAY", "BYMONTH", "WKST"]);
 var numbers = (text3) => text3 ? text3.split(",").map(Number) : [];
@@ -7809,12 +7845,12 @@ function* ruleDays(rule, start, from) {
       yield day2;
     }
   } else if (rule.freq === "WEEKLY") {
-    const weekStart = shiftDay(start, -((weekday(start) - rule.wkst + 7) % 7));
+    const weekStart2 = shiftDay(start, -((weekday(start) - rule.wkst + 7) % 7));
     const offsets = [...new Set((rule.byDay.length ? rule.byDay.map((b) => b.day) : [weekday(start)]).map((day2) => (day2 - rule.wkst + 7) % 7))].sort(
       (a, b) => a - b
     );
-    for (let k = ahead(Math.floor(dayDiff(weekStart, from) / 7)); !tooMany(); k++) {
-      const week = shiftDay(weekStart, k * 7 * rule.interval);
+    for (let k = ahead(Math.floor(dayDiff(weekStart2, from) / 7)); !tooMany(); k++) {
+      const week = shiftDay(weekStart2, k * 7 * rule.interval);
       for (const offset of offsets) {
         const day2 = shiftDay(week, offset);
         if (day2 >= start && monthOk(day2)) yield day2;
@@ -7854,9 +7890,9 @@ function occurrences(event, window) {
   let produced = 0;
   for (const day2 of ruleDays(rule, event.start.date, shiftDay(window.from, -2))) {
     if (day2 > last) break;
-    const time3 = { ...event.start, date: day2 };
-    if (rule.until && (untilMs === null || !event.start.time ? day2 > rule.until.date : instant(time3) > untilMs)) break;
-    out.push(time3);
+    const time4 = { ...event.start, date: day2 };
+    if (rule.until && (untilMs === null || !event.start.time ? day2 > rule.until.date : instant(time4) > untilMs)) break;
+    out.push(time4);
     produced++;
     if (rule.count !== null && produced >= rule.count) break;
     if (out.length > 5e3) break;
@@ -7909,7 +7945,7 @@ function expandEvents(events, window, limit = 1500) {
       continue;
     }
     const excluded = new Set(event.exdates.map(keyOf));
-    const excludedDays = new Set(event.exdates.filter((time3) => !time3.time).map((time3) => time3.date));
+    const excludedDays = new Set(event.exdates.filter((time4) => !time4.time).map((time4) => time4.date));
     for (const start of occurrences(event, window)) {
       const key = keyOf(start);
       if (excluded.has(key) || excludedDays.has(start.date)) continue;
@@ -8291,7 +8327,7 @@ var PUSH_LIMITS = {
   testTtlSeconds: 600
 };
 var pad3 = (n) => String(n).padStart(2, "0");
-var toMinutes = (time3) => Number(time3.slice(0, 2)) * 60 + Number(time3.slice(3, 5));
+var toMinutes = (time4) => Number(time4.slice(0, 2)) * 60 + Number(time4.slice(3, 5));
 function halfHours(from, to) {
   const list3 = [];
   for (let m = from * 60; m <= to * 60; m += 30) list3.push(`${pad3(Math.floor(m / 60))}:${pad3(m % 60)}`);
@@ -8329,8 +8365,8 @@ function parseNotificationSettings(raw) {
 }
 var weekday2 = (day2) => (/* @__PURE__ */ new Date(day2 + "T12:00:00Z")).getUTCDay();
 function dueNotifications(settings2, now) {
-  const { day: day2, time: time3 } = madridDayTime(now.getTime());
-  const minutes = toMinutes(time3);
+  const { day: day2, time: time4 } = madridDayTime(now.getTime());
+  const minutes = toMinutes(time4);
   const inWindow = (at) => minutes >= toMinutes(at) && minutes - toMinutes(at) < PUSH_LIMITS.windowMinutes;
   const due = [];
   if (settings2.tasksToday && inWindow(settings2.tasksTime)) due.push({ kind: "tasks", ref: day2 });
@@ -8341,7 +8377,7 @@ function dueNotifications(settings2, now) {
 var lastDay = (row) => row.endDate > row.date ? row.endDate : row.date;
 var overlaps = (row, from, to) => row.date <= to && lastDay(row) >= from;
 var byStart = (a, b) => (a.start || "99").localeCompare(b.start || "99");
-var clock = (time3) => time3.replace(/^0(\d)/, "$1");
+var clock = (time4) => time4.replace(/^0(\d)/, "$1");
 var count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 function list(items) {
   if (items.length > 3) return `${items.slice(0, 3).join(", ")} y ${items.length - 3} m\xE1s`;
@@ -8541,6 +8577,7 @@ var USER_TABLES = [
   ["calendar_imports", "user_id"],
   ["push_subscriptions", "user_id"],
   ["push_sent", "user_id"],
+  ["focus_sessions", "user_id"],
   ["sessions", "account"]
 ];
 var DELETE_WORD = "BORRAR";
@@ -8558,7 +8595,7 @@ function withoutUser(row) {
 }
 async function exportUserData(db2, userId, now) {
   const rows = async (sql) => (await db2.prepare(sql).bind(userId).all()).results.map(withoutUser);
-  const [agenda, notas, grading, settings2, progreso, conversations, messages2, usage, feed, google, devices, sent] = await Promise.all([
+  const [agenda, notas, grading, settings2, progreso, conversations, messages2, usage, feed, google, devices, sent, focus] = await Promise.all([
     rows("SELECT * FROM entries WHERE user_id=? ORDER BY date,start"),
     rows("SELECT * FROM grade_items WHERE user_id=? ORDER BY subject,date"),
     rows("SELECT * FROM subject_grading WHERE user_id=? ORDER BY subject"),
@@ -8570,7 +8607,8 @@ async function exportUserData(db2, userId, now) {
     rows("SELECT created_at FROM calendar_feeds WHERE user_id=?"),
     rows("SELECT status,error,events,synced_at,created_at FROM calendar_imports WHERE user_id=?"),
     rows("SELECT endpoint,created_at FROM push_subscriptions WHERE user_id=? ORDER BY created_at"),
-    rows("SELECT kind,ref,sent_at FROM push_sent WHERE user_id=? ORDER BY sent_at")
+    rows("SELECT kind,ref,sent_at FROM push_sent WHERE user_id=? ORDER BY sent_at"),
+    rows("SELECT id,subject,minutes,started_at,ended_at,day FROM focus_sessions WHERE user_id=? ORDER BY started_at")
   ]);
   const chats = conversations.map((conversation) => ({
     ...conversation,
@@ -8586,6 +8624,8 @@ async function exportUserData(db2, userId, now) {
     configuracion_de_notas: grading.map((row) => ({ ...row, config: parsed(row.config) })),
     ajustes: Object.fromEntries(settings2.map((row) => [row.key, parsed(row.value)])),
     progreso,
+    // Modo concentración: cada bloque de estudio completado.
+    concentracion: focus,
     chats,
     uso_de_la_ia: usage,
     // Sin el enlace iCal ni la dirección de Google: son secretos (se ven en Ajustes → Calendario).
@@ -8605,6 +8645,72 @@ async function deleteUserData(db2, userId) {
   return { deleted: results.reduce((sum, result) => sum + (result.meta.changes ?? 0), 0) };
 }
 
+// src/lib/focus.ts
+var focusSettingsSchema = strictObject({
+  study: number2().int().min(5).max(120),
+  rest: number2().int().min(1).max(30)
+});
+var timerSchema = object({
+  /** Id de la sesión de estudio (el servidor no la guarda dos veces). */
+  id: uuid2(),
+  subject: string2().max(60),
+  /** Tarea de la Agenda desde la que se ha abierto (vacío si no). */
+  title: string2().max(180),
+  phase: _enum(["study", "rest", "done"]),
+  /** Inicio de la fase (ms). */
+  startedAt: number2(),
+  /** Si está en pausa, desde cuándo (ms). */
+  pausedAt: number2().nullable(),
+  /** Pausas ya terminadas de esta fase (ms). */
+  paused: number2().min(0),
+  study: number2().int().min(1).max(120),
+  rest: number2().int().min(1).max(30)
+});
+function weekStart(day2) {
+  const weekday3 = (/* @__PURE__ */ new Date(day2 + "T12:00:00Z")).getUTCDay();
+  return shiftDay(day2, -((weekday3 + 6) % 7));
+}
+var focusSessionSchema = object({
+  id: uuid2(),
+  subject: _enum(agendaSubjectIds),
+  minutes: number2().int().min(1).max(120),
+  startedAt: iso_exports.datetime(),
+  endedAt: iso_exports.datetime()
+});
+
+// src/lib/focus-store.ts
+var FOCUS_LIMITS = {
+  /** El reloj del navegador puede ir algo adelantado. */
+  futureMs: 10 * 6e4,
+  /** Una sesión que no se pudo mandar (sin conexión) se acepta hasta 30 días después. */
+  maxAgeMs: 30 * 864e5,
+  maxDurationMs: 864e5,
+  /** Margen para el redondeo de los tiempos del navegador. */
+  toleranceMs: 6e4
+};
+var WRONG = "Esa sesi\xF3n de concentraci\xF3n no cuadra con la hora. Comprueba la fecha y la hora de tu dispositivo.";
+async function saveFocusSession(db2, userId, input, now) {
+  const s = focusSessionSchema.parse(input);
+  const start = Date.parse(s.startedAt);
+  const end = Date.parse(s.endedAt);
+  const length = end - start;
+  if (length < s.minutes * 6e4 - FOCUS_LIMITS.toleranceMs || length > FOCUS_LIMITS.maxDurationMs) throw new UserError(WRONG);
+  if (end > now.getTime() + FOCUS_LIMITS.futureMs || end < now.getTime() - FOCUS_LIMITS.maxAgeMs) throw new UserError(WRONG);
+  const { day: day2 } = madridDayTime(Math.min(end, now.getTime()));
+  const r = await db2.prepare("INSERT OR IGNORE INTO focus_sessions (user_id,id,subject,minutes,started_at,ended_at,day,created_at) VALUES (?,?,?,?,?,?,?,?)").bind(userId, s.id, s.subject, s.minutes, new Date(start).toISOString(), new Date(end).toISOString(), day2, now.toISOString()).run();
+  return { saved: (r.meta.changes ?? 0) > 0, day: day2 };
+}
+async function focusWeek(db2, userId, now) {
+  const monday = weekStart(madridDayTime(now.getTime()).day);
+  const { results } = await db2.prepare("SELECT subject,SUM(minutes) AS minutes FROM focus_sessions WHERE user_id=? AND day>=? GROUP BY subject ORDER BY minutes DESC,subject").bind(userId, monday).all();
+  return results.map((row) => ({ subject: row.subject, minutes: Number(row.minutes) }));
+}
+async function saveFocusSettings(db2, userId, input) {
+  const settings2 = focusSettingsSchema.parse(input);
+  await db2.prepare("INSERT INTO settings (user_id,key,value) VALUES (?,'focus',?) ON CONFLICT(user_id,key) DO UPDATE SET value=excluded.value").bind(userId, JSON.stringify(settings2)).run();
+  return settings2;
+}
+
 // src/app/api/workspace/route.ts
 var calendarKey = () => (env2.CALENDAR_KEY ?? "").trim();
 var download = (input, init) => calendarFetcher(env2.CALENDAR_DEV_ORIGIN)(input, init);
@@ -8615,8 +8721,8 @@ async function GET(userId) {
   const u = userId ? { userId } : null;
   if (!u) return reply({ error: "Inicia sesi\xF3n para cargar tu espacio." }, 401);
   try {
-    const [workspace, calendar, notifications] = await Promise.all([readWorkspace(u.userId), calendarStatus(db(), u.userId, !!calendarKey()), pushStatus(db(), u.userId, vapid())]);
-    return reply({ ...workspace, calendar, notifications });
+    const [workspace, calendar, notifications, week] = await Promise.all([readWorkspace(u.userId), calendarStatus(db(), u.userId, !!calendarKey()), pushStatus(db(), u.userId, vapid()), focusWeek(db(), u.userId, /* @__PURE__ */ new Date())]);
+    return reply({ ...workspace, calendar, notifications, focus: { week } });
   } catch {
     return reply({ error: "No se pudo cargar tu espacio. Tus datos no se han cambiado." }, 503);
   }
@@ -8661,6 +8767,8 @@ async function POST(req, userId) {
     }
     if (body.action === "push_unsubscribe") return reply(await unsubscribePush(db(), u.userId, body.endpoint));
     if (body.action === "notifications") return reply(await saveNotificationSettings(db(), u.userId, body.value));
+    if (body.action === "focus_session") return reply({ ...await saveFocusSession(db(), u.userId, body.session, /* @__PURE__ */ new Date()), week: await focusWeek(db(), u.userId, /* @__PURE__ */ new Date()) });
+    if (body.action === "focus_settings") return reply(await saveFocusSettings(db(), u.userId, body.value));
     if (body.action === "delete_my_data") {
       if (body.confirm !== DELETE_WORD) throw new UserError(`Escribe ${DELETE_WORD} para confirmar.`);
       return reply(await deleteUserData(db(), u.userId));
@@ -8684,7 +8792,7 @@ async function POST(req, userId) {
 }
 
 // schema.sql
-var schema_default = "CREATE TABLE IF NOT EXISTS `entries` (\n	`id` text NOT NULL,\n	`user_id` text NOT NULL,\n	`title` text NOT NULL,\n	`subject` text NOT NULL,\n	`date` text NOT NULL,\n	`start` text DEFAULT '' NOT NULL,\n	`end` text DEFAULT '' NOT NULL,\n	`end_date` text DEFAULT '' NOT NULL,\n	`notes` text DEFAULT '' NOT NULL,\n	`kind` text DEFAULT 'study' NOT NULL,\n	`status` text DEFAULT 'pending' NOT NULL,\n	`source` text DEFAULT 'web' NOT NULL,\n	`external_id` text DEFAULT '' NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `progress` (\n	`user_id` text NOT NULL,\n	`id` text NOT NULL,\n	`status` text NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `settings` (\n	`user_id` text NOT NULL,\n	`key` text NOT NULL,\n	`value` text NOT NULL,\n	PRIMARY KEY(`user_id`, `key`)\n);\nCREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, account TEXT NOT NULL, expires INTEGER NOT NULL);\nCREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);\n-- Notas: cada nota o recuperaci\xF3n es una fila. kind: nota, recuperacion_trimestre o\n-- recuperacion_final (esta con term = 0). entry_id enlaza la nota con un examen de la\n-- Agenda (id de entries); vac\xEDo si no est\xE1 enlazada. Al borrar el examen, la nota se\n-- queda y solo se vac\xEDa entry_id.\nCREATE TABLE IF NOT EXISTS grade_items (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	kind TEXT DEFAULT 'nota' NOT NULL,\n	term INTEGER NOT NULL,\n	category TEXT DEFAULT '' NOT NULL,\n	title TEXT NOT NULL,\n	date TEXT NOT NULL,\n	mark REAL NOT NULL,\n	weight REAL DEFAULT 1 NOT NULL,\n	entry_id TEXT DEFAULT '' NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\n-- Notas: configuraci\xF3n de cada asignatura (categor\xEDas, modo, recuperaciones,\n-- objetivos) en JSON validado con zod. Las asignaturas propias (id \"propia-<uuid>\")\n-- existen porque tienen fila aqu\xED.\nCREATE TABLE IF NOT EXISTS subject_grading (\n	user_id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	config TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, subject)\n);\n-- Migraciones que no se pueden repetir (ALTER\u2026): el Worker apunta aqu\xED las que ya ha\n-- aplicado. Ver src/lib/migrations.ts. Este archivo solo puede tener CREATE \u2026 IF NOT EXISTS.\nCREATE TABLE IF NOT EXISTS migrations (\n	id TEXT PRIMARY KEY,\n	applied_at TEXT NOT NULL\n);\n-- IA: uso por d\xEDa (UTC, como el contador de neuronas de Workers AI). Una fila por alumno\n-- y d\xEDa; la fila con user_id '*' es el total del d\xEDa. neurons es una estimaci\xF3n.\nCREATE TABLE IF NOT EXISTS ai_usage (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	messages INTEGER DEFAULT 0 NOT NULL,\n	neurons REAL DEFAULT 0 NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- IA: conversaciones del apartado Pregunta y sus mensajes (role: user o assistant).\n-- La migraci\xF3n 2026-12-ia-tarjetas (src/lib/migrations.ts) a\xF1ade ai_conversations.exercise\n-- (tarjeta del ejercicio, en JSON) y ai_messages.cards (tarjetas de la respuesta, en JSON).\nCREATE TABLE IF NOT EXISTS ai_conversations (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	title TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE TABLE IF NOT EXISTS ai_messages (\n	user_id TEXT NOT NULL,\n	conversation_id TEXT NOT NULL,\n	seq INTEGER NOT NULL,\n	role TEXT NOT NULL,\n	content TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, conversation_id, seq)\n);\n-- Calendario: enlace iCal personal y secreto de cada alumno (/ical/<token>.ics) con sus\n-- ex\xE1menes y tareas. Al regenerarlo cambia el token y el anterior deja de funcionar.\nCREATE TABLE IF NOT EXISTS calendar_feeds (\n	user_id TEXT PRIMARY KEY,\n	token TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE UNIQUE INDEX IF NOT EXISTS calendar_feeds_token ON calendar_feeds(token);\n-- Calendario: \xABDirecci\xF3n secreta en formato iCal\xBB del Google Calendar del alumno, cifrada\n-- (AES-GCM; clave en el secreto CALENDAR_KEY). El cron la revisa cada 30 minutos e importa\n-- los eventos a entries (source 'google', external_id = UID). status: ok o error.\nCREATE TABLE IF NOT EXISTS calendar_imports (\n	user_id TEXT PRIMARY KEY,\n	url TEXT NOT NULL,\n	status TEXT DEFAULT 'ok' NOT NULL,\n	error TEXT DEFAULT '' NOT NULL,\n	events INTEGER DEFAULT 0 NOT NULL,\n	synced_at TEXT DEFAULT '' NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS entries_source ON entries(user_id, source);\n-- Notificaciones Web Push: una fila por navegador o dispositivo en el que el alumno las ha\n-- activado (endpoint y claves de la suscripci\xF3n). Se borran si el servicio dice que caduc\xF3.\nCREATE TABLE IF NOT EXISTS push_subscriptions (\n	endpoint TEXT PRIMARY KEY,\n	user_id TEXT NOT NULL,\n	p256dh TEXT NOT NULL,\n	auth TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS push_subscriptions_user ON push_subscriptions(user_id);\n-- Notificaciones ya enviadas (para no repetir): kind exam, tasks o weekly; ref es el d\xEDa al\n-- que se refiere. Se borran a las dos semanas. Lo que elige el alumno va en settings (notifications).\nCREATE TABLE IF NOT EXISTS push_sent (\n	user_id TEXT NOT NULL,\n	kind TEXT NOT NULL,\n	ref TEXT NOT NULL,\n	sent_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, kind, ref)\n);\n";
+var schema_default = "CREATE TABLE IF NOT EXISTS `entries` (\n	`id` text NOT NULL,\n	`user_id` text NOT NULL,\n	`title` text NOT NULL,\n	`subject` text NOT NULL,\n	`date` text NOT NULL,\n	`start` text DEFAULT '' NOT NULL,\n	`end` text DEFAULT '' NOT NULL,\n	`end_date` text DEFAULT '' NOT NULL,\n	`notes` text DEFAULT '' NOT NULL,\n	`kind` text DEFAULT 'study' NOT NULL,\n	`status` text DEFAULT 'pending' NOT NULL,\n	`source` text DEFAULT 'web' NOT NULL,\n	`external_id` text DEFAULT '' NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `progress` (\n	`user_id` text NOT NULL,\n	`id` text NOT NULL,\n	`status` text NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `settings` (\n	`user_id` text NOT NULL,\n	`key` text NOT NULL,\n	`value` text NOT NULL,\n	PRIMARY KEY(`user_id`, `key`)\n);\nCREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, account TEXT NOT NULL, expires INTEGER NOT NULL);\nCREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);\n-- Notas: cada nota o recuperaci\xF3n es una fila. kind: nota, recuperacion_trimestre o\n-- recuperacion_final (esta con term = 0). entry_id enlaza la nota con un examen de la\n-- Agenda (id de entries); vac\xEDo si no est\xE1 enlazada. Al borrar el examen, la nota se\n-- queda y solo se vac\xEDa entry_id.\nCREATE TABLE IF NOT EXISTS grade_items (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	kind TEXT DEFAULT 'nota' NOT NULL,\n	term INTEGER NOT NULL,\n	category TEXT DEFAULT '' NOT NULL,\n	title TEXT NOT NULL,\n	date TEXT NOT NULL,\n	mark REAL NOT NULL,\n	weight REAL DEFAULT 1 NOT NULL,\n	entry_id TEXT DEFAULT '' NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\n-- Notas: configuraci\xF3n de cada asignatura (categor\xEDas, modo, recuperaciones,\n-- objetivos) en JSON validado con zod. Las asignaturas propias (id \"propia-<uuid>\")\n-- existen porque tienen fila aqu\xED.\nCREATE TABLE IF NOT EXISTS subject_grading (\n	user_id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	config TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, subject)\n);\n-- Migraciones que no se pueden repetir (ALTER\u2026): el Worker apunta aqu\xED las que ya ha\n-- aplicado. Ver src/lib/migrations.ts. Este archivo solo puede tener CREATE \u2026 IF NOT EXISTS.\nCREATE TABLE IF NOT EXISTS migrations (\n	id TEXT PRIMARY KEY,\n	applied_at TEXT NOT NULL\n);\n-- IA: uso por d\xEDa (UTC, como el contador de neuronas de Workers AI). Una fila por alumno\n-- y d\xEDa; la fila con user_id '*' es el total del d\xEDa. neurons es una estimaci\xF3n.\nCREATE TABLE IF NOT EXISTS ai_usage (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	messages INTEGER DEFAULT 0 NOT NULL,\n	neurons REAL DEFAULT 0 NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- IA: conversaciones del apartado Pregunta y sus mensajes (role: user o assistant).\n-- La migraci\xF3n 2026-12-ia-tarjetas (src/lib/migrations.ts) a\xF1ade ai_conversations.exercise\n-- (tarjeta del ejercicio, en JSON) y ai_messages.cards (tarjetas de la respuesta, en JSON).\nCREATE TABLE IF NOT EXISTS ai_conversations (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	title TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE TABLE IF NOT EXISTS ai_messages (\n	user_id TEXT NOT NULL,\n	conversation_id TEXT NOT NULL,\n	seq INTEGER NOT NULL,\n	role TEXT NOT NULL,\n	content TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, conversation_id, seq)\n);\n-- Calendario: enlace iCal personal y secreto de cada alumno (/ical/<token>.ics) con sus\n-- ex\xE1menes y tareas. Al regenerarlo cambia el token y el anterior deja de funcionar.\nCREATE TABLE IF NOT EXISTS calendar_feeds (\n	user_id TEXT PRIMARY KEY,\n	token TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE UNIQUE INDEX IF NOT EXISTS calendar_feeds_token ON calendar_feeds(token);\n-- Calendario: \xABDirecci\xF3n secreta en formato iCal\xBB del Google Calendar del alumno, cifrada\n-- (AES-GCM; clave en el secreto CALENDAR_KEY). El cron la revisa cada 30 minutos e importa\n-- los eventos a entries (source 'google', external_id = UID). status: ok o error.\nCREATE TABLE IF NOT EXISTS calendar_imports (\n	user_id TEXT PRIMARY KEY,\n	url TEXT NOT NULL,\n	status TEXT DEFAULT 'ok' NOT NULL,\n	error TEXT DEFAULT '' NOT NULL,\n	events INTEGER DEFAULT 0 NOT NULL,\n	synced_at TEXT DEFAULT '' NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS entries_source ON entries(user_id, source);\n-- Notificaciones Web Push: una fila por navegador o dispositivo en el que el alumno las ha\n-- activado (endpoint y claves de la suscripci\xF3n). Se borran si el servicio dice que caduc\xF3.\nCREATE TABLE IF NOT EXISTS push_subscriptions (\n	endpoint TEXT PRIMARY KEY,\n	user_id TEXT NOT NULL,\n	p256dh TEXT NOT NULL,\n	auth TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS push_subscriptions_user ON push_subscriptions(user_id);\n-- Notificaciones ya enviadas (para no repetir): kind exam, tasks o weekly; ref es el d\xEDa al\n-- que se refiere. Se borran a las dos semanas. Lo que elige el alumno va en settings (notifications).\nCREATE TABLE IF NOT EXISTS push_sent (\n	user_id TEXT NOT NULL,\n	kind TEXT NOT NULL,\n	ref TEXT NOT NULL,\n	sent_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, kind, ref)\n);\n-- Modo concentraci\xF3n: cada bloque de estudio completado (src/lib/focus-store.ts). day es el\n-- d\xEDa en hora de Madrid en que acab\xF3; minutes, los minutos de estudio (sin pausas ni descanso).\nCREATE TABLE IF NOT EXISTS focus_sessions (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	minutes INTEGER NOT NULL,\n	started_at TEXT NOT NULL,\n	ended_at TEXT NOT NULL,\n	day TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE INDEX IF NOT EXISTS focus_sessions_day ON focus_sessions(user_id, day);\n";
 
 // src/lib/migrations.ts
 var MIGRATIONS = [
@@ -8849,7 +8957,7 @@ async function checkRoom(db2, userId, limits) {
   }
 }
 async function startTurn(db2, userId, conversationId, message, now = /* @__PURE__ */ new Date(), limits = AI_LIMITS, newTitle = titleOf(message)) {
-  const time3 = now.toISOString();
+  const time4 = now.toISOString();
   let id2 = conversationId;
   let title;
   let history = [];
@@ -8865,38 +8973,38 @@ async function startTurn(db2, userId, conversationId, message, now = /* @__PURE_
     await checkRoom(db2, userId, limits);
     id2 = crypto.randomUUID();
     title = newTitle;
-    await db2.prepare("INSERT INTO ai_conversations (user_id, id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)").bind(userId, id2, title, time3, time3).run();
+    await db2.prepare("INSERT INTO ai_conversations (user_id, id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)").bind(userId, id2, title, time4, time4).run();
   }
   const seq = (history.at(-1)?.seq ?? 0) + 1;
   await db2.batch([
-    db2.prepare("INSERT INTO ai_messages (user_id, conversation_id, seq, role, content, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(userId, id2, seq, "user", message.trim(), time3),
-    db2.prepare("UPDATE ai_conversations SET updated_at = ? WHERE user_id = ? AND id = ?").bind(time3, userId, id2)
+    db2.prepare("INSERT INTO ai_messages (user_id, conversation_id, seq, role, content, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(userId, id2, seq, "user", message.trim(), time4),
+    db2.prepare("UPDATE ai_conversations SET updated_at = ? WHERE user_id = ? AND id = ?").bind(time4, userId, id2)
   ]);
   return { conversationId: id2, title, created: !conversationId, seq, history: history.map(withoutSeq), ...exercise2 ? { exercise: exercise2 } : {} };
 }
 async function createExerciseConversation(db2, userId, card, turns, now = /* @__PURE__ */ new Date(), limits = AI_LIMITS) {
   await checkRoom(db2, userId, limits);
   const id2 = crypto.randomUUID();
-  const time3 = now.toISOString();
+  const time4 = now.toISOString();
   const title = titleOf(`${card.number} \xB7 ${subjects[card.subject] ?? card.subject} ${card.year}`);
   const kept = turns.slice(-(limits.messagesPerConversation - 2));
   await db2.batch([
-    db2.prepare("INSERT INTO ai_conversations (user_id, id, title, created_at, updated_at, exercise) VALUES (?, ?, ?, ?, ?, ?)").bind(userId, id2, title, time3, time3, JSON.stringify(card)),
+    db2.prepare("INSERT INTO ai_conversations (user_id, id, title, created_at, updated_at, exercise) VALUES (?, ?, ?, ?, ?, ?)").bind(userId, id2, title, time4, time4, JSON.stringify(card)),
     ...kept.map(
-      (turn2, i) => db2.prepare("INSERT INTO ai_messages (user_id, conversation_id, seq, role, content, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(userId, id2, i + 1, turn2.role, turn2.content, time3)
+      (turn2, i) => db2.prepare("INSERT INTO ai_messages (user_id, conversation_id, seq, role, content, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(userId, id2, i + 1, turn2.role, turn2.content, time4)
     )
   ]);
   return { conversationId: id2, title };
 }
 async function saveAnswer(db2, userId, conversationId, content, now = /* @__PURE__ */ new Date(), cards = []) {
-  const time3 = now.toISOString();
+  const time4 = now.toISOString();
   await db2.batch([
     db2.prepare(
       `INSERT INTO ai_messages (user_id, conversation_id, seq, role, content, created_at, cards)
 SELECT ?, ?, next, 'assistant', ?, ?, ? FROM (SELECT COALESCE(MAX(seq), 0) + 1 AS next FROM ai_messages WHERE user_id = ? AND conversation_id = ?)
 WHERE EXISTS (SELECT 1 FROM ai_conversations WHERE user_id = ? AND id = ?)`
-    ).bind(userId, conversationId, content, time3, cards.length ? JSON.stringify(cards) : "", userId, conversationId, userId, conversationId),
-    db2.prepare("UPDATE ai_conversations SET updated_at = ? WHERE user_id = ? AND id = ?").bind(time3, userId, conversationId)
+    ).bind(userId, conversationId, content, time4, cards.length ? JSON.stringify(cards) : "", userId, conversationId, userId, conversationId),
+    db2.prepare("UPDATE ai_conversations SET updated_at = ? WHERE user_id = ? AND id = ?").bind(time4, userId, conversationId)
   ]);
 }
 async function updateQuestion(db2, userId, turn2, content, title) {
@@ -9412,15 +9520,15 @@ function spokenNumber(text3) {
   return UNITS[word] ?? null;
 }
 var toDate = (day2) => /* @__PURE__ */ new Date(day2 + "T12:00:00Z");
-var toDay = (date3) => date3.toISOString().slice(0, 10);
+var toDay = (date4) => date4.toISOString().slice(0, 10);
 var addDays = (day2, days) => {
-  const date3 = toDate(day2);
-  date3.setUTCDate(date3.getUTCDate() + days);
-  return toDay(date3);
+  const date4 = toDate(day2);
+  date4.setUTCDate(date4.getUTCDate() + days);
+  return toDay(date4);
 };
 function makeDay(year2, month, day2) {
-  const date3 = new Date(Date.UTC(year2, month - 1, day2, 12));
-  return date3.getUTCMonth() === month - 1 && date3.getUTCDate() === day2 ? toDay(date3) : null;
+  const date4 = new Date(Date.UTC(year2, month - 1, day2, 12));
+  return date4.getUTCMonth() === month - 1 && date4.getUTCDate() === day2 ? toDay(date4) : null;
 }
 function nextMonthDay(today, day2) {
   if (day2 < 1 || day2 > 31) return null;
@@ -9543,8 +9651,8 @@ var VOICE_SCHEMA = {
 var WEEKDAYS3 = ["domingo", "lunes", "martes", "mi\xE9rcoles", "jueves", "viernes", "s\xE1bado"];
 var MONTHS2 = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 function longDay(day2) {
-  const date3 = /* @__PURE__ */ new Date(day2 + "T12:00:00Z");
-  return `${WEEKDAYS3[date3.getUTCDay()]}, ${date3.getUTCDate()} de ${MONTHS2[date3.getUTCMonth()]} de ${date3.getUTCFullYear()}`;
+  const date4 = /* @__PURE__ */ new Date(day2 + "T12:00:00Z");
+  return `${WEEKDAYS3[date4.getUTCDay()]}, ${date4.getUTCDate()} de ${MONTHS2[date4.getUTCMonth()]} de ${date4.getUTCFullYear()}`;
 }
 function voiceMessages(transcript, { today, subjects: subjects2 }) {
   const list3 = subjects2.length ? subjects2.map((subject) => `- ${subject.id}: ${subject.name}`).join("\n") : "(no ha elegido asignaturas)";
@@ -9578,9 +9686,9 @@ function subjectOf(value, subjects2) {
 var ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
 function modelDate(value, today) {
   if (typeof value !== "string" || !ISO.test(value)) return null;
-  const date3 = /* @__PURE__ */ new Date(value + "T12:00:00Z");
-  if (Number.isNaN(date3.getTime()) || date3.toISOString().slice(0, 10) !== value) return null;
-  const days = (date3.getTime() - (/* @__PURE__ */ new Date(today + "T12:00:00Z")).getTime()) / 864e5;
+  const date4 = /* @__PURE__ */ new Date(value + "T12:00:00Z");
+  if (Number.isNaN(date4.getTime()) || date4.toISOString().slice(0, 10) !== value) return null;
+  const days = (date4.getTime() - (/* @__PURE__ */ new Date(today + "T12:00:00Z")).getTime()) / 864e5;
   return days >= -31 && days <= 400 ? value : null;
 }
 function timeOf(value, said) {
@@ -9607,14 +9715,14 @@ function toDraft(output2, { today, subjects: subjects2 }) {
     const title = titleOf2(entry.titulo);
     if (!title) continue;
     const said = typeof entry.cuando === "string" ? entry.cuando : "";
-    const date3 = resolveSpokenDate(said, today) ?? modelDate(entry.fecha, today);
+    const date4 = resolveSpokenDate(said, today) ?? modelDate(entry.fecha, today);
     items.push({
       kind: entry.tipo === "examen" ? "exam" : "task",
       title,
       subject: subjectOf(entry.asignatura, subjects2),
-      date: date3 ?? today,
+      date: date4 ?? today,
       time: timeOf(entry.hora, said),
-      dateSure: !!date3
+      dateSure: !!date4
     });
   }
   return items;

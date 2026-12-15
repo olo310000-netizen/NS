@@ -6,7 +6,7 @@
 // - En ordenador e iPad cabe en la ventana: el planning se pagina y cada día del calendario
 //   enseña los bloques que caben («+2 más» abre ese día en el planning).
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { CalendarDays, CalendarSync, Check, ChevronLeft, ChevronRight, Plus, RefreshCw } from 'lucide-react';
+import { CalendarDays, CalendarSync, Check, ChevronLeft, ChevronRight, Plus, RefreshCw, Timer } from 'lucide-react';
 import { colors, subjects } from '../lib/subjects';
 import { canMove, movedDates, movedText, shiftDay } from '../lib/agenda-move';
 import type { GradesSummary } from '../lib/grades-model';
@@ -178,6 +178,7 @@ export default function Agenda({
   onEdit,
   onReload,
   onMove,
+  onFocus,
 }: {
   items: AgendaItem[];
   date: string;
@@ -190,6 +191,8 @@ export default function Agenda({
   onEdit: (item: AgendaItem) => void;
   onReload: () => void;
   onMove: (item: AgendaItem, dates: MoveDates) => Promise<boolean>;
+  /** «Concentrarme»: abre el modo concentración con la asignatura de la tarea. */
+  onFocus?: (item: AgendaItem) => void;
 }) {
   const fit = useFitScreen();
   const today = isoDay(new Date());
@@ -316,7 +319,19 @@ export default function Agenda({
                       {item.status === 'done' ? 'Hecho' : 'Marcar hecho'}
                     </button>
                     {item.kind === 'exam' && <ExamGrade entry={item} summary={summary} busy={busy} mutate={mutate} />}
-                    <button onClick={() => onEdit(item)}>Editar / mover</button>
+                    {/* Concentrarme: tareas, estudio y exámenes que aún no han pasado (en los pasados va «Poner nota»). */}
+                    {onFocus &&
+                      item.kind !== 'personal' &&
+                      item.status !== 'done' &&
+                      (item.kind !== 'exam' || (item.endDate || item.date) >= isoDay(new Date())) && (
+                        <button onClick={() => onFocus(item)}>
+                          <Timer size={14} aria-hidden="true" />
+                          Concentrarme
+                        </button>
+                      )}
+                    <button onClick={() => onEdit(item)}>
+                      Editar<span className="task-edit-more"> / mover</span>
+                    </button>
                   </div>
                 )}
               </article>

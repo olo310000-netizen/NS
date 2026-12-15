@@ -300,6 +300,26 @@ body.agenda-dragging * {
   color: var(--faint);
 }
 
+/* Botones de cada tarea: en una línea. Si la tarjeta es estrecha (iPad), «Editar / mover» pasa
+ * a «Editar» para que quepa «Concentrarme». */
+.v2-task .task-actions {
+  container-type: inline-size;
+}
+.v2-task .task-actions > button {
+  white-space: nowrap;
+}
+@container (max-width: 240px) {
+  .task-edit-more {
+    display: none;
+  }
+}
+@media (max-width: 1200px) {
+  .agenda-v2.fit .v2-task {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
 /* ---------- Añadir por voz ---------- */
 .top-actions {
   display: flex;

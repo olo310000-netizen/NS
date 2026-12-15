@@ -58,6 +58,10 @@ async function fill(d: Awaited<ReturnType<typeof db>>) {
       user,
     );
     await run("INSERT INTO push_sent (user_id,kind,ref,sent_at) VALUES (?,'tasks','2026-12-15','2026-12-15T07:00:00Z')", user);
+    await run(
+      "INSERT INTO focus_sessions (user_id,id,subject,minutes,started_at,ended_at,day,created_at) VALUES (?,'f1','fisica',25,'2026-12-14T16:00:00.000Z','2026-12-14T16:25:00.000Z','2026-12-14','2026-12-14T16:25:01.000Z')",
+      user,
+    );
   }
   await d.prepare("INSERT INTO ai_usage (user_id,day,messages,neurons) VALUES ('*','2026-12-15',6,80)").run();
 }
@@ -109,6 +113,9 @@ test('descargar: todo lo del alumno, nada de otros, y sin secretos', async () =>
   });
   assert.deepEqual(data.notificaciones.dispositivos, [{ servicio: 'fcm.googleapis.com', activadas: '2026-12-02T00:00:00Z' }]);
   assert.equal(data.notificaciones.enviadas.length, 1);
+  assert.deepEqual(data.concentracion, [
+    { id: 'f1', subject: 'fisica', minutes: 25, started_at: '2026-12-14T16:00:00.000Z', ended_at: '2026-12-14T16:25:00.000Z', day: '2026-12-14' },
+  ]);
   assert.ok(!text.includes('luis'), 'nada de otro alumno');
   assert.ok(!text.includes('token-secreto') && !text.includes('v1.cifrada') && !text.includes('digest-'), 'sin enlaces secretos ni sesiones');
 });

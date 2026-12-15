@@ -4,12 +4,13 @@ App web para estudiantes de **Bachillerato en Andalucía** (sobre todo de 2.º, 
 
 Secciones (barra lateral):
 
-- **Agenda**: tareas, estudio y exámenes en un calendario, con la cuenta atrás de la PAU. Los bloques se arrastran a otro día; los eventos importados de Google Calendar se ven pero no se editan. «Añadir por voz» (micrófono): se dicta y la IA propone un borrador que se revisa antes de guardar.
+- **Agenda**: tareas, estudio y exámenes en un calendario, con la cuenta atrás de la PAU. Los bloques se arrastran a otro día; los eventos importados de Google Calendar se ven pero no se editan. «Añadir por voz» (micrófono): se dicta y la IA propone un borrador que se revisa antes de guardar. «Concentrarme» en cada tarea abre el modo concentración con su asignatura; arriba, las horas de concentración de la semana.
 - **Biblioteca PAU**: por asignatura, temas, exámenes completos y «Qué cae más» (en cuántos exámenes ha salido cada tema). Los ejercicios se ven de uno en uno, con flechas (y ← → en el teclado) y soluciones. En cada ejercicio, «Explícame» abre un chat con la IA.
 - **Calculadora PAU**: nota de acceso y de admisión, por pasos (Bachillerato, fase de acceso, admisión y objetivo) con el resultado siempre a la vista.
 - **Notas**: notas del curso por asignatura (de la PAU y propias), con categorías y porcentajes, trimestres, recuperaciones, objetivos y medias de 2.º y de Bachillerato. Las notas de 1.º van aparte (sus asignaturas tienen ids propios, `…-1`) y dan la media de 1.º.
 - **Pregunta**: chat con la IA para dudas de estudio, con historial de conversaciones.
-- **Ajustes** (un apartado cada vez): curso (1.º o 2.º), modalidad y asignaturas de cada curso; Calendario (Google Calendar por iCal en los dos sentidos); Notificaciones; Mis datos (descargar o borrar todo). Arriba, la apariencia.
+- **Ajustes** (un apartado cada vez): curso (1.º o 2.º), modalidad y asignaturas de cada curso; Calendario (Google Calendar por iCal en los dos sentidos); Notificaciones; Concentración (minutos de estudio y de descanso); Mis datos (descargar o borrar todo). Arriba, la apariencia.
+- **Modo concentración** (pomodoro): icono de temporizador en la barra superior de todas las secciones. Pantalla limpia con el tiempo, la asignatura, pausar y terminar; 25 min de estudio y 5 de descanso por defecto.
 
 ## Tecnología
 
@@ -27,6 +28,7 @@ src/app/study-v2.tsx        pantalla principal: navegación y apartados de Ajust
 src/app/library.tsx         Biblioteca PAU: asignaturas, temas, exámenes, «Qué cae más» y ejercicios de uno en uno (library.css)
 src/app/agenda.tsx          Agenda: planning del día, calendario (mes o semana), cuenta atrás PAU, arrastrar con Deshacer, eventos de Google (agenda.css)
 src/app/agenda-voice.tsx    Agenda: añadir por voz (grabar con MediaRecorder y borrador editable)
+src/app/focus.tsx           modo concentración: temporizador (useFocus), botón de la barra superior, pantalla, resumen de la semana y Ajustes → Concentración (focus.css)
 src/app/fit-screen.tsx      piezas para que la pantalla quepa en la ventana: FIT_QUERY, useFitScreen, useElementSize, usePages, Pager, Tabs
 src/app/api-client.ts       peticiones a la API desde el navegador: errores siempre en español (errorText)
 src/app/grades.tsx          sección Notas: vista general y avisos (grades-subject.tsx asignatura, grades-config.tsx configuración, grades-charts.tsx gráficas SVG, grades-agenda.tsx botón de nota en la Agenda, grades-ui.tsx piezas: ventanas, pestañas, paginador)
@@ -48,6 +50,7 @@ src/lib/migrations.ts       aplica schema.sql y las migraciones al arrancar el W
 src/lib/zod-es.ts           zod 4 con mensajes en español: importa siempre `* as z from './zod-es.ts'`, no de 'zod'
 src/lib/http.ts             UserError (mensaje que ve el alumno) y readBody (lee el cuerpo con tope, aunque no haya Content-Length)
 src/lib/pau-dates.ts        fechas de la PAU por curso (BOJA) y cuenta atrás; para un curso nuevo, añade una entrada
+src/lib/focus.ts            modo concentración (puro): temporizador por hora de inicio, ajustes y esquemas; focus-store.ts guarda las sesiones en D1 y suma las de la semana
 src/lib/agenda-move.ts      mover bloques de la Agenda a otro día (puro)
 src/lib/spoken-dates.ts     fechas y horas dichas («mañana», «el jueves», «el 20», «a las 9») a fecha real (puro)
 src/lib/calendar.ts         enlace iCal propio (feed) e importación de Google Calendar (conectar, sincronizar, cron); ical-parse.ts lee .ics (con RRULE), ical-export.ts escribe el feed, tz.ts zonas horarias, secret-box.ts cifra la URL de Google (AES-GCM)
@@ -113,7 +116,8 @@ Publicar: cada push a `main` se publica solo (Workers Builds ejecuta `npm run bu
 - Tablas en `schema.sql`: `entries` (agenda), `progress` (ejercicios hechos), `settings` (clave-valor por usuario) y `sessions`.
 - Notas: `grade_items` (notas y recuperaciones) y `subject_grading` (configuración por asignatura en JSON). La apariencia va en `settings` con la clave `theme` (`light`, `dark` o `auto`) y también en `localStorage` (`norte-theme`), que un script de `web/index.html` lee antes de pintar para que no haya destello. La media de 1.º va en `settings` con la clave `grades_first_year` y los avisos descartados con la clave `grades_dismissed`. `grade_items.entry_id` enlaza una nota con un examen de la Agenda (vacío si no lo está); al borrar el examen, la nota se queda y solo se desenlaza. Las filas antiguas `grade:<uuid>` de `settings` eran de prueba: la app ya no las lee, pero no se han borrado.
 - IA: `ai_usage` (preguntas y neuronas por alumno y día; la fila `*` es el total de la app), `ai_conversations` (con `exercise`: la tarjeta del ejercicio si viene de «Seguir en el chat») y `ai_messages` (con `cards`: las tarjetas de ejercicios de la respuesta, en JSON) (historial de Pregunta). El historial de «Explícame» no se guarda, salvo que el alumno pulse «Seguir en el chat».
-- Curso y asignaturas: claves de `settings` `course` (`1` o `2`), `bach_track`, `selected_subjects` (2.º) y `first_year_subjects` (1.º). Qué notificaciones quiere recibir: clave `notifications` (JSON).
+- Curso y asignaturas: claves de `settings` `course` (`1` o `2`), `bach_track`, `selected_subjects` (2.º) y `first_year_subjects` (1.º). Qué notificaciones quiere recibir: clave `notifications` (JSON). Minutos de concentración: clave `focus` (JSON `{study, rest}`).
+- Modo concentración: `focus_sessions` (cada bloque de estudio completado: asignatura, minutos, inicio, fin y día en hora de Madrid; el id lo pone el navegador y no se guarda dos veces). El temporizador en marcha va solo en el navegador (`localStorage`, `norte-focus`, con la hora de inicio y las pausas) y las sesiones que no se han podido mandar, en `norte-focus-pending`.
 - Calendario: `calendar_feeds` (token del enlace iCal personal; regenerarlo invalida el anterior) y `calendar_imports` (dirección iCal de Google **cifrada** con AES-GCM y la clave del secreto `CALENDAR_KEY`; estado de la última sincronización). Los eventos importados van en `entries` con `source = 'google'` y `external_id` = UID del evento: la importación solo crea, cambia o borra filas con `source = 'google'`, nunca las de la app.
 - Notificaciones: `push_subscriptions` (una por dispositivo; se borran cuando el servicio responde 404/410) y `push_sent` (qué se ha enviado, para no repetir; se limpia sola a los 14 días).
 - **Mis datos** (`src/lib/my-data.ts`): `USER_TABLES` lista todas las tablas con datos de usuario. **Si añades una tabla con datos de un alumno, añádela ahí** (un test comprueba que no falta ninguna) para que se descargue y se borre con «Borrar mis datos».

@@ -8,6 +8,7 @@ import {env} from "cloudflare:workers";
 import {calendarFetcher,calendarStatus,connectGoogle,disconnectGoogle,ensureFeed,manualSync} from "../../../lib/calendar.ts";
 import {pushFetcher,pushStatus,saveNotificationSettings,subscribePush,unsubscribePush,vapidFromEnv} from "../../../lib/notifications.ts";
 import {DELETE_WORD,deleteUserData} from "../../../lib/my-data.ts";
+import {focusWeek,saveFocusSession,saveFocusSettings} from "../../../lib/focus-store.ts";
 // Clave para cifrar la dirección de Google Calendar (secreto CALENDAR_KEY); sin ella no se puede importar.
 const calendarKey=()=>((env as {CALENDAR_KEY?:string}).CALENDAR_KEY??"").trim();
 const download=(input:string,init?:RequestInit)=>calendarFetcher((env as {CALENDAR_DEV_ORIGIN?:string}).CALENDAR_DEV_ORIGIN)(input,init);
@@ -16,7 +17,7 @@ const vapid=()=>vapidFromEnv(env as {VAPID_PUBLIC_KEY?:string;VAPID_PRIVATE_KEY?
 const push=(url:string,init?:RequestInit)=>pushFetcher((env as {PUSH_DEV_ORIGIN?:string}).PUSH_DEV_ORIGIN)(url,init);
 export const dynamic="force-dynamic";
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
-export async function GET(userId:string){const u=userId ? {userId} : null;if(!u)return reply({error:"Inicia sesión para cargar tu espacio."},401);try{const [workspace,calendar,notifications]=await Promise.all([readWorkspace(u.userId),calendarStatus(db(),u.userId,!!calendarKey()),pushStatus(db(),u.userId,vapid())]);return reply({...workspace,calendar,notifications});}catch{return reply({error:"No se pudo cargar tu espacio. Tus datos no se han cambiado."},503);}}
+export async function GET(userId:string){const u=userId ? {userId} : null;if(!u)return reply({error:"Inicia sesión para cargar tu espacio."},401);try{const [workspace,calendar,notifications,week]=await Promise.all([readWorkspace(u.userId),calendarStatus(db(),u.userId,!!calendarKey()),pushStatus(db(),u.userId,vapid()),focusWeek(db(),u.userId,new Date())]);return reply({...workspace,calendar,notifications,focus:{week}});}catch{return reply({error:"No se pudo cargar tu espacio. Tus datos no se han cambiado."},503);}}
 export async function POST(req:Request,userId:string){const u=userId ? {userId} : null;if(!u)return reply({error:"Inicia sesión para guardar."},401);if(req.headers.get("origin")!==new URL(req.url).origin)return reply({error:"Origen no autorizado"},403);try{
  // Tope de 30 KB aunque la petición no diga su tamaño (Content-Length).
  const raw=await readBody(req,30000);if(raw===null)return reply({error:"Demasiados datos de una vez."},413);let body:any;try{body=JSON.parse(raw);}catch{return reply({error:"Los datos no son válidos. Recarga la página y vuelve a intentarlo."},400);}
@@ -44,6 +45,9 @@ export async function POST(req:Request,userId:string){const u=userId ? {userId} 
  if(body.action==="push_subscribe"){if(typeof body.replaces==="string")await unsubscribePush(db(),u.userId,body.replaces);return reply(await subscribePush(db(),u.userId,body.subscription,new Date(),vapid(),push));}
  if(body.action==="push_unsubscribe")return reply(await unsubscribePush(db(),u.userId,body.endpoint));
  if(body.action==="notifications")return reply(await saveNotificationSettings(db(),u.userId,body.value));
+ // Modo concentración: bloque de estudio completado y duraciones (src/lib/focus-store.ts).
+ if(body.action==="focus_session")return reply({...await saveFocusSession(db(),u.userId,body.session,new Date()),week:await focusWeek(db(),u.userId,new Date())});
+ if(body.action==="focus_settings")return reply(await saveFocusSettings(db(),u.userId,body.value));
  // Mis datos → Borrar: todo lo del alumno de todas las tablas, también sus sesiones (src/lib/my-data.ts).
  if(body.action==="delete_my_data"){if(body.confirm!==DELETE_WORD)throw new UserError(`Escribe ${DELETE_WORD} para confirmar.`);return reply(await deleteUserData(db(),u.userId));}
  if(body.action==="move")return reply(await moveEntry(u.userId,body));

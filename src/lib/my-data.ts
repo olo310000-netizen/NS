@@ -18,6 +18,7 @@ export const USER_TABLES = [
   ['calendar_imports', 'user_id'],
   ['push_subscriptions', 'user_id'],
   ['push_sent', 'user_id'],
+  ['focus_sessions', 'user_id'],
   ['sessions', 'account'],
 ] as const;
 
@@ -43,7 +44,7 @@ function withoutUser(row: Row): Row {
 
 export async function exportUserData(db: D1Database, userId: string, now: Date): Promise<Record<string, unknown>> {
   const rows = async (sql: string) => (await db.prepare(sql).bind(userId).all<Row>()).results.map(withoutUser);
-  const [agenda, notas, grading, settings, progreso, conversations, messages, usage, feed, google, devices, sent] = await Promise.all([
+  const [agenda, notas, grading, settings, progreso, conversations, messages, usage, feed, google, devices, sent, focus] = await Promise.all([
     rows('SELECT * FROM entries WHERE user_id=? ORDER BY date,start'),
     rows('SELECT * FROM grade_items WHERE user_id=? ORDER BY subject,date'),
     rows('SELECT * FROM subject_grading WHERE user_id=? ORDER BY subject'),
@@ -56,6 +57,7 @@ export async function exportUserData(db: D1Database, userId: string, now: Date):
     rows('SELECT status,error,events,synced_at,created_at FROM calendar_imports WHERE user_id=?'),
     rows('SELECT endpoint,created_at FROM push_subscriptions WHERE user_id=? ORDER BY created_at'),
     rows('SELECT kind,ref,sent_at FROM push_sent WHERE user_id=? ORDER BY sent_at'),
+    rows('SELECT id,subject,minutes,started_at,ended_at,day FROM focus_sessions WHERE user_id=? ORDER BY started_at'),
   ]);
   const chats = conversations.map(conversation => ({
     ...conversation,
@@ -73,6 +75,8 @@ export async function exportUserData(db: D1Database, userId: string, now: Date):
     configuracion_de_notas: grading.map(row => ({ ...row, config: parsed(row.config) })),
     ajustes: Object.fromEntries(settings.map(row => [row.key, parsed(row.value)])),
     progreso,
+    // Modo concentración: cada bloque de estudio completado.
+    concentracion: focus,
     chats,
     uso_de_la_ia: usage,
     // Sin el enlace iCal ni la dirección de Google: son secretos (se ven en Ajustes → Calendario).

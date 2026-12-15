@@ -9,6 +9,14 @@ Todas las secciones caben ya en 1366×768, 1920×1080 e iPad (horizontal y verti
 - La regla `main.fit-screen` sigue en `grades.css` aunque la usan Notas, la Agenda, Pregunta, la Biblioteca y la Calculadora: pasarla a `globals.css` (escrito en unas pocas líneas muy largas) cuando se ordene ese archivo.
 - **Calculadora**: las piezas de antes (`.pau-simple`, `.score-simple`…) siguen en `globals.css` y los pasos en `calculator.css`. Juntarlas cuando se ordene `globals.css`.
 
+## Modo concentración
+
+- **Con la app cerrada no hay aviso**: el sonido y la notificación salen del navegador, así que solo llegan si la app está abierta (aunque sea en segundo plano). En iPhone y iPad, con la app en segundo plano, el aviso puede llegar al volver a abrirla. Para avisar siempre habría que mandar un Web Push desde el servidor a la hora de acabar (el cron de cada 30 minutos no sirve: haría falta un Durable Object con alarma o una cola con retraso).
+- **El sonido no suena con el iPhone en silencio** (Safari no reproduce audio web en modo silencio) ni si el navegador no deja sonar audio hasta que se pulsa algo (se prepara al pulsar «Empezar»; tras recargar a mitad de bloque puede no sonar).
+- **Solo se guardan los bloques completos**: «Terminar» a mitad no guarda nada (lo avisa antes). Si se pide, se podría guardar lo hecho a partir de un mínimo de minutos.
+- **Sin probar en un iPad de verdad**: el temporizador en segundo plano, el sonido y la notificación con la app en la pantalla de inicio.
+- El resumen de la semana está en la Agenda; en Notas no hay nada todavía.
+
 ## Biblioteca
 
 - **Enunciados largos**: las páginas enteras (Filosofía, Historia, Inglés) y algunos ejercicios de Física no caben en el recuadro: se desplazan dentro de él, como un visor. Al separarlas en ejercicios sueltos se verán enteras.

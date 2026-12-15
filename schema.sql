@@ -136,3 +136,17 @@ CREATE TABLE IF NOT EXISTS push_sent (
 	sent_at TEXT NOT NULL,
 	PRIMARY KEY(user_id, kind, ref)
 );
+-- Modo concentración: cada bloque de estudio completado (src/lib/focus-store.ts). day es el
+-- día en hora de Madrid en que acabó; minutes, los minutos de estudio (sin pausas ni descanso).
+CREATE TABLE IF NOT EXISTS focus_sessions (
+	user_id TEXT NOT NULL,
+	id TEXT NOT NULL,
+	subject TEXT NOT NULL,
+	minutes INTEGER NOT NULL,
+	started_at TEXT NOT NULL,
+	ended_at TEXT NOT NULL,
+	day TEXT NOT NULL,
+	created_at TEXT NOT NULL,
+	PRIMARY KEY(user_id, id)
+);
+CREATE INDEX IF NOT EXISTS focus_sessions_day ON focus_sessions(user_id, day);
