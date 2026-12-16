@@ -12,6 +12,7 @@ import type { AiCompletion, AiEvent, AiMessage, AiProvider, AiRequest, SpeechReq
 import { MARKERS } from './prompts.ts';
 import { TRANSCRIBE_MARKER } from './transcribe.ts';
 import { VOICE_MARKER } from './voice.ts';
+import { STUDY_MARKERS } from './study.ts';
 
 const textOf = (message: AiMessage | undefined) =>
   !message ? '' : typeof message.content === 'string' ? message.content : message.content.map(part => (part.type === 'text' ? part.text : '')).join('\n');
@@ -171,7 +172,54 @@ function fakeTranscription(request: AiRequest): string {
   );
 }
 
+/** Plan de estudio: una sesión por día disponible, con los temas por turnos. */
+function fakePlan(request: AiRequest): string {
+  const system = textOf(request.messages[0]);
+  const days = [...(/Días disponibles \(AAAA-MM-DD\): ([^\n]+)/.exec(system)?.[1] ?? '').matchAll(/\d{4}-\d{2}-\d{2}/g)].map(m => m[0]);
+  const minutes = Number(/Como mucho (\d+) minutos/.exec(system)?.[1] ?? 60);
+  const topics = [...(/Temas:\n((?:- .+\n?)+)/.exec(system)?.[1] ?? '').matchAll(/^- (.+)$/gm)].map(m => m[1]);
+  const changed = textOf(request.messages.at(-1)).includes('Cambios que pide');
+  const sesiones = days.map((fecha, i) => {
+    const last = i === days.length - 1;
+    const tema = last ? '' : (topics[Math.floor(i / 2) % Math.max(1, topics.length)] ?? '');
+    const tipo = last ? 'repaso' : i % 2 ? 'ejercicios' : 'teoria';
+    const titulo = last ? 'Repaso general' : `${tipo === 'teoria' ? 'Teoría' : 'Ejercicios'}${tema ? ': ' + tema : ''}${changed ? ' (cambiado)' : ''}`;
+    return { fecha, tipo, tema, titulo, minutos: minutes };
+  });
+  return JSON.stringify({ sesiones });
+}
+
+/** Simulacro generado: tantos ejercicios como pide, con fórmulas. */
+function fakeGenerated(request: AiRequest): string {
+  const count = Number(/Escribe exactamente (\d+) ejercicios/.exec(textOf(request.messages[0]))?.[1] ?? 1);
+  const ejercicios = Array.from({ length: count }, (_, i) => ({
+    tema: 'Derivadas y aplicaciones',
+    enunciado: `Ejercicio ${i + 1}. Sea $f(x) = x^3 - 3x + ${i + 1}$.\n\na) Calcula sus extremos relativos. (1 punto)\n\nb) Halla la recta tangente en $x = 0$. (1,5 puntos)`,
+    solucion: "a) $f'(x) = 3x^2 - 3 = 0 \\Rightarrow x = \\pm 1$. Mínimo en $x = 1$ y máximo en $x = -1$.\n\nb) $y = -3x + " + (i + 1) + '$.',
+    criterios: 'a) 1 punto: derivada (0,5) y clasificación (0,5). b) 1,5 puntos.',
+  }));
+  return JSON.stringify({ ejercicios });
+}
+
+/** Corrección: la mitad de los puntos; con «#perfecto» en la respuesta, todos. */
+function fakeCorrection(request: AiRequest): string {
+  const points = Number(/vale ([\d,]+) puntos/.exec(textOf(request.messages[0]))?.[1]?.replace(',', '.') ?? 2.5);
+  const answer = request.messages.map(textOf).join('\n');
+  const perfect = answer.includes('#perfecto');
+  const photo = imageCount(request.messages);
+  return JSON.stringify({
+    nota: perfect ? points : Math.round((points / 2) * 10) / 10,
+    bien: perfect ? 'Todo el planteamiento y los cálculos.' : 'El planteamiento del apartado a) es correcto.',
+    falla: perfect ? '' : 'En el apartado b) falta justificar el resultado' + (photo ? ' (he leído tu foto)' : '') + '.',
+    consejo: 'Repasa la regla de la cadena.',
+  });
+}
+
 export function fakeAnswer(request: AiRequest): string {
+  const first = textOf(request.messages[0]);
+  if (first.startsWith(STUDY_MARKERS.plan)) return fakePlan(request);
+  if (first.startsWith(STUDY_MARKERS.generate)) return fakeGenerated(request);
+  if (first.startsWith(STUDY_MARKERS.correct)) return fakeCorrection(request);
   if (textOf(request.messages[0]).startsWith(VOICE_MARKER)) return fakeVoiceAnswer(request);
   if (textOf(request.messages[0]).startsWith(TRANSCRIBE_MARKER)) return fakeTranscription(request);
   const all = request.messages.map(textOf).join('\n');

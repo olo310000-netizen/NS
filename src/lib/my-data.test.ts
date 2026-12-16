@@ -62,6 +62,14 @@ async function fill(d: Awaited<ReturnType<typeof db>>) {
       "INSERT INTO focus_sessions (user_id,id,subject,minutes,started_at,ended_at,day,created_at) VALUES (?,'f1','fisica',25,'2026-12-14T16:00:00.000Z','2026-12-14T16:25:00.000Z','2026-12-14','2026-12-14T16:25:01.000Z')",
       user,
     );
+    await run(
+      "INSERT INTO study_plans (user_id,id,goal,subject,topics,exam_date,minutes_per_day,start,rest_days,created_at) VALUES (?,'p1','pau','fisica','[\"Ondas\"]','2027-06-01',60,'17:00','[]','2026-12-10T00:00:00Z')",
+      user,
+    );
+    await run(
+      "INSERT INTO simulacros (user_id,id,plan_id,subject,topics,origin,level,minutes,exercises,results,status,score,created_at) VALUES (?,'s1','p1','fisica','[]','real',8,90,'[{\"id\":\"fisica-2024-1\"}]','{\"0\":{\"score\":2}}','corregido',6.5,'2026-12-11T00:00:00Z')",
+      user,
+    );
     await run("INSERT INTO activity_days (user_id,day,first_at) VALUES (?,'2026-12-14','2026-12-14T16:25:01.000Z')", user);
     await run("INSERT INTO auth_tokens (digest,user_id,purpose,expires) VALUES (?,?,'verify',9e12)", 'token-digest-' + user, user);
     await run(
@@ -125,6 +133,9 @@ test('descargar: todo lo del alumno, nada de otros, y sin secretos', async () =>
     { id: 'f1', subject: 'fisica', minutes: 25, started_at: '2026-12-14T16:00:00.000Z', ended_at: '2026-12-14T16:25:00.000Z', day: '2026-12-14' },
   ]);
   assert.deepEqual(data.dias_de_racha, ['2026-12-14']);
+  assert.deepEqual(data.planes_de_estudio[0].topics, ['Ondas']);
+  assert.equal(data.simulacros[0].score, 6.5);
+  assert.deepEqual(data.simulacros[0].results, { 0: { score: 2 } });
   assert.deepEqual(data.cuenta, {
     correo: 'ana@example.com',
     nombre: 'Ana',

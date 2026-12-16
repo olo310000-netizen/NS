@@ -226,3 +226,40 @@ CREATE TABLE IF NOT EXISTS auth_attempts (
 	count INTEGER NOT NULL,
 	window_start INTEGER NOT NULL
 );
+-- Plan de estudio: cada plan (objetivo, asignatura, temas, fecha del examen y tiempo al día).
+-- Sus sesiones son filas de entries con id «estudio-<id del plan>-<n>».
+CREATE TABLE IF NOT EXISTS study_plans (
+	user_id TEXT NOT NULL,
+	id TEXT NOT NULL,
+	goal TEXT NOT NULL,
+	subject TEXT NOT NULL,
+	topics TEXT DEFAULT '[]' NOT NULL,
+	exam_date TEXT NOT NULL,
+	minutes_per_day INTEGER NOT NULL,
+	start TEXT DEFAULT '17:00' NOT NULL,
+	rest_days TEXT DEFAULT '[]' NOT NULL,
+	created_at TEXT NOT NULL,
+	PRIMARY KEY (user_id, id)
+);
+-- Simulacros: ejercicios (reales: id de la Biblioteca; generados: el texto, con su solución),
+-- respuestas, corrección de cada ejercicio (JSON por posición) y nota sobre 10 al terminar.
+-- origin: real o ia. status: abierto o corregido.
+CREATE TABLE IF NOT EXISTS simulacros (
+	user_id TEXT NOT NULL,
+	id TEXT NOT NULL,
+	plan_id TEXT DEFAULT '' NOT NULL,
+	subject TEXT NOT NULL,
+	topics TEXT DEFAULT '[]' NOT NULL,
+	origin TEXT NOT NULL,
+	level INTEGER,
+	minutes INTEGER NOT NULL,
+	exercises TEXT NOT NULL,
+	results TEXT DEFAULT '{}' NOT NULL,
+	status TEXT DEFAULT 'abierto' NOT NULL,
+	score REAL,
+	seconds INTEGER,
+	created_at TEXT NOT NULL,
+	finished_at TEXT,
+	PRIMARY KEY (user_id, id)
+);
+CREATE INDEX IF NOT EXISTS simulacros_created ON simulacros(user_id, created_at);

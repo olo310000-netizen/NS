@@ -118,6 +118,34 @@ export const AI_LIMITS = {
     maxTokens: 700,
   },
   /**
+   * Plan de estudio y simulacros (src/lib/study-api.ts). Cada acción gasta estas preguntas del
+   * límite diario (studentDailyMessages); si la IA falla, no gasta. Lo que cuesta de verdad en
+   * neuronas está medido en docs/SIMULACROS.md.
+   */
+  study: {
+    /**
+     * Proponer el plan o rehacerlo con los cambios que pide el alumno. Medido: 64 neuronas un plan
+     * de 5 semanas con 31 sesiones (unos 67 tokens por sesión). planTokens deja sitio para el plan
+     * más largo (42 días con 2 sesiones al día, unas 170 neuronas); si se corta, sale el plan de reserva.
+     */
+    planCost: 1,
+    planTokens: 6000,
+    /** Generar un simulacro con IA: todos los ejercicios de una vez, con su solución y sus criterios. Medido: 65 neuronas 4 ejercicios (unas 100 con 6). */
+    generateCost: 2,
+    generateTokens: 4500,
+    /** Ejercicios como mucho de un simulacro generado. */
+    maxGenerated: 6,
+    /** Corregir un ejercicio. Medido: 9-14 neuronas con respuesta escrita y 17 con foto, que gasta además una foto del cupo. */
+    correctCost: 1,
+    correctTokens: 700,
+    /** Caracteres de cada respuesta escrita. */
+    answerChars: 4000,
+    /** Simulacros guardados como mucho por alumno. */
+    simulacrosPerStudent: 200,
+    /** Planes a la vez por alumno. */
+    plansPerStudent: 12,
+  },
+  /**
    * Transcripción nocturna (src/lib/ai/transcribe.ts): de madrugada, la IA pasa a texto los
    * ejercicios de la Biblioteca que solo tienen imagen. Gasta de las mismas neuronas del día
    * que los alumnos, así que cuenta en el tope de la app (globalDailyNeurons).

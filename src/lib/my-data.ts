@@ -20,6 +20,8 @@ export const USER_TABLES = [
   ['push_sent', 'user_id'],
   ['focus_sessions', 'user_id'],
   ['activity_days', 'user_id'],
+  ['study_plans', 'user_id'],
+  ['simulacros', 'user_id'],
   ['auth_tokens', 'user_id'],
   ['sessions', 'account'],
   // La cuenta va la última: «Borrar mis datos» también borra la cuenta.
@@ -48,8 +50,8 @@ function withoutUser(row: Row): Row {
 
 export async function exportUserData(db: D1Database, userId: string, now: Date): Promise<Record<string, unknown>> {
   const rows = async (sql: string) => (await db.prepare(sql).bind(userId).all<Row>()).results.map(withoutUser);
-  const [account, agenda, notas, grading, settings, progreso, conversations, messages, usage, feed, google, devices, sent, focus, activity] = await Promise.all(
-    [
+  const [account, agenda, notas, grading, settings, progreso, conversations, messages, usage, feed, google, devices, sent, focus, activity, plans, simulacros] =
+    await Promise.all([
       // Sin la contraseña (aunque esté cifrada) ni el id de Google.
       rows('SELECT email,name,method,email_verified,created_at,last_seen FROM users WHERE id=?'),
       rows('SELECT * FROM entries WHERE user_id=? ORDER BY date,start'),
@@ -66,8 +68,9 @@ export async function exportUserData(db: D1Database, userId: string, now: Date):
       rows('SELECT kind,ref,sent_at FROM push_sent WHERE user_id=? ORDER BY sent_at'),
       rows('SELECT id,subject,minutes,started_at,ended_at,day FROM focus_sessions WHERE user_id=? ORDER BY started_at'),
       rows('SELECT day FROM activity_days WHERE user_id=? ORDER BY day'),
-    ],
-  );
+      rows('SELECT * FROM study_plans WHERE user_id=? ORDER BY created_at'),
+      rows('SELECT * FROM simulacros WHERE user_id=? ORDER BY created_at'),
+    ]);
   const chats = conversations.map(conversation => ({
     ...conversation,
     exercise: parsed(conversation.exercise),
@@ -93,6 +96,9 @@ export async function exportUserData(db: D1Database, userId: string, now: Date):
     // Racha: días que han contado (una sesión de concentración, un ejercicio hecho o una tarea completada).
     dias_de_racha: activity.map(row => row.day),
     chats,
+    // Plan de estudio (las sesiones están en la agenda) y simulacros con sus respuestas y la corrección.
+    planes_de_estudio: plans.map(row => ({ ...row, topics: parsed(row.topics), rest_days: parsed(row.rest_days) })),
+    simulacros: simulacros.map(row => ({ ...row, topics: parsed(row.topics), exercises: parsed(row.exercises), results: parsed(row.results) })),
     uso_de_la_ia: usage,
     // Sin el enlace iCal ni la dirección de Google: son secretos (se ven en Ajustes → Calendario).
     calendario: {

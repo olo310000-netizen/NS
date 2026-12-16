@@ -14,7 +14,7 @@ import {
   Mic,
   MonitorDown,
   Bell,
-  Route,
+  ClipboardList,
   Share,
   SquarePlus,
   EllipsisVertical,
@@ -274,7 +274,7 @@ const FEATURES: [typeof CalendarDays, string, string][] = [
   [CalendarDays, 'Agenda', 'Tareas y exámenes, también por voz, sincronizada con tu Google Calendar.'],
   [Library, 'Biblioteca PAU', 'Exámenes de Andalucía por temas y «Qué cae más».'],
   [MessageCircle, 'Profesor IA', 'Tus dudas resueltas a cualquier hora.'],
-  [Route, 'Plan de estudio', 'Sesiones en tu agenda y simulacros con nota.'],
+  [ClipboardList, 'Plan de estudio', 'Sesiones en tu agenda y simulacros con nota.'],
   [BookOpen, 'Notas', 'Tus notas, tus medias y lo que necesitas sacar.'],
   [GraduationCap, 'Calculadora', 'Tu nota de acceso y de admisión.'],
 ];

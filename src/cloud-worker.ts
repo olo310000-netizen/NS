@@ -2,6 +2,7 @@ import {GET,POST} from './app/api/workspace/route';
 import schema from '../schema.sql';
 import {ensureSchema} from './lib/migrations';
 import {chooseProvider,handleAi} from './lib/ai/api';
+import {handlePlan} from './lib/study-api';
 import {calendarFetcher,feedFor,syncDueCalendars} from './lib/calendar';
 import {pushFetcher,sendDueNotifications,vapidFromEnv} from './lib/notifications';
 import {exportUserData} from './lib/my-data';
@@ -102,6 +103,11 @@ async fetch(req:Request,env:any,ctx:ExecutionContext){
  if(path==='/api/ai'){
   if(!account)return Response.json({error:'Inicia sesión.'},{status:401,headers:{'Cache-Control':'no-store'}});
   return handleAi(req,account,{db:env.DB,provider:chooseProvider(env),assets:file=>env.ASSETS.fetch(new Request(new URL(file,url.origin))),waitUntil:task=>ctx.waitUntil(task)})
+ }
+ // Plan de estudio y simulacros (src/lib/study-api.ts).
+ if(path==='/api/plan'){
+  if(!account)return Response.json({error:'Inicia sesión.'},{status:401,headers:{'Cache-Control':'no-store'}});
+  return handlePlan(req,account,{db:env.DB,provider:chooseProvider(env),assets:file=>env.ASSETS.fetch(new Request(new URL(file,url.origin)))})
  }
  if((path==='/'||path==='/index.html'||path==='/admin')&&!account)return redirect(path==='/admin'?'/entrar?volver=admin':'/entrar');
  if(path==='/entrar'&&account)return redirect('/');

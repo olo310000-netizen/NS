@@ -156,3 +156,15 @@ El detalle, con números, está en `docs/PAU-DATOS.md`.
 - **Privacidad**: falta poner quién es el responsable y un correo de contacto en `/privacidad` (`src/app/privacy.tsx`), y revisarla con alguien de protección de datos antes de abrir la app a más gente (hay menores de 14 años: hace falta el consentimiento de sus padres).
 - **Instalar en Android**: el botón «Instalar» de la guía usa el aviso de Chrome (`beforeinstallprompt`); al guardarlo para la guía, Chrome ya no enseña su barrita propia. Sin probar en un Android real ni en iPhone (la ilustración de Compartir es aproximada).
 - **Fechas de /admin**: la gráfica de altas va por días en UTC (como el contador de la IA) y las fechas de la lista en hora de Madrid; entre las 00:00 y las 01:00/02:00 pueden no coincidir.
+
+## Plan de estudio y simulacros
+
+- **Estructura de los exámenes «A REVISAR»**: en `docs/SIMULACROS.md` hay 25 puntos dudosos (sobre todo cuántos puntos vale cada parte y entre qué opciones se elige). Hay que mirarlos con los criterios oficiales de cada asignatura y corregir `src/lib/exam-structure.ts`.
+- **Filosofía, Historia, Lengua e Inglés en simulacros reales**: los recortes son páginas enteras o el examen entero; el alumno elige dentro de la página. Cuando la fase de datos tenga las preguntas sueltas, se puede afinar.
+- **Ejercicios generados**: el modelo a veces se sale del temario (en la prueba, un plano tangente a una superficie en Matemáticas II) aunque las instrucciones lo piden. Los saltos de línea de LaTeX que se pierden en el JSON ya se arreglan (`fixLatexBreaks`); si aparecen otros fallos de LaTeX, añadirlos ahí con su test.
+- **Tiempos**: proponer el plan y generar un simulacro tardan casi un minuto (medido: 53 y 67 s). La pantalla lo avisa, pero se podría pasar a streaming o generar ejercicio a ejercicio.
+- **Coste del plan**: gasta 1 pregunta y unas 64 neuronas (un plan de 5 semanas), lo mismo que generar un simulacro (2 preguntas). Si el tope de la app se queda corto, subir `planCost` en `config.ts`.
+- **Plan de 6 semanas como mucho** (`PLAN_LIMITS.maxDays`): para un examen más lejano, el plan cubre las próximas 6 semanas y se avisa de que después se puede hacer otro. Falta un «Continuar el plan» que proponga las siguientes semanas.
+- **Fotos de las respuestas**: mientras se hace el simulacro, el texto se guarda en el navegador, pero las fotos solo en memoria: si se recarga la página antes de terminar, hay que volver a hacerlas.
+- **Corrección con IA**: puede equivocarse (lo dice la pantalla). Sin probar con alumnos reales cómo de justa es la nota; los criterios oficiales solo están para algunas asignaturas.
+- **1.º de Bachillerato**: solo hay simulacros generados por IA (no hay exámenes reales de 1.º) y el objetivo del plan es siempre «examen del instituto».
