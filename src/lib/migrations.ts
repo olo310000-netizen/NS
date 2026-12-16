@@ -26,6 +26,31 @@ export const MIGRATIONS: readonly Migration[] = [
     id: '2026-12-ia-fotos',
     statements: ['ALTER TABLE ai_usage ADD COLUMN photos INTEGER DEFAULT 0 NOT NULL'],
   },
+  {
+    // Transcripción con Gemini por etapas (src/lib/ai/transcribe-store.ts). Lo transcrito de
+    // noche con Workers AI se queda como primera transcripción y pasa a la segunda (comparar);
+    // lo que falló o quedó a medias vuelve a la primera con los intentos a cero.
+    id: '2026-12-transcripcion-gemini',
+    statements: [
+      "ALTER TABLE exercise_transcriptions ADD COLUMN stage TEXT DEFAULT 'primera' NOT NULL",
+      'ALTER TABLE exercise_transcriptions ADD COLUMN exam TEXT',
+      'ALTER TABLE exercise_transcriptions ADD COLUMN pdf TEXT',
+      'ALTER TABLE exercise_transcriptions ADD COLUMN label TEXT',
+      'ALTER TABLE exercise_transcriptions ADD COLUMN lease TEXT',
+      'ALTER TABLE exercise_transcriptions ADD COLUMN text2 TEXT',
+      'ALTER TABLE exercise_transcriptions ADD COLUMN model2 TEXT',
+      'ALTER TABLE exercise_transcriptions ADD COLUMN agreement REAL',
+      'ALTER TABLE exercise_transcriptions ADD COLUMN review TEXT',
+      'ALTER TABLE exercise_transcriptions ADD COLUMN review_model TEXT',
+      'ALTER TABLE exercise_transcriptions ADD COLUMN tokens INTEGER DEFAULT 0 NOT NULL',
+      "UPDATE exercise_transcriptions SET stage = 'segunda', attempts = 0 WHERE status IN ('hecho', 'dudoso') AND text IS NOT NULL",
+      "UPDATE exercise_transcriptions SET stage = 'primera', attempts = 0, status = CASE WHEN status = 'error' THEN 'error' ELSE 'pendiente' END WHERE NOT (status IN ('hecho', 'dudoso') AND text IS NOT NULL)",
+      'CREATE INDEX IF NOT EXISTS exercise_transcriptions_stage ON exercise_transcriptions(stage, queue)',
+      'CREATE INDEX IF NOT EXISTS exercise_transcriptions_exam ON exercise_transcriptions(exam)',
+      // Para que el repaso de cada minuto (los que se han quedado sin intentos) no lea toda la tabla.
+      'CREATE INDEX IF NOT EXISTS exercise_transcriptions_sweep ON exercise_transcriptions(stage, attempts)',
+    ],
+  },
 ];
 
 /** Las sentencias de schema.sql, sin comentarios. */

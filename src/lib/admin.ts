@@ -2,7 +2,7 @@
  * Panel /admin: solo para los correos del secreto ADMIN_EMAILS (con el correo verificado).
  *
  * GET /api/admin           resumen: usuarios, altas por día, activos, uso de la IA de hoy,
- *                          límites, secretos (solo si están puestos) y transcripción nocturna.
+ *                          límites, secretos (solo si están puestos) y transcripción de ejercicios.
  * GET /api/admin?lista=1   usuarios (paginados, &q= busca por correo o nombre) con su uso en
  *                          números. Nunca el contenido de notas, tareas ni chats.
  * POST /api/admin, campo "action":
@@ -16,7 +16,7 @@ import * as z from './zod-es.ts';
 import { readBody } from './http.ts';
 import { createToken, isAdmin, readUser, TOKEN_HOURS } from './accounts.ts';
 import { DEFAULT_LIMITS, editableLimits, readLimits, saveLimits, utcDay } from './ai/limits.ts';
-import { TRANSCRIBE_USAGE_ID, transcriptionProgress } from './ai/transcribe-store.ts';
+import { transcriptionProgress } from './ai/transcribe-store.ts';
 import { deleteUserData } from './my-data.ts';
 import { missingSecrets, missingText, secretsStatus } from './secrets.ts';
 
@@ -43,7 +43,7 @@ async function overview(db: D1Database, env: Record<string, unknown>, now: Date)
   const today = utcDay(now);
   const since = (days: number) => iso(new Date(now.getTime() - days * DAY));
   const first = utcDay(new Date(now.getTime() - 29 * DAY));
-  const [users, signups, usage, transcription, limits, progress] = await Promise.all([
+  const [users, signups, usage, limits, progress] = await Promise.all([
     db
       .prepare(
         `SELECT COUNT(*) AS total, SUM(last_seen >= ?) AS active7, SUM(last_seen >= ?) AS active30,
@@ -62,9 +62,8 @@ async function overview(db: D1Database, env: Record<string, unknown>, now: Date)
       .prepare("SELECT messages, photos, neurons FROM ai_usage WHERE user_id = '*' AND day = ?")
       .bind(today)
       .first<{ messages: number; photos: number; neurons: number }>(),
-    db.prepare('SELECT neurons FROM ai_usage WHERE user_id = ? AND day = ?').bind(TRANSCRIBE_USAGE_ID, today).first<number>('neurons'),
     readLimits(db),
-    transcriptionProgress(db),
+    transcriptionProgress(db, now),
   ]);
   const byDay = new Map(signups.results.map(row => [row.day, row.count]));
   return {
@@ -80,7 +79,6 @@ async function overview(db: D1Database, env: Record<string, unknown>, now: Date)
       questions: usage?.messages ?? 0,
       photos: usage?.photos ?? 0,
       neurons: Math.round((usage?.neurons ?? 0) * 10) / 10,
-      transcription: Math.round((transcription ?? 0) * 10) / 10,
     },
     limits: { studentDailyMessages: limits.studentDailyMessages, photoDailyLimit: limits.photoDailyLimit, globalDailyNeurons: limits.globalDailyNeurons },
     defaults: {

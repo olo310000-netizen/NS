@@ -1,59 +1,76 @@
 /**
- * Transcripción nocturna: de madrugada, la IA pasa a texto los ejercicios de la Biblioteca que
- * solo tienen imagen. Aquí va lo puro: qué ejercicios y en qué orden, las instrucciones para
- * la IA, la franja horaria y cómo se clasifica cada resultado. La cola en D1, la pasada del
- * cron y /api/transcripciones están en transcribe-store.ts.
+ * Transcripción de ejercicios con la API de Gemini (ver config.ts, GEMINI). Aquí va lo puro:
+ * qué ejercicios y en qué orden, las instrucciones (con varios ejercicios por petición), cómo
+ * se leen las respuestas, cómo se clasifica cada transcripción y cuánto se parecen dos. La
+ * cola en D1, la pasada del cron y /api/transcripciones están en transcribe-store.ts.
  * De momento los alumnos no ven nada de esto.
  */
-import type { PauSubjectData } from '../pau-model.ts';
+import type { PauExercise, PauSubjectData } from '../pau-model.ts';
 import { subjects } from '../subjects.ts';
-import { madridDayTime } from '../tz.ts';
-import { AI_LIMITS } from './config.ts';
-import type { AiMessage, AiPart } from './provider.ts';
+import { GEMINI } from './config.ts';
+import type { GeminiPart } from './gemini.ts';
 
-/** Asignaturas que se transcriben, en este orden. */
+/** Asignaturas que se transcriben desde las imágenes de sus ejercicios, en este orden. */
 export const TRANSCRIBE_SUBJECTS = ['lengua', 'arte', 'geografia', 'biologia', 'empresa', 'quimica', 'mates-sociales', 'dibujo'] as const;
+/** Asignaturas que se transcriben desde el PDF de cada examen (están en web/pau), en este orden. */
+export const PDF_SUBJECTS = ['matematicas', 'fisica', 'tecnologia', 'ingles', 'historia', 'filosofia'] as const;
+export const ALL_TRANSCRIBE_SUBJECTS: readonly string[] = [...TRANSCRIBE_SUBJECTS, ...PDF_SUBJECTS];
 export type TranscribeSubject = (typeof TRANSCRIBE_SUBJECTS)[number];
 
-/**
- * Cron de wrangler.json para la transcripción: cada 2 minutos de 01:00 a 03:58 UTC. Cubre
- * las 03:00–05:00 de Madrid en invierno (UTC+1: de 02:00 a 04:00 UTC) y en verano (UTC+2:
- * de 01:00 a 03:00 UTC); fuera de la franja, la pasada no hace nada.
- */
-export const TRANSCRIBE_CRON = '*/2 1-3 * * *';
+/** Cron de wrangler.json para la transcripción: cada minuto, a cualquier hora, hasta acabar. */
+export const TRANSCRIBE_CRON = '* * * * *';
 
-/** Va al principio de las instrucciones (el proveedor falso lo reconoce). */
-export const TRANSCRIBE_MARKER = 'TRANSCRIPCIÓN DE EXAMEN';
+/** pendiente: aún sin transcripción; hecho, dudoso y error: cómo está la mejor que hay. */
+export type TranscribeStatus = 'pendiente' | 'hecho' | 'dudoso' | 'error';
 
-/** pendiente y en_curso son de la cola; hecho, dudoso y error, el resultado. */
-export type TranscribeStatus = 'pendiente' | 'en_curso' | 'hecho' | 'dudoso' | 'error';
+/** Formatos de imagen que leen los modelos (los PDF de algunas láminas de Dibujo no). */
+export const IMAGE_TYPES: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
+const extension = (path: string) => path.split('#')[0].split('.').pop()!.toLowerCase();
+export const isReadableImage = (path: string) => extension(path) in IMAGE_TYPES;
 
-/** Formatos de imagen que lee el modelo (los PDF de algunas láminas de Dibujo no). */
-const READABLE = /\.(png|jpe?g|webp)$/i;
+export type Candidate = { id: string; images: string[]; exam?: string; pdf?: string; label?: string };
 
-/** Ejercicios de una asignatura sin enunciado en texto y con imagen que lee el modelo, en el orden de la Biblioteca. */
-export function transcribeCandidates(data: Pick<PauSubjectData, 'exercises'>): { id: string; images: string[] }[] {
+/** Ejercicios de una asignatura sin enunciado en texto y con imagen que leen los modelos, en el orden de la Biblioteca. */
+export function transcribeCandidates(data: Pick<PauSubjectData, 'exercises'>): Candidate[] {
   return data.exercises
-    .filter(exercise => !exercise.statement?.text && exercise.images.length > 0 && exercise.images.every(path => READABLE.test(path)))
+    .filter(exercise => !exercise.statement?.text && exercise.images.length > 0 && exercise.images.every(isReadableImage))
     .map(exercise => ({ id: exercise.id, images: exercise.images }));
 }
 
-const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
-
-/** ¿Es hora de transcribir? (de 03:00 a 05:00 en Madrid, con cambio de hora incluido). */
-export function inTranscribeWindow(now: Date, window: { from: string; to: string } = AI_LIMITS.transcribe.window): boolean {
-  const time = minutes(madridDayTime(now.getTime()).time);
-  return time >= minutes(window.from) && time < minutes(window.to);
+/** Cómo se llama un ejercicio dentro de su examen: número, bloque, página del PDF y temas (en un examen puede haber varios «Página 1»). */
+export function exerciseLabel(exercise: Pick<PauExercise, 'number' | 'block' | 'topics' | 'page'>): string {
+  const block = exercise.block && !exercise.number.startsWith(exercise.block) ? ` (bloque ${exercise.block})` : '';
+  const page = exercise.page ? ` · página ${exercise.page} del PDF` : '';
+  const topics = exercise.topics.length ? ` · tema: ${exercise.topics.join(', ')}` : '';
+  return `${exercise.number}${block}${page}${topics}`;
 }
 
-/** Pasadas del cron dentro de la franja cada noche (con TRANSCRIBE_CRON, una cada 2 minutos: 60). */
-export function runsPerNight(window: { from: string; to: string } = AI_LIMITS.transcribe.window, cron: string = TRANSCRIBE_CRON): number {
-  const step = Number(/^\*\/(\d+)\s/.exec(cron)?.[1] ?? 1);
-  return Math.floor((minutes(window.to) - minutes(window.from)) / step);
+/**
+ * Todos los ejercicios de los exámenes que tienen PDF, en el orden de la Biblioteca, con su
+ * examen, su PDF y su nombre (si dos de un examen se llamarían igual, el segundo lo dice).
+ */
+export function pdfCandidates(data: Pick<PauSubjectData, 'exercises' | 'exams'>): Candidate[] {
+  const pdfs = new Map(data.exams.filter(exam => extension(exam.pdf) === 'pdf' && exam.pdf.startsWith('/')).map(exam => [exam.id, exam.pdf.split('#')[0]]));
+  const seen = new Map<string, number>();
+  return data.exercises
+    .filter(exercise => pdfs.has(exercise.examId))
+    .map(exercise => {
+      const base = exerciseLabel(exercise);
+      const key = `${exercise.examId}\n${base}`;
+      const count = (seen.get(key) ?? 0) + 1;
+      seen.set(key, count);
+      return {
+        id: exercise.id,
+        images: exercise.images.filter(isReadableImage),
+        exam: exercise.examId,
+        pdf: pdfs.get(exercise.examId)!,
+        label: count > 1 ? `${base} (el ${count}.º que se llama así en el examen)` : base,
+      };
+    });
 }
 
 const RULES = [
-  'Copia el texto de las imágenes tal cual, palabra por palabra y en el mismo orden. No resuelvas nada, no expliques, no corrijas faltas ni erratas y no añadas nada tuyo.',
+  'Copia el texto tal cual, palabra por palabra y en el mismo orden. No resuelvas nada, no expliques, no corrijas faltas ni erratas y no añadas nada tuyo.',
   'Respeta la numeración, los apartados a), b), c)… y las puntuaciones tal como aparecen (por ejemplo, «(1 punto)»).',
   'Fórmulas, ecuaciones, reacciones y símbolos matemáticos o químicos en LaTeX: $...$ dentro de una línea y $$...$$ en una línea aparte.',
   'Tablas en Markdown.',
@@ -64,21 +81,74 @@ const RULES = [
 ];
 
 const DRAWING =
-  'Es una lámina de Dibujo Técnico: lo más importante es describirla con precisión en [FIGURA: …]: qué elementos hay (puntos, rectas, planos, vistas, piezas, circunferencias…), dónde están, sus medidas, cotas, escalas y ángulos, y cualquier dato escrito en ella.';
+  'Son láminas de Dibujo Técnico: lo más importante es describirlas con precisión en [FIGURA: …]: qué elementos hay (puntos, rectas, planos, vistas, piezas, circunferencias…), dónde están, sus medidas, cotas, escalas y ángulos, y cualquier dato escrito en ellas.';
 
-/** Lo que se le manda a la IA: instrucciones y las imágenes del ejercicio (data URL), en orden. */
-export function transcribeMessages(subject: string, images: string[]): AiMessage[] {
+/** Instrucciones de transcripción (las mismas para todos los modelos; van en el mensaje, porque Gemma no admite instrucciones de sistema). */
+export function transcribeInstructions(subject: string): string {
   const name = subjects[subject] ?? subject;
-  const system =
-    `${TRANSCRIBE_MARKER}. Pasas a texto ejercicios de exámenes de la PAU de Andalucía (${name}) para una biblioteca de estudio.\n\n` +
+  return (
+    `Pasas a texto ejercicios de exámenes de la PAU de Andalucía (${name}) para una biblioteca de estudio.\n\n` +
     `Reglas:\n${RULES.map(rule => `- ${rule}`).join('\n')}` +
-    (subject === 'dibujo' ? `\n\n${DRAWING}` : '');
-  const ask = images.length === 1 ? 'Transcribe este ejercicio.' : `Transcribe este ejercicio: son ${images.length} imágenes, en orden.`;
-  const content: AiPart[] = [{ type: 'text', text: ask }, ...images.map(url => ({ type: 'image_url' as const, image_url: { url } }))];
+    (subject === 'dibujo' ? `\n\n${DRAWING}` : '')
+  );
+}
+
+/** Marca que separa los ejercicios cuando van varios en una petición: «@@@ E1 @@@». */
+export const mark = (index: number) => `@@@ E${index + 1} @@@`;
+
+const MARKS_RULE = (count: number) =>
+  `Son ${count} ejercicios. Antes de cada uno escribe una línea solo con su marca, exactamente así: ${mark(0)}, ${mark(1)}… y debajo su transcripción. No escribas nada fuera de las marcas.`;
+
+export type InlineFile = { mimeType: string; data: string };
+
+/**
+ * Lo que se manda para transcribir ejercicios desde sus imágenes: uno solo (sin marcas) o
+ * varios, cada uno con su marca delante de sus imágenes.
+ */
+export function imageParts(subject: string, exercises: InlineFile[][]): GeminiPart[] {
+  const inline = (file: InlineFile): GeminiPart => ({ inlineData: file });
+  if (exercises.length === 1) {
+    const [images] = exercises;
+    const ask = images.length === 1 ? 'Transcribe este ejercicio.' : `Transcribe este ejercicio: son ${images.length} imágenes, en orden.`;
+    return [{ text: `${transcribeInstructions(subject)}\n\n${ask}` }, ...images.map(inline)];
+  }
   return [
-    { role: 'system', content: system },
-    { role: 'user', content },
+    { text: `${transcribeInstructions(subject)}\n\n${MARKS_RULE(exercises.length)}` },
+    ...exercises.flatMap((images, i) => [
+      { text: `${mark(i)} (${images.length === 1 ? '1 imagen' : `${images.length} imágenes, en orden`}):` },
+      ...images.map(inline),
+    ]),
   ];
+}
+
+/** Lo que se manda para transcribir, desde el PDF del examen, los ejercicios que se nombran. */
+export function pdfParts(subject: string, labels: string[], pdf: InlineFile): GeminiPart[] {
+  const list = labels.map((label, i) => `${mark(i)}: ${label}`).join('\n');
+  return [
+    {
+      text:
+        `${transcribeInstructions(subject)}\n\n` +
+        `Este PDF es un examen. Transcribe solo estos ejercicios, cada uno con su enunciado completo (si varios comparten un texto, cópialo en cada uno). ` +
+        `Si alguno no está en el PDF, escribe debajo de su marca [NO ESTÁ].\n${list}\n\n${MARKS_RULE(labels.length)}`,
+    },
+    { inlineData: pdf },
+  ];
+}
+
+const MARK_LINE = /^[ \t>*_#`]*@@@\s*E(\d+)\s*@@@[ \t*_`:]*$/gm;
+
+/** Transcripción de cada ejercicio de una respuesta con marcas (null si falta o está vacía), en orden. */
+export function parseBatch(text: string, count: number): (string | null)[] {
+  const found: (string | null)[] = Array(count).fill(null);
+  const marks = [...text.matchAll(MARK_LINE)];
+  marks.forEach((match, i) => {
+    const index = Number(match[1]) - 1;
+    if (index < 0 || index >= count || found[index] !== null) return;
+    const end = i + 1 < marks.length ? marks[i + 1].index : text.length;
+    const body = cleanTranscription(text.slice(match.index + match[0].length, end));
+    found[index] = body || null;
+  });
+  return found;
 }
 
 /** Quita lo que sobra alrededor (espacios y un bloque de código que lo envuelva todo). */
@@ -94,22 +164,81 @@ export type TranscribeVerdict = { status: 'hecho' | 'dudoso'; note?: string };
 const REFUSAL = /^(lo siento|no puedo|no es posible|no se puede|no hay (ningún )?texto|i'?m sorry|i can'?t|i cannot|sorry)/i;
 const INSTRUCTIONS = /^\W*INSTRUCCIONES\W*:/i;
 
-/**
- * hecho, o dudoso con el motivo: si tiene partes ilegibles, si se cortó, si es muy corta
- * (sin contar las instrucciones del examen) o si no parece un ejercicio.
- */
-export function classifyTranscription(text: string, cut: boolean, minChars: number = AI_LIMITS.transcribe.minChars): TranscribeVerdict {
-  const clean = cleanTranscription(text);
-  if (REFUSAL.test(clean)) return { status: 'dudoso', note: 'no parece un ejercicio' };
-  if (/\[\s*ILEGIBLE\s*\]/i.test(clean)) return { status: 'dudoso', note: 'tiene partes ilegibles' };
-  if (cut) return { status: 'dudoso', note: 'se cortó: es más larga de lo que cabe' };
-  const body = clean
+/** El ejercicio sin el párrafo de instrucciones del examen. */
+const withoutInstructions = (text: string) =>
+  text
     .split(/\n\s*\n/)
     .filter(paragraph => !INSTRUCTIONS.test(paragraph.trim()))
     .join('\n\n')
     .trim();
+
+/**
+ * hecho, o dudoso con el motivo: si no está en el PDF, si tiene partes ilegibles, si se cortó,
+ * si es muy corta (sin contar las instrucciones del examen) o si no parece un ejercicio.
+ */
+export function classifyTranscription(text: string, cut: boolean, minChars: number = GEMINI.minChars): TranscribeVerdict {
+  const clean = cleanTranscription(text);
+  if (REFUSAL.test(clean)) return { status: 'dudoso', note: 'no parece un ejercicio' };
+  if (/\[\s*NO EST[ÁA]\s*\]/i.test(clean)) return { status: 'dudoso', note: 'no está en el PDF' };
+  if (/\[\s*ILEGIBLE\s*\]/i.test(clean)) return { status: 'dudoso', note: 'tiene partes ilegibles' };
+  if (cut) return { status: 'dudoso', note: 'se cortó: es más larga de lo que cabe' };
+  const body = withoutInstructions(clean);
   if (!body) return { status: 'dudoso', note: 'solo trae instrucciones: no parece un ejercicio' };
   if (body.replace(/\s+/g, ' ').length < minChars) return { status: 'dudoso', note: 'muy corta' };
   if (!/\p{L}{3}/u.test(body)) return { status: 'dudoso', note: 'no parece un ejercicio' };
   return { status: 'hecho' };
+}
+
+/** Solo letras y números, sin acentos, sin las descripciones de figuras (cada modelo las cuenta a su manera) ni los comandos de LaTeX. */
+function comparable(text: string): string {
+  return withoutInstructions(cleanTranscription(text))
+    .replace(/\[\s*FIGURA\s*:[^\]]*\]/gi, ' ')
+    .replace(/\\[a-zA-Z]+/g, ' ')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, '');
+}
+
+/** Cuánto se parecen dos transcripciones, de 0 a 1 (coeficiente de Dice con pares de caracteres). */
+export function similarity(a: string, b: string): number {
+  const x = comparable(a);
+  const y = comparable(b);
+  if (!x && !y) return 1;
+  if (x.length < 2 || y.length < 2) return x === y ? 1 : 0;
+  const pairs = new Map<string, number>();
+  for (let i = 0; i < x.length - 1; i++) {
+    const pair = x.slice(i, i + 2);
+    pairs.set(pair, (pairs.get(pair) ?? 0) + 1);
+  }
+  let shared = 0;
+  for (let i = 0; i < y.length - 1; i++) {
+    const pair = y.slice(i, i + 2);
+    const left = pairs.get(pair) ?? 0;
+    if (left > 0) {
+      shared++;
+      pairs.set(pair, left - 1);
+    }
+  }
+  return (2 * shared) / (x.length - 1 + (y.length - 1));
+}
+
+export type SecondVerdict = { status: 'hecho' | 'dudoso'; note: string | null; agreement: number | null };
+
+/**
+ * Tras la segunda transcripción: dudoso si solo hay una, si no se parecen lo bastante o si
+ * alguna es dudosa; si no, hecho.
+ */
+export function compareTranscriptions(
+  first: { text: string | null; status: string; note: string | null },
+  second: string,
+  agreement: number = GEMINI.agreement,
+): SecondVerdict {
+  const verdict = classifyTranscription(second, false);
+  if (!first.text) return { status: 'dudoso', note: verdict.note ?? 'solo hay una transcripción', agreement: null };
+  const score = Math.round(similarity(first.text, second) * 1000) / 1000;
+  if (score < agreement) return { status: 'dudoso', note: `las dos transcripciones no coinciden (${Math.round(score * 100)} %)`, agreement: score };
+  if (first.status === 'dudoso') return { status: 'dudoso', note: first.note, agreement: score };
+  if (verdict.status === 'dudoso') return { status: 'dudoso', note: `en la segunda: ${verdict.note}`, agreement: score };
+  return { status: 'hecho', note: null, agreement: score };
 }

@@ -61,7 +61,7 @@ test('resumen: usuarios, altas por día, activos, uso de la IA de hoy, límites 
     2,
     'en los últimos 30 días',
   );
-  assert.deepEqual(data.aiToday, { day: '2027-02-10', questions: 4, photos: 1, neurons: 30, transcription: 0 });
+  assert.deepEqual(data.aiToday, { day: '2027-02-10', questions: 4, photos: 1, neurons: 30 });
   assert.equal(data.limits.studentDailyMessages, 50);
   assert.deepEqual(
     data.secrets.find((s: { name: string }) => s.name === 'GOOGLE_CLIENT_ID'),

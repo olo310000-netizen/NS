@@ -14,6 +14,7 @@ export const SECRETS: SecretInfo[] = [
   { name: 'VAPID_PUBLIC_KEY', purpose: 'Notificaciones' },
   { name: 'VAPID_PRIVATE_KEY', purpose: 'Notificaciones' },
   { name: 'VAPID_SUBJECT', purpose: 'Notificaciones' },
+  { name: 'GEMINI_API_KEY', purpose: 'Transcripción de ejercicios con la API gratuita de Gemini' },
   { name: 'TRANSCRIBE_TOKEN', purpose: 'Progreso de la transcripción (/api/transcripciones)' },
   { name: 'ADMIN_EMAILS', purpose: 'Quién entra en /admin' },
   { name: 'RESEND_API_KEY', purpose: 'Correos de la app con Resend (verificar el correo y recuperar la contraseña)', optional: true },

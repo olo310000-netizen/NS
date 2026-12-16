@@ -10,7 +10,6 @@
  */
 import type { AiCompletion, AiEvent, AiMessage, AiProvider, AiRequest, SpeechRequest, SpeechResult } from './provider.ts';
 import { MARKERS } from './prompts.ts';
-import { TRANSCRIBE_MARKER } from './transcribe.ts';
 import { VOICE_MARKER } from './voice.ts';
 import { STUDY_MARKERS } from './study.ts';
 
@@ -156,22 +155,6 @@ export const FAKE_DESCRIPTION = 'Ejercicio de derivadas de una función racional
 const imageCount = (messages: AiMessage[]) =>
   messages.reduce((n, m) => n + (typeof m.content === 'string' ? 0 : m.content.filter(part => part.type === 'image_url').length), 0);
 
-/** Transcripción nocturna: un ejercicio de mentira con todo lo que piden las reglas. */
-function fakeTranscription(request: AiRequest): string {
-  const images = imageCount(request.messages);
-  const drawing = textOf(request.messages[0]).includes('Dibujo Técnico');
-  return (
-    'INSTRUCCIONES: Elige una de las dos opciones y contesta a sus preguntas.\n\n' +
-    'Ejercicio 1 (2 puntos)\n' +
-    'a) Explica qué representa la figura. (1 punto)\n' +
-    'b) Calcula $x$ si $x^2 - 4 = 0$. (1 punto)\n\n' +
-    '| Año | Valor |\n| --- | --- |\n| 2023 | 12 |\n\n' +
-    (drawing
-      ? '[FIGURA: lámina con dos rectas r y s que se cortan en el punto A (30, 40); escala 1:2]'
-      : `[FIGURA: gráfica con ${images} ${images === 1 ? 'imagen' : 'imágenes'} de prueba; eje x de 0 a 10]`)
-  );
-}
-
 /** Plan de estudio: una sesión por día disponible, con los temas por turnos. */
 function fakePlan(request: AiRequest): string {
   const system = textOf(request.messages[0]);
@@ -221,7 +204,6 @@ export function fakeAnswer(request: AiRequest): string {
   if (first.startsWith(STUDY_MARKERS.generate)) return fakeGenerated(request);
   if (first.startsWith(STUDY_MARKERS.correct)) return fakeCorrection(request);
   if (textOf(request.messages[0]).startsWith(VOICE_MARKER)) return fakeVoiceAnswer(request);
-  if (textOf(request.messages[0]).startsWith(TRANSCRIBE_MARKER)) return fakeTranscription(request);
   const all = request.messages.map(textOf).join('\n');
   const last = textOf(lastQuestion(request.messages));
   const images = imageCount(request.messages);

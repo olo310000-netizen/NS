@@ -159,10 +159,15 @@ CREATE TABLE IF NOT EXISTS activity_days (
 	first_at TEXT NOT NULL,
 	PRIMARY KEY(user_id, day)
 );
--- Transcripción nocturna de los ejercicios que solo tienen imagen (src/lib/ai/transcribe-store.ts).
--- No son datos de alumnos. status: pendiente, en_curso, hecho, dudoso o error; queue, el orden
--- (asignatura y Biblioteca); images, las rutas en JSON; night, el día del último intento (de
--- madrugada, el de UTC es el de Madrid); note, por qué es dudosa o el error.
+-- Transcripción de los ejercicios de la Biblioteca con la API de Gemini (src/lib/ai/transcribe-store.ts).
+-- No son datos de alumnos. Una fila por ejercicio. status: pendiente, hecho, dudoso o error (de la
+-- mejor transcripción que hay; en_curso solo en filas antiguas); queue, el orden (asignatura y
+-- Biblioteca); images, las rutas en JSON; night, el día del último intento; note, por qué es
+-- dudosa o el error. La migración 2026-12-transcripcion-gemini añade: stage (lo que falta:
+-- primera, segunda, pdf, revision o fin), exam, pdf y label (asignaturas que van por el PDF del
+-- examen), lease (apartada hasta esa hora mientras se transcribe), text y model (primera
+-- transcripción), text2 y model2 (segunda, para comparar), agreement (parecido entre las dos,
+-- 0-1), review y review_model (la de 3.8 Flash para lo dudoso y Dibujo) y tokens (gastados).
 CREATE TABLE IF NOT EXISTS exercise_transcriptions (
 	exercise_id TEXT PRIMARY KEY,
 	subject TEXT NOT NULL,
@@ -184,6 +189,29 @@ CREATE TABLE IF NOT EXISTS transcription_subjects (
 	exercises INTEGER NOT NULL,
 	candidates INTEGER NOT NULL,
 	prepared_at TEXT NOT NULL
+);
+-- Cupos de la API de Gemini por modelo (clave de GEMINI.models): period 'd:AAAA-MM-DD' (día de
+-- Google, el de California) o 'm:AAAA-MM-DDTHH:MM' (minuto en UTC; se borran a los 10 minutos).
+CREATE TABLE IF NOT EXISTS gemini_quota (
+	model TEXT NOT NULL,
+	period TEXT NOT NULL,
+	requests INTEGER DEFAULT 0 NOT NULL,
+	tokens INTEGER DEFAULT 0 NOT NULL,
+	PRIMARY KEY(period, model)
+);
+-- Modelos de Gemini: model, el id de la API que se usa (comprobado con la lista de modelos de la
+-- clave; null si no está); blocked_until, hasta cuándo espera tras un 429; tokens_per_item, tokens
+-- medidos por ejercicio; items y requests, lo hecho desde siempre.
+CREATE TABLE IF NOT EXISTS gemini_models (
+	key TEXT PRIMARY KEY,
+	model TEXT,
+	checked_at TEXT,
+	blocked_until TEXT,
+	last_error TEXT,
+	last_ok TEXT,
+	tokens_per_item REAL,
+	items INTEGER DEFAULT 0 NOT NULL,
+	requests INTEGER DEFAULT 0 NOT NULL
 );
 -- Ajustes de toda la app que se cambian desde /admin sin tocar código (no son de ningún
 -- alumno). ai_limits: límites de la IA (JSON; ver src/lib/ai/limits.ts).

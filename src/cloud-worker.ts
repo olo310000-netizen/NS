@@ -6,7 +6,7 @@ import {handlePlan} from './lib/study-api';
 import {calendarFetcher,feedFor,syncDueCalendars} from './lib/calendar';
 import {pushFetcher,sendDueNotifications,vapidFromEnv} from './lib/notifications';
 import {exportUserData} from './lib/my-data';
-import {TRANSCRIBE_CRON,inTranscribeWindow} from './lib/ai/transcribe';
+import {TRANSCRIBE_CRON} from './lib/ai/transcribe';
 import {handleTranscriptions,runTranscription} from './lib/ai/transcribe-store';
 import {missingSecrets,missingText} from './lib/secrets';
 import {AuthError,createSession,googleSignIn,sessionAccount,touchUser} from './lib/accounts';
@@ -28,15 +28,14 @@ async function cron(env:any,now:Date){
  try{const calendars=await syncDueCalendars(env.DB,(env.CALENDAR_KEY||'').trim(),calendarFetcher(env.CALENDAR_DEV_ORIGIN),now);console.log('cron calendarios',JSON.stringify(calendars))}catch(e){console.error('cron calendarios',e)}
  try{const sent=await sendDueNotifications(env.DB,vapidFromEnv(env),pushFetcher(env.PUSH_DEV_ORIGIN),now);console.log('cron notificaciones',JSON.stringify(sent))}catch(e){console.error('cron notificaciones',e)}
 }
-// Cron de madrugada (TRANSCRIBE_CRON, cada 2 minutos): transcripción nocturna de ejercicios.
-// Solo trabaja de 03:00 a 05:00 en Madrid; fuera de esa franja sale enseguida.
+// Cron de cada minuto (TRANSCRIBE_CRON), a cualquier hora: transcripción de los ejercicios con la
+// API de Gemini (secreto GEMINI_API_KEY), hasta acabar. Ver src/lib/ai/transcribe-store.ts.
+// GEMINI_DEV_ORIGIN (solo en local): las peticiones a la API van a ese origen (una API de prueba).
 async function transcribe(env:any,now:Date){
- if(!inTranscribeWindow(now))return;
  await ensureSchema(env.DB,schema);
- try{const result=await runTranscription({db:env.DB,provider:chooseProvider(env),assets:file=>env.ASSETS.fetch(new Request(new URL(file,'https://assets.local'))),now});console.log('cron transcripción',JSON.stringify(result))}catch(e){console.error('cron transcripción',e)}
+ try{const result=await runTranscription({db:env.DB,assets:file=>env.ASSETS.fetch(new Request(new URL(file,'https://assets.local'))),now,apiKey:(env.GEMINI_API_KEY||'').trim(),fetch:(u,i)=>fetch(u,i),origin:env.GEMINI_DEV_ORIGIN||undefined});console.log('cron transcripción',JSON.stringify(result))}catch(e){console.error('cron transcripción',e)}
 }
-// TRANSCRIBE_DEV_NOW (solo en local, p. ej. 2026-12-15T02:10:00Z): la transcripción cree que es esa hora, para probarla de día.
-export default {async scheduled(controller:ScheduledController,env:any,ctx:ExecutionContext){const now=new Date(controller.scheduledTime);ctx.waitUntil(controller.cron===TRANSCRIBE_CRON?transcribe(env,env.TRANSCRIBE_DEV_NOW?new Date(env.TRANSCRIBE_DEV_NOW):now):cron(env,now))},
+export default {async scheduled(controller:ScheduledController,env:any,ctx:ExecutionContext){const now=new Date(controller.scheduledTime);ctx.waitUntil(controller.cron===TRANSCRIBE_CRON?transcribe(env,now):cron(env,now))},
 async fetch(req:Request,env:any,ctx:ExecutionContext){
  const url=new URL(req.url),path=url.pathname,callback=url.origin+'/auth/callback';
  if(path==='/auth/start'){
@@ -47,7 +46,7 @@ async fetch(req:Request,env:any,ctx:ExecutionContext){
  }
  // Workers Builds no ejecuta schema.sql: antes de usar D1 por primera vez, el Worker crea lo que falte.
  try{await ensureSchema(env.DB,schema)}catch(e){console.error('No se pudo aplicar el esquema',e);const text='No se pudo conectar con la base de datos. Inténtalo en un momento.';return path.startsWith('/api/')?Response.json({error:text},{status:503,headers:{'Cache-Control':'no-store'}}):new Response(text,{status:503})}
- // Transcripción nocturna: progreso y descarga, con el secreto TRANSCRIBE_TOKEN (sin sesión). Ver src/lib/ai/transcribe-store.ts.
+ // Transcripción de ejercicios: progreso y descarga, con el secreto TRANSCRIBE_TOKEN (sin sesión). Ver src/lib/ai/transcribe-store.ts.
  if(path==='/api/transcripciones')return handleTranscriptions(req,env.DB,env.TRANSCRIBE_TOKEN,new Date());
  // Enlace iCal personal y secreto (sin sesión: el token es la llave). Ver src/lib/calendar.ts.
  if(path.startsWith('/ical/')){

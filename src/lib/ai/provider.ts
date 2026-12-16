@@ -48,7 +48,7 @@ export type AiCompletion = { text: string; usage: AiUsage | null; cut: boolean }
 export interface AiProvider {
   readonly name: string;
   stream(request: AiRequest): AsyncIterable<AiEvent>;
-  /** La respuesta de una vez (transcripción nocturna). */
+  /** La respuesta de una vez (Plan de estudio: plan, simulacros y correcciones). */
   complete?(request: AiRequest): Promise<AiCompletion>;
   transcribe?(request: SpeechRequest): Promise<SpeechResult>;
 }

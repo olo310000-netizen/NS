@@ -45,12 +45,10 @@ const whisperTurbo: SpeechModel = {
  * enunciado, la solución y los criterios). Hoy los dos son Gemma 4 26B: es el más barato
  * de los que se probaron, escribe bien en español y lee fórmulas de imágenes.
  */
-/** transcribe: pasa a texto, de madrugada, los ejercicios que solo tienen imagen (ver AI_LIMITS.transcribe). */
-export const AI_MODELS: { text: AiModel; vision: AiModel; speech: SpeechModel; transcribe: AiModel } = {
+export const AI_MODELS: { text: AiModel; vision: AiModel; speech: SpeechModel } = {
   text: gemma4,
   vision: gemma4,
   speech: whisperTurbo,
-  transcribe: gemma4,
 };
 
 export const AI_LIMITS = {
@@ -145,35 +143,125 @@ export const AI_LIMITS = {
     /** Planes a la vez por alumno. */
     plansPerStudent: 12,
   },
+};
+
+/**
+ * Transcripción de los ejercicios de la Biblioteca con la API gratuita de Gemini (Google AI
+ * Studio, secreto GEMINI_API_KEY; ver src/lib/ai/transcribe-store.ts). No gasta neuronas de
+ * Workers AI: la Gemma de Cloudflare queda solo para los alumnos.
+ * Límites del plan gratuito de la clave, por modelo: rpm (peticiones por minuto), tpm (tokens
+ * por minuto) y rpd (peticiones al día; el día de Google acaba a medianoche de California).
+ */
+export type GeminiModelKey = 'gemma26' | 'gemma31' | 'lite31' | 'lite35' | 'flash38';
+/** primera: transcripción de la imagen; segunda: otra para comparar; pdf: el examen entero desde su PDF; revision: dudosos y Dibujo. */
+export type TranscribeStage = 'primera' | 'segunda' | 'pdf' | 'revision';
+
+export type GeminiModel = {
+  name: string;
+  /** Ids de la API por orden de preferencia: se usa el primero que esté en la lista de modelos de la clave. */
+  ids: string[];
+  rpm: number;
+  tpm: number;
+  rpd: number;
+  /** Qué etapas hace, por orden de preferencia. */
+  stages: TranscribeStage[];
+  /** Ejercicios como mucho por petición (en la del PDF, los de un examen). */
+  batch: number;
+  /** Peticiones como mucho en cada pasada del cron (una por minuto). */
+  perRun: number;
+  /** Tokens máximos de la respuesta (en Gemini, con el razonamiento). */
+  maxOutput: number;
+  /** Razonamiento de los Gemini; Gemma no lo admite. */
+  thinking?: 'low';
+};
+
+export const GEMINI = {
+  models: {
+    // Gemma: el grueso, un ejercicio por petición. Su límite es de tokens por minuto (16.000):
+    // juntar varios ejercicios no la haría ir más deprisa.
+    gemma26: {
+      name: 'Gemma 4 26B',
+      ids: ['gemma-4-26b-a4b-it', 'gemma-4-26b-it'],
+      rpm: 30,
+      tpm: 16_000,
+      rpd: 14_400,
+      stages: ['primera'],
+      batch: 1,
+      perRun: 6,
+      maxOutput: 2000,
+    },
+    gemma31: { name: 'Gemma 4 31B', ids: ['gemma-4-31b-it'], rpm: 30, tpm: 16_000, rpd: 14_400, stages: ['primera'], batch: 1, perRun: 6, maxOutput: 2000 },
+    // Flash-Lite: pocas peticiones al día (500), así que varios ejercicios en cada una.
+    lite31: {
+      name: 'Gemini 3.1 Flash-Lite',
+      ids: ['gemini-3.1-flash-lite', 'gemini-3.1-flash-lite-preview'],
+      rpm: 15,
+      tpm: 250_000,
+      rpd: 500,
+      stages: ['pdf', 'segunda'],
+      batch: 6,
+      perRun: 2,
+      maxOutput: 24_000,
+      thinking: 'low',
+    },
+    lite35: {
+      name: 'Gemini 3.5 Flash-Lite',
+      ids: ['gemini-3.5-flash-lite', 'gemini-3.5-flash-lite-preview'],
+      rpm: 15,
+      tpm: 250_000,
+      rpd: 500,
+      stages: ['segunda', 'pdf'],
+      batch: 6,
+      perRun: 2,
+      maxOutput: 24_000,
+      thinking: 'low',
+    },
+    // 3.8 Flash: el mejor, pero solo 20 peticiones al día: lo dudoso y Dibujo, 8 por petición.
+    // Su límite de tokens por minuto no está en la lista de la clave: se supone el de los Flash.
+    flash38: {
+      name: 'Gemini 3.8 Flash',
+      ids: ['gemini-3.8-flash', 'gemini-3.8-flash-preview'],
+      rpm: 5,
+      tpm: 250_000,
+      rpd: 20,
+      stages: ['revision'],
+      batch: 8,
+      perRun: 1,
+      maxOutput: 32_000,
+      thinking: 'low',
+    },
+  } satisfies Record<GeminiModelKey, GeminiModel> as Record<GeminiModelKey, GeminiModel>,
+  /** Parte de rpm y tpm que se usa: el resto es margen para no tocar el límite. */
+  minuteMargin: 0.8,
+  /** Parte de rpd que se usa (20 → 18, 500 → 450). */
+  dayMargin: 0.9,
+  /** Tokens que se calculan por ejercicio (entrada y salida) hasta que haya medidas de cada modelo. */
+  tokensPerExercise: 1500,
+  /** Lo mismo por examen en PDF (unas 258 por página más la transcripción). */
+  tokensPerPdf: 8000,
+  /** Por debajo de este parecido (0-1) entre las dos transcripciones, el ejercicio queda dudoso. */
+  agreement: 0.8,
+  /** Intentos por etapa (los 429 no cuentan: se reintentan cuando el modelo vuelve a tener cupo). */
+  attempts: 3,
+  /** Minutos que un ejercicio queda apartado mientras se transcribe; después se puede volver a coger. */
+  leaseMinutes: 10,
+  /** Imágenes como mucho por ejercicio. */
+  maxImages: 4,
+  /** Por debajo de estos caracteres (sin las instrucciones del examen), la transcripción queda como dudosa. */
+  minChars: 40,
+  /** Bytes de imágenes y PDF como mucho en cada pasada (pasarlos a base64 gasta CPU: 10 ms en el plan gratuito). */
+  maxBytesPerRun: 1_500_000,
   /**
-   * Transcripción nocturna (src/lib/ai/transcribe.ts): de madrugada, la IA pasa a texto los
-   * ejercicios de la Biblioteca que solo tienen imagen. Gasta de las mismas neuronas del día
-   * que los alumnos, así que cuenta en el tope de la app (globalDailyNeurons).
+   * Veces como mucho que una pasada coge trabajo de la cola. En el plan gratuito, cada pasada
+   * puede hacer 50 consultas a D1: con las fijas (unas 8), quedan de sobra.
    */
-  transcribe: {
-    /** Franja, en hora de Madrid (de from incluida a to sin incluir). El cron la cubre en invierno y en verano. */
-    window: { from: '03:00', to: '05:00' },
-    /** Neuronas como mucho cada noche, contadas con los tokens que devuelve la IA en cada ejercicio. */
-    nightlyNeurons: 5000,
-    /** Neuronas del día que quedan siempre para los alumnos (de globalDailyNeurons). */
-    keepForStudents: 4000,
-    /**
-     * Neuronas que se apartan al empezar cada ejercicio; al terminar se ajustan a lo gastado.
-     * Es lo que puede gastar como mucho uno largo (1.500 tokens de respuesta son unas 41 más
-     * las imágenes), así el tope de la noche no se pasa.
-     */
-    reserveNeurons: 60,
-    /** Intentos como mucho por ejercicio: si falla, se reintenta una vez, la noche siguiente. */
-    attempts: 2,
-    /** Ejercicios como mucho en cada pasada del cron (el plan gratuito da 10 ms de CPU por pasada). */
-    perRun: 6,
-    /** Tokens máximos de cada transcripción (un texto largo de Lengua cabe de sobra). */
-    maxTokens: 1500,
-    /** Imágenes como mucho por ejercicio. */
-    maxImages: 4,
-    /** Por debajo de estos caracteres (sin las instrucciones del examen), la transcripción queda como dudosa. */
-    minChars: 40,
-    /** Un ejercicio que se queda «en curso» más de estos minutos (la pasada se cortó) pasa a error. */
-    staleMinutes: 15,
-  },
+  claimsPerRun: 20,
+  /** Peticiones a la API a la vez (el Worker abre 6 conexiones como mucho; las demás esperarían con el reloj en marcha). */
+  parallel: 6,
+  /** Segundos como mucho por petición. */
+  timeoutSeconds: 150,
+  /** Cada cuántas horas se vuelve a mirar la lista de modelos de la clave. */
+  checkModelsHours: 12,
+  /** Segundos de espera tras un 429 o un fallo del servicio que no dice cuánto esperar. */
+  waitSeconds: 60,
 };

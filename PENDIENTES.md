@@ -96,15 +96,17 @@ El detalle, con números, está en `docs/PAU-DATOS.md`.
 - **La búsqueda por tema depende de la clasificación de temas** (ver «Temas» en Datos PAU): con cajones genéricos («Cuestiones de química»), «dame un ejercicio de X» encuentra menos de lo que hay. Si no hay un tema con ese nombre, busca en el enunciado en texto.
 - **`temas_frecuentes` de Matemáticas II** devuelve unos 1.000 tokens (muchos temas y años): unas 10 neuronas más que en otras asignaturas. Se puede recortar a los 10 temas que más salen si hace falta.
 
-## Transcripción nocturna
+## Transcripción de ejercicios (API de Gemini)
 
 - **Los alumnos aún no ven los textos**: quedan en `exercise_transcriptions`. Falta revisarlos (sobre todo los dudosos) y decidir cómo pasan a la Biblioteca (por ejemplo, a `src/data/` como `statement` con su origen y `build:pau`).
-- **Mirar la primera noche con la IA real** en `/api/transcripciones`: neuronas por ejercicio, cuántos dudosos y algunos textos de cada asignatura. Si salen muchos `[ILEGIBLE]`, probar más resolución de imagen o un modelo mayor solo para estos.
-- **La CPU se ha medido en local** (Node, con la D1 de prueba): unos 2 ms por pasada de 6 en caliente y 3–5 ms si prepara una asignatura; la primera pasada de un aislado en frío cuesta más. Si en el panel de Cloudflare salen errores de límite de CPU en el cron, bajar `perRun`.
-- **Las neuronas salen de los tokens** que devuelve Workers AI (con el precio del modelo de `config.ts`); si algún día la respuesta trae las neuronas, se usan esas.
+- **Los ids de los modelos no se han comprobado con la API desde aquí** (este entorno no llega a Google): salen de la documentación de Google AI Studio (`gemma-4-26b-a4b-it`, `gemma-4-31b-it`, `gemini-3.1-flash-lite`, `gemini-3.5-flash-lite`, `gemini-3.8-flash`). El Worker los comprueba con la lista de modelos de la clave cada 12 horas y, si uno no está, busca una versión suya (p. ej. `-preview`) o deja de usarlo. Mirar en /admin → Transcripción que los cinco salen «Listo»; si alguno sale «No está», poner su id en `GEMINI.models` de `config.ts`.
+- **Mirar las primeras horas con la API real** en /admin → Transcripción y en `/api/transcripciones`: tokens por ejercicio de cada modelo (las cuentas de `tokensPerExercise` y `tokensPerPdf` son estimadas), cuántos dudosos, si salen 429 y algunos textos de cada asignatura. Si Gemma da muchos 429 por tokens, bajar `perRun`.
+- **El límite de tokens por minuto de 3.8 Flash no venía en la lista**: se ha supuesto el de los Flash (250.000). Con 20 peticiones al día es el cuello de botella: lo dudoso y Dibujo tardan días. Si hace falta antes, dar más lote (`batch`) a la revisión o dejar parte a Flash-Lite.
+- **Lengua con Flash-Lite puede salir «bloqueada por recitación»** (textos literarios conocidos): cuenta como intento fallido; a los 3, el ejercicio sigue con lo que tenga.
+- **Una petición con varios ejercicios que falla los deja a todos sin ese intento.** Si pasa mucho con los lotes de Flash-Lite, bajar `batch`.
+- **CPU**: el plan gratuito da 10 ms por pasada. Se usa base64 nativo y como mucho `maxBytesPerRun` (1,5 MB) de imágenes y PDF por pasada, pero no se ha medido en Cloudflare: si salen errores de CPU en el cron, bajar `maxBytesPerRun`.
 - **Dibujo**: 24 láminas solo tienen PDF (sin imagen) y no entran.
-- Integrar el progreso en `/admin` cuando exista.
-- **El tope de la app se puede cambiar desde /admin**: la transcripción lo lee de D1 en cada pasada (siempre deja `keepForStudents` para los alumnos).
+- **Ejercicios de PDF con nombres repetidos** (15 en Matemáticas II de 2019, «Opción A» en las dos páginas, y uno en Historia): se distinguen por la página o por el orden. Conviene arreglar el bloque de esos ejercicios en los datos.
 
 ## Agenda por voz y dictar
 

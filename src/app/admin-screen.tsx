@@ -1,6 +1,6 @@
 'use client';
 // Panel /admin (solo ADMIN_EMAILS): resumen de usuarios, lista con su uso en números, límites
-// de la IA, uso de hoy, secretos y transcripción nocturna. Nunca enseña notas, tareas ni chats.
+// de la IA, uso de hoy, transcripción de ejercicios (Gemini) y secretos. Nunca enseña notas, tareas ni chats.
 // Datos: GET/POST /api/admin (src/lib/admin.ts). Sin scroll en ordenador e iPad: pestañas y páginas.
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowLeft, Check, Copy, KeyRound, Search, Trash2, UserX, UserCheck, X } from 'lucide-react';
@@ -9,21 +9,43 @@ import { Pager, Tabs, useElementSize } from './fit-screen';
 
 type Limits = { studentDailyMessages: number; photoDailyLimit: number; globalDailyNeurons: number };
 type Secret = { name: string; purpose: string; set: boolean; optional: boolean };
-type Counts = { ejercicios: number; hechos: number; dudosos: number; errores: number; pendientes: number; en_curso: number; neuronas: number };
+type Counts = {
+  ejercicios: number;
+  hechos: number;
+  dudosos: number;
+  errores: number;
+  pendientes: number;
+  en_curso: number;
+  comparados: number;
+  revisados: number;
+};
+type Stage = 'primera' | 'segunda' | 'pdf' | 'revision' | 'fin';
+type GeminiModel = {
+  clave: string;
+  nombre: string;
+  id: string | null;
+  estado: 'listo' | 'esperando' | 'no está' | 'sin comprobar';
+  espera_hasta: string | null;
+  hoy: { peticiones: number; tope: number; limite: number };
+  ejercicios: number;
+  ultimo_error: string | null;
+};
+/** Progreso de la transcripción (transcriptionProgress de src/lib/ai/transcribe-store.ts). */
+type Transcription = {
+  total: Counts;
+  etapas: Record<Stage, number>;
+  asignaturas: (Counts & { asignatura: string; nombre: string; desde: 'imagen' | 'pdf'; preparada: boolean })[];
+  modelos: GeminiModel[];
+  estimacion: { horas_que_faltan: number | null; revisiones_previstas: number; dudosos_por_ciento: number };
+};
 type Overview = {
   users: Record<'total' | 'active7' | 'active30' | 'google' | 'password' | 'unverified' | 'disabled' | 'legacy', number>;
   signups: { day: string; count: number }[];
-  aiToday: { day: string; questions: number; photos: number; neurons: number; transcription: number };
+  aiToday: { day: string; questions: number; photos: number; neurons: number };
   limits: Limits;
   defaults: Limits;
   secrets: Secret[];
-  transcription: {
-    franja: string;
-    tope_por_noche: number;
-    total: Counts;
-    asignaturas: (Counts & { asignatura: string; nombre: string; preparada: boolean })[];
-    estimacion: { neuronas_por_ejercicio: number; ejercicios_por_noche: number; noches_que_faltan: number } | null;
-  };
+  transcription: Transcription;
 };
 type Usage = {
   aiToday: number;
@@ -65,7 +87,8 @@ const TABS = [
   { id: 'resumen', label: 'Resumen' },
   { id: 'usuarios', label: 'Usuarios' },
   { id: 'ia', label: 'IA' },
-  { id: 'sistema', label: 'Sistema' },
+  { id: 'transcripcion', label: 'Transcripción' },
+  { id: 'sistema', label: 'Secretos' },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
 
@@ -102,7 +125,8 @@ export default function AdminScreen() {
           {tab === 'resumen' && <Summary data={data} />}
           {tab === 'usuarios' && <Users onChanged={load} />}
           {tab === 'ia' && <AiPanel data={data} onSaved={limits => setData({ ...data, limits })} />}
-          {tab === 'sistema' && <SystemPanel data={data} />}
+          {tab === 'transcripcion' && <TranscriptionPanel t={data.transcription} />}
+          {tab === 'sistema' && <SecretsPanel secrets={data.secrets} />}
         </main>
       )}
     </div>
@@ -479,7 +503,6 @@ function AiPanel({ data, onSaved }: { data: Overview; onSaved: (limits: Limits) 
         <div className="admin-meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={used} aria-label="Neuronas gastadas hoy">
           <i style={{ width: used + '%' }} />
         </div>
-        <p className="admin-muted">Transcripción nocturna: {number(Math.round(today.transcription))} neuronas hoy.</p>
       </section>
       <form className="panel admin-card" onSubmit={save}>
         <h2>Límites de la IA</h2>
@@ -523,56 +546,106 @@ function AiPanel({ data, onSaved }: { data: Overview; onSaved: (limits: Limits) 
   );
 }
 
-function SystemPanel({ data }: { data: Overview }) {
-  const t = data.transcription;
-  const done = t.total.hechos + t.total.dudosos;
+function SecretsPanel({ secrets }: { secrets: Secret[] }) {
+  return (
+    <section className="panel admin-card">
+      <h2>Secretos</h2>
+      <p className="admin-muted">Solo si están puestos, nunca su valor.</p>
+      <ul className="admin-secrets two">
+        {secrets.map(secret => (
+          <li key={secret.name} className={secret.set ? 'set' : secret.optional ? 'optional' : 'missing'}>
+            <span className="admin-dot" aria-hidden="true" />
+            <code>{secret.name}</code>
+            <span>{secret.set ? 'Puesto' : secret.optional ? 'Opcional' : 'Falta'}</span>
+            <small>{secret.purpose}</small>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const STAGES: { id: Stage; label: string }[] = [
+  { id: 'primera', label: 'Primera' },
+  { id: 'segunda', label: 'Segunda' },
+  { id: 'pdf', label: 'PDF' },
+  { id: 'revision', label: 'Revisión' },
+];
+const MODEL_STATE: Record<GeminiModel['estado'], { label: string; tone: string }> = {
+  listo: { label: 'Listo', tone: 'set' },
+  esperando: { label: 'Esperando', tone: 'optional' },
+  'no está': { label: 'No está', tone: 'missing' },
+  'sin comprobar': { label: 'Sin comprobar', tone: 'optional' },
+};
+const clock = (value: string) => new Date(value).toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' });
+
+/** «unas 3 horas», «unos 2 días» o «menos de una hora». */
+function remaining(hours: number) {
+  if (hours < 1) return 'menos de una hora';
+  if (hours < 48) return `unas ${number(Math.ceil(hours))} horas`;
+  return `unos ${number(Math.ceil(hours / 24))} días`;
+}
+
+function TranscriptionPanel({ t }: { t: Transcription }) {
+  const hours = t.estimacion.horas_que_faltan;
   return (
     <div className="admin-two">
       <section className="panel admin-card">
-        <h2>Secretos</h2>
-        <p className="admin-muted">Solo si están puestos, nunca su valor.</p>
-        <ul className="admin-secrets">
-          {data.secrets.map(secret => (
-            <li key={secret.name} className={secret.set ? 'set' : secret.optional ? 'optional' : 'missing'}>
-              <span className="admin-dot" aria-hidden="true" />
-              <code>{secret.name}</code>
-              <span>{secret.set ? 'Puesto' : secret.optional ? 'Opcional' : 'Falta'}</span>
-              <small>{secret.purpose}</small>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section className="panel admin-card">
-        <h2>Transcripción nocturna</h2>
-        <p className="admin-muted">
-          {t.franja} · hasta {number(t.tope_por_noche)} neuronas por noche
-        </p>
+        <h2>Progreso</h2>
+        <p className="admin-muted">Con la API gratuita de Gemini, cada minuto y a cualquier hora, hasta acabar.</p>
         <p className="admin-big">
-          {number(done)} <span>de {number(t.total.ejercicios)} ejercicios</span>
+          {number(t.etapas.fin)} <span>de {number(t.total.ejercicios)} ejercicios terminados</span>
         </p>
         <p className="admin-facts">
           <span>Hechos: {number(t.total.hechos)}</span>
           <span>Dudosos: {number(t.total.dudosos)}</span>
           <span>Errores: {number(t.total.errores)}</span>
-          <span>Pendientes: {number(t.total.pendientes + t.total.en_curso)}</span>
+          <span>{hours === null ? 'Sin estimación: falta algún modelo' : hours === 0 ? 'No falta nada' : `Faltan ${remaining(hours)}`}</span>
+        </p>
+        <p className="admin-facts">
+          {STAGES.map(stage => (
+            <span key={stage.id}>
+              {stage.label}: {number(t.etapas[stage.id])}
+            </span>
+          ))}
         </p>
         <ul className="admin-subjects">
-          {t.asignaturas.map(subject => (
-            <li key={subject.asignatura}>
-              <span>{subject.nombre}</span>
-              <span className="admin-meter thin" aria-hidden="true">
-                <i style={{ width: (subject.ejercicios ? Math.round(((subject.hechos + subject.dudosos) / subject.ejercicios) * 100) : 0) + '%' }} />
-              </span>
-              <small>{subject.preparada ? `${subject.hechos + subject.dudosos}/${subject.ejercicios}` : 'en cola'}</small>
-            </li>
-          ))}
+          {t.asignaturas.map(subject => {
+            const done = subject.ejercicios - subject.pendientes;
+            return (
+              <li key={subject.asignatura} title={`Hechos ${subject.hechos} · dudosos ${subject.dudosos} · errores ${subject.errores}`}>
+                <span>
+                  {subject.nombre}
+                  {subject.desde === 'pdf' && <em> · PDF</em>}
+                </span>
+                <span className="admin-meter thin" aria-hidden="true">
+                  <i style={{ width: (subject.ejercicios ? Math.round((done / subject.ejercicios) * 100) : 0) + '%' }} />
+                </span>
+                <small>{subject.preparada ? `${number(done)}/${number(subject.ejercicios)}` : 'en cola'}</small>
+              </li>
+            );
+          })}
         </ul>
-        {t.estimacion && (
-          <p className="admin-muted">
-            Unas {t.estimacion.neuronas_por_ejercicio} neuronas por ejercicio, {t.estimacion.ejercicios_por_noche} por noche: faltan unas{' '}
-            {t.estimacion.noches_que_faltan} noches.
-          </p>
-        )}
+      </section>
+      <section className="panel admin-card">
+        <h2>Modelos</h2>
+        <p className="admin-muted">Peticiones de hoy con su tope (con margen). El día de Google acaba a medianoche de California, hacia las 9:00 en Madrid.</p>
+        <ul className="admin-secrets admin-models">
+          {t.modelos.map(model => {
+            const state = MODEL_STATE[model.estado];
+            return (
+              <li key={model.clave} className={state.tone}>
+                <span className="admin-dot" aria-hidden="true" />
+                <strong>{model.nombre}</strong>
+                <span>{model.estado === 'esperando' && model.espera_hasta ? `Hasta las ${clock(model.espera_hasta)}` : state.label}</span>
+                <small>
+                  {model.id && <code>{model.id}</code>} Hoy {number(model.hoy.peticiones)} de {number(model.hoy.tope)} · {number(model.ejercicios)} ejercicios
+                </small>
+                {model.ultimo_error && <small className="admin-model-error">{model.ultimo_error}</small>}
+              </li>
+            );
+          })}
+        </ul>
       </section>
     </div>
   );
