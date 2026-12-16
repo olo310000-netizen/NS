@@ -222,7 +222,8 @@ Publicar: cada push a `main` se publica solo (Workers Builds ejecuta `npm run bu
 ## Forma de trabajar
 
 - Una tarea cada vez. Haz commit al terminar cada una, con un mensaje claro en español.
-- Antes de dar algo por terminado: `npm run build`, `npm run typecheck`, `npm test` y una prueba en local de lo que hayas tocado.
+- Antes de dar algo por terminado: `npm run build`, `npm run typecheck`, `npm test` y `npm run check:pau`.
+- No hagas capturas ni pruebas visuales con navegador salvo que te lo pida. En el resumen, dime qué conviene que mire yo en la app.
 - Mantén el estilo visual actual (tarjetas por asignatura, `panel`, `primary`…).
 - Colores: usa las variables de `src/app/theme.css` (`var(--ink)`, `var(--card)`…), nunca colores fijos, para que funcione el modo oscuro. En las gráficas SVG, el color va en `style`, no en atributos.
 - No uses `alert()` ni `confirm()`: usa confirmaciones dentro de la interfaz.
