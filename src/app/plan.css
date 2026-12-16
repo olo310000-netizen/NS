@@ -332,6 +332,12 @@
   padding: 10px 12px;
   min-height: 42px;
 }
+/* El ejemplo, en una línea: si no cabe, con puntos suspensivos (no cortado por la mitad). */
+.plan-changes textarea:placeholder-shown {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .plan-form-body {
   display: flex;
