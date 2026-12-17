@@ -99,6 +99,40 @@ test('proponer con cambios: la IA rehace el plan con lo que pide el alumno', asy
   assert.ok(body.sessions.some((s: any) => s.title.includes('(cambiado)')));
 });
 
+test('pedir cambios: la IA puede cambiar temas, minutos y descansos, y el plan sale ya con ellos', async () => {
+  const { call } = await setup();
+  const first = await call({ action: 'propose', request: REQUEST });
+  const previous = first.body.sessions.map((s: any) => ({ date: s.date, title: s.title }));
+  // Para el proveedor falso, «#temas:…», «#minutos:…» y «#descanso:…» son los ajustes que devuelve.
+  const changes = 'Solo integrales, dos horas al día y libres los fines de semana #temas:Integrales y áreas|Astrología #minutos:120 #descanso:0,6';
+  const { status, body } = await call({ action: 'propose', request: REQUEST, changes, previous });
+  assert.equal(status, 200, JSON.stringify(body));
+  assert.deepEqual(body.request.topics, ['Integrales y áreas']);
+  assert.equal(body.request.minutesPerDay, 120);
+  assert.deepEqual(body.request.restDays, [0, 6]);
+  assert.deepEqual(body.adjusted.sort(), ['minutesPerDay', 'restDays', 'topics']);
+  const weekend = body.sessions.filter((s: any) => [0, 6].includes(new Date(s.date + 'T12:00:00Z').getUTCDay()));
+  assert.deepEqual(weekend, []);
+  assert.ok(body.sessions.every((s: any) => s.minutes <= 120));
+  assert.ok(body.sessions.some((s: any) => s.minutes > 90), 'con los minutos nuevos');
+  // Sin ajustes, el plan de siempre.
+  const plain = await call({ action: 'propose', request: REQUEST, changes: 'Más ejercicios', previous });
+  assert.equal(plain.body.request, undefined);
+});
+
+test('texto libre del plan: va a la IA y se guarda con el plan', async () => {
+  const s = await setup();
+  const request = { ...REQUEST, notes: 'Solo integrales indefinidas #eco' };
+  const proposal = await s.call({ action: 'propose', request });
+  assert.equal(proposal.status, 200);
+  assert.ok(proposal.body.sessions.some((x: any) => x.title.includes('Solo integrales indefinidas')), 'la IA lo ha recibido');
+  const saved = await s.call({ action: 'save', request, sessions: proposal.body.sessions.slice(0, 3) });
+  assert.equal(saved.status, 200, JSON.stringify(saved.body));
+  assert.equal(saved.body.plan.notes, 'Solo integrales indefinidas #eco');
+  const { body } = await s.get();
+  assert.equal(body.plans[0].notes, 'Solo integrales indefinidas #eco');
+});
+
 test('proponer sin IA o si la IA falla: el plan de reserva, sin gastar preguntas', async () => {
   const offline = await setup(null);
   const a = await offline.call({ action: 'propose', request: REQUEST });
@@ -206,7 +240,8 @@ test('simulacro con exámenes reales: estructura del examen, sin gastar pregunta
   const s = await setup();
   const data = JSON.parse(await readFile(new URL('./pau-data/matematicas.json', WEB), 'utf8'));
   // Marca como hechos casi todos los de Derivadas: los que salen tienen que ser de los no hechos.
-  const derivadas = data.exercises.filter((e: any) => e.topics.includes('Derivadas y aplicaciones')).map((e: any) => e.id);
+  // Solo de Derivadas (los que mezclan otro tema ya no salen: los temas mandan).
+  const derivadas = data.exercises.filter((e: any) => e.topics.length === 1 && e.topics[0] === 'Derivadas y aplicaciones').map((e: any) => e.id);
   const keep = new Set(derivadas.slice(0, 4));
   for (const id of derivadas)
     if (!keep.has(id)) await s.db.prepare("INSERT INTO progress (user_id,id,status,updated_at) VALUES ('ana',?,'done','x')").bind(id).run();
@@ -244,9 +279,10 @@ test('simulacro generado por IA: cuesta lo de config.ts, partes del examen y sin
   assert.equal(sim.origin, 'ia');
   assert.equal(sim.level, 8);
   assert.equal(sim.exercises.length, 4);
+  // Los temas mandan: las cuatro partes, de Derivadas (nada de álgebra ni geometría).
   assert.deepEqual(
     sim.exercises.map((e: any) => e.part),
-    ['Ejercicio 1 · Análisis', 'Ejercicio 2 · Análisis', 'Ejercicio 3 · Álgebra o geometría', 'Ejercicio 4 · Geometría o probabilidad'],
+    [1, 2, 3, 4].map(n => `Ejercicio ${n} · Derivadas y aplicaciones`),
   );
   assert.ok(sim.exercises.every((e: any) => e.kind === 'ia' && e.statement.includes('$') && e.solution === '' && e.criteria === ''));
   assert.equal((await used(s.db))?.messages, STUDY.generateCost);
@@ -259,6 +295,42 @@ test('simulacro generado por IA: cuesta lo de config.ts, partes del examen y sin
   const big = await s.call({ action: 'simulacro', subject: 'fisica-quimica-1', topics: [], origin: 'ia', count: 8, minutes: 90, level: 5 });
   assert.equal(big.body.simulacro.exercises.length, STUDY.maxGenerated);
   assert.equal(big.body.simulacro.exercises[0].part, 'Ejercicio 1');
+});
+
+test('simulacro real con temas: nada de otros temas; con el texto libre, solo los tipos que pide', async () => {
+  const s = await setup();
+  const topics = ['Límites y continuidad', 'Derivadas y aplicaciones', 'Integrales y áreas'];
+  for (let i = 0; i < 5; i++) {
+    const r = await s.call({ action: 'simulacro', subject: 'matematicas', topics, origin: 'real', count: 4, minutes: 90 });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    const data = JSON.parse(await readFile(new URL('./pau-data/matematicas.json', WEB), 'utf8'));
+    const byId = new Map(data.exercises.map((e: any) => [e.id, e]));
+    for (const e of r.body.simulacro.exercises) assert.ok((byId.get(e.id) as any).topics.every((t: string) => topics.includes(t)), e.id);
+  }
+  // Tipos clasificados (D1) de dos integrales: «por partes» solo saca esas.
+  const data = JSON.parse(await readFile(new URL('./pau-data/matematicas.json', WEB), 'utf8'));
+  const integrales = data.exercises.filter((e: any) => e.topics.length === 1 && e.topics[0] === 'Integrales y áreas' && !e.types?.length).slice(0, 3);
+  const types = [[{ topic: 'Integrales y áreas', type: 'Por partes' }], [{ topic: 'Integrales y áreas', type: 'Por partes' }], [{ topic: 'Integrales y áreas', type: 'Racionales' }]];
+  for (const [i, e] of integrales.entries()) {
+    await s.db
+      .prepare("INSERT INTO exercise_transcriptions (exercise_id, subject, queue, images, status, stage, text, types) VALUES (?, 'matematicas', ?, '[]', 'hecho', 'fin', 'x', ?)")
+      .bind(e.id, i, JSON.stringify(types[i]))
+      .run();
+  }
+  const r = await s.call({
+    action: 'simulacro',
+    subject: 'matematicas',
+    topics: ['Integrales y áreas'],
+    notes: 'Solo integrales por partes',
+    origin: 'real',
+    count: 4,
+    minutes: 60,
+  });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual(r.body.simulacro.exercises.map((e: any) => e.id).sort(), [integrales[0].id, integrales[1].id].sort());
+  const none = await s.call({ action: 'simulacro', subject: 'matematicas', topics: ['Integrales y áreas'], notes: 'cambio de variable', origin: 'real', count: 2, minutes: 60 });
+  assert.equal(none.status, 422);
+  assert.match(none.body.error, /lo que pides/);
 });
 
 async function realSimulacro(s: Awaited<ReturnType<typeof setup>>) {
@@ -306,6 +378,62 @@ test('corregir: si la IA falla, no cuenta; sin preguntas, aviso de límite', asy
   assert.equal(out.status, 429);
   assert.equal(out.body.limit, true);
   assert.equal(out.body.error, LIMIT_MESSAGES.student);
+});
+
+// Para el proveedor falso, «SIN2» en la foto es que el ejercicio 2 no está en la hoja.
+const SHEET = 'data:image/jpeg;base64,/9j/4AAA';
+const SHEET_WITHOUT_2 = 'data:image/jpeg;base64,/9j/4ASIN2AA';
+
+test('hoja entera: corrige de una vez lo que falta (no lo ya corregido); lo que no está en la foto no gasta', async () => {
+  const s = await setup();
+  const sim = await realSimulacro(s);
+  // El 1 ya se ha corregido en el chat: no se vuelve a corregir ni a pagar.
+  const first = await s.call({ action: 'correct', id: sim.id, index: 0, answer: 'Todo #perfecto' });
+  assert.equal(first.status, 200);
+  const r = await s.call({ action: 'correct_sheet', id: sim.id, photos: [SHEET, SHEET_WITHOUT_2] });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual(Object.keys(r.body.results).sort(), ['2', '3']);
+  assert.deepEqual(r.body.missing, [1]);
+  assert.equal(r.body.results['2'].photo, true);
+  assert.ok(r.body.results['2'].read, 'lo leído en la foto');
+  assert.ok(r.body.results['2'].score <= sim.exercises[2].points);
+  // 1 del chat + 2 de la hoja; las 2 fotos, del cupo.
+  assert.equal((await used(s.db))?.messages, 3 * STUDY.correctCost);
+  assert.equal((await used(s.db))?.photos, 2);
+  const stored = await s.db.prepare('SELECT results FROM simulacros WHERE id=?').bind(sim.id).first<string>('results');
+  assert.ok(!stored!.includes('base64'), 'las fotos no se guardan');
+  // El que faltaba se puede responder después en el chat.
+  assert.equal((await s.call({ action: 'correct', id: sim.id, index: 1, answer: 'x = 3' })).status, 200);
+  // Ya no queda nada: no gasta.
+  const again = await s.call({ action: 'correct_sheet', id: sim.id, photos: [SHEET] });
+  assert.deepEqual(again.body, { results: {}, missing: [] });
+  assert.equal((await used(s.db))?.photos, 2);
+});
+
+test('hoja entera: como mucho 2 fotos; si la IA falla o no encuentra nada, no gasta', async () => {
+  const s = await setup();
+  const sim = await realSimulacro(s);
+  assert.equal((await s.call({ action: 'correct_sheet', id: sim.id, photos: [] })).status, 400);
+  assert.equal((await s.call({ action: 'correct_sheet', id: sim.id, photos: [SHEET, SHEET, SHEET] })).status, 400);
+  const nothing = await s.call({ action: 'correct_sheet', id: sim.id, photos: ['data:image/jpeg;base64,/9j/SIN1SIN2SIN3SIN4'] });
+  assert.equal(nothing.status, 422);
+  assert.match(nothing.body.error, /foto/);
+  assert.equal((await used(s.db))?.messages ?? 0, 0);
+  assert.equal((await used(s.db))?.photos ?? 0, 0);
+  const broken = await setup({ ...fakeProvider(), complete: async () => Promise.reject(new Error('caída')) });
+  const other = await realSimulacro(broken);
+  assert.equal((await broken.call({ action: 'correct_sheet', id: other.id, photos: [SHEET] })).status, 502);
+  assert.equal((await used(broken.db))?.messages ?? 0, 0);
+});
+
+test('hoja entera: dos fotos grandes caben, más no', async () => {
+  const s = await setup();
+  const sim = await realSimulacro(s);
+  const big = SHEET + 'A'.repeat(Math.floor((AI_LIMITS.photo.maxChars - SHEET.length) / 4) * 4);
+  const r = await s.call({ action: 'correct_sheet', id: sim.id, photos: [big, big] });
+  assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 200));
+  const tooBig = await s.call({ action: 'correct_sheet', id: sim.id, photos: [big + 'AAAA', big] });
+  assert.equal(tooBig.status, 400);
 });
 
 test('terminar: nota sobre 10, lo no respondido con 0, ejercicios hechos y racha; después ya no se corrige', async () => {

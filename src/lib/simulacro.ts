@@ -7,11 +7,15 @@
  * - Da prioridad a lo que el alumno no ha hecho, después a lo que no le ha salido en otros
  *   simulacros, después a lo más reciente (modelo nuevo). El resto lo decide una semilla, así
  *   cada simulacro es distinto pero se puede repetir en los tests.
+ * - Los temas elegidos mandan: no sale nada de otros temas (ni un ejercicio que mezcla uno elegido
+ *   con otro) y la estructura se ajusta a esos temas (adaptStructure); los temas se reparten.
+ * - Con tipos pedidos (el texto libre del alumno, typesFromNotes), solo ejercicios de esos tipos.
  * - Nunca saca lo que está fuera del temario actual (Tomás de Aquino) ni ejercicios sin enunciado.
  * Sin dependencias de React ni de cloudflare:workers: se prueba con node:test.
  */
-import type { ExamPart, ExamStructure } from './exam-structure.ts';
+import { adaptStructure, type ExamPart, type ExamStructure } from './exam-structure.ts';
 import type { PauExam, PauExercise } from './pau-model.ts';
+import type { ExerciseType } from './pau-types.ts';
 import { exerciseOutOfSyllabus, NEW_MODEL_FROM } from './pau-syllabus.ts';
 
 export type PickOptions = {
@@ -20,6 +24,8 @@ export type PickOptions = {
   exams: readonly PauExam[];
   /** Temas elegidos; vacío = todos. */
   topics: readonly string[];
+  /** Tipos de ejercicio pedidos; vacío o sin poner = cualquiera. */
+  types?: readonly ExerciseType[];
   /** Ejercicios que se quieren (en modo «exam» manda el examen). */
   count: number;
   /** Ids que el alumno ya ha hecho (tabla progress). */
@@ -59,20 +65,36 @@ function fitsPart(exercise: PauExercise, part: ExamPart): boolean {
   return true;
 }
 
-const matchesTopics = (exercise: PauExercise, topics: readonly string[]) => !topics.length || exercise.topics.some(topic => topics.includes(topic));
+/** Todos sus temas están entre los elegidos (sin temas elegidos, vale cualquiera). */
+const insideTopics = (exercise: PauExercise, topics: readonly string[]) =>
+  !topics.length || (exercise.topics.length > 0 && exercise.topics.every(topic => topics.includes(topic)));
 
-/** Cuanto más bajo, antes sale: sin hacer, sin salir antes, del modelo nuevo. */
-function rank(exercise: PauExercise, options: PickOptions): number {
-  return (options.done.has(exercise.id) ? 4 : 0) + (options.used?.has(exercise.id) ? 2 : 0) + (exercise.year >= NEW_MODEL_FROM ? 0 : 1);
+/** Es de alguno de los tipos pedidos (sin tipos pedidos, vale cualquiera). */
+const ofTypes = (exercise: PauExercise, types: readonly ExerciseType[] | undefined) =>
+  !types?.length || !!exercise.types?.some(own => types.some(wanted => wanted.topic === own.topic && wanted.type === own.type));
+
+const wanted = (exercise: PauExercise, options: PickOptions) => insideTopics(exercise, options.topics) && ofTypes(exercise, options.types);
+
+/** Cuanto más bajo, antes sale: sin hacer, sin salir antes, de un tema que aún no ha salido, del modelo nuevo. */
+function rank(exercise: PauExercise, options: PickOptions, covered?: ReadonlySet<string>): number {
+  return (
+    (options.done.has(exercise.id) ? 4 : 0) +
+    (options.used?.has(exercise.id) ? 2 : 0) +
+    (covered?.size && exercise.topics.every(topic => covered.has(topic)) ? 1.5 : 0) +
+    (exercise.year >= NEW_MODEL_FROM ? 0 : 1)
+  );
 }
 
-function best(pool: PauExercise[], options: PickOptions, next: () => number, taken: Set<string>): PauExercise | null {
+/** «Ejercicio 1 · Análisis» en el puesto 3 → «Ejercicio 3 · Análisis» (las partes pueden repetirse o saltarse). */
+export const numbered = (label: string, index: number) => label.replace(/^Ejercicio \d+/, `Ejercicio ${index + 1}`);
+
+function best(pool: PauExercise[], options: PickOptions, next: () => number, taken: Set<string>, covered?: ReadonlySet<string>): PauExercise | null {
   let chosen: PauExercise | null = null;
   let chosenRank = Infinity;
   let chosenTie = 0;
   for (const exercise of pool) {
     if (taken.has(exercise.id) || taken.has(sameKey(exercise))) continue;
-    const value = rank(exercise, options);
+    const value = rank(exercise, options, covered);
     const tie = next();
     if (value < chosenRank || (value === chosenRank && tie < chosenTie)) {
       chosen = exercise;
@@ -95,27 +117,30 @@ function scaled(parts: { part: ExamPart }[]): number[] {
 
 function pickMix(options: PickOptions): PickedExercise[] {
   const next = random(options.seed);
-  const pool = options.exercises.filter(exercise => usable(exercise) && matchesTopics(exercise, options.topics));
-  const parts = options.structure.parts.map(part => ({ part, pool: pool.filter(exercise => fitsPart(exercise, part)) })).filter(({ pool }) => pool.length);
-  const wanted = Math.max(1, Math.min(options.count, SIMULACRO_MAX_EXERCISES));
+  const structure = adaptStructure(options.structure, options.topics);
+  const pool = options.exercises.filter(exercise => usable(exercise) && wanted(exercise, options));
+  const parts = structure.parts.map(part => ({ part, pool: pool.filter(exercise => fitsPart(exercise, part)) })).filter(({ pool }) => pool.length);
+  const count = Math.max(1, Math.min(options.count, SIMULACRO_MAX_EXERCISES));
   const taken = new Set<string>();
+  const covered = new Set<string>();
   const picked: { part: ExamPart; exercise: PauExercise }[] = [];
   // Vueltas por las partes, en el orden del examen, hasta tener los que se piden.
-  for (let round = 0; picked.length < wanted && round < wanted; round++) {
+  for (let round = 0; picked.length < count && round < count; round++) {
     let added = false;
     for (const { part, pool } of parts) {
-      if (picked.length >= wanted) break;
-      const exercise = best(pool, options, next, taken);
+      if (picked.length >= count) break;
+      const exercise = best(pool, options, next, taken, options.topics.length ? covered : undefined);
       if (!exercise) continue;
       taken.add(exercise.id);
       taken.add(sameKey(exercise));
+      for (const topic of exercise.topics) covered.add(topic);
       picked.push({ part, exercise });
       added = true;
     }
     if (!added) break;
   }
   const points = scaled(picked);
-  return picked.map(({ part, exercise }, i) => ({ id: exercise.id, part: part.label, points: points[i] }));
+  return picked.map(({ part, exercise }, i) => ({ id: exercise.id, part: numbered(part.label, i), points: points[i] }));
 }
 
 function pickExam(options: PickOptions): PickedExercise[] {
@@ -130,14 +155,16 @@ function pickExam(options: PickOptions): PickedExercise[] {
     if (!list.length || list.some(exercise => exerciseOutOfSyllabus(exercise.subject, exercise.topics))) continue;
     const parts: { part: ExamPart; exercise: PauExercise }[] = [];
     const taken = new Set<string>();
+    const filtered = options.topics.length > 0 || !!options.types?.length;
     for (const part of options.structure.parts) {
       const exercise = list.find(exercise => usable(exercise) && fitsPart(exercise, part) && !taken.has(sameKey(exercise)));
       if (!exercise) continue;
       taken.add(sameKey(exercise));
+      // Con temas o tipos elegidos, solo las partes que son de ellos.
+      if (filtered && !wanted(exercise, options)) continue;
       parts.push({ part, exercise });
     }
-    if (parts.length < Math.ceil(options.structure.parts.length / 2)) continue;
-    if (options.topics.length && !list.some(exercise => matchesTopics(exercise, options.topics))) continue;
+    if (filtered ? !parts.length : parts.length < Math.ceil(options.structure.parts.length / 2)) continue;
     // Mejor: más partes, nada hecho, nada repetido, reciente. Empates: al azar.
     const score =
       (options.structure.parts.length - parts.length) * 100 +

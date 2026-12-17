@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { PauSubjectData } from './pau-model.ts';
-import { EXERCISE_TYPES, MAX_TYPES, parseTypeAnswer, typeListSignature, typeOptions, typeTopics, withTypes } from './pau-types.ts';
+import { EXERCISE_TYPES, MAX_TYPES, parseTypeAnswer, typeListSignature, typeOptions, typeTopics, typesFromNotes, withTypes } from './pau-types.ts';
 import { mark, parseTypeBatch, typeParts } from './ai/transcribe.ts';
 
 const data = (subject: string) => JSON.parse(readFileSync(new URL(`../../web/pau-data/${subject}.json`, import.meta.url), 'utf8')) as PauSubjectData;
@@ -76,4 +76,16 @@ test('con los tipos clasificados: los puestos a mano mandan y solo cuentan los d
   ]);
   assert.equal(withTypes(exercise, []), exercise, 'sin tipos, el mismo objeto');
   assert.equal(withTypes(exercise, null), exercise);
+});
+
+test('tipos en el texto libre: «solo integrales indefinidas, por partes y cambio de variable»', () => {
+  assert.deepEqual(typesFromNotes('matematicas', ['Integrales y áreas'], 'solo integrales indefinidas, por partes y cambio de variable'), [
+    { topic: 'Integrales y áreas', type: 'Por partes' },
+    { topic: 'Integrales y áreas', type: 'Cambio de variable' },
+  ]);
+  // Sin tildes ni mayúsculas, y sin temas elegidos busca en todos los de la asignatura.
+  assert.deepEqual(typesFromNotes('matematicas', [], 'quiero OPTIMIZACION'), [{ topic: 'Derivadas y aplicaciones', type: 'Optimización' }]);
+  assert.deepEqual(typesFromNotes('matematicas', ['Integrales y áreas'], 'quiero optimización'), [], 'solo los de los temas elegidos');
+  assert.deepEqual(typesFromNotes('matematicas', [], ''), []);
+  assert.deepEqual(typesFromNotes('no-existe', [], 'por partes'), []);
 });

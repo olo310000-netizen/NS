@@ -15,13 +15,17 @@ import type { SimExercise, SimResult, Simulacro } from '../lib/study-store';
 import { AI_LIMITS } from '../lib/ai/config';
 import { colors, subjects } from '../lib/subjects';
 import { errorText, postJson, ApiError } from './api-client';
+import { Composer } from './ai-chat';
+import { DictateButton, appendDictation } from './ai-dictate';
 import { Markdown } from './ai-markdown';
-import { firstImage, PhotoError, preparePhoto } from './ai-photo';
+import { PhotoError, preparePhoto } from './ai-photo';
+import { ExamStatement } from './exam-statement';
 import { ConfirmButton, Modal, Tabs } from './grades-ui';
 import { usePauLibrary } from './pau-library';
 import { toneStyle } from './tone';
 
-export type SimulacroStart = { subject: string; topics: string[]; planId?: string };
+/** notes: lo que especifica el alumno (el texto libre del plan, si viene de uno). */
+export type SimulacroStart = { subject: string; topics: string[]; planId?: string; notes?: string };
 type Costs = { plan: number; generate: number; correct: number };
 
 const questions = (n: number) => `${n} ${n === 1 ? 'pregunta' : 'preguntas'}`;
@@ -61,6 +65,7 @@ export function SimulacroForm({
   const [count, setCount] = useState(4);
   const [minutes, setMinutes] = useState(structure?.minutes ?? 60);
   const [level, setLevel] = useState(8);
+  const [notes, setNotes] = useState(start.notes ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const library = usePauLibrary(course === 2 ? subject : '', () => {});
@@ -90,6 +95,7 @@ export function SimulacroForm({
         count: Math.min(count, max),
         minutes,
         level,
+        notes: notes.trim(),
         ...(start.planId && start.subject === subject ? { planId: start.planId } : {}),
       });
       onCreated(result.simulacro);
@@ -163,6 +169,17 @@ export function SimulacroForm({
             </div>
           </div>
         )}
+        <label className="sim-notes">
+          Especifica (opcional)
+          <textarea
+            rows={2}
+            maxLength={300}
+            value={notes}
+            disabled={busy}
+            placeholder="Por ejemplo: solo integrales por partes y cambio de variable"
+            onChange={event => setNotes(event.target.value)}
+          />
+        </label>
         <div className="form-grid">
           {whole ? (
             <p className="sim-hint">Un examen completo, como el de la PAU.</p>
@@ -211,11 +228,15 @@ export function SimulacroForm({
 
 // ---------- Enunciados ----------
 
-function RealStatement({ exercise }: { exercise: PauExercise }) {
+function RealStatement({ exercise, transcript, subject }: { exercise: PauExercise; transcript?: string; subject: string }) {
+  const [original, setOriginal] = useState(false);
+  useEffect(() => setOriginal(false), [exercise.id]);
   return (
     <div className="sim-statement">
       {exercise.context && <p>{exercise.context}</p>}
-      {exercise.pdf ? (
+      {transcript && !original ? (
+        <ExamStatement text={transcript} subject={subject} images={exercise.images} alt={'Enunciado · ' + exercise.number} />
+      ) : exercise.pdf ? (
         <iframe title={exercise.number} className="sheet-view" src={exercise.pdf} loading="lazy" />
       ) : exercise.statement && exercise.statement.origin !== 'automatica' ? (
         <p className="sim-text">{exercise.statement.text}</p>
@@ -224,9 +245,16 @@ function RealStatement({ exercise }: { exercise: PauExercise }) {
       ) : exercise.statement ? (
         <pre>{exercise.statement.text}</pre>
       ) : null}
-      <a className="text-button" href={exercise.original} target="_blank" rel="noreferrer">
-        Examen original {exercise.page ? '· pág. ' + exercise.page : ''} <ExternalLink size={13} />
-      </a>
+      <div className="sim-source">
+        {transcript && (
+          <button type="button" className="text-button" onClick={() => setOriginal(o => !o)}>
+            {original ? 'Ver texto' : 'Ver original'}
+          </button>
+        )}
+        <a className="text-button" href={exercise.original} target="_blank" rel="noreferrer">
+          Examen original {exercise.page ? '· pág. ' + exercise.page : ''} <ExternalLink size={13} />
+        </a>
+      </div>
     </div>
   );
 }
@@ -246,7 +274,7 @@ function Statement({ simulacro, exercise }: { simulacro: Simulacro; exercise: Si
         {library.loading || !library.indexLoaded ? 'Cargando…' : 'No se encuentra este ejercicio.'}
       </p>
     );
-  return <RealStatement exercise={found} />;
+  return <RealStatement exercise={found} transcript={library.transcript(found.id)} subject={simulacro.subject} />;
 }
 
 function ExerciseHead({ simulacro, index, extra }: { simulacro: Simulacro; index: number; extra?: ReactNode }) {
@@ -271,15 +299,28 @@ function ExerciseHead({ simulacro, index, extra }: { simulacro: Simulacro; index
 
 // ---------- Hacer el simulacro ----------
 
-type Saved = { started: number; answers: Record<string, string> };
+/** Lo que va escribiendo el alumno en el mini chat de cada ejercicio (en el navegador; las fotos, solo en memoria). */
+type Saved = { started: number; answers: Record<string, string[]> };
 const storageKey = (id: string) => 'norte-simulacro-' + id;
 function readSaved(id: string): Saved {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey(id)) ?? 'null');
-    if (saved && typeof saved.started === 'number') return { started: saved.started, answers: saved.answers ?? {} };
+    if (saved && typeof saved.started === 'number') {
+      const answers: Record<string, string[]> = {};
+      // Antes, una sola respuesta por ejercicio (texto).
+      for (const [key, value] of Object.entries((saved.answers ?? {}) as Record<string, unknown>)) {
+        const list = Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string' && !!v.trim()) : typeof value === 'string' && value.trim() ? [value] : [];
+        if (list.length) answers[key] = list;
+      }
+      return { started: saved.started, answers };
+    }
   } catch {}
   return { started: Date.now(), answers: {} };
 }
+const answerOf = (saved: Saved, index: number) => (saved.answers[String(index)] ?? []).join('\n\n');
+const ANSWER_CHARS = AI_LIMITS.study.answerChars;
+const SHEET_PHOTOS = AI_LIMITS.study.sheetPhotos;
+const listOf = (numbers: number[]) => (numbers.length === 1 ? `el ${numbers[0]}` : `el ${numbers.slice(0, -1).join(', el ')} y el ${numbers.at(-1)}`);
 
 export function SimulacroRunner({
   simulacro,
@@ -297,16 +338,26 @@ export function SimulacroRunner({
   const [results, setResults] = useState<Record<string, SimResult>>(simulacro.results);
   const [at, setAt] = useState(0);
   const [now, setNow] = useState(Date.now());
-  const [asking, setAsking] = useState(false);
-  const [correcting, setCorrecting] = useState<number | null>(null);
+  const [draft, setDraft] = useState('');
+  const [preparing, setPreparing] = useState(false);
+  // Terminar: preguntar cómo corregir, o subir las fotos de la hoja.
+  const [step, setStep] = useState<'ask' | 'sheet' | null>(null);
+  const [sheet, setSheet] = useState<string[]>([]);
+  const [missing, setMissing] = useState<number[]>([]);
+  const [status, setStatus] = useState('');
   const [error, setError] = useState('');
-  const fileInput = useRef<HTMLInputElement>(null);
+  const log = useRef<HTMLDivElement>(null);
+  const sheetInput = useRef<HTMLInputElement>(null);
   const total = simulacro.exercises.length;
   const exercise = simulacro.exercises[at];
   const key = String(at);
   const photoFirst = examStructure(simulacro.subject)?.answer === 'foto';
   const elapsed = (now - saved.started) / 1000;
   const limit = simulacro.minutes * 60;
+  const busy = !!status;
+  const messages = saved.answers[key] ?? [];
+  const corrected = results[key];
+  const correctCost = costs?.correct ?? AI_LIMITS.study.correctCost;
 
   useEffect(() => {
     localStorage.setItem(storageKey(simulacro.id), JSON.stringify(saved));
@@ -326,53 +377,111 @@ export function SimulacroRunner({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [total]);
+  // El mini chat, siempre al final.
+  useEffect(() => {
+    log.current?.scrollTo({ top: log.current.scrollHeight });
+  }, [at, messages.length, photos[key]]);
 
-  const answered = (i: number) => !!(saved.answers[String(i)]?.trim() || photos[String(i)]);
+  const answered = (i: number) => !!(answerOf(saved, i).trim() || photos[String(i)]);
   const pending = simulacro.exercises.map((_, i) => i).filter(i => !results[String(i)]);
   const toCorrect = pending.filter(answered);
   const blank = pending.length - toCorrect.length;
 
-  const attach = async (file: File | null) => {
-    if (!file) return;
+  const send = () => {
+    const text = draft.trim();
+    if (!text || corrected) return;
+    const next = [...messages, text];
+    if (next.join('\n\n').length > ANSWER_CHARS) {
+      setError(`Tu respuesta a este ejercicio es demasiado larga (máximo ${ANSWER_CHARS} caracteres).`);
+      return;
+    }
+    setSaved(s => ({ ...s, answers: { ...s.answers, [key]: next } }));
+    setDraft('');
+    setError('');
+  };
+  const removeMessage = (n: number) => setSaved(s => ({ ...s, answers: { ...s.answers, [key]: messages.filter((_, i) => i !== n) } }));
+  const photoOf = async (file: File): Promise<string | null> => {
     try {
-      const data = await preparePhoto(file);
-      setPhotos(p => ({ ...p, [key]: data }));
+      return await preparePhoto(file);
     } catch (e) {
       setError(e instanceof PhotoError ? e.message : 'No se ha podido abrir la foto. Prueba con otra.');
+      return null;
     }
   };
+  const attach = async (file: File) => {
+    const target = key;
+    setPreparing(true);
+    const data = await photoOf(file);
+    setPreparing(false);
+    if (data) setPhotos(p => ({ ...p, [target]: data }));
+  };
+  const addSheet = async (files: FileList | null) => {
+    const images = Array.from(files ?? []).filter(file => file.type.startsWith('image/')).slice(0, SHEET_PHOTOS - sheet.length);
+    setPreparing(true);
+    for (const file of images) {
+      const data = await photoOf(file);
+      if (data) setSheet(s => [...s, data].slice(0, SHEET_PHOTOS));
+    }
+    setPreparing(false);
+  };
 
-  const finish = async () => {
-    setAsking(false);
+  /** Corrige uno a uno lo respondido en el mini chat. */
+  const correctChat = async (indices: number[], got: Record<string, SimResult>) => {
+    for (const i of indices) {
+      setStatus(`Corrigiendo el ejercicio ${i + 1}…`);
+      const photo = photos[String(i)];
+      const result = await postJson<{ result: SimResult }>('/api/plan', {
+        action: 'correct',
+        id: simulacro.id,
+        index: i,
+        answer: answerOf(saved, i).slice(0, ANSWER_CHARS),
+        ...(photo ? { photo } : {}),
+      });
+      got[String(i)] = result.result;
+      setResults({ ...got });
+    }
+  };
+  /**
+   * Terminar: lo del mini chat, uno a uno; con fotos de la hoja, el resto de una vez. Si en la
+   * hoja falta alguno, se puede responder en el chat antes de cerrar. Lo no respondido cuenta 0.
+   */
+  const finish = async (withSheet: string[] | null) => {
+    setStep(null);
     setError('');
+    setMissing([]);
     const got = { ...results };
     try {
-      for (const i of pending) {
-        setCorrecting(i);
-        const answer = saved.answers[String(i)] ?? '';
-        const photo = photos[String(i)];
-        const result = await postJson<{ result: SimResult }>('/api/plan', {
-          action: 'correct',
+      await correctChat(pending.filter(answered), got);
+      const rest = pending.filter(i => !got[String(i)]);
+      if (withSheet && rest.length) {
+        setStatus('Leyendo tu hoja y corrigiendo…');
+        const sheetResult = await postJson<{ results: Record<string, SimResult>; missing: number[] }>('/api/plan', {
+          action: 'correct_sheet',
           id: simulacro.id,
-          index: i,
-          answer: answer.slice(0, AI_LIMITS.study.answerChars),
-          ...(photo ? { photo } : {}),
+          photos: withSheet,
         });
-        got[String(i)] = result.result;
+        Object.assign(got, sheetResult.results);
         setResults({ ...got });
+        setSheet([]);
+        if (sheetResult.missing.length) {
+          setMissing(sheetResult.missing);
+          setAt(sheetResult.missing[0]);
+          setStatus('');
+          return;
+        }
       }
+      setStatus('Calculando la nota…');
       const seconds = Math.min(6 * 3600, Math.round(elapsed));
       const done = await postJson<{ simulacro: Simulacro }>('/api/plan', { action: 'finish', id: simulacro.id, seconds });
       localStorage.removeItem(storageKey(simulacro.id));
       onFinished(done.simulacro);
     } catch (e) {
-      setError(errorText(e) + (e instanceof ApiError && Object.keys(got).length ? ' Lo ya corregido se queda guardado.' : ''));
-      setCorrecting(null);
+      const kept = Object.keys(got).length > Object.keys(simulacro.results).length;
+      setError(errorText(e) + (e instanceof ApiError && kept ? ' Lo ya corregido se queda guardado.' : ''));
+      setStatus('');
     }
   };
 
-  const busy = correcting !== null;
-  const corrected = results[key];
   return (
     <div className="sim-runner panel">
       <header className="sim-head">
@@ -400,38 +509,50 @@ export function SimulacroRunner({
               aria-current={i === at ? 'step' : undefined}
               className={(i === at ? 'current ' : '') + (results[String(i)] ? 'done' : answered(i) ? 'answered' : '')}
               onClick={() => setAt(i)}
-              aria-label={`Ejercicio ${i + 1}${answered(i) ? ', respondido' : ''}`}
+              aria-label={`Ejercicio ${i + 1}${results[String(i)] ? ', corregido' : answered(i) ? ', respondido' : ''}`}
             >
               {i + 1}
             </button>
           ))}
         </div>
-        <span className={'sim-clock' + (elapsed > limit ? ' over' : '')} role="timer" aria-label="Tiempo">
-          {clock(elapsed)} <small>/ {clock(limit)}</small>
-        </span>
-        <button type="button" className="primary" disabled={busy} onClick={() => setAsking(true)}>
+        <button type="button" className="primary" disabled={busy} onClick={() => setStep('ask')}>
           <Check size={16} /> Terminar
         </button>
       </header>
-      {asking && (
+      {step === 'ask' && (
         <div className="plan-banner" role="group" aria-label="Terminar el simulacro">
           <span>
             {toCorrect.length
-              ? `Se corrigen ${toCorrect.length} ${toCorrect.length === 1 ? 'ejercicio' : 'ejercicios'} (${questions(toCorrect.length * (costs?.correct ?? AI_LIMITS.study.correctCost))}).`
-              : 'No has respondido ninguno.'}
-            {blank ? ` ${blank} sin responder cuentan 0.` : ''}
+              ? `Se corrigen ${toCorrect.length} ${toCorrect.length === 1 ? 'ejercicio' : 'ejercicios'} (${questions(toCorrect.length * correctCost)}).`
+              : 'No has respondido ninguno aquí.'}
+            {blank ? ` ${blank} sin responder cuentan 0, salvo que subas tu hoja.` : ''}
           </span>
-          <button type="button" className="small" onClick={() => setAsking(false)}>
+          <button type="button" className="small" onClick={() => setStep(null)}>
             Seguir
           </button>
-          <button type="button" className="primary" onClick={() => void finish()}>
+          {!!blank && (
+            <button type="button" className="small" onClick={() => setStep('sheet')}>
+              <Camera size={14} /> Fotos de mi hoja
+            </button>
+          )}
+          <button type="button" className="primary" onClick={() => void finish(null)}>
             Corregir
+          </button>
+        </div>
+      )}
+      {!!missing.length && !busy && (
+        <div className="plan-banner" role="status">
+          <span>
+            En tu hoja no he encontrado {listOf(missing.map(i => i + 1))}: respóndelos aquí o termina (cuentan 0).
+          </span>
+          <button type="button" className="primary" onClick={() => void finish(null)}>
+            Terminar
           </button>
         </div>
       )}
       {busy && (
         <p className="plan-note" role="status">
-          <Loader2 size={15} className="spin" /> Corrigiendo el ejercicio {correcting! + 1}…
+          <Loader2 size={15} className="spin" /> {status}
         </p>
       )}
       {error && (
@@ -439,70 +560,120 @@ export function SimulacroRunner({
           {error}
         </p>
       )}
-      <div className="sim-body">
+      <div className="sim-body run">
         <section className="sim-exercise">
-          <ExerciseHead simulacro={simulacro} index={at} />
+          <ExerciseHead
+            simulacro={simulacro}
+            index={at}
+            extra={
+              <div className="sim-nav">
+                <button type="button" className="icon-button" aria-label="Ejercicio anterior" disabled={at === 0} onClick={() => setAt(at - 1)}>
+                  <ChevronLeft size={17} />
+                </button>
+                <span className={'sim-clock' + (elapsed > limit ? ' over' : '')} role="timer" aria-label="Tiempo">
+                  {clock(elapsed)} <small>/ {clock(limit)}</small>
+                </span>
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label="Ejercicio siguiente"
+                  disabled={at >= total - 1}
+                  onClick={() => setAt(at + 1)}
+                >
+                  <ChevronRight size={17} />
+                </button>
+              </div>
+            }
+          />
           <div className="sim-scroll">
             <Statement simulacro={simulacro} exercise={exercise} />
           </div>
         </section>
-        <section className="sim-answer">
-          <div className="sim-answer-head">
-            <h3>Tu respuesta</h3>
-            {corrected && <span className="sim-ai-tag">Corregido</span>}
-          </div>
-          <textarea
-            value={saved.answers[key] ?? ''}
-            disabled={busy || !!corrected}
-            maxLength={AI_LIMITS.study.answerChars}
-            placeholder={
-              photoFirst
-                ? 'Haz una foto de tu lámina (y escribe aquí si quieres añadir algo).'
-                : 'Escribe tu respuesta. Fórmulas como x^2, sqrt(x) o $\\frac{a}{b}$.'
-            }
-            onChange={event => setSaved(s => ({ ...s, answers: { ...s.answers, [key]: event.target.value } }))}
-          />
-          <div className="sim-answer-tools">
-            {photos[key] ? (
-              <span className="sim-photo">
+        <section className="sim-chat" aria-label={`Tu respuesta al ejercicio ${at + 1}`}>
+          <div className="sim-chat-log" ref={log}>
+            {corrected ? (
+              <p className="sim-chat-empty">Corregido. Verás la nota al terminar.</p>
+            ) : !messages.length && !photos[key] ? (
+              <p className="sim-chat-empty">
+                {photoFirst ? 'Haz una foto de tu lámina' : 'Escribe, dicta o haz una foto de tu respuesta'}. Se corrige al terminar.
+              </p>
+            ) : null}
+            {messages.map((text, n) => (
+              <div key={n} className="sim-bubble">
+                <Markdown text={text} />
+                {!corrected && (
+                  <button type="button" className="icon-button" aria-label="Borrar este mensaje" disabled={busy} onClick={() => removeMessage(n)}>
+                    <X size={12} />
+                  </button>
+                )}
+              </div>
+            ))}
+            {photos[key] && (
+              <div className="sim-bubble photo">
                 <img src={photos[key]} alt="Tu foto" />
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label="Quitar la foto"
-                  disabled={busy || !!corrected}
-                  onClick={() => setPhotos(p => ({ ...p, [key]: '' }))}
-                >
-                  <X size={14} />
-                </button>
-              </span>
-            ) : (
-              <button type="button" className="small" disabled={busy || !!corrected} onClick={() => fileInput.current?.click()}>
-                <Camera size={15} /> {photoFirst ? 'Foto de tu lámina' : 'Foto de tu hoja'}
-              </button>
+                {!corrected && (
+                  <button type="button" className="icon-button" aria-label="Quitar la foto" disabled={busy} onClick={() => setPhotos(p => ({ ...p, [key]: '' }))}>
+                    <X size={12} />
+                  </button>
+                )}
+              </div>
             )}
-            <input
-              ref={fileInput}
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={event => {
-                void attach(firstImage(event.target.files));
-                event.target.value = '';
-              }}
-            />
-            <small>Con foto gasta además 1 foto de tu cupo. La foto no se guarda.</small>
           </div>
-          <div className="sim-arrows">
-            <button type="button" className="small" disabled={at === 0} onClick={() => setAt(at - 1)}>
-              <ChevronLeft size={15} /> Anterior
-            </button>
-            <button type="button" className="small" disabled={at >= total - 1} onClick={() => setAt(at + 1)}>
-              Siguiente <ChevronRight size={15} />
-            </button>
-          </div>
+          <Composer
+            value={draft}
+            onChange={setDraft}
+            onSend={send}
+            disabled={busy || !!corrected}
+            placeholder={`Respuesta al ${at + 1}`}
+            photo={{ photo: null, loading: preparing, onPick: file => void attach(file), onRemove: () => {}, left: null }}
+            mic={<DictateButton disabled={busy || !!corrected} onText={text => setDraft(d => appendDictation(d, text))} onError={setError} />}
+          />
+          <small className="sim-chat-foot">Fórmulas como x^2 o $\frac{'{a}{b}'}$. Una foto por ejercicio: gasta 1 de tu cupo y no se guarda.</small>
         </section>
       </div>
+      {step === 'sheet' && (
+        <Modal title="Corregir con tu hoja" onClose={() => setStep(null)}>
+          <div className="sim-sheet">
+            <p>
+              Haz 1 o {SHEET_PHOTOS} fotos con todas tus respuestas, con el número de cada ejercicio. La IA busca cada una y las corrige a la vez.
+            </p>
+            <div className="sim-sheet-photos">
+              {sheet.map((src, n) => (
+                <span key={n} className="sim-photo">
+                  <img src={src} alt={`Foto ${n + 1} de tu hoja`} />
+                  <button type="button" className="icon-button" aria-label="Quitar la foto" onClick={() => setSheet(s => s.filter((_, i) => i !== n))}>
+                    <X size={14} />
+                  </button>
+                </span>
+              ))}
+              {sheet.length < SHEET_PHOTOS && (
+                <button type="button" className="small" disabled={preparing} onClick={() => sheetInput.current?.click()}>
+                  {preparing ? <Loader2 size={15} className="spin" /> : <Camera size={15} />} {sheet.length ? 'Otra foto' : 'Añadir fotos'}
+                </button>
+              )}
+              <input
+                ref={sheetInput}
+                type="file"
+                accept="image/*"
+                multiple
+                hidden
+                onChange={event => {
+                  void addSheet(event.target.files);
+                  event.target.value = '';
+                }}
+              />
+            </div>
+            <div className="actions">
+              <small className="sim-cost">
+                {questions(correctCost)} por ejercicio que encuentre y {sheet.length > 1 ? `${sheet.length} fotos` : '1 foto'} de tu cupo. Las fotos no se guardan.
+              </small>
+              <button type="button" className="primary" disabled={!sheet.length || preparing} onClick={() => void finish(sheet)}>
+                <Sparkles size={16} /> Corregir
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

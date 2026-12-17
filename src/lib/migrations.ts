@@ -93,6 +93,11 @@ export const MIGRATIONS: readonly Migration[] = [
       'CREATE INDEX IF NOT EXISTS exercise_transcriptions_subject ON exercise_transcriptions(subject, stage, status)',
     ],
   },
+  {
+    // Plan de estudio: lo que especifica el alumno en texto libre («solo integrales indefinidas»).
+    id: '2026-12-plan-texto-libre',
+    statements: ["ALTER TABLE study_plans ADD COLUMN notes TEXT DEFAULT '' NOT NULL"],
+  },
 ];
 
 /** Las sentencias de schema.sql, sin comentarios. */

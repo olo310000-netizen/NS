@@ -173,3 +173,6 @@ El detalle, con números, está en `docs/PAU-DATOS.md`.
 - **Fotos de las respuestas**: mientras se hace el simulacro, el texto se guarda en el navegador, pero las fotos solo en memoria: si se recarga la página antes de terminar, hay que volver a hacerlas.
 - **Corrección con IA**: puede equivocarse (lo dice la pantalla). Sin probar con alumnos reales cómo de justa es la nota; los criterios oficiales solo están para algunas asignaturas.
 - **1.º de Bachillerato**: solo hay simulacros generados por IA (no hay exámenes reales de 1.º) y el objetivo del plan es siempre «examen del instituto».
+- **Corregir la hoja entera**: el coste de `docs/SIMULACROS.md` es estimado; hay que medirlo con fotos reales (y ver si Gemma reconoce bien qué respuesta es de cada ejercicio cuando la hoja no lleva los números claros). Si la letra no se lee, dice que no ha encontrado el ejercicio y no gasta.
+- **Tipos de ejercicio en «Especifica»**: en los simulacros reales solo se reconocen los nombres de la lista cerrada (`typesFromNotes`); «solo indefinidas» o «sin parámetros» no filtran nada (en los generados sí llegan a la IA). Si se echa en falta, se puede pedir a la IA que traduzca el texto a tipos.
+- **Ajustes del chat del plan**: la IA solo puede cambiar temas, minutos al día y días de descanso; la fecha del examen y la hora de empezar se cambian volviendo al formulario.

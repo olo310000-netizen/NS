@@ -10,6 +10,7 @@
  *   delete           borra el plan y sus sesiones sin hacer.
  *   simulacro        crea un simulacro: con ejercicios reales (sin IA) o generados por la IA.
  *   correct          la IA corrige un ejercicio (respuesta escrita o foto; la foto no se guarda).
+ *   correct_sheet    la IA corrige de una vez lo que falta con 1 o 2 fotos de la hoja entera (no se guardan).
  *   finish           cierra el simulacro con la nota sobre 10.
  *   delete_simulacro borra un simulacro del historial.
  * Lo que gasta cada acción de IA está en AI_LIMITS.study (config.ts). Si la IA falla, no gasta.
@@ -19,16 +20,21 @@ import * as z from './zod-es.ts';
 import { readBody } from './http.ts';
 import { agendaSubjectIds, subjects } from './subjects.ts';
 import { madridDayTime } from './tz.ts';
-import { examStructure } from './exam-structure.ts';
-import { pickExercises, SIMULACRO_MAX_EXERCISES, totalScore } from './simulacro.ts';
+import { adaptStructure, examStructure } from './exam-structure.ts';
+import { numbered, pickExercises, SIMULACRO_MAX_EXERCISES, totalScore } from './simulacro.ts';
+import { typesFromNotes, withTypes } from './pau-types.ts';
+import { exerciseOutOfSyllabus } from './pau-syllabus.ts';
+import { subjectTypes } from './transcripts.ts';
 import { activityDay, activityStatement } from './streak.ts';
 import {
   PLAN_LIMITS,
   planDays,
   planRequestSchema,
   planSessionSchema,
+  normalizeAdjustments,
   normalizePlan,
   fallbackPlan,
+  PLAN_CHANGES_SCHEMA,
   PLAN_SCHEMA,
   replan,
   type PlanRequest,
@@ -67,9 +73,13 @@ import {
   GENERATE_SCHEMA,
   normalizeCorrection,
   normalizeGenerated,
+  normalizeSheet,
   planMessages,
+  SHEET_SCHEMA,
+  sheetMessages,
   type CorrectTarget,
   type GeneratePart,
+  type SheetItem,
 } from './ai/study.ts';
 import { parseModelJson } from './ai/voice.ts';
 
@@ -99,6 +109,7 @@ const TEXT = {
   tooManySimulacros: `Tienes ${STUDY.simulacrosPerStudent} simulacros guardados. Borra alguno del historial para hacer otro.`,
   noReal: 'Para esta asignatura no hay exámenes de la PAU: prueba con «Generados por IA».',
   noExercises: 'No hay ejercicios de esos temas. Prueba con otros o con todos.',
+  noTypes: 'No hay ejercicios reales de lo que pides. Prueba sin especificar o con «Generados por IA».',
   noSimulacro: 'Ese simulacro ya no existe.',
   closed: 'Este simulacro ya está corregido.',
   noIndex: 'Ese ejercicio no está en el simulacro.',
@@ -106,6 +117,8 @@ const TEXT = {
   photoBig: 'La foto es demasiado grande.',
   photoInvalid: 'No se ha podido leer la foto. Prueba con otra.',
   generateFailed: 'La IA no ha podido preparar el simulacro. Inténtalo otra vez: esta vez no cuenta.',
+  sheetPhotos: `Sube 1 o ${STUDY.sheetPhotos} fotos de tu hoja.`,
+  sheetEmpty: 'No he encontrado tus respuestas en las fotos. Prueba con una foto más nítida y con la hoja entera: esta vez no cuenta.',
 };
 const USER_MESSAGES = new Set(Object.values(TEXT));
 
@@ -148,6 +161,8 @@ const bodySchema = z.discriminatedUnion('action', [
       count: z.number().int().min(1).max(SIMULACRO_MAX_EXERCISES),
       minutes: z.number().int().min(10).max(240),
       level: z.number().int().min(1).max(10).default(8),
+      /** Lo que especifica el alumno («solo por partes y cambio de variable»). */
+      notes: z.string().trim().max(300).default(''),
       planId: uuid.optional(),
     })
     .strict(),
@@ -162,6 +177,16 @@ const bodySchema = z.discriminatedUnion('action', [
         .max(SIMULACRO_MAX_EXERCISES - 1),
       answer: z.string().max(STUDY.answerChars, TEXT.answerLong).default(''),
       photo: z.string().max(AI_LIMITS.photo.maxChars, TEXT.photoBig).refine(isJpegDataUrl, TEXT.photoInvalid).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('correct_sheet'),
+      id: uuid,
+      photos: z
+        .array(z.string().max(AI_LIMITS.photo.maxChars, TEXT.photoBig).refine(isJpegDataUrl, TEXT.photoInvalid))
+        .min(1, TEXT.sheetPhotos)
+        .max(STUDY.sheetPhotos, TEXT.sheetPhotos),
     })
     .strict(),
   z
@@ -212,7 +237,7 @@ export async function handlePlan(req: Request, userId: string, deps: StudyDeps):
     if (req.method !== 'POST') return new Response(null, { status: 405 });
     if (req.headers.get('origin') !== new URL(req.url).origin) return reply({ error: 'Origen no autorizado' }, 403);
     const tooBig = () => reply({ error: 'Solicitud demasiado grande' }, 413);
-    const raw = await readBody(req, MAX_BODY + AI_LIMITS.photo.maxChars + 1000);
+    const raw = await readBody(req, MAX_BODY + STUDY.sheetPhotos * (AI_LIMITS.photo.maxChars + 1000));
     if (raw === null) return tooBig();
     let data: unknown;
     try {
@@ -220,9 +245,8 @@ export async function handlePlan(req: Request, userId: string, deps: StudyDeps):
     } catch {
       return reply({ error: TEXT.invalid }, 400);
     }
-    // Solo la foto puede pasar de 30 KB.
-    const photo = (data as { photo?: unknown } | null)?.photo;
-    if (raw.length - (typeof photo === 'string' ? photo.length : 0) > MAX_BODY) return tooBig();
+    // Solo las fotos pueden pasar de 30 KB.
+    if (raw.length - photoChars(data) > MAX_BODY) return tooBig();
     let body: Body;
     try {
       body = bodySchema.parse(data);
@@ -244,6 +268,8 @@ export async function handlePlan(req: Request, userId: string, deps: StudyDeps):
         return await createSimulacro(body, userId, deps, now);
       case 'correct':
         return await correct(body, userId, deps, now);
+      case 'correct_sheet':
+        return await correctSheet(body, userId, deps, now);
       case 'finish':
         return await finish(body, userId, deps, now);
       case 'delete_simulacro':
@@ -258,6 +284,13 @@ export async function handlePlan(req: Request, userId: string, deps: StudyDeps):
 }
 
 const today = (now: Date) => madridDayTime(now.getTime()).day;
+
+/** Lo que ocupan las fotos de la petición (la de un ejercicio o las de la hoja). */
+function photoChars(data: unknown): number {
+  const { photo, photos } = (data ?? {}) as { photo?: unknown; photos?: unknown };
+  const list = [photo, ...(Array.isArray(photos) ? photos.slice(0, STUDY.sheetPhotos) : [])];
+  return list.reduce<number>((sum, item) => sum + (typeof item === 'string' ? item.length : 0), 0);
+}
 const courseOf = (subject: string): 1 | 2 => (subject.endsWith('-1') ? 1 : 2);
 
 /** Un simulacro como lo ve el alumno: las soluciones de los ejercicios generados, solo al terminar. */
@@ -353,10 +386,14 @@ async function propose(body: BodyOf<'propose'>, userId: string, deps: StudyDeps,
   }
   const reservation = reserved;
   const model = AI_MODELS.text;
-  const messages = planMessages(body.request, { subjectName: subjects[body.request.subject], days, today: day, ...changes });
+  // Al pedir cambios, la IA puede cambiar también los temas, los minutos y los descansos.
+  const options = changes.changes ? await topicOptions(deps, body.request.subject) : [];
+  const allDays = changes.changes ? planDays(day, body.request.examDate) : undefined;
+  const messages = planMessages(body.request, { subjectName: subjects[body.request.subject], days, today: day, ...changes, allDays, options });
+  const schema = changes.changes ? PLAN_CHANGES_SCHEMA : PLAN_SCHEMA;
   let answer: Answer;
   try {
-    answer = await askJson(deps.provider, model, jsonRequest(model, 'plan', PLAN_SCHEMA, messages, STUDY.planTokens, 0.3));
+    answer = await askJson(deps.provider, model, jsonRequest(model, 'plan', schema, messages, STUDY.planTokens, 0.3));
   } catch (error) {
     console.error('Proponer el plan ha fallado', error);
     await giveBack(deps, userId, reservation, error);
@@ -364,7 +401,10 @@ async function propose(body: BodyOf<'propose'>, userId: string, deps: StudyDeps,
     if (changes.changes) return reply({ error: TEXT.failed }, 502);
     return reply({ sessions: fallbackPlan(body.request, day), fallback: true, remaining: reservation.remaining + reservation.count });
   }
-  const { sessions, fallback } = normalizePlan(answer.output, body.request, day);
+  let request = body.request;
+  const adjusted = changes.changes ? normalizeAdjustments((answer.output as { ajustes?: unknown } | null)?.ajustes, request, options) : null;
+  if (adjusted && planDays(day, request.examDate, adjusted.restDays ?? request.restDays).length) request = { ...request, ...adjusted };
+  const { sessions, fallback } = normalizePlan(answer.output, request, day);
   if (fallback) {
     // La IA no ha servido: no cuenta, pero lo gastado se apunta.
     await giveBack(deps, userId, reservation, { neurons: answer.neurons });
@@ -372,7 +412,17 @@ async function propose(body: BodyOf<'propose'>, userId: string, deps: StudyDeps,
     return reply({ sessions, fallback: true, remaining: reservation.remaining + reservation.count });
   }
   await settle(deps.db, userId, reservation, answer.neurons);
-  return reply({ sessions, fallback: false, remaining: reservation.remaining });
+  const changed = request !== body.request ? { request, adjusted: Object.keys(adjusted!) } : {};
+  return reply({ sessions, fallback: false, remaining: reservation.remaining, ...changed });
+}
+
+/** Los temas de la asignatura en la Biblioteca (sin los que están fuera del temario); en 1.º, ninguno. */
+async function topicOptions(deps: StudyDeps, subjectId: string): Promise<string[]> {
+  if (courseOf(subjectId) !== 2) return [];
+  const data = await subjectData(deps.assets, subjectId).catch(() => null);
+  if (!data) return [];
+  const topics = new Set(data.exercises.flatMap(exercise => exercise.topics));
+  return [...topics].filter(topic => !exerciseOutOfSyllabus(subjectId, [topic])).sort();
 }
 
 async function save(body: BodyOf<'save'>, userId: string, deps: StudyDeps, now: Date): Promise<Response> {
@@ -403,13 +453,17 @@ async function reorganize(body: BodyOf<'replan'>, userId: string, deps: StudyDep
 /** Seed aleatoria para elegir ejercicios (cada simulacro, distinto). */
 const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
-/** Las partes del simulacro: las del examen (en orden y dando la vuelta) o, sin estructura, «Ejercicio n». */
-function partsFor(subjectId: string, count: number): GeneratePart[] {
-  const structure = courseOf(subjectId) === 2 ? examStructure(subjectId) : null;
-  if (!structure) return Array.from({ length: count }, (_, i) => ({ label: `Ejercicio ${i + 1}`, points: 10 / count }));
+/**
+ * Las partes del simulacro: las del examen ajustadas a los temas elegidos (en orden y dando la
+ * vuelta) o, sin estructura, «Ejercicio n».
+ */
+function partsFor(subjectId: string, count: number, topics: readonly string[]): GeneratePart[] {
+  const full = courseOf(subjectId) === 2 ? examStructure(subjectId) : null;
+  if (!full) return Array.from({ length: count }, (_, i) => ({ label: `Ejercicio ${i + 1}`, points: 10 / count }));
+  const structure = adaptStructure(full, topics);
   return Array.from({ length: count }, (_, i) => {
     const part = structure.parts[i % structure.parts.length];
-    return { label: part.label, points: part.points };
+    return { label: numbered(part.label, i), points: part.points, ...(topics.length && part.topics ? { topics: [...part.topics] } : {}) };
   });
 }
 
@@ -423,9 +477,16 @@ async function createSimulacro(body: BodyOf<'simulacro'>, userId: string, deps: 
     const structure = courseOf(body.subject) === 2 ? examStructure(body.subject) : null;
     const data = structure ? await subjectData(deps.assets, body.subject).catch(() => null) : null;
     if (!structure || !data) throw new StudyError(TEXT.noReal, 422);
-    const [done, used] = await Promise.all([doneExercises(deps.db, userId), usedExercises(deps.db, userId, body.subject)]);
-    const picked = pickExercises({ structure, exercises: data.exercises, exams: data.exams, topics: body.topics, count: body.count, done, used, seed: seed() });
-    if (!picked.length) throw new StudyError(TEXT.noExercises, 422);
+    const [done, used, classified] = await Promise.all([
+      doneExercises(deps.db, userId),
+      usedExercises(deps.db, userId, body.subject),
+      subjectTypes(deps.db, body.subject),
+    ]);
+    // Los tipos clasificados (D1) se juntan con los de los datos, por si el alumno pide alguno.
+    const exercises = classified.size ? data.exercises.map(exercise => withTypes(exercise, classified.get(exercise.id))) : data.exercises;
+    const types = typesFromNotes(body.subject, body.topics, body.notes);
+    const picked = pickExercises({ structure, exercises, exams: data.exams, topics: body.topics, types, count: body.count, done, used, seed: seed() });
+    if (!picked.length) throw new StudyError(types.length ? TEXT.noTypes : TEXT.noExercises, 422);
     const simulacro: Simulacro = { ...base, ...empty, origin: 'real', level: null, exercises: picked.map(p => ({ kind: 'real', ...p })) };
     await insertSimulacro(deps.db, userId, simulacro);
     return reply({ simulacro: simulacroView(simulacro) });
@@ -434,12 +495,13 @@ async function createSimulacro(body: BodyOf<'simulacro'>, userId: string, deps: 
   if (!deps.provider) return reply({ error: TEXT.noProvider }, 503);
   const reservation = await take(deps, userId, now, await readLimits(deps.db), STUDY.generateCost);
   const count = Math.min(body.count, STUDY.maxGenerated);
-  const parts = partsFor(body.subject, count);
+  const parts = partsFor(body.subject, count, body.topics);
   const model = AI_MODELS.text;
   const messages = generateMessages({
     subjectName: subjects[body.subject],
     course: courseOf(body.subject),
     topics: body.topics,
+    notes: body.notes,
     level: body.level,
     parts,
     goal: courseOf(body.subject) === 2 ? 'la PAU' : 'un examen del instituto',
@@ -488,15 +550,7 @@ async function correct(body: BodyOf<'correct'>, userId: string, deps: StudyDeps,
   }
   if (!deps.provider) return reply({ error: TEXT.noProvider }, 503);
 
-  let target: CorrectTarget;
-  if (exercise.kind === 'real') {
-    const context = await loadExerciseContext(deps.assets, simulacro.subject, exercise.id, deps.db);
-    if (!context) throw new StudyError(TEXT.noIndex, 404);
-    target = { kind: 'real', context, part: exercise.part, points: exercise.points };
-  } else {
-    const { kind: _kind, ...generated } = exercise;
-    target = { kind: 'ia', subjectName: subjects[simulacro.subject] ?? simulacro.subject, ...generated };
-  }
+  const target = await targetOf(deps, simulacro, exercise);
   const reservation = await take(deps, userId, now, await readLimits(deps.db), STUDY.correctCost, body.photo ? 1 : 0);
   const model = AI_MODELS.vision;
   const request = jsonRequest(model, 'correccion', CORRECT_SCHEMA, correctMessages(target, answer, body.photo), STUDY.correctTokens, 0.2);
@@ -523,6 +577,64 @@ async function correct(body: BodyOf<'correct'>, userId: string, deps: StudyDeps,
     throw new StudyError(TEXT.closed, 409);
   }
   return reply({ result, remaining: reservation.remaining, photos: reservation.photosRemaining });
+}
+
+/** Lo que hace falta para corregir un ejercicio del simulacro. */
+async function targetOf(deps: StudyDeps, simulacro: Simulacro, exercise: SimExercise): Promise<CorrectTarget> {
+  if (exercise.kind === 'real') {
+    const context = await loadExerciseContext(deps.assets, simulacro.subject, exercise.id, deps.db);
+    if (!context) throw new StudyError(TEXT.noIndex, 404);
+    return { kind: 'real', context, part: exercise.part, points: exercise.points };
+  }
+  const { kind: _kind, ...generated } = exercise;
+  return { kind: 'ia', subjectName: subjects[simulacro.subject] ?? simulacro.subject, ...generated };
+}
+
+/**
+ * Hoja entera: la IA busca en 1 o 2 fotos la respuesta de cada ejercicio que falta y los corrige
+ * todos en una petición. Lo ya corregido (en el chat) se queda; lo que no está en las fotos sigue
+ * sin corregir y no gasta.
+ */
+async function correctSheet(body: BodyOf<'correct_sheet'>, userId: string, deps: StudyDeps, now: Date): Promise<Response> {
+  const simulacro = await openSimulacro(deps, userId, body.id);
+  const pending = simulacro.exercises.flatMap((exercise, index) => (simulacro.results[String(index)] ? [] : [{ exercise, index, number: index + 1 }]));
+  if (!pending.length) return reply({ results: {}, missing: [] });
+  if (!deps.provider) return reply({ error: TEXT.noProvider }, 503);
+  const items: SheetItem[] = [];
+  for (const p of pending) items.push({ number: p.number, target: await targetOf(deps, simulacro, p.exercise) });
+  const reservation = await take(deps, userId, now, await readLimits(deps.db), STUDY.correctCost * pending.length, body.photos.length);
+  const model = AI_MODELS.vision;
+  const maxTokens = 200 + STUDY.sheetTokensPerExercise * pending.length;
+  let answer: Answer;
+  try {
+    answer = await askJson(deps.provider, model, jsonRequest(model, 'hoja', SHEET_SCHEMA, sheetMessages(items, body.photos), maxTokens, 0.2));
+  } catch (error) {
+    console.error('Corregir la hoja ha fallado', error);
+    await giveBack(deps, userId, reservation, error);
+    return reply({ error: TEXT.failed }, 502);
+  }
+  const { found, missing } = normalizeSheet(answer.output, pending.map(p => ({ number: p.number, points: p.exercise.points })));
+  if (!found.size) {
+    await giveBack(deps, userId, reservation, { neurons: answer.neurons });
+    return reply({ error: TEXT.sheetEmpty }, 422);
+  }
+  // Los que no están en la hoja no gastan pregunta (las fotos y las neuronas, sí).
+  if (missing.length) await refund(deps.db, userId, { ...reservation, count: STUDY.correctCost * missing.length, reserved: 0, photos: 0 });
+  await settle(deps.db, userId, reservation, answer.neurons);
+  const results: Record<string, SimResult> = {};
+  for (const p of pending) {
+    const correction = found.get(p.number);
+    if (!correction) continue;
+    const result: SimResult = { score: correction.score, good: correction.good, wrong: correction.wrong, tip: correction.tip, answer: '', photo: true, read: correction.read };
+    // Si a la vez se ha corregido en el chat, se queda esa.
+    if (await saveResult(deps.db, userId, body.id, p.index, result)) results[String(p.index)] = result;
+  }
+  return reply({
+    results,
+    missing: missing.map(number => number - 1),
+    remaining: reservation.remaining + STUDY.correctCost * missing.length,
+    photos: reservation.photosRemaining,
+  });
 }
 
 async function finish(body: BodyOf<'finish'>, userId: string, deps: StudyDeps, now: Date): Promise<Response> {

@@ -136,6 +136,12 @@ export const AI_LIMITS = {
     /** Corregir un ejercicio. Medido: 9-14 neuronas con respuesta escrita y 17 con foto, que gasta además una foto del cupo. */
     correctCost: 1,
     correctTokens: 700,
+    /**
+     * Corregir con fotos de la hoja entera (1 o 2): una sola petición con todos los ejercicios que
+     * faltan. Gasta correctCost por ejercicio corregido (los que no están en la foto, no) y las fotos del cupo.
+     */
+    sheetPhotos: 2,
+    sheetTokensPerExercise: 450,
     /** Caracteres de cada respuesta escrita. */
     answerChars: 4000,
     /** Simulacros guardados como mucho por alumno. */

@@ -156,6 +156,24 @@ export function withTypes<T extends Pick<PauExercise, 'topics' | 'types'>>(exerc
   return extra.length ? { ...exercise, types: [...own, ...extra] } : exercise;
 }
 
+/** Sin tildes ni mayúsculas, para buscar un tipo en lo que escribe el alumno. */
+const plain = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+/**
+ * Los tipos que nombra el alumno en el texto libre de un simulacro o un plan («solo por partes y
+ * cambio de variable»), de los temas elegidos (o de todos los de la asignatura si no ha elegido).
+ */
+export function typesFromNotes(subject: string, topics: readonly string[], notes: string): ExerciseType[] {
+  const text = plain(notes);
+  if (!text.trim()) return [];
+  const lists = EXERCISE_TYPES[subject] ?? {};
+  return typeOptions(subject, topics.length ? [...topics] : Object.keys(lists)).filter(option => text.includes(plain(option.type)));
+}
+
 /** Como mucho estos tipos por ejercicio (un ejercicio con apartados puede tener varios). */
 export const MAX_TYPES = 3;
 

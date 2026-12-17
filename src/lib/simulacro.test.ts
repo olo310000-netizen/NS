@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { EXAM_STRUCTURES, type ExamStructure } from './exam-structure.ts';
+import { EXAM_STRUCTURES, adaptStructure, type ExamStructure } from './exam-structure.ts';
 import type { PauExam, PauExercise, PauSubjectData } from './pau-model.ts';
 import { pickExercises, totalScore, SIMULACRO_MAX_EXERCISES } from './simulacro.ts';
 
@@ -181,5 +181,88 @@ test('Matemáticas II real: los temas de cada parte y ninguno de Filosofía con 
     const ids = pickExercises({ structure: EXAM_STRUCTURES.filosofia, exercises: filo.exercises, exams: filo.exams, topics: [], count: 2, done: new Set(), seed }).map(p => p.id);
     const examIds = new Set(ids.map(id => filo.exercises.find(e => e.id === id)!.examId));
     for (const e of filo.exercises.filter(e => examIds.has(e.examId))) assert.ok(!e.topics.includes('Tomás de Aquino'), e.id);
+  }
+});
+
+// ---------- Los temas elegidos mandan ----------
+
+test('estructura ajustada a los temas: solo sus partes, con solo esos temas; sin temas, la de siempre', () => {
+  const real = EXAM_STRUCTURES.matematicas;
+  assert.equal(adaptStructure(real, []), real);
+  const analysis = adaptStructure(real, ['Límites y continuidad', 'Derivadas y aplicaciones', 'Integrales y áreas']);
+  assert.deepEqual(
+    analysis.parts.map(part => part.label),
+    ['Ejercicio 1 · Análisis', 'Ejercicio 2 · Análisis'],
+  );
+  const geometry = adaptStructure(real, ['Geometría espacial']);
+  assert.deepEqual(
+    geometry.parts.map(part => [part.label, part.topics]),
+    [
+      ['Ejercicio 3 · Geometría espacial', ['Geometría espacial']],
+      ['Ejercicio 4 · Geometría espacial', ['Geometría espacial']],
+    ],
+  );
+  // Un tema que no está en ninguna parte: una parte con ese tema.
+  assert.deepEqual(adaptStructure(mix, ['Estadística']).parts, [{ label: 'Ejercicio', points: 5, topics: ['Estadística'] }]);
+});
+
+test('con temas elegidos no sale nada de otros temas, ni un ejercicio que mezcla uno elegido con otro', () => {
+  const exercises = [
+    exercise('d1', ['Derivadas y aplicaciones']),
+    exercise('i1', ['Integrales y áreas']),
+    exercise('l1', ['Límites y continuidad']),
+    exercise('mezcla', ['Integrales y áreas', 'Geometría espacial']),
+    exercise('g1', ['Geometría espacial']),
+    exercise('m1', ['Matrices y sistemas']),
+  ];
+  const topics = ['Límites y continuidad', 'Derivadas y aplicaciones', 'Integrales y áreas'];
+  for (let seed = 0; seed < 20; seed++) {
+    const picked = pickExercises({ ...base, structure: EXAM_STRUCTURES.matematicas, exercises, topics, count: 3, seed });
+    assert.deepEqual(picked.map(p => p.id).sort(), ['d1', 'i1', 'l1'], 'los tres temas, uno de cada');
+    assert.deepEqual(
+      picked.map(p => p.part),
+      ['Ejercicio 1 · Análisis', 'Ejercicio 2 · Análisis', 'Ejercicio 3 · Análisis'],
+      'numerados seguidos',
+    );
+    assert.equal(Math.round(picked.reduce((sum, p) => sum + p.points, 0) * 100) / 100, 10);
+  }
+});
+
+test('modo examen con temas: del examen, solo las partes de esos temas', () => {
+  const structure: ExamStructure = {
+    minutes: 90,
+    mode: 'exam',
+    answer: 'texto',
+    review: [],
+    parts: [
+      { label: 'Pregunta 1', points: 5, number: /1/ },
+      { label: 'Pregunta 2', points: 5, number: /2/ },
+    ],
+  };
+  const exercises = [
+    exercise('x1', ['Siglo XIX'], { examId: 'x', number: '1' }),
+    exercise('x2', ['Franquismo'], { examId: 'x', number: '2' }),
+  ];
+  const picked = pickExercises({ ...base, structure, exams: [exam('x')], exercises, topics: ['Franquismo'], count: 2 });
+  assert.deepEqual(
+    picked.map(p => [p.id, p.points]),
+    [['x2', 10]],
+  );
+});
+
+test('tipos pedidos: solo ejercicios de esos tipos', () => {
+  const exercises = [
+    exercise('partes', ['Integrales y áreas'], { types: [{ topic: 'Integrales y áreas', type: 'Por partes' }] }),
+    exercise('cambio', ['Integrales y áreas'], { types: [{ topic: 'Integrales y áreas', type: 'Cambio de variable' }] }),
+    exercise('area', ['Integrales y áreas'], { types: [{ topic: 'Integrales y áreas', type: 'Área entre curvas' }] }),
+    exercise('sin', ['Integrales y áreas']),
+  ];
+  const types = [
+    { topic: 'Integrales y áreas', type: 'Por partes' },
+    { topic: 'Integrales y áreas', type: 'Cambio de variable' },
+  ];
+  for (let seed = 0; seed < 10; seed++) {
+    const picked = pickExercises({ ...base, structure: EXAM_STRUCTURES.matematicas, exercises, topics: ['Integrales y áreas'], types, count: 4, seed });
+    assert.deepEqual(picked.map(p => p.id).sort(), ['cambio', 'partes']);
   }
 });

@@ -8,8 +8,9 @@
  * - mix: cada parte sale de cualquier examen (los ejercicios no dependen unos de otros).
  * - exam: todas las partes del mismo examen, porque comparten un texto (Lengua, Inglés,
  *   Filosofía, Historia).
- * Sin dependencias: se prueba con node:test.
+ * Se prueba con node:test.
  */
+import { pauTopicName } from './pau-model.ts';
 
 export type ExamPart = {
   /** Nombre de la parte, como se ve en el simulacro. */
@@ -226,3 +227,21 @@ export const EXAM_STRUCTURES: Record<string, ExamStructure> = {
 
 /** La estructura de una asignatura de la PAU, o null si no tiene (asignaturas de 1.º). */
 export const examStructure = (subject: string): ExamStructure | null => EXAM_STRUCTURES[subject] ?? null;
+
+/**
+ * La estructura ajustada a los temas que ha elegido el alumno (los temas mandan): solo las partes
+ * que tienen alguno de esos temas, y cada una con solo esos temas (si se queda con menos, su nombre
+ * lo dice). Si ninguna parte los tiene, una parte con todos ellos. Sin temas, la de siempre.
+ */
+export function adaptStructure(structure: ExamStructure, topics: readonly string[]): ExamStructure {
+  if (!topics.length) return structure;
+  const parts: ExamPart[] = [];
+  for (const part of structure.parts) {
+    const own = part.topics ? part.topics.filter(topic => topics.includes(topic)) : [...topics];
+    if (!own.length) continue;
+    const narrowed = !!part.topics && own.length < part.topics.length;
+    parts.push({ ...part, topics: own, label: narrowed ? `${part.label.split(' · ')[0]} · ${own.map(pauTopicName).join(' o ')}` : part.label });
+  }
+  if (!parts.length) parts.push({ label: 'Ejercicio', points: structure.parts[0]?.points ?? 10, topics: [...topics] });
+  return { ...structure, parts };
+}

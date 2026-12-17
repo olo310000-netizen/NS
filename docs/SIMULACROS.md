@@ -7,7 +7,8 @@ Estructura del examen de la PAU de Andalucía que siguen los simulacros del Plan
 ## Cómo se arma un simulacro con exámenes reales
 
 - **Un ejercicio por parte**, en el orden del examen. Si el alumno pide menos ejercicios que partes, salen las primeras; si pide más, se da otra vuelta (máximo 8).
-- Con **temas elegidos**, cada parte solo coge ejercicios de esos temas; las partes que se quedan sin ninguno se saltan.
+- **Los temas elegidos mandan**: solo salen ejercicios cuyos temas están todos entre los elegidos (si eliges límites, derivadas e integrales, no sale nada de álgebra ni de geometría, tampoco un ejercicio que mezcle integrales y matrices). La estructura se ajusta a esos temas (`adaptStructure` en `src/lib/exam-structure.ts`): las partes de otros temas se quitan, las que tenían varios se quedan con los elegidos («Ejercicio 2 · Integrales») y se numeran otra vez desde 1. Se reparten para cubrir todos los temas elegidos antes de repetir uno.
+- **Lo que especifica el alumno** (cuadro de texto libre, 300 caracteres): en los reales, si nombra tipos de ejercicio de la lista cerrada (`typesFromNotes` en `src/lib/pau-types.ts`: «solo por partes y cambio de variable»), solo salen ejercicios de esos tipos (los clasificados en D1 y los puestos a mano); si no hay ninguno, lo dice y propone «Generados por IA». En los generados, va tal cual a las instrucciones.
 - **No repite**: ni el mismo ejercicio ni dos recortes iguales (misma imagen, o mismo examen y número).
 - **Prioridad**: primero lo que el alumno no ha hecho (tabla `progress`), después lo que no le ha salido en otros simulacros y después lo del modelo nuevo (desde 2025). El resto, al azar.
 - **Nunca** salen ejercicios fuera del temario actual (Tomás de Aquino en Filosofía) ni recortes sin enunciado.
@@ -20,7 +21,13 @@ Estructura del examen de la PAU de Andalucía que siguen los simulacros del Plan
 Siguen las mismas partes y puntos de esta tabla. Nivel del 1 al 10: **8 es el nivel de la PAU** y 10, algo más difícil. Van en texto con fórmulas en LaTeX, marcados «Generado por IA», con su solución y sus criterios, que solo se ven al corregir.
 
 - Los saltos de línea de LaTeX que se pierden en el JSON (una barra suelta dentro de `\begin{cases}`, `\begin{pmatrix}`…) se arreglan al recibirlos (`fixLatexBreaks` en `src/lib/ai/study.ts`).
+- Con temas elegidos, cada parte lleva su tema y las instrucciones dicen que ningún ejercicio ni apartado puede ser de otro, aunque en la PAU esa parte sea de otro.
 - **A REVISAR**: en la prueba, uno de los 4 ejercicios de Matemáticas II (plano tangente a una superficie) era de fuera del temario. Las instrucciones piden ceñirse a los temas elegidos, pero el modelo puede salirse.
+
+## Hacerlo y corregirlo
+
+- Una sola pantalla, sin scroll: a la izquierda el ejercicio (enunciado transcrito con aspecto de examen si lo hay, con «Ver original»), sus flechas y el cronómetro; a la derecha un mini chat por ejercicio para responder escribiendo, dictando (micrófono, 1 pregunta como en el Profesor IA) o con una foto. Lo escrito se guarda en el navegador; la foto, solo en memoria.
+- **Terminar**: lo respondido en el chat se corrige ejercicio a ejercicio. Con **«Fotos de mi hoja»** (1 o 2 fotos de toda la hoja), lo que falta se corrige de una vez (`correct_sheet`): la IA busca la respuesta de cada ejercicio y los corrige todos en una petición. Lo que no encuentra se queda sin corregir y no gasta: se puede responder en el chat o terminar (cuenta 0).
 
 ## Lo que cuesta (medido)
 
@@ -34,12 +41,15 @@ Medido el 16-12-2026 con Workers AI de verdad (Gemma 4, el modelo de `AI_MODELS.
 | Corregir un ejercicio real con foto de la respuesta | 17 | 1512 / 106 | 5 s | 1 pregunta y 1 foto |
 | Corregir un ejercicio generado | 11 | 909 / 84 | 4 s | 1 pregunta |
 | Corregir un ejercicio de Lengua (texto) | 9 | 656 / 102 | 4 s | 1 pregunta |
+| Corregir la hoja entera (4 ejercicios reales, 2 fotos) · **estimado, sin medir** | ~80 | ~6000 / ~1000 | — | 4 preguntas y 2 fotos |
 
 - Un plan cuesta unos 67 tokens de salida por sesión: el más largo (42 días con 2 sesiones al día) rondaría las 170 neuronas. Por eso `planTokens` es 6000; si aun así se corta, sale el plan de reserva y no gasta pregunta.
 - Un simulacro generado de 6 ejercicios rondaría las 100 neuronas.
 - Un simulacro completo con 4 ejercicios generados y corregidos: 2 + 4 = **6 preguntas** y unas 110 neuronas. Con exámenes reales: 4 preguntas (elegir los ejercicios no gasta) y unas 50 neuronas.
 - Proponer el plan y generar tardan casi un minuto: la pantalla lo avisa mientras espera.
 - Ejercicio ya corregido: no vuelve a gastar. Respuesta en blanco: 0 sin llamar a la IA.
+- Hoja entera: 1 pregunta por ejercicio que encuentra en las fotos y las fotos del cupo; si no encuentra ninguno o la IA falla, no gasta. `sheetTokensPerExercise` (450) deja sitio para la corrección y lo leído de cada uno.
+- Pedir cambios en el plan cuesta lo mismo que proponerlo (1 pregunta); con «ajustes» la IA puede cambiar también los temas, los minutos al día y los días de descanso (`normalizeAdjustments` en `src/lib/study-plan.ts` los valida).
 
 ## Matemáticas II (`matematicas`)
 

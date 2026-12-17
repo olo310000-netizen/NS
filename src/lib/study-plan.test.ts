@@ -1,6 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addMinutes, fallbackPlan, missedSessions, normalizePlan, planDays, planRequestSchema, replan, PLAN_LIMITS, type SavedSession } from './study-plan.ts';
+import {
+  addMinutes,
+  fallbackPlan,
+  missedSessions,
+  normalizeAdjustments,
+  normalizePlan,
+  planDays,
+  planRequestSchema,
+  replan,
+  PLAN_LIMITS,
+  type SavedSession,
+} from './study-plan.ts';
 
 const request = planRequestSchema.parse({
   goal: 'instituto',
@@ -134,4 +145,28 @@ test('reorganizar: si no cabe, reparte en el mismo orden y otra vez no mueve nad
     'sin cargar un día de más',
   );
   assert.deepEqual(replan(moved, exam, TODAY).moves, []);
+});
+
+test('el texto libre del plan: opcional, recortado y con tope', () => {
+  assert.equal(request.notes, '');
+  assert.equal(planRequestSchema.parse({ ...request, notes: '  solo integrales  ' }).notes, 'solo integrales');
+  assert.equal(planRequestSchema.safeParse({ ...request, notes: 'x'.repeat(301) }).success, false);
+});
+
+test('ajustes que pide el alumno en el chat del plan: temas de la lista, minutos y descansos válidos; si no cambia nada, null', () => {
+  const options = ['Derivadas', 'Integrales', 'Límites y continuidad', 'Matrices'];
+  // Temas por su nombre (sin acentos ni mayúsculas), sin repetir y solo de la lista.
+  assert.deepEqual(normalizeAdjustments({ temas: ['limites y continuidad', 'Derivadas', 'derivadas', 'Astrología'] }, request, options), {
+    topics: ['Límites y continuidad', 'Derivadas'],
+  });
+  // Minutos: redondeados a 5 y dentro de los límites; descansos: días de la semana, sin repetir, al menos uno libre.
+  assert.deepEqual(normalizeAdjustments({ minutos: 1000, descanso: [6, 0, 6, 9] }, request, options), { minutesPerDay: PLAN_LIMITS.maxMinutes, restDays: [0, 6] });
+  assert.deepEqual(normalizeAdjustments({ minutos: 47 }, request, options), { minutesPerDay: 45 });
+  assert.equal(normalizeAdjustments({ descanso: [0, 1, 2, 3, 4, 5, 6] }, request, options), null);
+  // Lo mismo que ya tenía, vacío o sin forma: nada que cambiar.
+  assert.equal(normalizeAdjustments({ temas: ['Integrales', 'Derivadas'], minutos: 60, descanso: [] }, request, options), null);
+  assert.equal(normalizeAdjustments({ temas: [] }, request, options), null);
+  assert.equal(normalizeAdjustments('nada', request, options), null);
+  // Sin lista de temas (1.º), los que escriba, con tope.
+  assert.deepEqual(normalizeAdjustments({ temas: ['Trigonometría'] }, request, [])?.topics, ['Trigonometría']);
 });

@@ -33,8 +33,7 @@
 .plan-actions .small,
 .plan-form-foot .small,
 .plan-changes .small,
-.sim-answer-tools .small,
-.sim-arrows .small,
+.sim-sheet-photos .small,
 .sim-exercise-head .small {
   display: inline-flex;
   align-items: center;
@@ -363,6 +362,7 @@
 }
 .plan-field input,
 .plan-field select,
+.plan-field textarea,
 .plan-typed input {
   padding: 10px;
   border: 1px solid var(--line-strong);
@@ -481,6 +481,20 @@
 .sim-form .plan-chips {
   max-height: 140px;
 }
+.sim-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 12px;
+}
+.sim-notes textarea,
+.plan-notes textarea {
+  resize: none;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+}
 .sim-form input[type='range'] {
   padding: 0;
   border: 0;
@@ -578,8 +592,7 @@
 .sim-body.result {
   grid-template-columns: 220px minmax(0, 1fr);
 }
-.sim-exercise,
-.sim-answer {
+.sim-exercise {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -648,38 +661,87 @@
 .sim-statement .text-button {
   align-self: flex-start;
 }
-.sim-answer-head {
+/* Mini chat de respuestas: compacto, como el del Profesor IA */
+.sim-body.run {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+}
+.sim-nav {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 38px;
+  gap: 4px;
 }
-.sim-answer-head h3 {
-  font-size: 15px;
+.sim-nav .sim-clock {
+  font-size: 17px;
+  min-width: 0;
+  padding: 0 6px;
+  text-align: center;
 }
-.sim-answer textarea {
-  flex: 1;
-  min-height: 140px;
-  resize: none;
-  border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  background: var(--card);
-  color: var(--ink);
-  padding: 14px;
-  line-height: 1.6;
-}
-.sim-answer-tools {
+.sim-source {
   display: flex;
-  align-items: center;
-  gap: 10px;
   flex-wrap: wrap;
+  gap: 4px 16px;
 }
-.sim-answer-tools small {
+.sim-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  min-width: 0;
+}
+.sim-chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 120px;
+  overflow: auto;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+}
+.sim-chat-empty {
+  margin: auto 0;
+  padding: 0 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sim-bubble {
+  position: relative;
+  align-self: flex-end;
+  max-width: 94%;
+  padding: 8px 28px 8px 12px;
+  border-radius: 12px 12px 4px 12px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.sim-bubble.photo {
+  padding: 6px 28px 6px 6px;
+}
+.sim-bubble.photo img {
+  display: block;
+  max-width: 100%;
+  max-height: 150px;
+  border-radius: 8px;
+}
+.sim-bubble > .icon-button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+}
+.sim-chat .ai-composer textarea {
+  font-size: 13px;
+}
+.sim-chat-foot {
   font-size: 10px;
   color: var(--muted);
-  flex: 1;
-  min-width: 160px;
+  line-height: 1.4;
 }
 .sim-photo {
   position: relative;
@@ -687,7 +749,7 @@
 }
 .sim-photo img {
   display: block;
-  height: 56px;
+  height: 72px;
   width: auto;
   border-radius: 6px;
   border: 1px solid var(--line);
@@ -700,9 +762,24 @@
   border: 1px solid var(--line);
   border-radius: 50%;
 }
-.sim-arrows {
+/* Corregir con fotos de la hoja */
+.sim-sheet {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 13px;
+}
+.sim-sheet-photos {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  min-height: 72px;
+}
+.sim-sheet .actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .sim-total {
@@ -801,7 +878,8 @@
   .plan-form-body {
     overflow: auto;
   }
-  .sim-exercise > .sim-scroll {
+  .sim-exercise > .sim-scroll,
+  .sim-chat > .sim-chat-log {
     flex: 1 1 0;
   }
   .plan-rows {
@@ -818,6 +896,7 @@
 @media (max-width: 760px) {
   .plan-form-grid,
   .sim-body,
+  .sim-body.run,
   .sim-body.result {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -838,6 +917,9 @@
   .sim-scroll {
     max-height: 60vh;
   }
+  .sim-chat-log {
+    max-height: 40vh;
+  }
   .sim-clock {
     min-width: 0;
   }
@@ -851,8 +933,5 @@
   }
   .sim-body.result {
     grid-template-columns: 180px minmax(0, 1fr);
-  }
-  .sim-answer textarea {
-    min-height: 90px;
   }
 }

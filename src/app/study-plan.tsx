@@ -34,6 +34,7 @@ type PlanRequestInput = {
   minutesPerDay: number;
   start: string;
   restDays: number[];
+  notes?: string;
 };
 
 type View = { kind: 'home' } | { kind: 'new' } | { kind: 'plan'; id: string } | { kind: 'simulacro'; simulacro: Simulacro };
@@ -43,6 +44,13 @@ const WEEK_DAYS = [1, 2, 3, 4, 5, 6, 0];
 const MINUTES = [30, 45, 60, 90, 120, 150, 180, 240];
 
 export const questions = (n: number) => `${n} ${n === 1 ? 'pregunta' : 'preguntas'}`;
+const ADJUSTED: Record<string, string> = { topics: 'los temas', minutesPerDay: 'los minutos al día', restDays: 'los días de descanso' };
+/** «He cambiado los temas y los minutos al día.» */
+function adjustedText(fields: string[]): string {
+  const names = fields.flatMap(field => (ADJUSTED[field] ? [ADJUSTED[field]] : []));
+  if (!names.length) return '';
+  return `He cambiado ${names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' y ' + names.at(-1)}.`;
+}
 export const shortDate = (iso: string) =>
   new Date(iso + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
 const longDate = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
@@ -127,7 +135,7 @@ export function StudyPlanScreen({
         plan={plan}
         today={data!.today}
         onBack={home}
-        onSimulacro={() => setSimForm({ subject: plan.subject, topics: plan.topics, planId: plan.id })}
+        onSimulacro={() => setSimForm({ subject: plan.subject, topics: plan.topics, planId: plan.id, notes: plan.notes })}
         onChanged={next => {
           onAgendaChanged();
           setData(d => (d ? { ...d, plans: next ? d.plans.map(p => (p.id === next.id ? next : p)) : d.plans.filter(p => p.id !== plan.id) } : d));
@@ -372,6 +380,7 @@ function PlanDetail({
           <p>
             {done} de {total} sesiones hechas
             {plan.topics.length ? ' · ' + plan.topics.join(', ') : ''}
+            {plan.notes ? ' · «' + plan.notes + '»' : ''}
           </p>
         </div>
         <div className="plan-actions">
@@ -517,8 +526,10 @@ function PlanWizard({
     minutesPerDay: 90,
     start: '17:00',
     restDays: [6],
+    notes: '',
   }));
   const [proposal, setProposal] = useState<Proposal | null>(null);
+  const [adjusted, setAdjusted] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [changes, setChanges] = useState('');
@@ -532,8 +543,11 @@ function PlanWizard({
     try {
       const body: Record<string, unknown> = { action: 'propose', request };
       if (withChanges && proposal) Object.assign(body, { changes, previous: proposal.sessions.map(s => ({ date: s.date, title: s.title })) });
-      const result = await postJson<Proposal & { remaining?: number }>('/api/plan', body);
+      const result = await postJson<Proposal & { remaining?: number; request?: PlanRequestInput; adjusted?: string[] }>('/api/plan', body);
       if (typeof result.remaining === 'number') onRemaining(result.remaining);
+      // La IA ha cambiado temas, minutos o descansos: el plan que se guarda va con ellos.
+      if (result.request) setRequest(r => ({ ...r, ...result.request }));
+      setAdjusted(result.adjusted?.length ? adjustedText(result.adjusted) : '');
       setProposal(result);
       setChanges('');
     } catch (e) {
@@ -575,9 +589,9 @@ function PlanWizard({
             </button>
           </div>
         </header>
-        {(proposal.fallback || error) && (
+        {(proposal.fallback || error || adjusted) && (
           <p className={'plan-note' + (error ? ' error' : '')} role="status">
-            {error || proposal.limit || 'La IA no ha podido proponerlo: este es un plan básico. Puedes cambiarlo antes de guardarlo.'}
+            {error || proposal.limit || (proposal.fallback ? 'La IA no ha podido proponerlo: este es un plan básico. Puedes cambiarlo antes de guardarlo.' : adjusted)}
           </p>
         )}
         <SessionRows
@@ -618,7 +632,7 @@ function PlanWizard({
             rows={1}
             value={changes}
             maxLength={500}
-            placeholder="¿Algo que cambiar? Por ejemplo: «los viernes, solo repaso»"
+            placeholder="¿Algo que cambiar? Temas, ritmo, simulacros… Por ejemplo: «los viernes, simulacro»"
             onChange={event => setChanges(event.target.value)}
           />
           <DictateButton
@@ -757,6 +771,16 @@ function PlanWizard({
           </div>
         </div>
         <TopicPicker subject={request.subject} course={course} value={request.topics} onChange={topics => set({ topics })} />
+        <label className="plan-field plan-notes">
+          <span className="plan-label">Especifica (opcional)</span>
+          <textarea
+            rows={2}
+            maxLength={PLAN_LIMITS.notesChars}
+            value={request.notes ?? ''}
+            placeholder="Por ejemplo: «solo integrales indefinidas, por partes y cambio de variable» o «un simulacro cada sábado»"
+            onChange={event => set({ notes: event.target.value })}
+          />
+        </label>
       </div>
       <footer className="plan-form-foot">
         {busy ? (

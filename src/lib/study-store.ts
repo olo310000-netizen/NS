@@ -36,6 +36,7 @@ type PlanRow = {
   minutes_per_day: number;
   start: string;
   rest_days: string;
+  notes: string | null;
   created_at: string;
 };
 
@@ -57,6 +58,7 @@ function toRequest(row: PlanRow): PlanRequest {
     minutesPerDay: row.minutes_per_day,
     start: row.start,
     restDays: list<number>(row.rest_days),
+    notes: row.notes ?? '',
   };
 }
 
@@ -99,7 +101,7 @@ export async function insertPlan(
 ): Promise<void> {
   const at = now.toISOString();
   const plan = db
-    .prepare('INSERT INTO study_plans (user_id,id,goal,subject,topics,exam_date,minutes_per_day,start,rest_days,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)')
+    .prepare('INSERT INTO study_plans (user_id,id,goal,subject,topics,exam_date,minutes_per_day,start,rest_days,notes,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
     .bind(
       userId,
       planId,
@@ -110,6 +112,7 @@ export async function insertPlan(
       request.minutesPerDay,
       request.start,
       JSON.stringify(request.restDays),
+      request.notes ?? '',
       at,
     );
   const entries = sessions.map((session, n) =>
@@ -184,7 +187,8 @@ export type SimExercise =
   | { kind: 'ia'; part: string; points: number; topic: string; statement: string; solution: string; criteria: string };
 
 /** La corrección de un ejercicio. answer: lo que escribió (la foto no se guarda). */
-export type SimResult = { score: number; good: string; wrong: string; tip: string; answer: string; photo: boolean };
+/** read: lo que la IA ha leído en las fotos de la hoja entera (si se corrigió así). */
+export type SimResult = { score: number; good: string; wrong: string; tip: string; answer: string; photo: boolean; read?: string };
 
 export type Simulacro = {
   id: string;

@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fixLatexBreaks, generateMessages, levelText, normalizeCorrection, normalizeGenerated, planMessages, STUDY_MARKERS } from './study.ts';
+import {
+  fixLatexBreaks,
+  generateMessages,
+  levelText,
+  normalizeCorrection,
+  normalizeGenerated,
+  normalizeSheet,
+  planMessages,
+  sheetMessages,
+  STUDY_MARKERS,
+} from './study.ts';
 
 const PARTS = [
   { label: 'Ejercicio 1', points: 2.5 },
@@ -64,6 +74,51 @@ test('corrección: nota con decimales (también con coma), nunca más que los pu
   assert.equal(normalizeCorrection('texto', 2.5), null);
 });
 
+test('hoja entera: cada ejercicio por su número; los que no están en la foto, aparte; la nota no pasa de sus puntos', () => {
+  const items = [
+    { number: 1, points: 2.5 },
+    { number: 3, points: 2.5 },
+    { number: 4, points: 5 },
+  ];
+  const sheet = normalizeSheet(
+    {
+      ejercicios: [
+        { numero: 3, encontrada: true, leido: 'x = 2', nota: 4, bien: 'a', falla: 'b', consejo: 'c' },
+        { numero: '1', encontrada: true, leido: 'Derivo', nota: '1,26', bien: '', falla: '', consejo: '' },
+        { numero: 4, encontrada: false, leido: '', nota: 0, bien: '', falla: '', consejo: '' },
+        { numero: 9, encontrada: true, leido: 'otro', nota: 1, bien: '', falla: '', consejo: '' },
+        { numero: 1, encontrada: true, leido: 'repetido', nota: 0, bien: '', falla: '', consejo: '' },
+      ],
+    },
+    items,
+  );
+  assert.deepEqual(sheet.found.get(1), { score: 1.3, good: '', wrong: '', tip: '', read: 'Derivo' });
+  assert.deepEqual(sheet.found.get(3), { score: 2.5, good: 'a', wrong: 'b', tip: 'c', read: 'x = 2' });
+  assert.deepEqual(sheet.missing, [4]);
+  assert.deepEqual(normalizeSheet('nada', items), { found: new Map(), missing: [1, 3, 4] });
+});
+
+test('hoja entera: las instrucciones llevan cada ejercicio con su número y puntos, y las fotos al final', () => {
+  const photos = ['data:image/jpeg;base64,/9j/AAAA', 'data:image/jpeg;base64,/9j/BBBB'];
+  const messages = sheetMessages(
+    [
+      { number: 2, target: { kind: 'ia', subjectName: 'Matemáticas II', part: 'Ejercicio 2', points: 2.5, statement: statement(2), solution: 'Sol', criteria: 'Crit' } },
+      { number: 4, target: { kind: 'ia', subjectName: 'Matemáticas II', part: 'Ejercicio 4', points: 2.5, statement: statement(4), solution: '', criteria: '' } },
+    ],
+    photos,
+  );
+  const system = messages[0].content as string;
+  assert.ok(system.startsWith(STUDY_MARKERS.sheet));
+  const parts = messages[1].content as { type: string; text?: string; image_url?: { url: string } }[];
+  const text = parts.flatMap(p => (p.text ? [p.text] : [])).join('\n');
+  assert.match(text, /EJERCICIO 2 \(Ejercicio 2 · 2,5 puntos\)/);
+  assert.match(text, /EJERCICIO 4 /);
+  assert.deepEqual(
+    parts.slice(-2).map(p => p.image_url?.url),
+    photos,
+  );
+});
+
 test('niveles: 8 es la PAU; en 1.º, el de un examen de 1.º', () => {
   assert.match(levelText(8), /PAU de Andalucía/);
   assert.match(levelText(10), /más difícil que la PAU/);
@@ -75,10 +130,31 @@ test('niveles: 8 es la PAU; en 1.º, el de un examen de 1.º', () => {
 });
 
 test('plan: días disponibles y, si el plan acaba antes del examen, sin repaso final', () => {
-  const request = { goal: 'pau' as const, subject: 'fisica', topics: ['Ondas'], examDate: '2027-06-01', minutesPerDay: 60, start: '17:00', restDays: [] };
+  const request = { goal: 'pau' as const, subject: 'fisica', topics: ['Ondas'], examDate: '2027-06-01', minutesPerDay: 60, start: '17:00', restDays: [], notes: '' };
   const [far] = planMessages(request, { subjectName: 'Física', days: ['2026-12-16', '2026-12-17'], today: '2026-12-16' });
   assert.match(String(far.content), /2026-12-16 \(miércoles\)/);
   assert.match(String(far.content), /nada de repaso final/);
   const [close] = planMessages({ ...request, examDate: '2026-12-18' }, { subjectName: 'Física', days: ['2026-12-16', '2026-12-17'], today: '2026-12-16' });
   assert.match(String(close.content), /Los últimos días antes del examen, repaso/);
+});
+
+test('plan: el texto libre del alumno y, al pedir cambios, los ajustes que puede tocar', () => {
+  const request = { goal: 'pau' as const, subject: 'matematicas', topics: ['Derivadas'], examDate: '2026-12-21', minutesPerDay: 60, start: '17:00', restDays: [6], notes: 'Solo «por partes»' };
+  const [system] = planMessages(request, { subjectName: 'Matemáticas II', days: ['2026-12-16'], today: '2026-12-16' });
+  assert.match(String(system.content), /Lo que pide el alumno[^\n]*«Solo "por partes"»/);
+  assert.doesNotMatch(String(system.content), /ajustes/);
+  const messages = planMessages(request, {
+    subjectName: 'Matemáticas II',
+    days: ['2026-12-16', '2026-12-17'],
+    allDays: ['2026-12-16', '2026-12-17', '2026-12-19'],
+    today: '2026-12-16',
+    changes: 'Añade integrales',
+    previous: [{ date: '2026-12-16', title: 'Teoría: Derivadas' }],
+    options: ['Derivadas', 'Integrales'],
+  });
+  const text = String(messages[0].content);
+  assert.match(text, /2026-12-19 \(sábado, descanso\)/);
+  assert.match(text, /"ajustes"/);
+  assert.match(text, /Temas de la asignatura: Derivadas; Integrales/);
+  assert.match(String(messages[1].content), /Añade integrales/);
 });

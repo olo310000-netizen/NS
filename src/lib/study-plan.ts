@@ -26,6 +26,8 @@ export const PLAN_LIMITS = {
   /** Temas como mucho en un plan. */
   maxTopics: 12,
   titleChars: 80,
+  /** Caracteres del texto libre del plan. */
+  notesChars: 300,
 };
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha no válida.');
@@ -42,6 +44,8 @@ export const planRequestSchema = z
     start: time.default('17:00'),
     /** Días de la semana sin estudio (0 = domingo). */
     restDays: z.array(z.number().int().min(0).max(6)).max(6).default([]),
+    /** Lo que especifica el alumno («solo integrales indefinidas», «un simulacro cada sábado»). */
+    notes: z.string().trim().max(PLAN_LIMITS.notesChars).default(''),
   })
   .strict();
 export type PlanRequest = z.infer<typeof planRequestSchema>;
@@ -124,6 +128,22 @@ export const PLAN_SCHEMA = {
   required: ['sesiones'],
 };
 
+/** Con «Pedir cambios», la IA puede cambiar también los temas, los minutos al día y los días de descanso. */
+export const PLAN_CHANGES_SCHEMA = {
+  ...PLAN_SCHEMA,
+  properties: {
+    ...PLAN_SCHEMA.properties,
+    ajustes: {
+      type: 'object',
+      properties: {
+        temas: { type: 'array', items: { type: 'string' } },
+        minutos: { type: 'integer' },
+        descanso: { type: 'array', items: { type: 'integer' } },
+      },
+    },
+  },
+};
+
 const plain = (text: string) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 
 /**
@@ -158,6 +178,39 @@ export function normalizePlan(output: unknown, request: PlanRequest, today: stri
   if (used.size < Math.ceil(days.size / 2)) return { sessions: fallbackPlan(request, today), fallback: true };
   sessions.sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
   return { sessions, fallback: false };
+}
+
+export type PlanAdjustments = Partial<Pick<PlanRequest, 'topics' | 'minutesPerDay' | 'restDays'>>;
+
+/**
+ * Los ajustes que propone la IA (output.ajustes o el propio objeto) validados: temas de la lista
+ * de la asignatura (si la hay), minutos redondeados a 5 dentro de los límites y días de descanso
+ * (al menos un día libre). Solo lo que cambia; null si nada.
+ */
+export function normalizeAdjustments(output: unknown, request: PlanRequest, options: readonly string[]): PlanAdjustments | null {
+  if (!output || typeof output !== 'object') return null;
+  const raw = output as Record<string, unknown>;
+  const changes: PlanAdjustments = {};
+  if (Array.isArray(raw.temas)) {
+    const topics: string[] = [];
+    for (const item of raw.temas) {
+      if (typeof item !== 'string' || !item.trim()) continue;
+      const topic = options.length ? options.find(option => plain(option) === plain(item)) : item.replace(/\s+/g, ' ').trim().slice(0, 80);
+      if (topic && !topics.some(t => plain(t) === plain(topic))) topics.push(topic);
+    }
+    const same = topics.length === request.topics.length && topics.every(t => request.topics.includes(t));
+    if (topics.length && !same) changes.topics = topics.slice(0, PLAN_LIMITS.maxTopics);
+  }
+  if (typeof raw.minutos === 'number' && Number.isFinite(raw.minutos)) {
+    const minutes = Math.min(Math.max(Math.round(raw.minutos / 5) * 5, PLAN_LIMITS.minMinutes), PLAN_LIMITS.maxMinutes);
+    if (minutes !== request.minutesPerDay) changes.minutesPerDay = minutes;
+  }
+  if (Array.isArray(raw.descanso)) {
+    const rest = [...new Set(raw.descanso.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b);
+    const same = rest.length === request.restDays.length && rest.every(d => request.restDays.includes(d));
+    if (rest.length < 7 && !same) changes.restDays = rest;
+  }
+  return Object.keys(changes).length ? changes : null;
 }
 
 /** Una sesión del plan ya guardada en la Agenda. */

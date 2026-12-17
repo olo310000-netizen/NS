@@ -161,15 +161,28 @@ function fakePlan(request: AiRequest): string {
   const days = [...(/Días disponibles \(AAAA-MM-DD\): ([^\n]+)/.exec(system)?.[1] ?? '').matchAll(/\d{4}-\d{2}-\d{2}/g)].map(m => m[0]);
   const minutes = Number(/Como mucho (\d+) minutos/.exec(system)?.[1] ?? 60);
   const topics = [...(/Temas:\n((?:- .+\n?)+)/.exec(system)?.[1] ?? '').matchAll(/^- (.+)$/gm)].map(m => m[1]);
-  const changed = textOf(request.messages.at(-1)).includes('Cambios que pide');
+  const asked = textOf(request.messages.at(-1));
+  const changed = asked.includes('Cambios que pide');
+  // «#temas:A|B», «#minutos:N» y «#descanso:0,6» en los cambios: los ajustes que devuelve.
+  const ajustes: Record<string, unknown> = {};
+  const temas = /#temas:([^#»]+)/.exec(asked)?.[1];
+  if (temas) ajustes.temas = temas.split('|').map(t => t.trim());
+  const minutos = /#minutos:(\d+)/.exec(asked)?.[1];
+  if (minutos) ajustes.minutos = Number(minutos);
+  const descanso = /#descanso:([\d,]+)/.exec(asked)?.[1];
+  if (descanso) ajustes.descanso = descanso.split(',').map(Number);
+  // «#eco» en el texto libre del alumno: lo pone en los títulos (para ver que le llega).
+  const notes = /Lo que pide el alumno[^«]*«([^»]*#eco[^»]*)»/.exec(system)?.[1];
   const sesiones = days.map((fecha, i) => {
     const last = i === days.length - 1;
     const tema = last ? '' : (topics[Math.floor(i / 2) % Math.max(1, topics.length)] ?? '');
     const tipo = last ? 'repaso' : i % 2 ? 'ejercicios' : 'teoria';
-    const titulo = last ? 'Repaso general' : `${tipo === 'teoria' ? 'Teoría' : 'Ejercicios'}${tema ? ': ' + tema : ''}${changed ? ' (cambiado)' : ''}`;
-    return { fecha, tipo, tema, titulo, minutos: minutes };
+    const titulo = last
+      ? 'Repaso general'
+      : `${tipo === 'teoria' ? 'Teoría' : 'Ejercicios'}${tema ? ': ' + tema : ''}${changed ? ' (cambiado)' : ''}${notes ? ' · ' + notes : ''}`;
+    return { fecha, tipo, tema, titulo, minutos: Number(minutos ?? minutes) };
   });
-  return JSON.stringify({ sesiones });
+  return JSON.stringify(changed ? { sesiones, ajustes } : { sesiones });
 }
 
 /** Simulacro generado: tantos ejercicios como pide, con fórmulas. */
@@ -198,8 +211,36 @@ function fakeCorrection(request: AiRequest): string {
   });
 }
 
+/**
+ * Hoja entera: corrige todos los ejercicios de la lista con la mitad de los puntos. «SIN<n>» en
+ * una de las fotos del alumno quiere decir que el ejercicio n no está en la hoja.
+ */
+function fakeSheet(request: AiRequest): string {
+  const list = /Ejercicios que tienes que corregir: ([^\n]+?)\. Para/.exec(textOf(request.messages[0]))?.[1] ?? '';
+  const items = [...list.matchAll(/(\d+) \(([\d,]+) puntos\)/g)].map(m => ({ number: Number(m[1]), points: Number(m[2].replace(',', '.')) }));
+  const parts = request.messages.flatMap(m => (typeof m.content === 'string' ? [] : m.content));
+  const from = parts.findIndex(part => part.type === 'text' && part.text.startsWith('FOTOS DE LA HOJA'));
+  const photos = parts.slice(from + 1).flatMap(part => (part.type === 'image_url' ? [part.image_url.url] : []));
+  const absent = new Set(photos.flatMap(url => [...url.matchAll(/SIN(\d)/g)].map(m => Number(m[1]))));
+  const ejercicios = items.map(({ number, points }) =>
+    absent.has(number)
+      ? { numero: number, encontrada: false, leido: '', nota: 0, bien: '', falla: '', consejo: '' }
+      : {
+          numero: number,
+          encontrada: true,
+          leido: `Planteamiento del ejercicio ${number} y un resultado.`,
+          nota: Math.round((points / 2) * 10) / 10,
+          bien: 'El planteamiento es correcto.',
+          falla: 'Falta justificar el último paso (lo he leído en tu hoja).',
+          consejo: 'Repasa cómo justificar cada paso.',
+        },
+  );
+  return JSON.stringify({ ejercicios });
+}
+
 export function fakeAnswer(request: AiRequest): string {
   const first = textOf(request.messages[0]);
+  if (first.startsWith(STUDY_MARKERS.sheet)) return fakeSheet(request);
   if (first.startsWith(STUDY_MARKERS.plan)) return fakePlan(request);
   if (first.startsWith(STUDY_MARKERS.generate)) return fakeGenerated(request);
   if (first.startsWith(STUDY_MARKERS.correct)) return fakeCorrection(request);
