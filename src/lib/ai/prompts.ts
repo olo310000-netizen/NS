@@ -70,7 +70,7 @@ export type ExerciseContext = {
   number: string;
   /** El recorte es una página o un bloque con varias preguntas. */
   wholePage: boolean;
-  statement?: { text: string; origin: 'literal' | 'resumen' | 'automatica' };
+  statement?: { text: string; origin: 'literal' | 'resumen' | 'automatica' | 'transcripcion' };
   /** Texto de todo el examen, sacado del PDF (Filosofía e Historia). */
   examText?: string;
   solution?: { text: string; steps: string[]; source: string; official: boolean };
@@ -107,6 +107,7 @@ export function exerciseContextText(context: ExerciseContext): string {
       literal: 'copia literal',
       resumen: 'resumen; manda la imagen',
       automatica: 'sacado automáticamente del PDF; puede tener fallos en fórmulas, manda la imagen',
+      transcripcion: 'transcripción revisada del original; las figuras van descritas entre corchetes',
     }[context.statement.origin];
     parts.push(`ENUNCIADO EN TEXTO (${origin}):\n${clip(context.statement.text)}`);
   }

@@ -490,7 +490,7 @@ async function correct(body: BodyOf<'correct'>, userId: string, deps: StudyDeps,
 
   let target: CorrectTarget;
   if (exercise.kind === 'real') {
-    const context = await loadExerciseContext(deps.assets, simulacro.subject, exercise.id);
+    const context = await loadExerciseContext(deps.assets, simulacro.subject, exercise.id, deps.db);
     if (!context) throw new StudyError(TEXT.noIndex, 404);
     target = { kind: 'real', context, part: exercise.part, points: exercise.points };
   } else {

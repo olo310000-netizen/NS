@@ -8,6 +8,7 @@ import {pushFetcher,sendDueNotifications,vapidFromEnv} from './lib/notifications
 import {exportUserData} from './lib/my-data';
 import {TRANSCRIBE_CRON} from './lib/ai/transcribe';
 import {handleTranscriptions,runTranscription} from './lib/ai/transcribe-store';
+import {handleTranscripts} from './lib/transcripts';
 import {missingSecrets,missingText} from './lib/secrets';
 import {AuthError,createSession,googleSignIn,sessionAccount,touchUser} from './lib/accounts';
 import {handleAccount,handleAuth,handleVerify,sessionCookie} from './lib/account-api';
@@ -102,6 +103,11 @@ async fetch(req:Request,env:any,ctx:ExecutionContext){
  if(path==='/api/ai'){
   if(!account)return Response.json({error:'Inicia sesión.'},{status:401,headers:{'Cache-Control':'no-store'}});
   return handleAi(req,account,{db:env.DB,provider:chooseProvider(env),assets:file=>env.ASSETS.fetch(new Request(new URL(file,url.origin))),waitUntil:task=>ctx.waitUntil(task)})
+ }
+ // Enunciados transcritos y fiables de una asignatura, con sus tipos (src/lib/transcripts.ts), para la Biblioteca.
+ if(path==='/api/enunciados'){
+  if(!account)return Response.json({error:'Inicia sesión.'},{status:401,headers:{'Cache-Control':'no-store'}});
+  return handleTranscripts(req,env.DB,new Date())
  }
  // Plan de estudio y simulacros (src/lib/study-api.ts).
  if(path==='/api/plan'){

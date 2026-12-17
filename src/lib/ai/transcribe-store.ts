@@ -12,6 +12,8 @@
  *   si coincide con alguna de las anteriores; va al primer hueco libre (text2 y, si no, text3).
  *   3.8 Flash (el trabajo final) hace Dibujo y lo que sigue sin resolver.
  * - La transcripción buena (BEST_TEXT): la revisión, si no la tercera, si no la segunda y si no la primera.
+ * - Tipos de ejercicio (trabajo tipos, Gemma, solo texto): los ya transcritos que están bien se
+ *   clasifican con la lista cerrada de su asignatura y tema (src/lib/pau-types.ts).
  * - Pasada del cron (runTranscription), cada minuto y a cualquier hora: mira qué modelos tiene la
  *   clave, reparte el trabajo sin pasar de sus cupos por minuto y por día (con margen) y manda las
  *   peticiones a la vez. Un 429 no cuenta como intento: el modelo espera lo que diga la API (o
@@ -20,6 +22,8 @@
  */
 import type { PauIndex, PauSubjectData } from '../pau-model.ts';
 import { pauSubjectFile } from '../pau-model.ts';
+import { parseTypeAnswer, typeListSignature, typeOptions, typeTopics } from '../pau-types.ts';
+import { BEST_TEXT } from '../transcripts.ts';
 import { subjects } from '../subjects.ts';
 import { GEMINI, type GeminiModelKey, type TranscribeStage, type WorkStage } from './config.ts';
 import type { AssetFetcher } from './exercise.ts';
@@ -34,9 +38,11 @@ import {
   imageParts,
   judgeReview,
   parseBatch,
+  parseTypeBatch,
   pdfCandidates,
   pdfParts,
   transcribeCandidates,
+  typeParts,
   type InlineFile,
 } from './transcribe.ts';
 
@@ -60,7 +66,7 @@ const STAGES: TranscribeStage[] = ['primera', 'segunda', 'pdf', 'revision'];
 const MINUTE = 60_000;
 
 /** La transcripción que vale de cada ejercicio (en SQL): la más reciente que se ha comprobado. */
-export const BEST_TEXT = 'COALESCE(review, text3, text2, text)';
+export { BEST_TEXT };
 
 const iso = (ms: number) => new Date(ms).toISOString();
 const minuteKey = (ms: number) => 'm:' + iso(ms).slice(0, 16);
@@ -163,9 +169,54 @@ export async function prepareNextSubject(db: D1Database, assets: AssetFetcher, n
     db
       .prepare(
         `INSERT INTO transcription_subjects (subject, exercises, candidates, prepared_at) VALUES (?, ?, ?, ?)
-         ON CONFLICT(subject) DO UPDATE SET exercises = excluded.exercises, candidates = excluded.candidates, prepared_at = excluded.prepared_at`,
+         ON CONFLICT(subject) DO UPDATE SET exercises = excluded.exercises, candidates = excluded.candidates, prepared_at = excluded.prepared_at, types_ready = 0`,
       )
       .bind(subject, counts.get(subject)!, items.length, now.toISOString()),
+  ]);
+  return subject;
+}
+
+/**
+ * Mira los temas de los ejercicios de una asignatura para clasificarlos por tipo: la primera (en
+ * orden) que no se ha mirado, a la que se le han añadido ejercicios o cuyas listas de tipos han
+ * cambiado (entonces se vuelven a clasificar todos). Una como mucho por pasada.
+ */
+export async function prepareTypes(db: D1Database, assets: AssetFetcher, now: Date): Promise<string | null> {
+  const { results } = await db
+    .prepare('SELECT subject, types_lists, types_ready FROM transcription_subjects')
+    .all<{ subject: string; types_lists: string | null; types_ready: number }>();
+  const rows = new Map(results.map(row => [row.subject, row]));
+  const subject = ALL_TRANSCRIBE_SUBJECTS.find(id => {
+    const row = rows.get(id);
+    const signature = typeListSignature(id);
+    return row && signature && (row.types_lists !== signature || !row.types_ready);
+  });
+  if (!subject) return null;
+  const file = await assets(pauSubjectFile(subject));
+  if (!file.ok) throw new Error(`No se pudo leer ${pauSubjectFile(subject)} (${file.status})`);
+  const data = (await file.json()) as PauSubjectData;
+  const changed = rows.get(subject)!.types_lists !== typeListSignature(subject) ? 1 : 0;
+  const items = data.exercises.map(exercise => ({ id: exercise.id, topics: typeTopics(subject, exercise) })).filter(item => item.topics.length);
+  const list = JSON.stringify(items);
+  const at = now.toISOString();
+  await db.batch([
+    // Los que tienen temas con lista: si sus temas o las listas han cambiado, se vuelven a clasificar.
+    db
+      .prepare(
+        `UPDATE exercise_transcriptions SET topics = item.topics,
+           types = CASE WHEN ? = 1 OR exercise_transcriptions.topics IS NOT item.topics THEN NULL ELSE types END,
+           types_attempts = CASE WHEN ? = 1 OR exercise_transcriptions.topics IS NOT item.topics THEN 0 ELSE types_attempts END
+         FROM (SELECT json_extract(value, '$.id') AS id, json_extract(value, '$.topics') AS topics FROM json_each(?)) AS item
+         WHERE exercise_transcriptions.exercise_id = item.id`,
+      )
+      .bind(changed, changed, list),
+    db
+      .prepare(
+        `UPDATE exercise_transcriptions SET topics = '[]', types = NULL, types_attempts = 0
+         WHERE subject = ? AND exercise_id NOT IN (SELECT json_extract(value, '$.id') FROM json_each(?))`,
+      )
+      .bind(subject, list),
+    db.prepare('UPDATE transcription_subjects SET types_lists = ?, types_ready = 1, prepared_at = ? WHERE subject = ?').bind(typeListSignature(subject), at, subject),
   ]);
   return subject;
 }
@@ -185,6 +236,8 @@ type Row = {
   status: string;
   note: string | null;
   queue: number;
+  /** Solo al clasificar por tipo: los temas con lista (JSON). */
+  topics?: string | null;
 };
 
 const RETURNING = 'RETURNING exercise_id AS id, subject, images, exam, pdf, label, text, model, text2, model2, text3, status, note, queue';
@@ -251,6 +304,45 @@ function release(db: D1Database, rows: Row[], now: Date) {
     .bind(now.toISOString(), idList(rows));
 }
 
+// La cola de los tipos: las mismas condiciones que el índice exercise_transcriptions_types.
+const TYPES_QUEUE = "types IS NULL AND topics IS NOT NULL AND topics <> '[]' AND status = 'hecho' AND stage = 'fin'";
+const TYPES_FREE = '(types_lease IS NULL OR types_lease < ?) AND types_attempts < ?';
+
+/** Coge ejercicios para clasificar por tipo (de una asignatura, por orden), con su mejor transcripción. */
+async function claimTypes(db: D1Database, limit: number, now: Date, cfg: TranscribeConfig): Promise<Row[]> {
+  const at = now.toISOString();
+  const lease = iso(now.getTime() + cfg.leaseMinutes * MINUTE);
+  const { results } = await db
+    .prepare(
+      `UPDATE exercise_transcriptions SET types_lease = ?, types_attempts = types_attempts + 1
+       WHERE exercise_id IN (
+         SELECT exercise_id FROM exercise_transcriptions WHERE ${TYPES_QUEUE} AND ${TYPES_FREE} AND subject = (
+           SELECT subject FROM exercise_transcriptions WHERE ${TYPES_QUEUE} AND ${TYPES_FREE} ORDER BY queue LIMIT 1)
+         ORDER BY queue LIMIT ?)
+       RETURNING exercise_id AS id, subject, images, exam, pdf, label, ${BEST_TEXT} AS text, NULL AS model, NULL AS text2, NULL AS model2, NULL AS text3, status, note, queue, topics`,
+    )
+    .bind(lease, at, cfg.attempts, at, cfg.attempts, limit)
+    .all<Row>();
+  return results.sort((a, b) => a.queue - b.queue);
+}
+
+/** Devuelve ejercicios a la cola de los tipos sin gastar intento. */
+function releaseTypes(db: D1Database, rows: Row[]) {
+  return db
+    .prepare('UPDATE exercise_transcriptions SET types_lease = NULL, types_attempts = MAX(0, types_attempts - 1) WHERE exercise_id IN (SELECT value FROM json_each(?))')
+    .bind(idList(rows));
+}
+
+/** Clasificación fallida: vuelven a la cola; con los intentos gastados, se quedan sin tipo ('[]'). */
+function failTypes(db: D1Database, rows: Row[], cfg: TranscribeConfig) {
+  return db
+    .prepare(
+      `UPDATE exercise_transcriptions SET types_lease = NULL, types = CASE WHEN types_attempts >= ? THEN '[]' ELSE NULL END
+       WHERE exercise_id IN (SELECT value FROM json_each(?))`,
+    )
+    .bind(cfg.attempts, idList(rows));
+}
+
 /**
  * Intento fallido: vuelven a la cola con el motivo (cuando se acaban los intentos, sweep los pasa de
  * etapa). Con `tried`, ese modelo no vuelve a intentarlo con estos ejercicios en la revisión.
@@ -294,6 +386,10 @@ async function sweep(db: D1Database, now: Date, cfg: TranscribeConfig): Promise<
       )
       .bind(at, cfg.attempts, at),
     db.prepare(`UPDATE exercise_transcriptions SET stage = 'fin', ${reset} WHERE stage = 'revision' AND ${done}`).bind(at, cfg.attempts * 2, at),
+    // Tipos: con los intentos gastados y sin nadie con él, se queda sin tipo (y deja de estar pendiente).
+    db
+      .prepare(`UPDATE exercise_transcriptions SET types = '[]', types_lease = NULL WHERE ${TYPES_QUEUE} AND types_attempts >= ? AND (types_lease IS NULL OR types_lease < ?)`)
+      .bind(cfg.attempts, at),
     db
       .prepare("DELETE FROM gemini_quota WHERE (period >= 'm:' AND period < ?) OR (period >= 'd:' AND period < ?)")
       .bind(minuteKey(now.getTime() - 10 * MINUTE), dayKey(now.getTime() - 40 * 24 * 60 * MINUTE)),
@@ -444,6 +540,8 @@ export type RunSummary = {
   error: number;
   /** Ejercicios devueltos a la cola por un 429 (no gastan intento). */
   esperan: number;
+  /** Ejercicios clasificados por tipo. */
+  clasificados: number;
   porModelo: Partial<Record<GeminiModelKey, number>>;
 };
 
@@ -502,6 +600,30 @@ function saved(db: D1Database, job: Job, row: Row, text: string, cut: boolean, t
 
 const reviewing = (job: Job) => job.stage === 'revision' || job.stage === 'final';
 
+/** Escribe la clasificación por tipo de una petición que ha ido bien. */
+function classified(db: D1Database, job: Job, text: string, tokens: number, summary: RunSummary, cfg: TranscribeConfig, at: string): D1PreparedStatement[] {
+  const answers = parseTypeBatch(text, job.rows.length);
+  const statements: D1PreparedStatement[] = [...spend(db, job.key, job.periods, 0, tokens - job.estimate)];
+  const missing: Row[] = [];
+  job.rows.forEach((row, i) => {
+    const options = typeOptions(row.subject, JSON.parse(row.topics ?? '[]') as string[]);
+    const picked = answers[i] === null ? null : parseTypeAnswer(answers[i]!, options);
+    if (!picked) return missing.push(row);
+    statements.push(
+      db
+        .prepare('UPDATE exercise_transcriptions SET types = ?, types_model = ?, types_lease = NULL WHERE exercise_id = ?')
+        .bind(JSON.stringify(picked), job.model, row.id),
+    );
+    summary.clasificados++;
+  });
+  if (missing.length) statements.push(failTypes(db, missing, cfg));
+  summary.error += missing.length;
+  statements.push(
+    db.prepare('UPDATE gemini_models SET last_ok = ?, last_error = NULL, requests = requests + 1 WHERE key = ?').bind(at, job.key),
+  );
+  return statements;
+}
+
 /** Errores tras los que el modelo no sigue en esta pasada (los ejercicios vuelven a la cola sin gastar intento). */
 const STOPPING = new Set(['minuto', 'dia', 'clave']);
 
@@ -519,10 +641,11 @@ async function runJob(
   const { db, now } = deps;
   const config = cfg.models[job.key];
   const at = now.toISOString();
+  const types = job.stage === 'tipos';
   if (stopped.has(job.key)) {
     summary.esperan += job.rows.length;
     summary.peticiones--;
-    return [release(db, job.rows, now), ...spend(db, job.key, job.periods, -1, -job.estimate)];
+    return [types ? releaseTypes(db, job.rows) : release(db, job.rows, now), ...spend(db, job.key, job.periods, -1, -job.estimate)];
   }
   try {
     const result = await geminiGenerate(
@@ -531,6 +654,7 @@ async function runJob(
       { model: job.model, parts: job.parts, maxOutput: config.maxOutput, thinking: config.thinking },
       { origin: deps.origin, timeoutMs: cfg.timeoutSeconds * 1000 },
     );
+    if (types) return classified(db, job, result.text, result.tokens, summary, cfg, at);
     const single = job.rows.length === 1 && job.stage !== 'pdf';
     const texts = single ? [cleanTranscription(result.text) || null] : parseBatch(result.text, job.rows.length);
     // Si se cortó, la última que llegó es la que está a medias.
@@ -580,8 +704,10 @@ async function runJob(
     else summary.error += job.rows.length;
     // En la revisión, si la petición no vale para este modelo (bloqueada, no la acepta), lo intenta otro.
     const other = reviewing(job) && (kind === 'respuesta' || kind === 'peticion') ? job.key : null;
+    const returned = types ? releaseTypes(db, job.rows) : release(db, job.rows, now);
+    const failed = types ? failTypes(db, job.rows, cfg) : fail(db, job.rows, message, tokens, now, other);
     return [
-      back ? release(db, job.rows, now) : fail(db, job.rows, message, tokens, now, other),
+      back ? returned : failed,
       ...spend(db, job.key, job.periods, 0, tokens - job.estimate),
       db
         .prepare('UPDATE gemini_models SET last_error = ?, blocked_until = COALESCE(?, blocked_until) WHERE key = ?')
@@ -628,7 +754,8 @@ function helperList(cfg: TranscribeConfig, models: Map<string, ModelRow>): strin
   return JSON.stringify(keys.map(key => ({ key, id: models.get(key)!.model })));
 }
 
-const PENDING = "SELECT EXISTS(SELECT 1 FROM exercise_transcriptions WHERE stage IN ('primera', 'segunda', 'pdf', 'revision')) AS n";
+const PENDING = `SELECT EXISTS(SELECT 1 FROM exercise_transcriptions WHERE stage IN ('primera', 'segunda', 'pdf', 'revision'))
+  OR EXISTS(SELECT 1 FROM exercise_transcriptions WHERE ${TYPES_QUEUE}) AS n`;
 
 /**
  * Una pasada del cron. Consultas a D1 (50 como mucho por pasada en el plan gratuito): unas 8 fijas,
@@ -637,11 +764,18 @@ const PENDING = "SELECT EXISTS(SELECT 1 FROM exercise_transcriptions WHERE stage
 export async function runTranscription(deps: TranscribeDeps): Promise<RunSummary> {
   const { db, now } = deps;
   const cfg = deps.config ?? GEMINI;
-  const summary: RunSummary = { peticiones: 0, hecho: 0, dudoso: 0, error: 0, esperan: 0, porModelo: {} };
+  const summary: RunSummary = { peticiones: 0, hecho: 0, dudoso: 0, error: 0, esperan: 0, clasificados: 0, porModelo: {} };
   if (!deps.apiKey?.trim()) return { ...summary, skipped: 'sin clave' };
   const models = await ensureModels(deps, cfg);
   if (models === 'clave') return { ...summary, skipped: 'clave no válida' };
-  const prepared = await prepareNextSubject(db, deps.assets, now);
+  // Una asignatura como mucho por pasada: la de la transcripción o, si no hay, la de los tipos.
+  // Preparar los tipos nunca para la transcripción: si falla, se intenta en la siguiente pasada.
+  const prepared =
+    (await prepareNextSubject(db, deps.assets, now)) ??
+    (await prepareTypes(db, deps.assets, now).catch(error => {
+      console.error('tipos: no se pudo preparar', error instanceof Error ? error.message : error);
+      return null;
+    }));
   if (prepared) summary.prepared = prepared;
   await sweep(db, now, cfg);
   if (!(await db.prepare(PENDING).first<number>('n'))) return { ...summary, skipped: 'nada pendiente' };
@@ -667,6 +801,26 @@ export async function runTranscription(deps: TranscribeDeps): Promise<RunSummary
     for (const stage of config.stages) {
       while (requests > 0) {
         if (claims >= cfg.claimsPerRun) break plan;
+        if (stage === 'tipos') {
+          // Clasificar por tipo: solo texto, varios por petición.
+          const want = Math.min(requests * cfg.types.batch, Math.floor(tokens / cfg.types.tokensPerItem));
+          if (want <= 0) continue plan;
+          claims++;
+          const rows = await claimTypes(db, want, now, cfg);
+          if (!rows.length) break;
+          for (let i = 0; i < rows.length; i += cfg.types.batch) {
+            const chunk = rows.slice(i, i + cfg.types.batch);
+            const parts = typeParts(
+              chunk[0].subject,
+              chunk.map(item => ({ options: typeOptions(item.subject, JSON.parse(item.topics ?? '[]') as string[]), text: item.text ?? '' })),
+            );
+            const estimate = chunk.length * cfg.types.tokensPerItem;
+            jobs.push({ key, model: row.model, stage, rows: chunk, parts, estimate, periods });
+            tokens -= estimate;
+            requests--;
+          }
+          continue;
+        }
         // En pdf, un examen por petición; si no, de una vez lo de todas las peticiones que quedan, sin pasar de los tokens del minuto.
         const want = stage === 'pdf' ? (tokens >= cfg.tokensPerPdf ? 30 : 0) : Math.min(requests * config.batch, Math.floor(tokens / perItem));
         if (want <= 0) continue plan;
@@ -810,6 +964,12 @@ export async function transcriptionProgress(db: D1Database, now: Date = new Date
       .bind(cfg.attempts * 2, cfg.attempts, helperList(cfg, models))
       .first<number>('n')) ?? 0,
   );
+  const types = await db
+    .prepare(
+      `SELECT SUM(types IS NOT NULL AND types <> '[]') AS clasificados, SUM(types = '[]') AS sin_tipo, SUM(${TYPES_QUEUE}) AS pendientes
+       FROM exercise_transcriptions WHERE topics IS NOT NULL AND topics <> '[]'`,
+    )
+    .first<{ clasificados: number | null; sin_tipo: number | null; pendientes: number | null }>();
   const empty = (): Counts => Object.fromEntries(COUNT_KEYS.map(key => [key, 0])) as Counts;
   const rows = new Map(bySubject.results.map(row => [row.subject, row]));
   const ready = new Set(prepared.results.map(row => row.subject));
@@ -894,6 +1054,8 @@ export async function transcriptionProgress(db: D1Database, now: Date = new Date
     etapas,
     /** De los que están en la revisión, los que esperan al último modelo (Dibujo y lo que sigue sin resolver). */
     revision_final: waitingFinal,
+    /** Clasificar por tipo (solo los transcritos bien con algún tema que tiene lista de tipos). */
+    tipos: { clasificados: Number(types?.clasificados ?? 0), sin_tipo: Number(types?.sin_tipo ?? 0), pendientes: Number(types?.pendientes ?? 0) },
     asignaturas,
     modelos,
     dias: history.results,
@@ -922,6 +1084,7 @@ export async function transcriptionExport(db: D1Database, now: Date, only?: stri
              'primera', json_object('texto', text, 'modelo', model), 'segunda', json_object('texto', text2, 'modelo', model2, 'parecido', agreement),
              'tercera', json_object('texto', text3, 'modelo', model3, 'parecido', agreement3),
              'revision', json_object('texto', review, 'modelo', review_model), 'examen', exam, 'nombre', label,
+             'tipos', json(types), 'modelo_tipos', types_model,
              'tokens', tokens, 'neuronas', ROUND(neurons, 2), 'intentos', attempts, 'nota', note, 'fecha', updated_at)) AS data
            FROM (SELECT * FROM exercise_transcriptions WHERE subject = ? ORDER BY queue)`,
         )

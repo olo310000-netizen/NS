@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { migrate } from '../migrations.ts';
+import { schemaSql, testDb } from '../test-d1.ts';
 import { loadExerciseContext, type AssetFetcher } from './exercise.ts';
+import { exerciseContextText } from './prompts.ts';
 
 const WEB = new URL('../../../web/', import.meta.url);
 
@@ -109,4 +112,37 @@ test('si una imagen falla, sigue sin ella', async () => {
   const context = await loadExerciseContext(assets, 'biologia', 'biologia-2023-extraordinaria-original-1');
   assert.ok(context);
   assert.deepEqual(context.images, []);
+});
+
+test('con la transcripción fiable: el enunciado va en texto y sin su imagen; con figuras o dudosa, la imagen sigue', async () => {
+  const d = testDb();
+  await migrate(d, schemaSql());
+  const add = (id: string, subject: string, text: string, status = 'hecho', stage = 'fin') =>
+    d
+      .prepare("INSERT INTO exercise_transcriptions (exercise_id, subject, queue, images, status, stage, text) VALUES (?, ?, 0, '[]', ?, ?, ?)")
+      .bind(id, subject, status, stage, text)
+      .run();
+  const id = 'biologia-2023-extraordinaria-original-1';
+  await add(id, 'biologia', 'A.1. a) Indique los tipos de moléculas [0,5].');
+  const context = await loadExerciseContext(diskAssets(), 'biologia', id, d);
+  assert.deepEqual(context?.statement, { text: 'A.1. a) Indique los tipos de moléculas [0,5].', origin: 'transcripcion' });
+  assert.deepEqual(
+    context!.images.map(image => image.kind),
+    [],
+    'sin la imagen del enunciado',
+  );
+  assert.match(exerciseContextText(context!), /ENUNCIADO EN TEXTO \(transcripción revisada del original/);
+
+  await d.prepare("UPDATE exercise_transcriptions SET text = 'A.1. Observa: [FIGURA: célula animal]' WHERE exercise_id = ?").bind(id).run();
+  const figure = await loadExerciseContext(diskAssets(), 'biologia', id, d);
+  assert.deepEqual(
+    figure!.images.map(image => image.kind),
+    ['enunciado'],
+    'con figura, también la imagen',
+  );
+
+  await d.prepare("UPDATE exercise_transcriptions SET status = 'dudoso', stage = 'revision' WHERE exercise_id = ?").bind(id).run();
+  const doubtful = await loadExerciseContext(diskAssets(), 'biologia', id, d);
+  assert.equal(doubtful!.statement, undefined, 'lo dudoso no se usa');
+  assert.equal(doubtful!.images.length, 1);
 });

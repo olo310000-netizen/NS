@@ -298,7 +298,7 @@ async function dictate(body: DictateBody, userId: string, deps: AiDeps, provider
 async function exercise(body: ExerciseBody, userId: string, deps: AiDeps, provider: AiProvider, now: Date, limits: Limits): Promise<Response> {
   if (body.mode === 'ask' && !body.question?.trim()) return reply({ error: TEXT.empty }, 400);
   // Primero el ejercicio: si no existe, no se gasta ninguna pregunta.
-  const context = await loadExerciseContext(deps.assets, body.subject, body.exerciseId);
+  const context = await loadExerciseContext(deps.assets, body.subject, body.exerciseId, deps.db);
   if (!context) return reply({ error: TEXT.noExercise }, 404);
   const reservation = await reserve(deps.db, userId, now, limits);
   if (!reservation.ok) return reply({ error: LIMIT_MESSAGES[reservation.reason], limit: true }, 429);
@@ -384,7 +384,7 @@ async function chat(body: ChatBody, userId: string, deps: AiDeps, provider: AiPr
   // La descripción se pide a la vez que la respuesta; la foto no se guarda.
   const described: Promise<Description> = photo ? describePhoto(provider, photo) : Promise.resolve({ text: null, neurons: 0 });
   // Conversación de un ejercicio («Seguir en el chat»): su contexto va con el primer mensaje.
-  const exercise = turn.exercise ? await loadExerciseContext(deps.assets, turn.exercise.subject, turn.exercise.id).catch(() => null) : null;
+  const exercise = turn.exercise ? await loadExerciseContext(deps.assets, turn.exercise.subject, turn.exercise.id, deps.db).catch(() => null) : null;
   // Las herramientas gastan preguntas: si no le quedan, la IA no las tiene y se le dice.
   const tools = reservation.remaining >= AI_LIMITS.tools.cost ? 'on' : 'limit';
   const model = photo || exercise ? AI_MODELS.vision : AI_MODELS.text;

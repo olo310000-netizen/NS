@@ -8982,6 +8982,27 @@ var MIGRATIONS = [
       // Los intentos de la revisión vuelven a empezar con el reparto nuevo.
       "UPDATE exercise_transcriptions SET attempts = 0 WHERE stage = 'revision'"
     ]
+  },
+  {
+    // Tipos de ejercicio (src/lib/pau-types.ts): topics, los temas del ejercicio que tienen lista
+    // ('[]' si ninguno; null si aún no se ha mirado); types, el resultado ([{topic, type}]; '[]' si
+    // no encaja ninguno o ha fallado). types_lists, la firma de las listas con que se preparó cada
+    // asignatura, y types_ready = 0 si hay que volver a mirar sus temas.
+    id: "2026-12-tipos-de-ejercicio",
+    statements: [
+      "ALTER TABLE exercise_transcriptions ADD COLUMN topics TEXT",
+      "ALTER TABLE exercise_transcriptions ADD COLUMN types TEXT",
+      "ALTER TABLE exercise_transcriptions ADD COLUMN types_model TEXT",
+      "ALTER TABLE exercise_transcriptions ADD COLUMN types_attempts INTEGER DEFAULT 0 NOT NULL",
+      "ALTER TABLE exercise_transcriptions ADD COLUMN types_lease TEXT",
+      "ALTER TABLE transcription_subjects ADD COLUMN types_lists TEXT",
+      "ALTER TABLE transcription_subjects ADD COLUMN types_ready INTEGER DEFAULT 0 NOT NULL",
+      // Solo los que faltan por clasificar: cuando no queda ninguno, mirar la cola no lee nada.
+      `CREATE INDEX IF NOT EXISTS exercise_transcriptions_types ON exercise_transcriptions(queue)
+         WHERE types IS NULL AND topics IS NOT NULL AND topics <> '[]' AND status = 'hecho' AND stage = 'fin'`,
+      // La Biblioteca pide los enunciados de una asignatura: que lea solo los suyos.
+      "CREATE INDEX IF NOT EXISTS exercise_transcriptions_subject ON exercise_transcriptions(subject, stage, status)"
+    ]
   }
 ];
 function schemaStatements(sql) {
@@ -9141,7 +9162,7 @@ var GEMINI = {
       tpm: 16e3,
       rpd: 14400,
       // También revisa: Gemma no bloquea por recitación (Flash-Lite sí, con textos de examen que están en internet).
-      stages: ["primera", "revision"],
+      stages: ["primera", "revision", "tipos"],
       batch: 1,
       perRun: 6,
       maxOutput: 2e3
@@ -9153,7 +9174,7 @@ var GEMINI = {
       rpm: 30,
       tpm: 16e3,
       rpd: 14400,
-      stages: ["primera", "revision"],
+      stages: ["primera", "revision", "tipos"],
       batch: 1,
       perRun: 6,
       maxOutput: 2e3
@@ -9233,7 +9254,9 @@ var GEMINI = {
   /** Cada cuántas horas se vuelve a mirar la lista de modelos de la clave. */
   checkModelsHours: 12,
   /** Segundos de espera tras un 429 o un fallo del servicio que no dice cuánto esperar. */
-  waitSeconds: 60
+  waitSeconds: 60,
+  /** Clasificar por tipo (solo texto): ejercicios por petición y tokens que se calculan por ejercicio. */
+  types: { batch: 10, tokensPerItem: 900 }
 };
 
 // src/lib/ai/chat-store.ts
@@ -9503,21 +9526,68 @@ var pauIndexSchema = object({
   subjects: array(pauSubjectSummarySchema)
 }).strict();
 
+// src/lib/exam-text.ts
+var ALWAYS_IMAGE = ["arte", "dibujo"];
+var needsImage = (subject2, text4) => ALWAYS_IMAGE.includes(subject2) || /\[\s*FIGURA/i.test(text4);
+
+// src/lib/transcripts.ts
+var BEST_TEXT = "COALESCE(review, text3, text2, text)";
+var RELIABLE = "stage = 'fin' AND status = 'hecho'";
+async function readTranscript(db2, exerciseId) {
+  try {
+    const text4 = await db2.prepare(`SELECT ${BEST_TEXT} AS text FROM exercise_transcriptions WHERE exercise_id = ? AND ${RELIABLE}`).bind(exerciseId).first("text");
+    return text4?.trim() || null;
+  } catch {
+    return null;
+  }
+}
+async function subjectTypes(db2, subject2) {
+  try {
+    const { results } = await db2.prepare(`SELECT exercise_id AS id, types FROM exercise_transcriptions WHERE subject = ? AND ${RELIABLE} AND types IS NOT NULL AND types <> '[]'`).bind(subject2).all();
+    return new Map(results.map((row2) => [row2.id, JSON.parse(row2.types)]));
+  } catch {
+    return /* @__PURE__ */ new Map();
+  }
+}
+var TTL = 10 * 6e4;
+var cache = /* @__PURE__ */ new Map();
+async function subjectTranscripts(db2, subject2, now) {
+  const hit = cache.get(subject2);
+  if (hit && now - hit.at < TTL) return hit.body;
+  const body = await db2.prepare(
+    `SELECT json_group_object(exercise_id, json_object('texto', ${BEST_TEXT}, 'tipos', json(types))) AS data
+         FROM exercise_transcriptions WHERE subject = ? AND ${RELIABLE}`
+  ).bind(subject2).first("data") ?? "{}";
+  cache.set(subject2, { at: now, body });
+  return body;
+}
+async function handleTranscripts(req, db2, now) {
+  if (req.method !== "GET") return new Response(null, { status: 405 });
+  const subject2 = new URL(req.url).searchParams.get("asignatura") ?? "";
+  if (subject2 === "general" || !subjectIds.includes(subject2)) {
+    return Response.json({ error: "Esa asignatura no existe." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = await subjectTranscripts(db2, subject2, now.getTime());
+  return new Response(body, {
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "private, max-age=600", "X-Content-Type-Options": "nosniff" }
+  });
+}
+
 // src/lib/ai/exercise.ts
 var IMAGE_TYPES = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
 var MAX_IMAGE_BYTES = 15e5;
 var OFFICIAL_SOURCE = /oficial|comisi[oó]n/i;
 var isOfficialSource = (source) => OFFICIAL_SOURCE.test(source);
-var cache = /* @__PURE__ */ new Map();
+var cache2 = /* @__PURE__ */ new Map();
 function subjectData(assets, subject2) {
-  let data = cache.get(subject2);
+  let data = cache2.get(subject2);
   if (!data) {
     data = assets(pauSubjectFile(subject2)).then(async (response) => {
       if (!response.ok) throw new Error(`No se pudo leer ${pauSubjectFile(subject2)} (${response.status})`);
       return await response.json();
     });
-    data.catch(() => cache.delete(subject2));
-    cache.set(subject2, data);
+    data.catch(() => cache2.delete(subject2));
+    cache2.set(subject2, data);
   }
   return data;
 }
@@ -9570,9 +9640,9 @@ async function imageDataUrl(assets, path) {
   if (!(extension(path) in IMAGE_TYPES)) return null;
   return (await image(assets, path, "enunciado"))?.url ?? null;
 }
-function imagePaths(exercise2) {
+function imagePaths(exercise2, statementImages = true) {
   return [
-    ...exercise2.images.map((path) => ({ path, kind: "enunciado" })),
+    ...(statementImages ? exercise2.images : []).map((path) => ({ path, kind: "enunciado" })),
     ...(exercise2.solution?.images ?? []).map((image2) => ({ path: image2.src, kind: "solucion" })),
     ...(exercise2.criteriaImages ?? []).map((path) => ({ path, kind: "criterios" }))
   ].filter(({ path }) => extension(path) in IMAGE_TYPES).slice(0, AI_LIMITS.exerciseImages);
@@ -9583,14 +9653,18 @@ function officialKey(exercise2, exam) {
   return Object.entries(key.answers).map(([question2, answer]) => `${question2}: ${answer}`).join("\n");
 }
 var isSubject = (subject2) => subject2 !== "general" && subjectIds.includes(subject2);
-async function loadExerciseContext(assets, subject2, exerciseId) {
+async function loadExerciseContext(assets, subject2, exerciseId, db2) {
   if (!isSubject(subject2)) return null;
   const data = await subjectData(assets, subject2);
   const exercise2 = data?.exercises.find((e) => e.id === exerciseId);
   const exam = exercise2 && data.exams.find((e) => e.id === exercise2.examId);
   if (!exercise2 || !exam) return null;
+  const own2 = exercise2.statement && exercise2.statement.origin !== "automatica" ? exercise2.statement : void 0;
+  const transcript = !own2 && db2 ? await readTranscript(db2, exercise2.id) : null;
+  const statement = own2 ?? (transcript ? { text: transcript, origin: "transcripcion" } : exercise2.statement);
+  const statementImages = !transcript || exercise2.cut !== "ejercicio" || needsImage(subject2, transcript);
   const [images, examText, criteriaText] = await Promise.all([
-    Promise.all(imagePaths(exercise2).map(({ path, kind }) => image(assets, path, kind))),
+    Promise.all(imagePaths(exercise2, statementImages).map(({ path, kind }) => image(assets, path, kind))),
     text2(assets, exam.text),
     text2(assets, exam.criteriaText)
   ]);
@@ -9601,7 +9675,7 @@ async function loadExerciseContext(assets, subject2, exerciseId) {
     session: exercise2.session,
     number: exercise2.number,
     wholePage: exercise2.cut !== "ejercicio",
-    statement: exercise2.statement,
+    statement,
     examText,
     solution: solution && {
       text: solution.text,
@@ -9719,7 +9793,8 @@ Asignatura: ${context.subjectName} \xB7 Examen: ${context.year}, ${context.sessi
     const origin = {
       literal: "copia literal",
       resumen: "resumen; manda la imagen",
-      automatica: "sacado autom\xE1ticamente del PDF; puede tener fallos en f\xF3rmulas, manda la imagen"
+      automatica: "sacado autom\xE1ticamente del PDF; puede tener fallos en f\xF3rmulas, manda la imagen",
+      transcripcion: "transcripci\xF3n revisada del original; las figuras van descritas entre corchetes"
     }[context.statement.origin];
     parts.push(`ENUNCIADO EN TEXTO (${origin}):
 ${clip(context.statement.text)}`);
@@ -10834,6 +10909,150 @@ function frequencyWarningText(warning, subjectName) {
   return `Los temas de ${subjectName} todav\xEDa no est\xE1n bien clasificados: por eso no hay porcentajes.`;
 }
 
+// src/lib/pau-types.ts
+var HISTORY_KINDS = ["Desarrollo de tema", "Comentario de fuente", "Preguntas breves"];
+var ART_KINDS = ["Comentario de una obra", "Desarrollo de tema", "Preguntas breves"];
+var PHILOSOPHY_KINDS = ["Tema e ideas del texto", "Explicaci\xF3n de conceptos", "Relaci\xF3n con otro autor o \xE9poca", "Valoraci\xF3n personal"];
+var LITERATURE_KINDS = ["Poes\xEDa", "Novela", "Teatro"];
+var each = (topics, types) => Object.fromEntries(topics.map((topic) => [topic, types]));
+var EXERCISE_TYPES = {
+  matematicas: {
+    "L\xEDmites y continuidad": ["C\xE1lculo de l\xEDmites", "Continuidad con par\xE1metros", "Regla de L'H\xF4pital", "Bolzano, Rolle y valor medio"],
+    "Derivadas y aplicaciones": [
+      "Optimizaci\xF3n",
+      "Monoton\xEDa y extremos",
+      "Curvatura e inflexi\xF3n",
+      "Recta tangente",
+      "As\xEDntotas y representaci\xF3n",
+      "Par\xE1metros con condiciones"
+    ],
+    "Integrales y \xE1reas": ["Por partes", "Cambio de variable", "Racionales", "Inmediatas", "\xC1rea entre curvas", "Integral definida y Barrow", "Primitiva con condiciones"],
+    "Matrices y sistemas": ["Ecuaciones matriciales", "Matriz inversa", "Rango y determinantes", "Discutir sistemas con par\xE1metro", "Plantear un sistema (problema)"],
+    "Geometr\xEDa espacial": ["Ecuaciones de rectas y planos", "Posici\xF3n relativa", "Distancias", "\xC1ngulos", "Proyecciones y sim\xE9tricos", "\xC1reas y vol\xFAmenes"],
+    "Probabilidad y estad\xEDstica": ["Probabilidad total y Bayes", "Tablas de contingencia", "Distribuci\xF3n binomial", "Distribuci\xF3n normal"]
+  },
+  "mates-sociales": {
+    Probabilidad: ["Probabilidad total y Bayes", "Tablas de contingencia", "Sucesos e independencia"],
+    Estad\u00EDstica: ["Intervalo de confianza", "Tama\xF1o de la muestra y error", "Distribuci\xF3n de la media muestral", "Tipos de muestreo"],
+    "Funciones y derivadas": ["Optimizaci\xF3n", "Monoton\xEDa y extremos", "Continuidad y derivabilidad", "Representaci\xF3n de funciones", "Integrales y \xE1reas"],
+    Optimizaci\u00F3n: ["Programaci\xF3n lineal", "Optimizaci\xF3n de funciones"],
+    "Matrices y sistemas": ["Ecuaciones matriciales", "Operaciones con matrices", "Matriz inversa", "Plantear un sistema (problema)"],
+    "Programaci\xF3n lineal": ["Regi\xF3n factible y v\xE9rtices", "Problema de m\xE1ximos y m\xEDnimos"]
+  },
+  fisica: {
+    "Campo gravitatorio": ["Sat\xE9lites y \xF3rbitas", "Energ\xEDa y velocidad de escape", "Campo y potencial de masas", "Leyes de Kepler"],
+    "Campo el\xE9ctrico": ["Campo y potencial de cargas", "Trabajo y energ\xEDa potencial", "Cargas en movimiento", "Teorema de Gauss"],
+    "Campo magn\xE9tico e inducci\xF3n": ["Fuerza de Lorentz y trayectorias", "Campo creado por corrientes", "Fuerzas entre corrientes", "Inducci\xF3n (Faraday-Lenz)"],
+    "Ondas y vibraciones": ["Movimiento arm\xF3nico simple", "Ecuaci\xF3n de una onda", "Sonido e intensidad", "Ondas estacionarias", "Fen\xF3menos ondulatorios"],
+    \u00D3ptica: ["Lentes", "Espejos", "Refracci\xF3n y reflexi\xF3n total", "El ojo e instrumentos \xF3pticos"],
+    "F\xEDsica cu\xE1ntica": ["Efecto fotoel\xE9ctrico", "De Broglie", "Principio de incertidumbre", "Fotones y espectros"],
+    "F\xEDsica nuclear y relatividad": ["Desintegraci\xF3n radiactiva", "Energ\xEDa de enlace", "Fisi\xF3n y fusi\xF3n", "Relatividad especial"]
+  },
+  quimica: {
+    "Estructura at\xF3mica": ["Configuraci\xF3n electr\xF3nica y n\xFAmeros cu\xE1nticos", "Propiedades peri\xF3dicas"],
+    "Enlace qu\xEDmico": ["Geometr\xEDa e hibridaci\xF3n", "Polaridad y fuerzas intermoleculares", "Propiedades seg\xFAn el enlace", "Energ\xEDa reticular"],
+    "Termoqu\xEDmica y cin\xE9tica": ["Ley de Hess y entalp\xEDas", "Espontaneidad (Gibbs)", "Velocidad de reacci\xF3n"],
+    "Equilibrio qu\xEDmico": ["C\xE1lculo de Kc y Kp", "Le Chatelier", "Solubilidad y precipitaci\xF3n"],
+    "\xC1cidos y bases": ["pH de \xE1cidos y bases", "Hidr\xF3lisis de sales", "Valoraciones", "Disoluciones reguladoras"],
+    Electroqu\u00EDmica: ["Ajuste redox", "Pilas y potenciales", "Electr\xF3lisis"],
+    "Qu\xEDmica org\xE1nica": ["Reacciones org\xE1nicas", "Isomer\xEDa", "Formulaci\xF3n org\xE1nica"],
+    Formulaci\u00F3n: ["Inorg\xE1nica", "Org\xE1nica"]
+  },
+  biologia: {
+    Biomol\u00E9culas: ["Gl\xFAcidos", "L\xEDpidos", "Prote\xEDnas", "Enzimas", "\xC1cidos nucleicos", "Agua y sales minerales"],
+    "Biolog\xEDa celular": ["Org\xE1nulos y estructuras", "Membrana y transporte", "Mitosis y meiosis", "Procariotas y eucariotas"],
+    "Biolog\xEDa celular y molecular": ["Replicaci\xF3n, transcripci\xF3n y traducci\xF3n", "Mitosis y meiosis", "Org\xE1nulos y estructuras"],
+    Metabolismo: ["Respiraci\xF3n celular", "Fotos\xEDntesis", "Fermentaciones", "Enzimas y regulaci\xF3n"],
+    Gen\u00E9tica: ["Herencia mendeliana", "Herencia ligada al sexo", "Mutaciones", "Ingenier\xEDa gen\xE9tica"],
+    Inmunolog\u00EDa: ["Respuesta inmunitaria", "Ant\xEDgenos y anticuerpos", "Vacunas y sueros", "Alteraciones del sistema inmunitario"]
+  },
+  empresa: {
+    "Finanzas e inversi\xF3n": ["VAN y TIR", "Plazo de recuperaci\xF3n", "Ratios financieros", "Balance y fondo de maniobra", "Fuentes de financiaci\xF3n"],
+    "Producci\xF3n y costes": ["Umbral de rentabilidad", "Productividad", "Costes y beneficio", "Fabricar o comprar", "Inventarios"],
+    Marketing: ["Marketing mix", "Segmentaci\xF3n y mercado", "Ciclo de vida del producto"],
+    "Organizaci\xF3n empresarial": ["Estructura organizativa", "Funciones de la direcci\xF3n", "Recursos humanos"]
+  },
+  geografia: {
+    "Geograf\xEDa f\xEDsica": ["Relieve", "Clima", "Aguas", "Vegetaci\xF3n y suelos"],
+    "Poblaci\xF3n y ciudades": ["Poblaci\xF3n", "Ciudad y urbanismo"],
+    "Geograf\xEDa econ\xF3mica": ["Sector primario", "Industria", "Servicios y turismo"]
+  },
+  historia: each(
+    [
+      "Restauraci\xF3n",
+      "Construcci\xF3n del Estado liberal",
+      "Segunda Rep\xFAblica y Guerra Civil",
+      "Borbones y siglo XVIII",
+      "Crisis del Antiguo R\xE9gimen",
+      "Al-\xC1ndalus",
+      "Franquismo",
+      "Monarqu\xEDa Hisp\xE1nica",
+      "Transici\xF3n y democracia",
+      "Edad Media",
+      "Reyes Cat\xF3licos"
+    ],
+    HISTORY_KINDS
+  ),
+  arte: each(["Arte cl\xE1sico", "Renacimiento", "Barroco", "Siglos XVIII y XIX", "Arte medieval", "Arte contempor\xE1neo"], ART_KINDS),
+  filosofia: each(["Descartes", "Kant", "Plat\xF3n", "Arist\xF3teles", "Hannah Arendt", "Locke", "Nietzsche", "Ortega y Gasset", "Tom\xE1s de Aquino"], PHILOSOPHY_KINDS),
+  lengua: {
+    Sintaxis: ["An\xE1lisis de oraci\xF3n compuesta", "Clases de oraciones", "Funciones sint\xE1cticas"],
+    "Morfolog\xEDa y l\xE9xico": ["An\xE1lisis morfol\xF3gico", "Formaci\xF3n de palabras", "Categor\xEDas gramaticales", "Relaciones de significado"],
+    Literatura: LITERATURE_KINDS,
+    "Comentario de texto": ["Tema y resumen", "Estructura", "Cohesi\xF3n", "Adecuaci\xF3n y modalidad"]
+  },
+  ingles: {
+    gramatica: ["Voz pasiva", "Estilo indirecto", "Condicionales", "Oraciones de relativo", "Tiempos verbales", "Otras transformaciones"],
+    writing: ["Opini\xF3n", "Narraci\xF3n", "Carta o correo", "Descripci\xF3n"]
+  },
+  dibujo: {
+    "L\xE1minas de examen": ["Geometr\xEDa plana y tangencias", "Sistema di\xE9drico", "Sistema axonom\xE9trico", "Normalizaci\xF3n y vistas", "Perspectiva c\xF3nica"]
+  },
+  tecnologia: {
+    "L\xF3gica digital": ["Simplificaci\xF3n (Karnaugh)", "Tabla de verdad y puertas", "Circuitos combinacionales"],
+    Materiales: ["Ensayos de materiales", "Diagramas de equilibrio", "Propiedades y tratamientos"],
+    "M\xE1quinas t\xE9rmicas": ["Motores de combusti\xF3n", "Ciclos y rendimiento", "Frigor\xEDficas y bomba de calor"],
+    "Neum\xE1tica e hidr\xE1ulica": ["Circuitos neum\xE1ticos", "C\xE1lculo de cilindros", "Hidr\xE1ulica"],
+    "Control y automatizaci\xF3n": ["Diagramas de bloques", "Sensores y actuadores"],
+    "Electricidad y electr\xF3nica": ["Circuitos y potencia", "Motores el\xE9ctricos"]
+  }
+};
+function typeTopics(subject2, exercise2) {
+  const lists = EXERCISE_TYPES[subject2] ?? {};
+  const typed = new Set((exercise2.types ?? []).map((entry) => entry.topic));
+  return exercise2.topics.filter((topic) => lists[topic]?.length && !typed.has(topic));
+}
+function typeOptions(subject2, topics) {
+  const lists = EXERCISE_TYPES[subject2] ?? {};
+  return topics.flatMap((topic) => (lists[topic] ?? []).map((type) => ({ topic, type })));
+}
+function typeListSignature(subject2) {
+  const lists = EXERCISE_TYPES[subject2];
+  if (!lists) return null;
+  const text4 = JSON.stringify(lists);
+  let hash2 = 2166136261;
+  for (let i = 0; i < text4.length; i++) hash2 = Math.imul(hash2 ^ text4.charCodeAt(i), 16777619);
+  return (hash2 >>> 0).toString(16).padStart(8, "0");
+}
+function withTypes(exercise2, types) {
+  if (!types?.length) return exercise2;
+  const own2 = exercise2.types ?? [];
+  const extra = types.filter((entry) => exercise2.topics.includes(entry.topic) && !own2.some((mine) => mine.topic === entry.topic));
+  return extra.length ? { ...exercise2, types: [...own2, ...extra] } : exercise2;
+}
+var MAX_TYPES = 3;
+function parseTypeAnswer(answer, options) {
+  const numbers2 = [...answer.matchAll(/\d+/g)].map((match) => Number(match[0]));
+  if (!numbers2.length) return null;
+  if (numbers2.every((n) => n === 0)) return [];
+  const picked = [];
+  for (const n of numbers2) {
+    const option = options[n - 1];
+    if (option && !picked.includes(option)) picked.push(option);
+  }
+  return picked.length ? picked.slice(0, MAX_TYPES) : null;
+}
+
 // src/lib/ai/tools.ts
 var PAU_SUBJECTS = subjectIds.filter((id3) => id3 !== "general");
 var subjectParam = { type: "string", enum: PAU_SUBJECTS, description: "Id de la asignatura." };
@@ -11059,7 +11278,9 @@ function topicCounts(data) {
 }
 async function frequentTopics(args, ctx) {
   const data = await load(ctx, args.asignatura);
-  const frequency = data.frequency ?? pauFrequency(data.subject, data.exams, data.exercises);
+  const types = await subjectTypes(ctx.db, data.subject);
+  const exercises = types.size ? data.exercises.map((exercise2) => withTypes(exercise2, types.get(exercise2.id))) : data.exercises;
+  const frequency = types.size || !data.frequency ? pauFrequency(data.subject, data.exams, exercises) : data.frequency;
   const counts = new Map(topicCounts(data).map((row2) => [row2.id, row2]));
   const reliable = !frequency.warning;
   const rows = [...frequency.topics.filter((topic) => !topic.generic), ...frequency.topics.filter((topic) => topic.generic)].map((topic) => ({
@@ -11514,7 +11735,7 @@ async function dictate(body, userId, deps, provider, now, limits) {
 }
 async function exercise(body, userId, deps, provider, now, limits) {
   if (body.mode === "ask" && !body.question?.trim()) return reply2({ error: TEXT.empty }, 400);
-  const context = await loadExerciseContext(deps.assets, body.subject, body.exerciseId);
+  const context = await loadExerciseContext(deps.assets, body.subject, body.exerciseId, deps.db);
   if (!context) return reply2({ error: TEXT.noExercise }, 404);
   const reservation = await reserve(deps.db, userId, now, limits);
   if (!reservation.ok) return reply2({ error: LIMIT_MESSAGES[reservation.reason], limit: true }, 429);
@@ -11585,7 +11806,7 @@ async function chat(body, userId, deps, provider, now, limits) {
     throw error2;
   }
   const described = photo ? describePhoto(provider, photo) : Promise.resolve({ text: null, neurons: 0 });
-  const exercise2 = turn2.exercise ? await loadExerciseContext(deps.assets, turn2.exercise.subject, turn2.exercise.id).catch(() => null) : null;
+  const exercise2 = turn2.exercise ? await loadExerciseContext(deps.assets, turn2.exercise.subject, turn2.exercise.id, deps.db).catch(() => null) : null;
   const tools = reservation.remaining >= AI_LIMITS.tools.cost ? "on" : "limit";
   const model = photo || exercise2 ? AI_MODELS.vision : AI_MODELS.text;
   const shown = /* @__PURE__ */ new Set([...turn2.history.flatMap((past) => past.cards ?? []).map((card) => card.id), ...turn2.exercise ? [turn2.exercise.id] : []]);
@@ -12592,7 +12813,7 @@ async function correct(body, userId, deps, now) {
   if (!deps.provider) return reply3({ error: TEXT2.noProvider }, 503);
   let target;
   if (exercise2.kind === "real") {
-    const context = await loadExerciseContext(deps.assets, simulacro.subject, exercise2.id);
+    const context = await loadExerciseContext(deps.assets, simulacro.subject, exercise2.id, deps.db);
     if (!context) throw new StudyError(TEXT2.noIndex, 404);
     target = { kind: "real", context, part: exercise2.part, points: exercise2.points };
   } else {
@@ -12810,6 +13031,36 @@ function judgeReview(text4, cut, others, options) {
   if (verdict.note === SHORT && agrees) return { status: "hecho", note: null, agreement: best2 };
   return { status: "dudoso", note: verdict.note ?? null, agreement: best2 };
 }
+var TYPE_TEXT_CHARS = 2500;
+function typeParts(subject2, items) {
+  const name = subjects[subject2] ?? subject2;
+  const intro = `Clasificas ejercicios de ex\xE1menes de la PAU de Andaluc\xEDa (${name}) por tipo. Cada ejercicio trae su enunciado y una lista numerada de tipos posibles.
+Responde con los n\xFAmeros de los tipos que le corresponden: uno, o varios separados por comas si tiene apartados de tipos distintos (como mucho 3). Si no encaja ninguno, responde 0. F\xEDjate en lo que se pide, no en palabras sueltas.
+Son ${items.length} ejercicios. Para cada uno escribe una l\xEDnea con su marca, exactamente as\xED: ${mark(0)}, y debajo solo los n\xFAmeros. No escribas nada m\xE1s.`;
+  const body = items.map((item, i) => {
+    const options = item.options.map((option, n) => `${n + 1}. ${option.topic} \u2192 ${option.type}`).join("\n");
+    const text4 = item.text.length > TYPE_TEXT_CHARS ? item.text.slice(0, TYPE_TEXT_CHARS) + " [\u2026]" : item.text;
+    return `${mark(i)}
+Tipos posibles:
+${options}
+Enunciado:
+${text4}`;
+  });
+  return [{ text: `${intro}
+
+${body.join("\n\n")}` }];
+}
+function parseTypeBatch(text4, count4) {
+  const found = Array(count4).fill(null);
+  const marks = [...text4.matchAll(/@@@\s*E(\d+)\s*@@@/g)];
+  marks.forEach((match, i) => {
+    const index = Number(match[1]) - 1;
+    if (index < 0 || index >= count4 || found[index] !== null) return;
+    const end = i + 1 < marks.length ? marks[i + 1].index : text4.length;
+    found[index] = text4.slice(match.index + match[0].length, end).trim() || null;
+  });
+  return found;
+}
 
 // src/lib/ai/gemini.ts
 var GEMINI_ORIGIN = "https://generativelanguage.googleapis.com";
@@ -12952,7 +13203,6 @@ function nextPacificMidnight(ms) {
 var PLAN_ORDER = ["flash38", "lite31", "lite35", "gemma26", "gemma31"];
 var STAGES = ["primera", "segunda", "pdf", "revision"];
 var MINUTE = 6e4;
-var BEST_TEXT = "COALESCE(review, text3, text2, text)";
 var iso = (ms) => new Date(ms).toISOString();
 var minuteKey = (ms) => "m:" + iso(ms).slice(0, 16);
 var dayKey = (ms) => "d:" + pacificDay(ms);
@@ -13019,8 +13269,41 @@ async function prepareNextSubject(db2, assets, now) {
     ).bind(subject2, base, byPdf ? "pdf" : "primera", JSON.stringify(items)),
     db2.prepare(
       `INSERT INTO transcription_subjects (subject, exercises, candidates, prepared_at) VALUES (?, ?, ?, ?)
-         ON CONFLICT(subject) DO UPDATE SET exercises = excluded.exercises, candidates = excluded.candidates, prepared_at = excluded.prepared_at`
+         ON CONFLICT(subject) DO UPDATE SET exercises = excluded.exercises, candidates = excluded.candidates, prepared_at = excluded.prepared_at, types_ready = 0`
     ).bind(subject2, counts.get(subject2), items.length, now.toISOString())
+  ]);
+  return subject2;
+}
+async function prepareTypes(db2, assets, now) {
+  const { results } = await db2.prepare("SELECT subject, types_lists, types_ready FROM transcription_subjects").all();
+  const rows = new Map(results.map((row2) => [row2.subject, row2]));
+  const subject2 = ALL_TRANSCRIBE_SUBJECTS.find((id3) => {
+    const row2 = rows.get(id3);
+    const signature = typeListSignature(id3);
+    return row2 && signature && (row2.types_lists !== signature || !row2.types_ready);
+  });
+  if (!subject2) return null;
+  const file = await assets(pauSubjectFile(subject2));
+  if (!file.ok) throw new Error(`No se pudo leer ${pauSubjectFile(subject2)} (${file.status})`);
+  const data = await file.json();
+  const changed = rows.get(subject2).types_lists !== typeListSignature(subject2) ? 1 : 0;
+  const items = data.exercises.map((exercise2) => ({ id: exercise2.id, topics: typeTopics(subject2, exercise2) })).filter((item) => item.topics.length);
+  const list4 = JSON.stringify(items);
+  const at = now.toISOString();
+  await db2.batch([
+    // Los que tienen temas con lista: si sus temas o las listas han cambiado, se vuelven a clasificar.
+    db2.prepare(
+      `UPDATE exercise_transcriptions SET topics = item.topics,
+           types = CASE WHEN ? = 1 OR exercise_transcriptions.topics IS NOT item.topics THEN NULL ELSE types END,
+           types_attempts = CASE WHEN ? = 1 OR exercise_transcriptions.topics IS NOT item.topics THEN 0 ELSE types_attempts END
+         FROM (SELECT json_extract(value, '$.id') AS id, json_extract(value, '$.topics') AS topics FROM json_each(?)) AS item
+         WHERE exercise_transcriptions.exercise_id = item.id`
+    ).bind(changed, changed, list4),
+    db2.prepare(
+      `UPDATE exercise_transcriptions SET topics = '[]', types = NULL, types_attempts = 0
+         WHERE subject = ? AND exercise_id NOT IN (SELECT json_extract(value, '$.id') FROM json_each(?))`
+    ).bind(subject2, list4),
+    db2.prepare("UPDATE transcription_subjects SET types_lists = ?, types_ready = 1, prepared_at = ? WHERE subject = ?").bind(typeListSignature(subject2), at, subject2)
   ]);
   return subject2;
 }
@@ -13063,6 +13346,30 @@ function release(db2, rows, now) {
     "UPDATE exercise_transcriptions SET lease = NULL, attempts = MAX(0, attempts - 1), updated_at = ? WHERE exercise_id IN (SELECT value FROM json_each(?))"
   ).bind(now.toISOString(), idList(rows));
 }
+var TYPES_QUEUE = "types IS NULL AND topics IS NOT NULL AND topics <> '[]' AND status = 'hecho' AND stage = 'fin'";
+var TYPES_FREE = "(types_lease IS NULL OR types_lease < ?) AND types_attempts < ?";
+async function claimTypes(db2, limit, now, cfg) {
+  const at = now.toISOString();
+  const lease = iso(now.getTime() + cfg.leaseMinutes * MINUTE);
+  const { results } = await db2.prepare(
+    `UPDATE exercise_transcriptions SET types_lease = ?, types_attempts = types_attempts + 1
+       WHERE exercise_id IN (
+         SELECT exercise_id FROM exercise_transcriptions WHERE ${TYPES_QUEUE} AND ${TYPES_FREE} AND subject = (
+           SELECT subject FROM exercise_transcriptions WHERE ${TYPES_QUEUE} AND ${TYPES_FREE} ORDER BY queue LIMIT 1)
+         ORDER BY queue LIMIT ?)
+       RETURNING exercise_id AS id, subject, images, exam, pdf, label, ${BEST_TEXT} AS text, NULL AS model, NULL AS text2, NULL AS model2, NULL AS text3, status, note, queue, topics`
+  ).bind(lease, at, cfg.attempts, at, cfg.attempts, limit).all();
+  return results.sort((a, b) => a.queue - b.queue);
+}
+function releaseTypes(db2, rows) {
+  return db2.prepare("UPDATE exercise_transcriptions SET types_lease = NULL, types_attempts = MAX(0, types_attempts - 1) WHERE exercise_id IN (SELECT value FROM json_each(?))").bind(idList(rows));
+}
+function failTypes(db2, rows, cfg) {
+  return db2.prepare(
+    `UPDATE exercise_transcriptions SET types_lease = NULL, types = CASE WHEN types_attempts >= ? THEN '[]' ELSE NULL END
+       WHERE exercise_id IN (SELECT value FROM json_each(?))`
+  ).bind(cfg.attempts, idList(rows));
+}
 function fail(db2, rows, note, tokens, now, tried = null) {
   return db2.prepare(
     `UPDATE exercise_transcriptions SET lease = NULL, note = ?, tokens = tokens + ?, updated_at = ?,
@@ -13086,6 +13393,8 @@ async function sweep(db2, now, cfg) {
            status = CASE WHEN images <> '[]' OR text IS NOT NULL THEN status ELSE 'error' END, ${reset} WHERE stage = 'pdf' AND ${done}`
     ).bind(at, cfg.attempts, at),
     db2.prepare(`UPDATE exercise_transcriptions SET stage = 'fin', ${reset} WHERE stage = 'revision' AND ${done}`).bind(at, cfg.attempts * 2, at),
+    // Tipos: con los intentos gastados y sin nadie con él, se queda sin tipo (y deja de estar pendiente).
+    db2.prepare(`UPDATE exercise_transcriptions SET types = '[]', types_lease = NULL WHERE ${TYPES_QUEUE} AND types_attempts >= ? AND (types_lease IS NULL OR types_lease < ?)`).bind(cfg.attempts, at),
     db2.prepare("DELETE FROM gemini_quota WHERE (period >= 'm:' AND period < ?) OR (period >= 'd:' AND period < ?)").bind(minuteKey(now.getTime() - 10 * MINUTE), dayKey(now.getTime() - 40 * 24 * 60 * MINUTE))
   ]);
 }
@@ -13216,15 +13525,36 @@ function saved(db2, job, row2, text4, cut, tokens, now, cfg) {
   };
 }
 var reviewing = (job) => job.stage === "revision" || job.stage === "final";
+function classified(db2, job, text4, tokens, summary, cfg, at) {
+  const answers = parseTypeBatch(text4, job.rows.length);
+  const statements = [...spend(db2, job.key, job.periods, 0, tokens - job.estimate)];
+  const missing = [];
+  job.rows.forEach((row2, i) => {
+    const options = typeOptions(row2.subject, JSON.parse(row2.topics ?? "[]"));
+    const picked = answers[i] === null ? null : parseTypeAnswer(answers[i], options);
+    if (!picked) return missing.push(row2);
+    statements.push(
+      db2.prepare("UPDATE exercise_transcriptions SET types = ?, types_model = ?, types_lease = NULL WHERE exercise_id = ?").bind(JSON.stringify(picked), job.model, row2.id)
+    );
+    summary.clasificados++;
+  });
+  if (missing.length) statements.push(failTypes(db2, missing, cfg));
+  summary.error += missing.length;
+  statements.push(
+    db2.prepare("UPDATE gemini_models SET last_ok = ?, last_error = NULL, requests = requests + 1 WHERE key = ?").bind(at, job.key)
+  );
+  return statements;
+}
 var STOPPING = /* @__PURE__ */ new Set(["minuto", "dia", "clave"]);
 async function runJob(deps, cfg, job, summary, stopped) {
   const { db: db2, now } = deps;
   const config2 = cfg.models[job.key];
   const at = now.toISOString();
+  const types = job.stage === "tipos";
   if (stopped.has(job.key)) {
     summary.esperan += job.rows.length;
     summary.peticiones--;
-    return [release(db2, job.rows, now), ...spend(db2, job.key, job.periods, -1, -job.estimate)];
+    return [types ? releaseTypes(db2, job.rows) : release(db2, job.rows, now), ...spend(db2, job.key, job.periods, -1, -job.estimate)];
   }
   try {
     const result = await geminiGenerate(
@@ -13233,6 +13563,7 @@ async function runJob(deps, cfg, job, summary, stopped) {
       { model: job.model, parts: job.parts, maxOutput: config2.maxOutput, thinking: config2.thinking },
       { origin: deps.origin, timeoutMs: cfg.timeoutSeconds * 1e3 }
     );
+    if (types) return classified(db2, job, result.text, result.tokens, summary, cfg, at);
     const single = job.rows.length === 1 && job.stage !== "pdf";
     const texts = single ? [cleanTranscription(result.text) || null] : parseBatch(result.text, job.rows.length);
     const last = result.cut ? texts.map((text4) => !!text4).lastIndexOf(true) : -1;
@@ -13273,8 +13604,10 @@ async function runJob(deps, cfg, job, summary, stopped) {
     if (back) summary.esperan += job.rows.length;
     else summary.error += job.rows.length;
     const other = reviewing(job) && (kind === "respuesta" || kind === "peticion") ? job.key : null;
+    const returned = types ? releaseTypes(db2, job.rows) : release(db2, job.rows, now);
+    const failed = types ? failTypes(db2, job.rows, cfg) : fail(db2, job.rows, message, tokens, now, other);
     return [
-      back ? release(db2, job.rows, now) : fail(db2, job.rows, message, tokens, now, other),
+      back ? returned : failed,
       ...spend(db2, job.key, job.periods, 0, tokens - job.estimate),
       db2.prepare("UPDATE gemini_models SET last_error = ?, blocked_until = COALESCE(?, blocked_until) WHERE key = ?").bind(message, wait ? iso(wait) : null, job.key)
     ];
@@ -13312,15 +13645,19 @@ function helperList(cfg, models) {
   const keys = Object.keys(cfg.models).filter((key) => cfg.models[key].stages.includes("revision") && models.get(key)?.model);
   return JSON.stringify(keys.map((key) => ({ key, id: models.get(key).model })));
 }
-var PENDING = "SELECT EXISTS(SELECT 1 FROM exercise_transcriptions WHERE stage IN ('primera', 'segunda', 'pdf', 'revision')) AS n";
+var PENDING = `SELECT EXISTS(SELECT 1 FROM exercise_transcriptions WHERE stage IN ('primera', 'segunda', 'pdf', 'revision'))
+  OR EXISTS(SELECT 1 FROM exercise_transcriptions WHERE ${TYPES_QUEUE}) AS n`;
 async function runTranscription(deps) {
   const { db: db2, now } = deps;
   const cfg = deps.config ?? GEMINI;
-  const summary = { peticiones: 0, hecho: 0, dudoso: 0, error: 0, esperan: 0, porModelo: {} };
+  const summary = { peticiones: 0, hecho: 0, dudoso: 0, error: 0, esperan: 0, clasificados: 0, porModelo: {} };
   if (!deps.apiKey?.trim()) return { ...summary, skipped: "sin clave" };
   const models = await ensureModels(deps, cfg);
   if (models === "clave") return { ...summary, skipped: "clave no v\xE1lida" };
-  const prepared = await prepareNextSubject(db2, deps.assets, now);
+  const prepared = await prepareNextSubject(db2, deps.assets, now) ?? await prepareTypes(db2, deps.assets, now).catch((error2) => {
+    console.error("tipos: no se pudo preparar", error2 instanceof Error ? error2.message : error2);
+    return null;
+  });
   if (prepared) summary.prepared = prepared;
   await sweep(db2, now, cfg);
   if (!await db2.prepare(PENDING).first("n")) return { ...summary, skipped: "nada pendiente" };
@@ -13345,6 +13682,25 @@ async function runTranscription(deps) {
     for (const stage of config2.stages) {
       while (requests > 0) {
         if (claims >= cfg.claimsPerRun) break plan;
+        if (stage === "tipos") {
+          const want2 = Math.min(requests * cfg.types.batch, Math.floor(tokens / cfg.types.tokensPerItem));
+          if (want2 <= 0) continue plan;
+          claims++;
+          const rows2 = await claimTypes(db2, want2, now, cfg);
+          if (!rows2.length) break;
+          for (let i = 0; i < rows2.length; i += cfg.types.batch) {
+            const chunk = rows2.slice(i, i + cfg.types.batch);
+            const parts = typeParts(
+              chunk[0].subject,
+              chunk.map((item) => ({ options: typeOptions(item.subject, JSON.parse(item.topics ?? "[]")), text: item.text ?? "" }))
+            );
+            const estimate = chunk.length * cfg.types.tokensPerItem;
+            jobs.push({ key, model: row2.model, stage, rows: chunk, parts, estimate, periods });
+            tokens -= estimate;
+            requests--;
+          }
+          continue;
+        }
         const want = stage === "pdf" ? tokens >= cfg.tokensPerPdf ? 30 : 0 : Math.min(requests * config2.batch, Math.floor(tokens / perItem));
         if (want <= 0) continue plan;
         claims++;
@@ -13438,6 +13794,10 @@ async function transcriptionProgress(db2, now = /* @__PURE__ */ new Date(), cfg 
   const waitingFinal = Number(
     await db2.prepare(`SELECT COUNT(*) AS n FROM exercise_transcriptions WHERE ${FINAL}`).bind(cfg.attempts * 2, cfg.attempts, helperList(cfg, models)).first("n") ?? 0
   );
+  const types = await db2.prepare(
+    `SELECT SUM(types IS NOT NULL AND types <> '[]') AS clasificados, SUM(types = '[]') AS sin_tipo, SUM(${TYPES_QUEUE}) AS pendientes
+       FROM exercise_transcriptions WHERE topics IS NOT NULL AND topics <> '[]'`
+  ).first();
   const empty = () => Object.fromEntries(COUNT_KEYS.map((key) => [key, 0]));
   const rows = new Map(bySubject.results.map((row2) => [row2.subject, row2]));
   const ready2 = new Set(prepared.results.map((row2) => row2.subject));
@@ -13518,6 +13878,8 @@ async function transcriptionProgress(db2, now = /* @__PURE__ */ new Date(), cfg 
     etapas,
     /** De los que están en la revisión, los que esperan al último modelo (Dibujo y lo que sigue sin resolver). */
     revision_final: waitingFinal,
+    /** Clasificar por tipo (solo los transcritos bien con algún tema que tiene lista de tipos). */
+    tipos: { clasificados: Number(types?.clasificados ?? 0), sin_tipo: Number(types?.sin_tipo ?? 0), pendientes: Number(types?.pendientes ?? 0) },
     asignaturas,
     modelos,
     dias: history.results,
@@ -13539,6 +13901,7 @@ async function transcriptionExport(db2, now, only) {
              'primera', json_object('texto', text, 'modelo', model), 'segunda', json_object('texto', text2, 'modelo', model2, 'parecido', agreement),
              'tercera', json_object('texto', text3, 'modelo', model3, 'parecido', agreement3),
              'revision', json_object('texto', review, 'modelo', review_model), 'examen', exam, 'nombre', label,
+             'tipos', json(types), 'modelo_tipos', types_model,
              'tokens', tokens, 'neuronas', ROUND(neurons, 2), 'intentos', attempts, 'nota', note, 'fecha', updated_at)) AS data
            FROM (SELECT * FROM exercise_transcriptions WHERE subject = ? ORDER BY queue)`
       ).bind(subject2).first("data")
@@ -14314,6 +14677,10 @@ var cloud_worker_default = {
     if (path === "/api/ai") {
       if (!account) return Response.json({ error: "Inicia sesi\xF3n." }, { status: 401, headers: { "Cache-Control": "no-store" } });
       return handleAi(req, account, { db: env3.DB, provider: chooseProvider(env3), assets: (file) => env3.ASSETS.fetch(new Request(new URL(file, url.origin))), waitUntil: (task) => ctx.waitUntil(task) });
+    }
+    if (path === "/api/enunciados") {
+      if (!account) return Response.json({ error: "Inicia sesi\xF3n." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+      return handleTranscripts(req, env3.DB, /* @__PURE__ */ new Date());
     }
     if (path === "/api/plan") {
       if (!account) return Response.json({ error: "Inicia sesi\xF3n." }, { status: 401, headers: { "Cache-Control": "no-store" } });

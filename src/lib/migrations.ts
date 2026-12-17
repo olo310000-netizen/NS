@@ -72,6 +72,27 @@ export const MIGRATIONS: readonly Migration[] = [
       "UPDATE exercise_transcriptions SET attempts = 0 WHERE stage = 'revision'",
     ],
   },
+  {
+    // Tipos de ejercicio (src/lib/pau-types.ts): topics, los temas del ejercicio que tienen lista
+    // ('[]' si ninguno; null si aún no se ha mirado); types, el resultado ([{topic, type}]; '[]' si
+    // no encaja ninguno o ha fallado). types_lists, la firma de las listas con que se preparó cada
+    // asignatura, y types_ready = 0 si hay que volver a mirar sus temas.
+    id: '2026-12-tipos-de-ejercicio',
+    statements: [
+      'ALTER TABLE exercise_transcriptions ADD COLUMN topics TEXT',
+      'ALTER TABLE exercise_transcriptions ADD COLUMN types TEXT',
+      'ALTER TABLE exercise_transcriptions ADD COLUMN types_model TEXT',
+      'ALTER TABLE exercise_transcriptions ADD COLUMN types_attempts INTEGER DEFAULT 0 NOT NULL',
+      'ALTER TABLE exercise_transcriptions ADD COLUMN types_lease TEXT',
+      'ALTER TABLE transcription_subjects ADD COLUMN types_lists TEXT',
+      'ALTER TABLE transcription_subjects ADD COLUMN types_ready INTEGER DEFAULT 0 NOT NULL',
+      // Solo los que faltan por clasificar: cuando no queda ninguno, mirar la cola no lee nada.
+      `CREATE INDEX IF NOT EXISTS exercise_transcriptions_types ON exercise_transcriptions(queue)
+         WHERE types IS NULL AND topics IS NOT NULL AND topics <> '[]' AND status = 'hecho' AND stage = 'fin'`,
+      // La Biblioteca pide los enunciados de una asignatura: que lea solo los suyos.
+      'CREATE INDEX IF NOT EXISTS exercise_transcriptions_subject ON exercise_transcriptions(subject, stage, status)',
+    ],
+  },
 ];
 
 /** Las sentencias de schema.sql, sin comentarios. */

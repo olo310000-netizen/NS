@@ -389,3 +389,131 @@
     text-align: right;
   }
 }
+
+/* Enunciado transcrito con aspecto de examen de la PAU (exam-statement.tsx). */
+.exercise-content.with-text {
+  position: relative;
+}
+.exam-source {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: -6px -6px 8px 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 11px;
+}
+.exam-source:hover,
+.exam-source[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.exam-paper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 760px;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.exam-paper .md {
+  min-width: 0;
+}
+.exam-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.exam-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.exam-heading strong {
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.exam-points {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.exam-heading .exam-points::before,
+.exam-part .exam-points::before {
+  content: '(';
+}
+.exam-heading .exam-points::after,
+.exam-part .exam-points::after {
+  content: ')';
+}
+.exam-part {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  gap: 0 8px;
+  align-items: baseline;
+}
+.exam-part-label {
+  font-weight: 700;
+}
+.exam-paper figure {
+  margin: 0;
+}
+.exam-images {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+}
+.exam-paper .exam-images img {
+  max-height: 420px;
+  object-fit: contain;
+}
+.exam-figure-text figcaption {
+  padding: 10px 12px;
+  border-left: 3px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-style: italic;
+}
+.exam-instructions {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.exam-instructions summary {
+  cursor: pointer;
+  width: max-content;
+}
+.exam-instructions .md,
+.exam-instructions .md p {
+  margin-top: 8px;
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  .exam-paper {
+    font-size: 14px;
+  }
+  .exam-part {
+    grid-template-columns: 26px minmax(0, 1fr);
+  }
+  .exam-part .exam-points {
+    grid-column: 2;
+  }
+}

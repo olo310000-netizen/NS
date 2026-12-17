@@ -36,6 +36,8 @@ type Transcription = {
   etapas: Record<Stage, number>;
   /** De los que están en la revisión, los que esperan al último modelo. */
   revision_final: number;
+  /** Clasificar por tipo (de los transcritos bien con algún tema que tiene lista). */
+  tipos?: { clasificados: number; sin_tipo: number; pendientes: number };
   asignaturas: (Counts & { asignatura: string; nombre: string; desde: 'imagen' | 'pdf'; preparada: boolean })[];
   modelos: GeminiModel[];
   estimacion: { horas_que_faltan: number | null; revisiones_previstas: number; dudosos_por_ciento: number };
@@ -613,6 +615,13 @@ function TranscriptionPanel({ t }: { t: Transcription }) {
             </span>
           ))}
         </p>
+        {t.tipos && (
+          <p className="admin-facts">
+            <span>Tipos: {number(t.tipos.clasificados)} clasificados</span>
+            <span>Sin tipo: {number(t.tipos.sin_tipo)}</span>
+            <span>Por clasificar: {number(t.tipos.pendientes)}</span>
+          </p>
+        )}
         <ul className="admin-subjects">
           {t.asignaturas.map(subject => {
             const done = subject.ejercicios - subject.pendientes;

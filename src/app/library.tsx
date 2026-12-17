@@ -2,14 +2,15 @@
 // En ordenador e iPad la página no hace scroll: las listas se paginan según el hueco que hay
 // (useElementSize + usePages) y los ejercicios se pasan con flechas o con ← → del teclado.
 import { useEffect, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, FileText, RefreshCw, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, FileText, Image as ImageIcon, RefreshCw, Sparkles, X } from 'lucide-react';
 import { colors, subjects } from '../lib/subjects';
 import { toneStyle } from './tone';
 import { pauTopicName, type PauExam, type PauExercise, type PauFrequency } from '../lib/pau-model';
 import { frequencyWarningText, topicShare } from '../lib/pau-frequency';
 import { OUT_OF_SYLLABUS_LABEL, exerciseOutOfSyllabus, isOutOfSyllabus, topicGroup } from '../lib/pau-syllabus';
-import { usePauLibrary } from './pau-library';
+import { usePauLibrary, type LibraryExercise } from './pau-library';
 import { ExamAnswers, ExternalAnswer, ReadingKey, hasLinkedAnswer } from './exam-answers';
+import { ExamStatement } from './exam-statement';
 import { Pager, Tabs, fitCount, useElementSize, useFitScreen, usePages } from './fit-screen';
 import { Modal } from './grades-ui';
 
@@ -87,7 +88,7 @@ export default function Library({
   allowed: string[];
   progress: Record<string, string>;
   mutate: (body: Record<string, unknown>) => Promise<boolean>;
-  onHelp: (exercise: PauExercise) => void;
+  onHelp: (exercise: LibraryExercise) => void;
   /** Hay un panel encima (Explícame): las flechas del teclado no cambian de ejercicio. */
   paused: boolean;
   onError: (message: string) => void;
@@ -521,7 +522,7 @@ function ExerciseViewer({
   busy: boolean;
   progress: Record<string, string>;
   mutate: (body: Record<string, unknown>) => Promise<boolean>;
-  onHelp: (exercise: PauExercise) => void;
+  onHelp: (exercise: LibraryExercise) => void;
   paused: boolean;
 }) {
   const [at, setAt] = useState(0);
@@ -604,6 +605,7 @@ function ExerciseViewer({
             subject={route.subject}
             share={shareOf(exercise, library.frequency, route.kind === 'topic' ? route.topic : undefined)}
             exam={library.examById.get(exercise.examId)}
+            transcript={library.transcript(exercise.id)}
             signedIn={signedIn}
             busy={busy}
             status={progress[exercise.id]}
@@ -626,6 +628,7 @@ function ExerciseCard({
   subject,
   share,
   exam,
+  transcript,
   signedIn,
   busy,
   status,
@@ -637,14 +640,17 @@ function ExerciseCard({
   subject: string;
   share: { text: string; title: string } | null;
   exam?: PauExam;
+  /** Enunciado en texto revisado y fiable (si no, la imagen o el PDF). */
+  transcript?: string;
   signedIn: boolean;
   busy: boolean;
   status?: string;
   mutate: (body: Record<string, unknown>) => Promise<boolean>;
-  onHelp: (exercise: PauExercise) => void;
+  onHelp: (exercise: LibraryExercise) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [steps, setSteps] = useState(false);
+  const [original, setOriginal] = useState(false);
   const solution = e.solution;
   return (
     <article className={'panel exercise-card' + (open ? ' with-solution' : '')}>
@@ -692,24 +698,17 @@ function ExerciseCard({
         </div>
       </header>
       <div className="exercise-body">
-        <div className="exercise-content">
-          {e.cut === 'pagina' && (
-            <p className="transcription-warning">Sección original por tema y página: incluye varias preguntas, todavía no separadas individualmente.</p>
+        <div className={'exercise-content' + (transcript ? ' with-text' : '')}>
+          {transcript && (
+            <button type="button" className="exam-source" aria-pressed={original} onClick={() => setOriginal(!original)}>
+              {original ? <FileText size={14} /> : <ImageIcon size={14} />}
+              {original ? 'Ver texto' : 'Ver original'}
+            </button>
           )}
-          {e.context && <p>{e.context}</p>}
-          {e.pdf ? (
-            <iframe title={e.number} className="sheet-view" src={e.pdf} loading="lazy" />
-          ) : e.statement && e.statement.origin !== 'automatica' ? (
-            <p>{e.statement.text}</p>
-          ) : e.images.length ? (
-            e.images.map(src => <img key={src} src={src} alt={'Enunciado original · ' + e.number} loading="lazy" />)
-          ) : e.statement ? (
-            <>
-              <p className="transcription-warning">Transcripción automática; fórmulas y figuras pendientes de maquetación. Comprueba el original.</p>
-              <pre>{e.statement.text}</pre>
-            </>
+          {transcript && !original ? (
+            <ExamStatement text={transcript} subject={subject} images={e.images} alt={'Original · ' + e.number} />
           ) : (
-            <p>Esta entrada está indexada por tema y página. La separación del enunciado individual está pendiente; consulta el original.</p>
+            <OriginalStatement exercise={e} />
           )}
           {e.officialKey && <ReadingKey answerKey={exam?.keys?.[e.officialKey]} grammar={e.officialKey === 'grammar'} />}
           <ExternalAnswer href={e.solvedLink} />
@@ -768,7 +767,7 @@ function ExerciseCard({
           Original {e.page ? '· pág. ' + e.page : 'del examen'} ↗
         </a>
         {signedIn && (
-          <button type="button" className="ai-open" onClick={() => onHelp(e)}>
+          <button type="button" className="ai-open" onClick={() => onHelp(transcript ? { ...e, transcript } : e)}>
             <Sparkles size={15} />
             Explícame
           </button>
@@ -781,6 +780,32 @@ function ExerciseCard({
         )}
       </div>
     </article>
+  );
+}
+
+/** El enunciado como está en el original: PDF, texto propio, imágenes o transcripción automática. */
+function OriginalStatement({ exercise: e }: { exercise: PauExercise }) {
+  return (
+    <>
+      {e.cut === 'pagina' && (
+        <p className="transcription-warning">Sección original por tema y página: incluye varias preguntas, todavía no separadas individualmente.</p>
+      )}
+      {e.context && <p>{e.context}</p>}
+      {e.pdf ? (
+        <iframe title={e.number} className="sheet-view" src={e.pdf} loading="lazy" />
+      ) : e.statement && e.statement.origin !== 'automatica' ? (
+        <p>{e.statement.text}</p>
+      ) : e.images.length ? (
+        e.images.map(src => <img key={src} src={src} alt={'Enunciado original · ' + e.number} loading="lazy" />)
+      ) : e.statement ? (
+        <>
+          <p className="transcription-warning">Transcripción automática; fórmulas y figuras pendientes de maquetación. Comprueba el original.</p>
+          <pre>{e.statement.text}</pre>
+        </>
+      ) : (
+        <p>Esta entrada está indexada por tema y página. La separación del enunciado individual está pendiente; consulta el original.</p>
+      )}
+    </>
   );
 }
 

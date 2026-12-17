@@ -278,3 +278,40 @@ export function judgeReview(
   if (verdict.note === SHORT && agrees) return { status: 'hecho', note: null, agreement: best };
   return { status: 'dudoso', note: verdict.note ?? null, agreement: best };
 }
+
+// ---------- Tipos de ejercicio ----------
+
+/** Caracteres como mucho de cada enunciado al clasificar (para el tipo basta con el principio). */
+const TYPE_TEXT_CHARS = 2500;
+
+/**
+ * Lo que se manda para clasificar ejercicios ya transcritos por tipo (solo texto, varios por
+ * petición): cada uno con su lista numerada de tipos posibles (src/lib/pau-types.ts).
+ */
+export function typeParts(subject: string, items: { options: { topic: string; type: string }[]; text: string }[]): GeminiPart[] {
+  const name = subjects[subject] ?? subject;
+  const intro =
+    `Clasificas ejercicios de exámenes de la PAU de Andalucía (${name}) por tipo. Cada ejercicio trae su enunciado y una lista numerada de tipos posibles.\n` +
+    `Responde con los números de los tipos que le corresponden: uno, o varios separados por comas si tiene apartados de tipos distintos (como mucho 3). ` +
+    `Si no encaja ninguno, responde 0. Fíjate en lo que se pide, no en palabras sueltas.\n` +
+    `Son ${items.length} ejercicios. Para cada uno escribe una línea con su marca, exactamente así: ${mark(0)}, y debajo solo los números. No escribas nada más.`;
+  const body = items.map((item, i) => {
+    const options = item.options.map((option, n) => `${n + 1}. ${option.topic} → ${option.type}`).join('\n');
+    const text = item.text.length > TYPE_TEXT_CHARS ? item.text.slice(0, TYPE_TEXT_CHARS) + ' […]' : item.text;
+    return `${mark(i)}\nTipos posibles:\n${options}\nEnunciado:\n${text}`;
+  });
+  return [{ text: `${intro}\n\n${body.join('\n\n')}` }];
+}
+
+/** Las respuestas de una clasificación, en orden (aunque la marca y los números vayan en la misma línea). */
+export function parseTypeBatch(text: string, count: number): (string | null)[] {
+  const found: (string | null)[] = Array(count).fill(null);
+  const marks = [...text.matchAll(/@@@\s*E(\d+)\s*@@@/g)];
+  marks.forEach((match, i) => {
+    const index = Number(match[1]) - 1;
+    if (index < 0 || index >= count || found[index] !== null) return;
+    const end = i + 1 < marks.length ? marks[i + 1].index : text.length;
+    found[index] = text.slice(match.index + match[0].length, end).trim() || null;
+  });
+  return found;
+}

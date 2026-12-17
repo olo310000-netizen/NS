@@ -13,6 +13,8 @@ import { defaultSubjectConfig } from '../grades-schema.ts';
 import { readGrades } from '../grades-store.ts';
 import { pauTopicName, type PauExam, type PauExercise, type PauSubjectData } from '../pau-model.ts';
 import { frequencyWarningText, pauFrequency, topicShare } from '../pau-frequency.ts';
+import { withTypes } from '../pau-types.ts';
+import { subjectTypes } from '../transcripts.ts';
 import { subjectIds, subjects } from '../subjects.ts';
 import { isOfficialSource, subjectData, type AssetFetcher } from './exercise.ts';
 import type { AiTool } from './provider.ts';
@@ -321,7 +323,10 @@ function topicCounts(data: PauSubjectData) {
 
 async function frequentTopics(args: Args<'temas_frecuentes'>, ctx: ToolContext): Promise<ToolOutput> {
   const data = await load(ctx, args.asignatura);
-  const frequency = data.frequency ?? pauFrequency(data.subject, data.exams, data.exercises);
+  // Con los tipos de la clasificación (si los hay), se vuelve a contar como en la Biblioteca.
+  const types = await subjectTypes(ctx.db, data.subject);
+  const exercises = types.size ? data.exercises.map(exercise => withTypes(exercise, types.get(exercise.id))) : data.exercises;
+  const frequency = types.size || !data.frequency ? pauFrequency(data.subject, data.exams, exercises) : data.frequency;
   const counts = new Map(topicCounts(data).map(row => [row.id, row]));
   const reliable = !frequency.warning;
   const rows = [...frequency.topics.filter(topic => !topic.generic), ...frequency.topics.filter(topic => topic.generic)].map(topic => ({

@@ -8,6 +8,8 @@
 import type { PauExam, PauExercise, PauSubjectData } from '../pau-model.ts';
 import { pauSubjectFile } from '../pau-model.ts';
 import { subjectIds, subjects } from '../subjects.ts';
+import { needsImage } from '../exam-text.ts';
+import { readTranscript } from '../transcripts.ts';
 import { AI_LIMITS } from './config.ts';
 import type { ContextImage, ExerciseContext } from './prompts.ts';
 
@@ -99,10 +101,13 @@ export async function imageDataUrl(assets: AssetFetcher, path: string): Promise<
   return (await image(assets, path, 'enunciado'))?.url ?? null;
 }
 
-/** Imágenes en orden: enunciado, solución y criterios. Solo formatos que lee el modelo. */
-function imagePaths(exercise: PauExercise): { path: string; kind: ContextImage['kind'] }[] {
+/**
+ * Imágenes en orden: enunciado, solución y criterios. Solo formatos que lee el modelo. Sin las del
+ * enunciado si ya está en texto fiable y no tiene figuras (gasta menos y se entiende igual).
+ */
+function imagePaths(exercise: PauExercise, statementImages = true): { path: string; kind: ContextImage['kind'] }[] {
   return [
-    ...exercise.images.map(path => ({ path, kind: 'enunciado' as const })),
+    ...(statementImages ? exercise.images : []).map(path => ({ path, kind: 'enunciado' as const })),
     ...(exercise.solution?.images ?? []).map(image => ({ path: image.src, kind: 'solucion' as const })),
     ...(exercise.criteriaImages ?? []).map(path => ({ path, kind: 'criterios' as const })),
   ]
@@ -120,16 +125,28 @@ function officialKey(exercise: PauExercise, exam: PauExam): string | undefined {
 
 const isSubject = (subject: string) => subject !== 'general' && (subjectIds as readonly string[]).includes(subject);
 
-/** El contexto del ejercicio, o null si la asignatura o el ejercicio no existen. */
-export async function loadExerciseContext(assets: AssetFetcher, subject: string, exerciseId: string): Promise<ExerciseContext | null> {
+/**
+ * El contexto del ejercicio, o null si la asignatura o el ejercicio no existen. Con `db`, si el
+ * ejercicio no tiene enunciado en texto (o solo uno automático), usa su transcripción fiable.
+ */
+export async function loadExerciseContext(
+  assets: AssetFetcher,
+  subject: string,
+  exerciseId: string,
+  db?: D1Database,
+): Promise<ExerciseContext | null> {
   if (!isSubject(subject)) return null;
   const data = await subjectData(assets, subject);
   const exercise = data?.exercises.find(e => e.id === exerciseId);
   const exam = exercise && data!.exams.find(e => e.id === exercise.examId);
   if (!exercise || !exam) return null;
 
+  const own = exercise.statement && exercise.statement.origin !== 'automatica' ? exercise.statement : undefined;
+  const transcript = !own && db ? await readTranscript(db, exercise.id) : null;
+  const statement: ExerciseContext['statement'] = own ?? (transcript ? { text: transcript, origin: 'transcripcion' } : exercise.statement);
+  const statementImages = !transcript || exercise.cut !== 'ejercicio' || needsImage(subject, transcript);
   const [images, examText, criteriaText] = await Promise.all([
-    Promise.all(imagePaths(exercise).map(({ path, kind }) => image(assets, path, kind))),
+    Promise.all(imagePaths(exercise, statementImages).map(({ path, kind }) => image(assets, path, kind))),
     text(assets, exam.text),
     text(assets, exam.criteriaText),
   ]);
@@ -140,7 +157,7 @@ export async function loadExerciseContext(assets: AssetFetcher, subject: string,
     session: exercise.session,
     number: exercise.number,
     wholePage: exercise.cut !== 'ejercicio',
-    statement: exercise.statement,
+    statement,
     examText,
     solution: solution && {
       text: solution.text,

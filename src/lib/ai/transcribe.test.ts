@@ -273,6 +273,8 @@ type Fixture = {
   missing?: string[];
   /** Tamaño de cada imagen (bytes) para probar el tope de la pasada. */
   size?: number;
+  /** Temas de cada ejercicio (por defecto, ninguno). */
+  topics?: Record<string, string[]>;
 };
 
 const ALL_MODELS: Record<GeminiModelKey, string> = {
@@ -296,7 +298,7 @@ const fileContent = (data: string) => Buffer.from(data, 'base64').toString('lati
 function fakeAssets(fixture: Fixture): AssetFetcher {
   const subjectFiles = new Map<string, object>();
   for (const [subject, ids] of Object.entries(fixture.images ?? {})) {
-    const exercises: object[] = ids.map(id => ({ id, examId: `${subject}-x`, number: id, topics: [], images: [`/pau-practice/${id}.webp`] }));
+    const exercises: object[] = ids.map(id => ({ id, examId: `${subject}-x`, number: id, topics: fixture.topics?.[id] ?? [], images: [`/pau-practice/${id}.webp`] }));
     exercises.push({
       id: `${subject}-con-texto`,
       examId: `${subject}-x`,
@@ -312,7 +314,7 @@ function fakeAssets(fixture: Fixture): AssetFetcher {
       subject,
       exams: Object.keys(exams).map(exam => ({ id: exam, pdf: `/pau/${exam}.pdf` })),
       exercises: Object.entries(exams).flatMap(([exam, ids]) =>
-        ids.map(id => ({ id, examId: exam, number: id, topics: [], images: id.endsWith('-sin') ? [] : [`/exercises/${id}.png`] })),
+        ids.map(id => ({ id, examId: exam, number: id, topics: fixture.topics?.[id] ?? [], images: id.endsWith('-sin') ? [] : [`/exercises/${id}.png`] })),
       ),
     });
   }
@@ -342,7 +344,14 @@ type Reply = string | { status: number; json?: object } | { cut: true; text: str
  * (por defecto, EXERCISE); error(model) hace fallar todas las peticiones de un modelo.
  */
 function fakeGemini(
-  options: { models?: string[]; answer?: (model: string, id: string) => string; error?: (model: string) => Reply | undefined; list?: Reply } = {},
+  options: {
+    models?: string[];
+    answer?: (model: string, id: string) => string;
+    error?: (model: string) => Reply | undefined;
+    list?: Reply;
+    /** Respuesta a cada ejercicio al clasificar por tipo (por defecto «1»), con su enunciado. */
+    types?: (statement: string) => string;
+  } = {},
 ) {
   const calls: Call[] = [];
   let lists = 0;
@@ -360,6 +369,15 @@ function fakeGemini(
     const body = JSON.parse(init.body as string);
     const parts = body.contents[0].parts as ({ text: string } | { inlineData: { mimeType: string; data: string } })[];
     const files = parts.filter(part => 'inlineData' in part).map(part => fileContent((part as { inlineData: { data: string } }).inlineData.data));
+    const prompt = (parts[0] as { text: string }).text;
+    if (prompt.startsWith('Clasificas ejercicios')) {
+      const statements = [...prompt.matchAll(/^@@@ E\d+ @@@\nTipos posibles:\n[\s\S]*?\nEnunciado:\n([\s\S]*?)(?=\n\n@@@ E\d+ @@@\n|$)/gm)].map(match => match[1]);
+      calls.push({ model, key, ids: statements, pdf: null, labels: [], body });
+      const failure = options.error?.(model);
+      if (failure && typeof failure === 'object' && 'status' in failure) return Response.json(failure.json ?? { error: { message: 'fallo' } }, { status: failure.status });
+      const out = statements.map((statement, i) => `${mark(i)}\n${options.types?.(statement) ?? '1'}`).join('\n');
+      return Response.json({ candidates: [{ content: { parts: [{ text: out }] }, finishReason: 'STOP' }], usageMetadata: { totalTokenCount: 300 * statements.length } });
+    }
     const pdf = files.find(file => file.startsWith('PDF:'))?.slice(4) ?? null;
     const labels = pdf ? [...(parts[0] as { text: string }).text.matchAll(/^@@@ E\d+ @@@: (.+)$/gm)].map(match => match[1]) : [];
     const ids = pdf ? labels : [...new Set(files.map(file => file.slice(4)))];
@@ -854,6 +872,60 @@ test('un modelo que no tiene la clave no se usa; si la API ya no da un id, se us
     lite35: ['no está', null],
     flash38: ['listo', 'gemini-3.8-flash-preview-09-2026'],
   });
+});
+
+// ---------- Tipos de ejercicio ----------
+
+const lenguaTopics = { l1: ['Sintaxis'], l2: ['Literatura', 'Sintaxis'], l3: ['Tema que no tiene lista'] };
+const typesOf = async (d: D1Database) =>
+  new Map(
+    (
+      await d.prepare('SELECT exercise_id AS id, topics, types, types_model, types_attempts FROM exercise_transcriptions').all<Record<string, any>>()
+    ).results.map(row => [row.id, { ...row }]),
+  );
+
+test('tipos: lo transcrito bien se clasifica con Gemma, solo con texto y varios por petición; sin lista de tipos, nada', async () => {
+  const d = await db();
+  const gemini = fakeGemini({ types: () => 'Tipos: 2' });
+  const assets = fakeAssets({ images: { lengua: ['l1', 'l2', 'l3'] }, topics: lenguaTopics });
+  for (let i = 0; i < 6; i++) await run(d, assets, gemini, minutes(i));
+  const after = await typesOf(d);
+  assert.deepEqual(JSON.parse(after.get('l1')!.types), [{ topic: 'Sintaxis', type: 'Clases de oraciones' }]);
+  assert.deepEqual(JSON.parse(after.get('l2')!.types), [{ topic: 'Literatura', type: 'Novela' }], 'numerados en el orden de sus temas');
+  assert.match(after.get('l1')!.types_model, /^gemma/);
+  assert.deepEqual([after.get('l3')!.topics, after.get('l3')!.types], ['[]', null], 'un tema sin lista no se clasifica');
+  const calls = gemini.calls.filter(call => call.labels.length === 0 && call.pdf === null && /Clasificas/.test(call.body.contents[0].parts[0].text));
+  assert.equal(calls.length, 1, 'los dos en una petición');
+  assert.ok(calls[0].body.contents[0].parts.every((part: object) => 'text' in part), 'solo texto, sin imágenes');
+  assert.match(calls[0].body.contents[0].parts[0].text, /1\. Sintaxis → Análisis de oración compuesta/);
+  const data = JSON.parse(await transcriptionExport(d, NOW));
+  assert.deepEqual(data.asignaturas.lengua[0].tipos, [{ topic: 'Sintaxis', type: 'Clases de oraciones' }]);
+  assert.deepEqual((await transcriptionProgress(d, NOW)).tipos, { clasificados: 2, sin_tipo: 0, pendientes: 0 });
+  assert.equal((await run(d, assets, gemini, minutes(7))).skipped, 'nada pendiente');
+});
+
+test('tipos: una respuesta que no vale se reintenta; al tercer intento se queda sin tipo y deja de estar pendiente', async () => {
+  const d = await db();
+  const gemini = fakeGemini({ types: () => 'No lo sé' });
+  const assets = fakeAssets({ images: { lengua: ['l1'] }, topics: lenguaTopics });
+  for (let i = 0; i < 10; i++) await run(d, assets, gemini, minutes(i));
+  const l1 = (await typesOf(d)).get('l1')!;
+  assert.deepEqual([l1.types, l1.types_attempts], ['[]', 3]);
+  assert.equal((await run(d, assets, gemini, minutes(11))).skipped, 'nada pendiente');
+});
+
+test('tipos: si cambian las listas de la asignatura (su firma), se vuelve a clasificar todo', async () => {
+  const d = await db();
+  let answer = '1';
+  const gemini = fakeGemini({ types: () => answer });
+  const assets = fakeAssets({ images: { lengua: ['l1'] }, topics: lenguaTopics });
+  for (let i = 0; i < 6; i++) await run(d, assets, gemini, minutes(i));
+  assert.deepEqual(JSON.parse((await typesOf(d)).get('l1')!.types), [{ topic: 'Sintaxis', type: 'Análisis de oración compuesta' }]);
+  await d.prepare("UPDATE transcription_subjects SET types_lists = 'antigua'").run();
+  answer = '3';
+  const result = await run(d, assets, gemini, minutes(10));
+  assert.equal(result.prepared, 'lengua');
+  assert.deepEqual(JSON.parse((await typesOf(d)).get('l1')!.types), [{ topic: 'Sintaxis', type: 'Funciones sintácticas' }]);
 });
 
 test('nada pendiente: no manda nada', async () => {

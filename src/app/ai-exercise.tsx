@@ -5,14 +5,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Lightbulb, MessageCircle, Sparkles, X } from 'lucide-react';
-import type { PauExercise } from '../lib/pau-model';
+import type { LibraryExercise } from './pau-library';
+import { ExamStatement } from './exam-statement';
 import { subjects } from '../lib/subjects';
 import { LIMIT_MESSAGES, MODE_LABEL, MODE_TEXT, type ExerciseMode } from '../lib/ai/shared';
 import { ChatFooter, Composer, Messages, historyOf, useAiChat } from './ai-chat';
 import { errorText, postJson } from './api-client';
 
-function Statement({ exercise }: { exercise: PauExercise }) {
+function Statement({ exercise, subject }: { exercise: LibraryExercise; subject: string }) {
   const { statement } = exercise;
+  if (exercise.transcript) return <ExamStatement text={exercise.transcript} subject={subject} images={exercise.images} alt={'Original · ' + exercise.number} />;
   if (exercise.pdf) return <iframe title={exercise.number} className="sheet-view" src={exercise.pdf} />;
   return (
     <>
@@ -34,7 +36,7 @@ export function ExerciseHelp({
   onContinue,
 }: {
   subject: string;
-  exercise: PauExercise;
+  exercise: LibraryExercise;
   onClose: () => void;
   onContinue: (conversationId: string) => void;
 }) {
@@ -114,7 +116,7 @@ export function ExerciseHelp({
       </header>
       <div className="ai-study-body">
         <section className="panel ai-study-exercise" aria-label="Enunciado">
-          <Statement exercise={exercise} />
+          <Statement exercise={exercise} subject={subject} />
           <a className="text-button" href={exercise.original} target="_blank" rel="noreferrer">
             Original {exercise.page ? '· pág. ' + exercise.page : 'del examen'} ↗
           </a>

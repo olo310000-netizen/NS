@@ -158,9 +158,10 @@ export type TranscribeStage = 'primera' | 'segunda' | 'pdf' | 'revision';
 /**
  * Lo que hace cada modelo: las etapas, y en la revisión dos trabajos. revision: otra transcripción
  * de un dudoso (no de Dibujo) hecha por un modelo que aún no lo ha transcrito, para comparar; final:
- * Dibujo y lo que sigue sin resolver (lo hace el mejor modelo y su transcripción es la que vale).
+ * Dibujo y lo que sigue sin resolver (lo hace el mejor modelo y su transcripción es la que vale);
+ * tipos: clasificar por tipo los ya transcritos (solo texto; listas en src/lib/pau-types.ts).
  */
-export type WorkStage = TranscribeStage | 'final';
+export type WorkStage = TranscribeStage | 'final' | 'tipos';
 
 export type GeminiModel = {
   name: string;
@@ -192,7 +193,7 @@ export const GEMINI = {
       tpm: 16_000,
       rpd: 14_400,
       // También revisa: Gemma no bloquea por recitación (Flash-Lite sí, con textos de examen que están en internet).
-      stages: ['primera', 'revision'],
+      stages: ['primera', 'revision', 'tipos'],
       batch: 1,
       perRun: 6,
       maxOutput: 2000,
@@ -204,7 +205,7 @@ export const GEMINI = {
       rpm: 30,
       tpm: 16_000,
       rpd: 14_400,
-      stages: ['primera', 'revision'],
+      stages: ['primera', 'revision', 'tipos'],
       batch: 1,
       perRun: 6,
       maxOutput: 2000,
@@ -285,4 +286,6 @@ export const GEMINI = {
   checkModelsHours: 12,
   /** Segundos de espera tras un 429 o un fallo del servicio que no dice cuánto esperar. */
   waitSeconds: 60,
+  /** Clasificar por tipo (solo texto): ejercicios por petición y tokens que se calculan por ejercicio. */
+  types: { batch: 10, tokensPerItem: 900 },
 };

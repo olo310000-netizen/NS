@@ -22,20 +22,20 @@ import {apiJson,postJson,errorText} from './api-client';
 import {summarizeGrades} from '../lib/grades-model';
 import type {GradesData} from '../lib/grades-schema';
 import LibraryScreen,{type LibraryTarget} from './library';
-import type {PauExercise} from '../lib/pau-model';
 import AskScreen from './ai-ask';
 import {StudyPlanScreen} from './study-plan';
 import ThemeSettings from './theme-settings';
 import {applyTheme,storedTheme} from './theme';
 import {parseTheme,type Theme} from '../lib/theme';
 import {ExerciseHelp} from './ai-exercise';
+import type {LibraryExercise} from './pau-library';
 import {countdownText,pauCountdown} from '../lib/pau-dates';
 import {FocusButton,FocusScreen,FocusSettingsPanel,FocusWeekPill,useFocus} from './focus';
 import {parseFocusSettings,type FocusWeek} from '../lib/focus';
 import {streakText,type Streak} from '../lib/streak';
 const iso=isoDay;
 export default function StudyV2({signedIn}:{signedIn:boolean}){
- const [tab,T]=useState('agenda'),[items,I]=useState<Item[]>([]),[progress,P]=useState<Record<string,string>>({}),[busy,B]=useState(false),[error,E]=useState(''),[date,D]=useState(''),[editing,F]=useState<Partial<Item>|null>(null),[help,H]=useState<PauExercise|null>(null);
+ const [tab,T]=useState('agenda'),[items,I]=useState<Item[]>([]),[progress,P]=useState<Record<string,string>>({}),[busy,B]=useState(false),[error,E]=useState(''),[date,D]=useState(''),[editing,F]=useState<Partial<Item>|null>(null),[help,H]=useState<LibraryExercise|null>(null);
  // Biblioteca: ejercicio que hay que abrir (desde el chat) y clave para volver a empezar en la portada.
  const [libraryTarget,setLibraryTarget]=useState<LibraryTarget>(null),[libraryKey,setLibraryKey]=useState(0);
  const [grades,setGrades]=useState<GradesData|null|undefined>(undefined);
