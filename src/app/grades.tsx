@@ -3,7 +3,7 @@
 // En ordenador e iPad todo cabe en la pantalla: lo que no cabe se pagina.
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
-import { CalendarClock, CircleHelp, Plus, Target, TriangleAlert, X } from 'lucide-react';
+import { CalendarClock, CircleHelp, LayoutTemplate, Plus, Target, TriangleAlert, X } from 'lucide-react';
 import type { BachilleratoMean, FirstYear, SecondYearMean, Term } from '../lib/grades-math';
 import { MAX_CUSTOM_SUBJECTS, defaultSubjectConfig, firstYearSchema, newCustomSubjectId } from '../lib/grades-schema';
 import type { GradesData } from '../lib/grades-schema';
@@ -16,6 +16,7 @@ import { scenarioWithOfficialMean } from '../lib/pau-scenario';
 import SubjectView, { NoteDialog } from './grades-subject';
 import type { SubjectTab } from './grades-subject';
 import { TermMeansChart } from './grades-charts';
+import { TemplateImport, TemplateUpdate, outdatedTemplates } from './grades-template';
 import {
   Modal,
   Pager,
@@ -80,6 +81,8 @@ export default function Grades({
   const [open, setOpen] = useState<{ id: string; tab: SubjectTab; term?: Term } | null>(null);
   const [view, setView] = useState<View>('asignaturas');
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [imported, setImported] = useState('');
   const [noteFor, setNoteFor] = useState<GradeAlert | null>(null);
   // Las notas de 1.º y de 2.º van separadas: se ve un curso cada vez.
   const [shown, setShown] = useState<1 | 2>(course);
@@ -128,6 +131,7 @@ export default function Grades({
 
   const customCount = summary.subjects.filter(item => item.custom).length;
   const noteSubject = noteFor && summary.subjects.find(item => item.id === noteFor.subject);
+  const outdated = outdatedTemplates(data);
 
   return (
     <section className={'grades grades-screen grades-overview' + (fit ? ' fit' : '')}>
@@ -155,13 +159,26 @@ export default function Grades({
           <Tabs tabs={COURSES} value={String(shown) as '1' | '2'} onChange={value => setShown(value === '1' ? 1 : 2)} label="Curso" />
           <Tabs tabs={VIEWS} value={view} onChange={setView} label="Vista de Notas" />
         </div>
-        {customCount < MAX_CUSTOM_SUBJECTS ? (
-          <button className="text-button" onClick={() => setAdding(true)}>
-            <Plus size={15} /> Añadir asignatura propia
+        <div className="grades-toolbar-right">
+          {outdated.map(template => (
+            <TemplateUpdate key={template.code} code={template.code} name={template.name} busy={busy} mutate={mutate} />
+          ))}
+          {imported && (
+            <span className="grades-notice" role="status">
+              {imported}
+            </span>
+          )}
+          <button className="text-button" onClick={() => setImporting(true)}>
+            <LayoutTemplate size={15} /> Importar plantilla
           </button>
-        ) : (
-          <span className="grades-hint">Tienes {MAX_CUSTOM_SUBJECTS} asignaturas propias, que es el máximo.</span>
-        )}
+          {customCount < MAX_CUSTOM_SUBJECTS ? (
+            <button className="text-button" onClick={() => setAdding(true)}>
+              <Plus size={15} /> Añadir asignatura propia
+            </button>
+          ) : (
+            <span className="grades-hint">Tienes {MAX_CUSTOM_SUBJECTS} asignaturas propias, que es el máximo.</span>
+          )}
+        </div>
       </div>
 
       <div
@@ -184,6 +201,19 @@ export default function Grades({
           mutate={mutate}
           onClose={() => setNoteFor(null)}
         />
+      )}
+      {importing && (
+        <Modal title="Importar plantilla de clase" onClose={() => setImporting(false)}>
+          <TemplateImport
+            allowed={[...allowed, ...firstAllowed]}
+            busy={busy}
+            mutate={mutate}
+            onDone={message => {
+              setImporting(false);
+              setImported(message);
+            }}
+          />
+        </Modal>
       )}
       {adding && (
         <Modal title="Añadir asignatura propia" onClose={() => setAdding(false)}>

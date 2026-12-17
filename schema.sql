@@ -220,6 +220,16 @@ CREATE TABLE IF NOT EXISTS app_settings (
 	value TEXT NOT NULL,
 	updated_at TEXT NOT NULL
 );
+-- Plantillas de clase de Notas (src/lib/class-templates.ts): las crea el administrador en
+-- /admin con un código (2BA…). Solo configuración (categorías, criterios y pruebas), nunca
+-- notas: no son datos de ningún alumno. version sube cuando cambian los datos.
+CREATE TABLE IF NOT EXISTS class_templates (
+	code TEXT PRIMARY KEY,
+	name TEXT NOT NULL,
+	data TEXT NOT NULL,
+	version INTEGER DEFAULT 1 NOT NULL,
+	updated_at TEXT NOT NULL
+);
 -- Cuentas (src/lib/accounts.ts). id es el que usan todas las tablas (user_id): en las de
 -- Google, el «sub» de Google de siempre; en las de correo y contraseña, «u-…». email en
 -- minúsculas. method: google, password o google,password. password: PBKDF2

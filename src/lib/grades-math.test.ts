@@ -456,3 +456,151 @@ describe('¿Qué nota necesito? (neededForTerm y neededForCourse)', () => {
     assert.equal(mainCategory([]), null);
   });
 });
+
+// ---------- Por criterios, subida por tema y bonus de lectura ----------
+
+const byCriteria = (tests: GradingRules['tests'] = [], extra: Partial<GradingRules> = {}): GradingRules => ({
+  ...singleCategory(),
+  method: 'criterios',
+  tests,
+  ...extra,
+});
+/** Una prueba con sus criterios (o su prueba de la configuración). */
+const prueba = (term: number, mark: number, criteria: string[], extra: Partial<MarkEntry> = {}): MarkEntry => ({
+  ...nota(term, 'general', mark),
+  criteria,
+  ...extra,
+});
+
+describe('por criterios', () => {
+  test('cada criterio es la media de las pruebas donde sale y el trimestre, la media de los criterios', () => {
+    // Comentario 4,45 (11 criterios) y exposición 8,5 (6 criterios; 8.1 en las dos).
+    // 10 criterios con 4,45, 5 con 8,5 y 8.1 con (4,45 + 8,5) / 2 = 6,475 → 93,475 / 16 = 5,8421875.
+    const entries = [
+      prueba(1, 4.45, ['4.1', '4.2', '5.1', '5.2', '7.1', '7.2', '8.1', '9.1', '9.2', '9.3', '10.1']),
+      prueba(1, 8.5, ['3.1', '3.2', '6.1', '6.2', '8.1', '8.2']),
+    ];
+    const score = termScore(byCriteria(), entries, 1);
+    near(score.value, 5.8421875);
+    assert.equal(Math.round((score.value as number) * 100) / 100, 5.84);
+    assert.equal(score.criteria.length, 16);
+    near(score.criteria.find(c => c.id === '8.1')!.mean, 6.475);
+    assert.equal(score.criteria.find(c => c.id === '8.1')!.count, 2);
+  });
+
+  test('un criterio repetido en la misma prueba cuenta una vez', () => {
+    // 1.1 dos veces en la prueba de 6 y una en la de 8: (6 + 8) / 2 = 7.
+    const score = termScore(byCriteria(), [prueba(1, 6, ['1.1', '1.1']), prueba(1, 8, ['1.1'])], 1);
+    near(score.value, 7);
+    assert.equal(score.criteria[0].count, 2);
+  });
+
+  test('una prueba sin criterios no cuenta; sin pruebas con criterios, sin nota', () => {
+    near(termScore(byCriteria(), [prueba(1, 2, []), prueba(1, 9, ['1.1'])], 1).value, 9);
+    assert.equal(termScore(byCriteria(), [prueba(1, 2, [])], 1).value, null);
+  });
+
+  test('los criterios salen de la prueba de la configuración', () => {
+    const tests = [{ id: 'ex1', name: 'Examen 1', term: 1, category: '', criteria: ['1.1', '1.2'], special: '' as const, averageWith: '' }];
+    const score = termScore(byCriteria(tests), [prueba(1, 6, [], { test: 'ex1' })], 1);
+    near(score.value, 6);
+    assert.deepEqual(
+      score.criteria.map(c => c.id),
+      ['1.1', '1.2'],
+    );
+  });
+
+  test('una recuperación con los mismos criterios hace media solo con su examen', () => {
+    // Examen A (1.1, 1.2) 4 y su recuperación 6 → A cuenta 5. Examen B (1.2, 2.1) 8.
+    // 1.1 = 5; 1.2 = (5 + 8) / 2 = 6,5; 2.1 = 8 → (5 + 6,5 + 8) / 3 = 6,5.
+    const tests = [
+      { id: 'a', name: 'Examen A', term: 1, category: '', criteria: ['1.1', '1.2'], special: '' as const, averageWith: '' },
+      { id: 'a-rec', name: 'Recuperación A', term: 1, category: '', criteria: ['1.1', '1.2'], special: '' as const, averageWith: 'a' },
+      { id: 'b', name: 'Examen B', term: 1, category: '', criteria: ['1.2', '2.1'], special: '' as const, averageWith: '' },
+    ];
+    const entries = [prueba(1, 4, [], { test: 'a' }), prueba(1, 6, [], { test: 'a-rec' }), prueba(1, 8, [], { test: 'b' })];
+    near(termScore(byCriteria(tests), entries, 1).value, 6.5);
+  });
+
+  test('una recuperación de solo un criterio hace media con su examen solo en ese criterio', () => {
+    // Examen 2 (4.3, 2.1) 4 y recuperación (4.3) 8: 4.3 = 6 y 2.1 = 4 → 5.
+    const tests = [
+      { id: 'ex2', name: 'Examen 2', term: 1, category: '', criteria: ['4.3', '2.1'], special: '' as const, averageWith: '' },
+      { id: 'rec2', name: 'Recuperación examen 2', term: 1, category: '', criteria: ['4.3'], special: '' as const, averageWith: 'ex2' },
+    ];
+    near(termScore(byCriteria(tests), [prueba(1, 4, [], { test: 'ex2' }), prueba(1, 8, [], { test: 'rec2' })], 1).value, 5);
+    // Sin el examen, la recuperación cuenta como una prueba más.
+    near(termScore(byCriteria(tests), [prueba(1, 8, [], { test: 'rec2' })], 1).value, 8);
+  });
+
+  test('«no cuenta»: se apunta, pero no entra en la nota', () => {
+    const tests = [{ id: 'trabajo', name: 'Trabajo', term: 1, category: '', criteria: ['1.1'], special: 'no_cuenta' as const, averageWith: '' }];
+    near(termScore(byCriteria(tests), [prueba(1, 2, [], { test: 'trabajo' }), prueba(1, 7, ['1.1'])], 1).value, 7);
+  });
+});
+
+describe('subida por tema', () => {
+  const temas = (marks: number[]) => marks.map((mark, i) => prueba(1, mark, [`Tema ${i + 1}`], { date: `2026-10-0${i + 1}` }));
+  const subida = (mark: number, criteria: string[]) => prueba(1, mark, criteria, { special: 'subida', date: '2026-11-20' });
+
+  test('si sacas al menos la media que tenías en esos temas, pasan a tener esa nota', () => {
+    // 7,5 / 8 / 8,5 (media 8) y subida de los tres con 8,25 → los tres 8,25.
+    const score = termScore(byCriteria(), [...temas([7.5, 8, 8.5]), subida(8.25, ['Tema 1', 'Tema 2', 'Tema 3'])], 1);
+    near(score.value, 8.25);
+    assert.deepEqual(
+      score.criteria.map(c => c.mean),
+      [8.25, 8.25, 8.25],
+    );
+    // 7 / 7 y subida de los dos con 9 → 9 los dos.
+    near(termScore(byCriteria(), [...temas([7, 7]), subida(9, ['Tema 1', 'Tema 2'])], 1).value, 9);
+  });
+
+  test('si sacas menos, se quedan como estaban; solo cambian los temas de la subida', () => {
+    near(termScore(byCriteria(), [...temas([7.5, 8, 8.5]), subida(7, ['Tema 1', 'Tema 2', 'Tema 3'])], 1).value, 8);
+    // Subida del tema 1 (tenía 6) con 9: 9, 8 y 8,5 → 8,5.
+    near(termScore(byCriteria(), [...temas([6, 8, 8.5]), subida(9, ['Tema 1'])], 1).value, 8.5);
+  });
+
+  test('la subida de la configuración vale para los temas que elige la nota', () => {
+    // La prueba «Subida por tema» tiene los tres temas, pero esta nota solo sube el tema 1.
+    const tests = [
+      { id: 'subida', name: 'Subida por tema', term: 0, category: '', criteria: ['Tema 1', 'Tema 2', 'Tema 3'], special: 'subida' as const, averageWith: '' },
+    ];
+    const entries = [...temas([6, 8, 8.5]), prueba(1, 9, ['Tema 1'], { test: 'subida', date: '2026-11-20' })];
+    near(termScore(byCriteria(tests), entries, 1).value, 8.5);
+    // Sin temas propios, los de la prueba: 6, 8 y 8,5 (media 7,5) con 9 → los tres 9.
+    const all = [...temas([6, 8, 8.5]), prueba(1, 9, [], { test: 'subida', date: '2026-11-20' })];
+    near(termScore(byCriteria(tests), all, 1).value, 9);
+  });
+});
+
+describe('bonus de lectura', () => {
+  const lectura = (mark: number) => ({ ...nota(1, 'general', mark), special: 'lectura' as const });
+
+  test('con un 5 o más suma la nota entre 10 al trimestre, como mucho hasta 10', () => {
+    near(termScore(singleCategory(), [nota(1, 'general', 6), lectura(8)], 1).value, 6.8);
+    near(termScore(singleCategory(), [nota(1, 'general', 6), lectura(4.9)], 1).value, 6);
+    near(termScore(singleCategory(), [nota(1, 'general', 9.5), lectura(9)], 1).value, 10);
+    near(termScore(byCriteria(), [prueba(1, 6, ['1.1']), lectura(5)], 1).value, 6.5);
+    near(termScore(singleCategory(), [nota(1, 'general', 6), lectura(8)], 1).bonus, 0.8);
+  });
+
+  test('sin otras notas no hay nota del trimestre; en la final cuenta con el bonus', () => {
+    assert.equal(termScore(singleCategory(), [lectura(8)], 1).value, null);
+    near(subjectScore(singleCategory(), [nota(1, 'general', 6), lectura(8), nota(2, 'general', 7), nota(3, 'general', 8)]).final.value!, (6.8 + 7 + 8) / 3);
+  });
+});
+
+describe('¿Qué nota necesito? por criterios', () => {
+  test('el próximo examen cuenta en los criterios de su prueba', () => {
+    // 1.1 con un 4; el próximo, de 1.1: (4 + x) / 2 = 5 → 6.
+    const result = neededForTerm(byCriteria(), [prueba(1, 4, ['1.1'])], { term: 1, category: 'general', weight: 1, criteria: ['1.1'] }, 5);
+    assert.equal(result.status, 'needed');
+    near((result as { mark: number }).mark, 6);
+    // De un criterio nuevo (2.1): (4 + x) / 2 = 5 → 6 también; con la prueba de la configuración, sus criterios.
+    const tests = [{ id: 'ex', name: 'Examen', term: 1, category: '', criteria: ['1.1', '2.1'], special: '' as const, averageWith: '' }];
+    const withTest = neededForTerm(byCriteria(tests), [prueba(1, 4, ['1.1'])], { term: 1, category: 'general', weight: 1, test: 'ex' }, 5);
+    // 1.1 = (4 + x) / 2, 2.1 = x → ((4 + x) / 2 + x) / 2 = 5 → x = 16/3.
+    near((withTest as { mark: number }).mark, 16 / 3);
+  });
+});

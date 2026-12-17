@@ -253,3 +253,45 @@ test('las asignaturas propias guardan su curso; las de antes son de 2.º', () =>
   assert.equal(subjectConfigSchema.safeParse({ ...defaultSubjectConfig('x'), course: 3 }).success, false);
   assert.equal(defaultSubjectConfig('Psicología', 1).course, 1);
 });
+
+describe('por criterios y pruebas', () => {
+  const general = [{ id: 'general', name: 'General', percent: 100 }];
+  const test1 = { id: 'ex1', name: 'Examen 1', term: 1, criteria: ['2.1', ' 3.1 ', '2.1'] };
+
+  test('método por criterios con sus pruebas; los criterios, sin espacios ni repetidos', () => {
+    const config = subjectConfigSchema.parse({ categories: general, method: 'criterios', tests: [test1, { id: 'rec1', name: 'Recuperación', averageWith: 'ex1', criteria: ['2.1'] }] });
+    assert.equal(config.method, 'criterios');
+    assert.deepEqual(config.tests[0], { id: 'ex1', name: 'Examen 1', term: 1, category: '', criteria: ['2.1', '3.1'], special: '', averageWith: '' });
+    assert.equal(config.tests[1].term, 0);
+    assert.equal(config.template, null);
+    // Lo de antes (sin método ni pruebas) sigue valiendo: por categorías, sin pruebas.
+    const old = subjectConfigSchema.parse({ categories: general });
+    assert.equal(old.method, 'categorias');
+    assert.deepEqual(old.tests, []);
+  });
+
+  test('las pruebas: ids sin repetir, «hace media con» una prueba que existe y categorías que existen', () => {
+    assert.match(firstMessage(subjectConfigSchema.safeParse({ categories: general, tests: [test1, test1] })), /prueba repetida/i);
+    assert.match(
+      firstMessage(subjectConfigSchema.safeParse({ categories: general, tests: [{ ...test1, averageWith: 'nada' }] })),
+      /hace media con una prueba que no existe/,
+    );
+    assert.match(firstMessage(subjectConfigSchema.safeParse({ categories: general, tests: [{ ...test1, category: 'otra' }] })), /categoría que no existe/);
+    assert.equal(subjectConfigSchema.safeParse({ categories: general, tests: [{ ...test1, special: 'magia' }] }).success, false);
+  });
+
+  test('una nota puede llevar su prueba y sus criterios (la subida, los temas que sube)', () => {
+    const item = gradeItemSchema.parse({ ...validItem, test: 'subida', criteria: ['Tema 1', 'Tema 2'] });
+    assert.equal(item.test, 'subida');
+    assert.deepEqual(item.criteria, ['Tema 1', 'Tema 2']);
+    const plain = gradeItemSchema.parse(validItem);
+    assert.equal(plain.test, '');
+    assert.deepEqual(plain.criteria, []);
+  });
+
+  test('de dónde viene la configuración (plantilla de clase)', () => {
+    const config = subjectConfigSchema.parse({ categories: general, template: { code: '2BA', version: 3 } });
+    assert.deepEqual(config.template, { code: '2BA', version: 3 });
+    assert.equal(subjectConfigSchema.safeParse({ categories: general, template: { code: 'no vale', version: 1 } }).success, false);
+  });
+});

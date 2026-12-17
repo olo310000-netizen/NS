@@ -10,6 +10,10 @@ export const CUSTOM_SUBJECT_PREFIX = 'propia-';
 export const MAX_GRADE_ITEMS = 500;
 export const MAX_CUSTOM_SUBJECTS = 30;
 export const MAX_CATEGORIES = 10;
+export const MAX_TESTS = 60;
+export const MAX_CRITERIA = 40;
+/** Código de una plantilla de clase: letras y números en mayúsculas (2BA, 1BC-2026…). */
+export const TEMPLATE_CODE = /^[A-Z0-9][A-Z0-9-]{1,15}$/;
 /** Clave de la tabla settings donde se guarda la media de 1.º. */
 export const FIRST_YEAR_KEY = 'grades_first_year';
 /** Clave de la tabla settings con los avisos de Notas que el alumno ha descartado. */
@@ -65,6 +69,44 @@ export const categorySchema = z.object(
   es('Revisa las categorías.'),
 );
 
+const criterionSchema = z
+  .string(es('Criterio no válido.'))
+  .trim()
+  .min(1, 'Hay un criterio vacío.')
+  .max(20, 'Cada criterio puede tener como mucho 20 letras.');
+
+/** Lista de criterios sin repetir (un criterio repetido en una prueba cuenta una vez). */
+const criteriaList = z
+  .array(criterionSchema, es('Revisa los criterios.'))
+  .max(MAX_CRITERIA, `Una prueba puede tener como mucho ${MAX_CRITERIA} criterios.`)
+  .default([])
+  .transform(list => [...new Set(list)]);
+
+export const testSchema = z.object(
+  {
+    id: z.string(es('Prueba no válida.')).regex(/^[\w-]{1,40}$/, 'Prueba no válida.'),
+    name: z
+      .string(es('Ponle nombre a cada prueba.'))
+      .trim()
+      .min(1, 'Ponle nombre a cada prueba.')
+      .max(80, 'El nombre de una prueba puede tener como mucho 80 letras.'),
+    term: z.number(es('Trimestre no válido.')).int('Trimestre no válido.').min(0, 'Trimestre no válido.').max(3, 'Trimestre no válido.').default(0),
+    category: z.string(es('Categoría no válida.')).max(40, 'Categoría no válida.').default(''),
+    criteria: criteriaList,
+    special: z.enum(['', 'subida', 'lectura', 'no_cuenta'], es('Tipo de prueba no válido.')).default(''),
+    averageWith: z.string(es('Prueba no válida.')).max(40, 'Prueba no válida.').default(''),
+  },
+  es('Revisa las pruebas.'),
+);
+
+export const templateRefSchema = z.object(
+  {
+    code: z.string(es('Plantilla no válida.')).regex(TEMPLATE_CODE, 'Plantilla no válida.'),
+    version: z.number(es('Plantilla no válida.')).int('Plantilla no válida.').min(1, 'Plantilla no válida.'),
+  },
+  es('Plantilla no válida.'),
+);
+
 const termWeight = z
   .number(es('Escribe el peso de cada trimestre.'))
   .min(0, 'El peso de un trimestre no puede ser negativo.')
@@ -92,6 +134,15 @@ export const subjectConfigSchema = z
       course: z.union([z.literal(1), z.literal(2)], es('Elige el curso de la asignatura.')).default(2),
       termTarget: gradeNumber('Objetivo del trimestre').nullable().default(null),
       courseTarget: gradeNumber('Objetivo del curso').nullable().default(null),
+      /** Por categorías (porcentajes) o por criterios de evaluación. */
+      method: z.enum(['categorias', 'criterios'], es('Elige cómo te evalúan.')).default('categorias'),
+      /** Pruebas de la asignatura (con sus criterios); las notas pueden ir de una de ellas. */
+      tests: z
+        .array(testSchema, es('Revisa las pruebas.'))
+        .max(MAX_TESTS, `Puedes tener como mucho ${MAX_TESTS} pruebas.`)
+        .default([]),
+      /** Plantilla de clase de la que viene (para avisar si cambia). */
+      template: templateRefSchema.nullable().default(null),
     },
     es('Faltan los datos de la asignatura.'),
   )
@@ -110,6 +161,18 @@ export const subjectConfigSchema = z
     }
     if (!config.termWeights.some(weight => weight > 0)) {
       ctx.addIssue({ code: 'custom', path: ['termWeights'], message: 'Al menos un trimestre tiene que tener peso.' });
+    }
+    const testIds = config.tests.map(test => test.id);
+    if (new Set(testIds).size !== testIds.length) {
+      ctx.addIssue({ code: 'custom', path: ['tests'], message: 'Prueba repetida.' });
+    }
+    for (const test of config.tests) {
+      if (test.averageWith && (test.averageWith === test.id || !testIds.includes(test.averageWith))) {
+        ctx.addIssue({ code: 'custom', path: ['tests'], message: `«${test.name}» hace media con una prueba que no existe.` });
+      }
+      if (test.category && !ids.includes(test.category)) {
+        ctx.addIssue({ code: 'custom', path: ['tests'], message: `«${test.name}» es de una categoría que no existe.` });
+      }
     }
   });
 
@@ -137,6 +200,10 @@ export const gradeItemSchema = z
         .max(100, 'El peso puede ser como mucho 100.')
         .refine(hasTwoDecimals, 'El peso puede tener como mucho dos decimales.')
         .default(1),
+      /** Prueba de la configuración de la asignatura (vacío: ninguna). */
+      test: z.string(es('Prueba no válida.')).max(40, 'Prueba no válida.').default(''),
+      /** Criterios propios de la nota (la subida por tema: los temas que sube). Si no, los de su prueba. */
+      criteria: criteriaList,
       /** Examen de la Agenda al que pertenece la nota. Vacío: no está enlazada. */
       entryId: z
         .string(es('Examen de la Agenda no válido.'))
@@ -158,8 +225,8 @@ export const gradeItemSchema = z
       ctx.addIssue({ code: 'custom', path: ['category'], message: 'Elige una categoría.' });
     }
   })
-  // Las recuperaciones no tienen categoría ni peso.
-  .transform(item => (item.kind === 'nota' ? item : { ...item, category: '', weight: 1 }));
+  // Las recuperaciones no tienen categoría, peso, prueba ni criterios.
+  .transform(item => (item.kind === 'nota' ? item : { ...item, category: '', weight: 1, test: '', criteria: [] }));
 
 export const firstYearSchema = z.object(
   {
@@ -198,6 +265,8 @@ export interface GradesData {
   firstYear: FirstYear;
   /** Claves de los avisos que el alumno ha descartado. */
   dismissed: string[];
+  /** Versión actual de las plantillas de clase que usa (código → nombre y versión). */
+  templates?: Record<string, { name: string; version: number }>;
 }
 
 export function defaultSubjectConfig(name = '', course: 1 | 2 = 2): SubjectConfig {
@@ -211,6 +280,9 @@ export function defaultSubjectConfig(name = '', course: 1 | 2 = 2): SubjectConfi
     retakePolicy: 'la_mas_alta',
     termTarget: null,
     courseTarget: null,
+    method: 'categorias',
+    tests: [],
+    template: null,
   };
 }
 

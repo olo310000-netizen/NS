@@ -176,3 +176,12 @@ El detalle, con números, está en `docs/PAU-DATOS.md`.
 - **Corregir la hoja entera**: el coste de `docs/SIMULACROS.md` es estimado; hay que medirlo con fotos reales (y ver si Gemma reconoce bien qué respuesta es de cada ejercicio cuando la hoja no lleva los números claros). Si la letra no se lee, dice que no ha encontrado el ejercicio y no gasta.
 - **Tipos de ejercicio en «Especifica»**: en los simulacros reales solo se reconocen los nombres de la lista cerrada (`typesFromNotes`); «solo indefinidas» o «sin parámetros» no filtran nada (en los generados sí llegan a la IA). Si se echa en falta, se puede pedir a la IA que traduzca el texto a tipos.
 - **Ajustes del chat del plan**: la IA solo puede cambiar temas, minutos al día y días de descanso; la fecha del examen y la hora de empezar se cambian volviendo al formulario.
+
+## Notas por criterios y plantillas de clase
+
+- **Nota final del curso en 2BA**: la plantilla dice «media de los tres trimestres (a revisar)». Cuando se sepa cómo la calcula cada profesor, se cambia en /admin → Plantillas (pesos de los trimestres o evaluación continua) y los alumnos ven el aviso para aplicarla.
+- **Tecnología**: «recuperaciones, subidas y trimestral hacen media con el examen original»; en la plantilla solo están las recuperaciones del 1.er trimestre. Las subidas y la trimestral se añaden como pruebas con «Hace media con» cuando existan.
+- **Notas de antes al pasar a criterios**: las notas sin prueba no cuentan hasta que el alumno les elige una (la vista previa lo avisa y la lista dice «Sin prueba: no cuenta»). Se podría proponer la prueba por el título.
+- **Plantillas en JSON**: /admin las edita como JSON (con «Rellenar con mis Notas» para empezar). Si se van a crear muchas, convendría un editor con formulario.
+- **Inglés**: «cada parte es la media de esa parte en los dos exámenes» se hace con una nota por parte (Examen 1 · Writing…); si el profesor da una sola nota por examen, hay que meter las tres.
+

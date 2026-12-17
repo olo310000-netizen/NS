@@ -23,9 +23,11 @@ function note(subject: string, term: number, mark: number, extra: Partial<GradeI
     date: '2026-10-01',
     mark,
     weight: 1,
+    test: '',
+    criteria: [],
     entryId: '',
     ...extra,
-  };
+  } as GradeItem;
 }
 
 function exam(id: string, subject: string, date: string, kind = 'exam'): AgendaEntry {

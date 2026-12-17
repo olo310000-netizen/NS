@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
-import type { RetakePolicy } from '../lib/grades-math';
+import type { RetakePolicy, TestDef } from '../lib/grades-math';
 
 import { formatGrade } from '../lib/grades-format';
 
@@ -57,6 +57,26 @@ export function Tag({ tone = 'neutral', title, children }: { tone?: 'neutral' | 
   );
 }
 
+/** Criterios escritos a mano («4.1, 4.2; 5.1»), sin repetir. */
+export function parseCriteria(text: string): string[] {
+  return [
+    ...new Set(
+      text
+        .split(/[,;\n]+/)
+        .map(part => part.trim())
+        .filter(Boolean),
+    ),
+  ];
+}
+
+/** Lo que dice una prueba en una línea: sus criterios o lo que tiene de especial. */
+export function testSummary(test: TestDef): string {
+  if (test.special === 'lectura') return 'Lectura: con un 5 o más suma nota / 10 al trimestre.';
+  if (test.special === 'no_cuenta') return 'No cuenta para la nota.';
+  if (test.special === 'subida') return 'Subida por tema: si sacas tu media o más, esos temas pasan a tener esa nota.';
+  return test.criteria.length ? `Criterios: ${test.criteria.join(', ')}.` : 'Sin criterios.';
+}
+
 export const PROVISIONAL_HELP = 'Provisional: aún faltan notas de algún trimestre o categoría.';
 
 export function ProvisionalTag() {
@@ -108,6 +128,25 @@ export function ConfirmButton({
       <button type="button" className="small" autoFocus onClick={() => setAsking(false)}>
         Cancelar
       </button>
+    </span>
+  );
+}
+
+/**
+ * ⓘ junto al nombre de un campo: al tocarlo, su explicación en una línea. Va en un <span>
+ * (no dentro de <label>, para que al tocarlo no salte al campo).
+ */
+export function FieldLabel({ text, info, htmlFor }: { text: string; info: string; htmlFor?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="field-label">
+      <span className="field-label-row">
+        {htmlFor ? <label htmlFor={htmlFor}>{text}</label> : <span>{text}</span>}
+        <button type="button" className="info-tip" aria-label={`Qué es «${text}»`} aria-expanded={open} onClick={() => setOpen(value => !value)}>
+          ⓘ
+        </button>
+      </span>
+      {open && <small className="info-tip-text">{info}</small>}
     </span>
   );
 }

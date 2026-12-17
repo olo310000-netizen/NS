@@ -9,6 +9,11 @@
  * Se hace una vez por instancia del Worker, antes de la primera petición que usa D1.
  */
 
+import { TEMPLATE_2BA } from './class-template-2ba.ts';
+
+/** Texto entre comillas simples para SQL. */
+const sqlText = (text: string) => `'${text.replace(/'/g, "''")}'`;
+
 /** Una migración que no se puede repetir. Nunca cambies ni quites una ya publicada: añade otra. */
 export type Migration = { id: string; statements: string[] };
 
@@ -97,6 +102,24 @@ export const MIGRATIONS: readonly Migration[] = [
     // Plan de estudio: lo que especifica el alumno en texto libre («solo integrales indefinidas»).
     id: '2026-12-plan-texto-libre',
     statements: ["ALTER TABLE study_plans ADD COLUMN notes TEXT DEFAULT '' NOT NULL"],
+  },
+  {
+    // Notas por criterios: cada nota puede ser de una prueba de la configuración (test) y
+    // llevar sus propios criterios (la subida por tema: los temas que sube), en JSON.
+    id: '2026-12-notas-pruebas',
+    statements: [
+      "ALTER TABLE grade_items ADD COLUMN test TEXT DEFAULT '' NOT NULL",
+      "ALTER TABLE grade_items ADD COLUMN criteria TEXT DEFAULT '[]' NOT NULL",
+    ],
+  },
+  {
+    // Primera plantilla de clase (2BA). Si ya existe, no se toca: se cambia desde /admin.
+    id: '2026-12-plantilla-2ba',
+    statements: [
+      `INSERT OR IGNORE INTO class_templates (code, name, data, version, updated_at) VALUES ('2BA', ${sqlText(TEMPLATE_2BA.name)}, ${sqlText(
+        JSON.stringify(TEMPLATE_2BA),
+      )}, 1, '2026-12-17T00:00:00.000Z')`,
+    ],
   },
 ];
 

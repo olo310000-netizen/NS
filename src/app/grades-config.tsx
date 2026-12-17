@@ -4,8 +4,8 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Plus } from 'lucide-react';
 import { TERMS } from '../lib/grades-math';
-import type { FinalMode, RetakePolicy } from '../lib/grades-math';
-import { MAX_CATEGORIES, subjectConfigSchema } from '../lib/grades-schema';
+import type { FinalMode, GradingMethod, RetakePolicy, TestSpecial } from '../lib/grades-math';
+import { MAX_CATEGORIES, MAX_TESTS, subjectConfigSchema } from '../lib/grades-schema';
 import type { GradeSubject } from '../lib/grades-model';
 import {
   ConfirmButton,
@@ -18,8 +18,10 @@ import {
   decimalText,
   fitCount,
   formatNumber,
+  parseCriteria,
   parseDecimal,
   plural,
+  testSummary,
   useElementSize,
   usePages,
 } from './grades-ui';
@@ -31,10 +33,22 @@ interface CategoryDraft {
   percent: string;
 }
 
-type Step = 'categorias' | 'final' | 'recuperaciones' | 'otros';
+interface TestDraft {
+  id: string;
+  name: string;
+  term: number;
+  category: string;
+  /** Criterios como se escriben: «4.1, 4.2». */
+  criteria: string;
+  special: TestSpecial;
+  averageWith: string;
+}
+
+type Step = 'categorias' | 'pruebas' | 'final' | 'recuperaciones' | 'otros';
 
 const STEPS: { id: Step; label: string }[] = [
-  { id: 'categorias', label: 'Categorías' },
+  { id: 'categorias', label: 'Cómo te evalúan' },
+  { id: 'pruebas', label: 'Pruebas' },
   { id: 'final', label: 'Nota final' },
   { id: 'recuperaciones', label: 'Recuperaciones' },
   { id: 'otros', label: 'Objetivos y media' },
@@ -44,6 +58,19 @@ const POLICIES: RetakePolicy[] = ['la_mas_alta', 'sustituye', 'maximo_5'];
 /** Alto de una fila de categoría en pantallas sin scroll (tiene que coincidir con grades.css). */
 const CATEGORY_ROW = 46;
 const CATEGORY_GAP = 6;
+/** Alto de una fila de prueba (tiene que coincidir con grades.css). */
+const TEST_ROW = 50;
+
+const SPECIAL_NAMES: Record<TestSpecial, string> = {
+  '': 'Normal',
+  subida: 'Subida por tema',
+  lectura: 'Lectura (bonus)',
+  no_cuenta: 'No cuenta',
+};
+const TERM_OPTIONS = [
+  { value: 0, label: 'Cualquier trimestre' },
+  ...TERMS.map(term => ({ value: term, label: TERM_NAMES[term] })),
+];
 
 export default function SubjectConfigForm({
   subject,
@@ -70,6 +97,8 @@ export default function SubjectConfigForm({
   const [retakePolicy, setRetakePolicy] = useState<RetakePolicy>(initial.retakePolicy);
   const [termTarget, setTermTarget] = useState(decimalText(initial.termTarget));
   const [courseTarget, setCourseTarget] = useState(decimalText(initial.courseTarget));
+  const [method, setMethod] = useState<GradingMethod>(initial.method);
+  const [tests, setTests] = useState<TestDraft[]>(initial.tests.map(test => ({ ...test, criteria: test.criteria.join(', ') })));
   const [error, setError] = useState('');
 
   const total = categories.reduce((sum, category) => {
@@ -95,11 +124,15 @@ export default function SubjectConfigForm({
       retakePolicy,
       termTarget: parseDecimal(termTarget),
       courseTarget: parseDecimal(courseTarget),
+      method,
+      tests: tests.map(test => ({ ...test, criteria: parseCriteria(test.criteria) })),
+      template: initial.template,
     });
     if (!result.success) {
       const issue = result.error.issues[0];
       const field = String(issue.path[0] ?? '');
-      if (field === 'categories') setStep('categorias');
+      if (field === 'categories' || field === 'method') setStep('categorias');
+      else if (field === 'tests') setStep('pruebas');
       else if (field === 'termWeights' || field === 'mode') setStep('final');
       else if (field === 'termTarget' || field === 'courseTarget' || field === 'name') setStep('otros');
       return setError(issue.message);
@@ -119,8 +152,26 @@ export default function SubjectConfigForm({
 
       <div className="panel grades-fill grade-config-body">
         {step === 'categorias' && (
-          <CategoriesStep subject={subject} categories={categories} setCategories={setCategories} total={total} addsUp={addsUp} fit={fit} />
+          <div className="grade-config-step method-step">
+            <div className="segmented" role="radiogroup" aria-label="Cómo te evalúan">
+              {(['categorias', 'criterios'] as const).map(option => (
+                <button key={option} type="button" role="radio" aria-checked={method === option} className={method === option ? 'selected' : ''} onClick={() => setMethod(option)}>
+                  {option === 'categorias' ? 'Por categorías' : 'Por criterios'}
+                </button>
+              ))}
+            </div>
+            {method === 'categorias' ? (
+              <CategoriesStep subject={subject} categories={categories} setCategories={setCategories} total={total} addsUp={addsUp} fit={fit} />
+            ) : (
+              <div className="criteria-explained">
+                <p>Cada prueba lleva sus criterios (en Pruebas). La nota de un criterio es la media de las pruebas donde sale y la del trimestre, la media de todos los criterios, con el mismo peso.</p>
+                <p className="grades-hint">Una recuperación que hace media con su examen solo cuenta junto a él. Las categorías no cuentan en este modo.</p>
+              </div>
+            )}
+          </div>
         )}
+
+        {step === 'pruebas' && <TestsStep subject={subject} tests={tests} setTests={setTests} method={method} categories={categories} fit={fit} />}
 
         {step === 'final' && (
           <div className="grade-config-step">
@@ -262,7 +313,7 @@ function CategoriesStep({
   }
 
   return (
-    <div className="grade-config-step categories-step">
+    <div className="categories-step">
       <div>
         <h3>Categorías</h3>
         <p className="grades-hint">Cómo te evalúan. Por ejemplo: Exámenes 70 %, Trabajos 20 % y Actitud 10 %.</p>
@@ -314,6 +365,162 @@ function CategoriesStep({
       <button type="button" className="text-button" disabled={categories.length >= MAX_CATEGORIES} onClick={add}>
         <Plus size={15} /> Añadir categoría
       </button>
+    </div>
+  );
+}
+
+function TestsStep({
+  subject,
+  tests,
+  setTests,
+  method,
+  categories,
+  fit,
+}: {
+  subject: GradeSubject;
+  tests: TestDraft[];
+  setTests: (update: (list: TestDraft[]) => TestDraft[]) => void;
+  method: GradingMethod;
+  categories: CategoryDraft[];
+  fit: boolean;
+}) {
+  const [editing, setEditing] = useState<string | null>(null);
+  const [listRef, listSize] = useElementSize<HTMLDivElement>();
+  const perPage = fit ? fitCount(listSize.height, TEST_ROW, CATEGORY_GAP) : 8;
+  const { page, pages, setPage, start, end } = usePages(tests.length, perPage);
+  const notesPerTest = new Map<string, number>();
+  for (const item of subject.items) if (item.test) notesPerTest.set(item.test, (notesPerTest.get(item.test) ?? 0) + 1);
+
+  const draft = tests.find(test => test.id === editing);
+  if (draft) {
+    const update = (change: Partial<TestDraft>) => setTests(list => list.map(test => (test.id === draft.id ? { ...test, ...change } : test)));
+    const notes = notesPerTest.get(draft.id) ?? 0;
+    return (
+      <div className="grade-config-step test-editor">
+        <h3>{draft.name || 'Prueba nueva'}</h3>
+        <div className="form-grid">
+          <label>
+            Nombre
+            <input value={draft.name} maxLength={80} autoFocus placeholder="Ej.: Examen 1" onChange={event => update({ name: event.target.value })} />
+          </label>
+          <label>
+            Trimestre
+            <select value={draft.term} onChange={event => update({ term: Number(event.target.value) })}>
+              {TERM_OPTIONS.map(option => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Tipo
+            <select value={draft.special} onChange={event => update({ special: event.target.value as TestSpecial, averageWith: '' })}>
+              {(Object.keys(SPECIAL_NAMES) as TestSpecial[]).map(option => (
+                <option key={option} value={option}>
+                  {SPECIAL_NAMES[option]}
+                </option>
+              ))}
+            </select>
+          </label>
+          {method === 'categorias' ? (
+            <label>
+              Categoría
+              <select value={draft.category} onChange={event => update({ category: event.target.value })}>
+                <option value="">La que elijas en cada nota</option>
+                {categories.map(option => (
+                  <option key={option.id} value={option.id}>
+                    {option.name || 'Sin nombre'}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            draft.special === '' && (
+              <label>
+                Hace media con
+                <select value={draft.averageWith} onChange={event => update({ averageWith: event.target.value })}>
+                  <option value="">Ninguna (cuenta sola)</option>
+                  {tests
+                    .filter(test => test.id !== draft.id && test.special === '')
+                    .map(option => (
+                      <option key={option.id} value={option.id}>
+                        {option.name || 'Sin nombre'}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )
+          )}
+        </div>
+        {method === 'criterios' && (draft.special === '' || draft.special === 'subida') && (
+          <label>
+            {draft.special === 'subida' ? 'Temas que puede subir (opcional)' : 'Criterios'}
+            <input value={draft.criteria} maxLength={400} placeholder={draft.special === 'subida' ? 'Ej.: Tema 1, Tema 2' : 'Ej.: 4.1, 4.2, 5.1'} onChange={event => update({ criteria: event.target.value })} />
+          </label>
+        )}
+        <p className="grades-hint">
+          {draft.special === 'subida'
+            ? 'Al poner la nota eliges qué temas sube. Si sacas al menos la media que tenías en ellos, pasan a tener esa nota.'
+            : draft.averageWith
+              ? 'Cuenta junto a esa prueba: sus criterios en común valen la media de las dos.'
+              : testSummary({ ...draft, criteria: parseCriteria(draft.criteria) })}
+        </p>
+        <div className="actions grades-actions">
+          <ConfirmButton
+            label="Quitar prueba"
+            question={notes ? `Sus ${plural(notes, 'nota', 'notas')} se quedan sin prueba. ¿Quitarla?` : '¿Quitar esta prueba?'}
+            confirmLabel="Sí, quitar"
+            onConfirm={async () => {
+              setTests(list => list.filter(test => test.id !== draft.id).map(test => (test.averageWith === draft.id ? { ...test, averageWith: '' } : test)));
+              setEditing(null);
+            }}
+          />
+          <button type="button" className="small" onClick={() => setEditing(null)}>
+            Listo
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  function add() {
+    const id = 'p-' + crypto.randomUUID().slice(0, 8);
+    setTests(list => [...list, { id, name: '', term: 1, category: '', criteria: '', special: '', averageWith: '' }]);
+    setEditing(id);
+  }
+
+  return (
+    <div className="grade-config-step tests-step">
+      <div>
+        <h3>Pruebas</h3>
+        <p className="grades-hint">
+          {method === 'criterios'
+            ? 'Cada examen o trabajo con sus criterios. Al poner una nota, eliges su prueba.'
+            : 'Opcional: al poner una nota, eliges su prueba y se rellena su categoría.'}
+        </p>
+      </div>
+      <div className="test-editor-list" ref={listRef}>
+        {tests.length ? (
+          tests.slice(start, end).map(test => (
+            <button type="button" className="test-row" key={test.id} onClick={() => setEditing(test.id)}>
+              <strong>{test.name || 'Sin nombre'}</strong>
+              <small>
+                {TERM_OPTIONS.find(option => option.value === test.term)?.label} · {test.special ? SPECIAL_NAMES[test.special] : method === 'criterios' ? test.criteria || 'Sin criterios' : categories.find(option => option.id === test.category)?.name || 'Sin categoría'}
+                {test.averageWith && ` · con ${tests.find(other => other.id === test.averageWith)?.name ?? '—'}`}
+              </small>
+            </button>
+          ))
+        ) : (
+          <p className="grades-empty">Aún no hay pruebas.</p>
+        )}
+      </div>
+      <div className="categories-foot">
+        <button type="button" className="text-button" disabled={tests.length >= MAX_TESTS} onClick={add}>
+          <Plus size={15} /> Añadir prueba
+        </button>
+        <Pager page={page} pages={pages} onChange={setPage} label="Páginas de pruebas" />
+      </div>
     </div>
   );
 }

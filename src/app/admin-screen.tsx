@@ -92,6 +92,7 @@ const TABS = [
   { id: 'usuarios', label: 'Usuarios' },
   { id: 'ia', label: 'IA' },
   { id: 'transcripcion', label: 'Transcripción' },
+  { id: 'plantillas', label: 'Plantillas' },
   { id: 'sistema', label: 'Secretos' },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
@@ -130,6 +131,7 @@ export default function AdminScreen() {
           {tab === 'usuarios' && <Users onChanged={load} />}
           {tab === 'ia' && <AiPanel data={data} onSaved={limits => setData({ ...data, limits })} />}
           {tab === 'transcripcion' && <TranscriptionPanel t={data.transcription} />}
+          {tab === 'plantillas' && <TemplatesPanel />}
           {tab === 'sistema' && <SecretsPanel secrets={data.secrets} />}
         </main>
       )}
@@ -546,6 +548,172 @@ function AiPanel({ data, onSaved }: { data: Overview; onSaved: (limits: Limits) 
           </p>
         )}
       </form>
+    </div>
+  );
+}
+
+type ClassTemplate = { code: string; name: string; version: number; updatedAt: string; users: number; data: { name: string; subjects: unknown[] } };
+
+/** Plantillas de clase de Notas: código, nombre y la configuración de cada asignatura en JSON. */
+function TemplatesPanel() {
+  const [list, setList] = useState<ClassTemplate[] | null>(null);
+  const [editing, setEditing] = useState<{ code: string; text: string; existing: boolean } | null>(null);
+  const [state, setState] = useState<{ busy?: boolean; ok?: string; error?: string; confirm?: boolean }>({});
+  const load = () =>
+    apiJson<{ templates: ClassTemplate[] }>('/api/admin?plantillas')
+      .then(value => setList(value.templates))
+      .catch(e => setState({ error: errorText(e) }));
+  useEffect(() => void load(), []);
+
+  const open = (template: ClassTemplate) => {
+    setEditing({ code: template.code, text: JSON.stringify(template.data, null, 2), existing: true });
+    setState({});
+  };
+
+  /** La configuración de Notas del propio administrador como punto de partida. */
+  async function fromMyGrades() {
+    setState({ busy: true });
+    try {
+      const workspace = await apiJson<{ grades?: { configs?: Record<string, Record<string, unknown>> } }>('/api/workspace');
+      const configs = Object.entries(workspace.grades?.configs ?? {});
+      if (!configs.length) return setState({ error: 'Aún no has configurado ninguna asignatura en Notas.' });
+      const subjects = configs.map(([id, config]) => ({
+        subject: id.startsWith('propia-') ? '' : id,
+        config: { ...config, template: null, termTarget: null, courseTarget: null },
+      }));
+      setEditing(current => ({
+        code: current?.code ?? '',
+        existing: current?.existing ?? false,
+        text: JSON.stringify({ name: current?.code || 'Mi clase', note: '', subjects }, null, 2),
+      }));
+      setState({});
+    } catch (e) {
+      setState({ error: errorText(e) });
+    }
+  }
+
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    if (!editing) return;
+    let data: unknown;
+    try {
+      data = JSON.parse(editing.text);
+    } catch {
+      return setState({ error: 'El JSON no es válido: revisa comas y comillas.' });
+    }
+    setState({ busy: true });
+    try {
+      const result = await postJson<{ code: string; version: number }>('/api/admin', { action: 'template_save', code: editing.code, data });
+      setEditing({ ...editing, code: result.code, existing: true });
+      setState({ ok: `Guardada (versión ${result.version}).` });
+      void load();
+    } catch (e) {
+      setState({ error: errorText(e) });
+    }
+  }
+
+  async function remove() {
+    if (!editing) return;
+    setState({ busy: true });
+    try {
+      await postJson('/api/admin', { action: 'template_delete', code: editing.code });
+      setEditing(null);
+      setState({});
+      void load();
+    } catch (e) {
+      setState({ error: errorText(e) });
+    }
+  }
+
+  return (
+    <div className="admin-two admin-templates">
+      <section className="panel admin-card">
+        <h2>Plantillas de clase</h2>
+        <p className="admin-muted">Los alumnos las importan en Notas con el código. Solo configuración, nunca notas.</p>
+        {!list && <p className="admin-muted">Cargando…</p>}
+        <ul className="admin-template-list">
+          {list?.map(template => (
+            <li key={template.code}>
+              <button type="button" className={editing?.code === template.code ? 'selected' : ''} onClick={() => open(template)}>
+                <strong>{template.code}</strong>
+                <span>{template.name}</span>
+                <small>
+                  v{template.version} · {template.data.subjects.length} asignaturas · {template.users} {template.users === 1 ? 'alumno' : 'alumnos'}
+                </small>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="admin-actions">
+          <button
+            type="button"
+            className="small"
+            onClick={() => {
+              setEditing({ code: '', text: JSON.stringify({ name: '', note: '', subjects: [] }, null, 2), existing: false });
+              setState({});
+            }}
+          >
+            Nueva plantilla
+          </button>
+        </div>
+      </section>
+      {editing && (
+        <form className="panel admin-card admin-template-editor" onSubmit={save}>
+          <h2>{editing.existing ? `Plantilla ${editing.code}` : 'Nueva plantilla'}</h2>
+          <label className="admin-field">
+            <span>Código</span>
+            <input value={editing.code} maxLength={16} required disabled={editing.existing} placeholder="2BA" onChange={event => setEditing({ ...editing, code: event.target.value })} />
+          </label>
+          <textarea
+            className="admin-json"
+            spellCheck={false}
+            aria-label="Plantilla en JSON"
+            value={editing.text}
+            onChange={event => {
+              setEditing({ ...editing, text: event.target.value });
+              setState({});
+            }}
+          />
+          <p className="admin-muted">
+            Cada asignatura: «subject» (id de la PAU o de 1.º; vacío en las propias, con «config.name») y su «config» como en Notas (method, categories,
+            tests con id, name, term, criteria, special y averageWith). Al guardar con cambios sube la versión y los alumnos ven el aviso.
+          </p>
+          {state.error && (
+            <p className="admin-error" role="alert">
+              {state.error}
+            </p>
+          )}
+          <div className="admin-actions">
+            {state.ok && (
+              <span className="admin-ok" role="status">
+                <Check size={14} /> {state.ok}
+              </span>
+            )}
+            {editing.existing &&
+              (state.confirm ? (
+                <>
+                  <span className="admin-muted">Quien la importó conserva su configuración.</span>
+                  <button type="button" className="danger" disabled={state.busy} onClick={() => void remove()}>
+                    Sí, borrar
+                  </button>
+                  <button type="button" className="small" onClick={() => setState({})}>
+                    Cancelar
+                  </button>
+                </>
+              ) : (
+                <button type="button" className="small" onClick={() => setState({ confirm: true })}>
+                  <Trash2 size={14} /> Borrar
+                </button>
+              ))}
+            <button type="button" className="small" disabled={state.busy} onClick={() => void fromMyGrades()}>
+              Rellenar con mis Notas
+            </button>
+            <button className="primary" disabled={state.busy}>
+              {state.busy ? 'Guardando…' : 'Guardar'}
+            </button>
+          </div>
+        </form>
+      )}
     </div>
   );
 }

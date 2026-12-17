@@ -1,10 +1,10 @@
 // Vista de una asignatura en Notas: pestañas de notas por trimestre, evolución,
 // "¿Qué nota necesito?" y recuperaciones. Los formularios se abren en ventanas.
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import { ArrowLeft, Plus, Settings2 } from 'lucide-react';
 import { TERMS, mainCategory, neededForCourse, neededForTerm } from '../lib/grades-math';
-import type { NeededMark, Term } from '../lib/grades-math';
+import type { CriterionScore, NeededMark, TestDef, Term } from '../lib/grades-math';
 import { gradeItemSchema } from '../lib/grades-schema';
 import type { GradeItem } from '../lib/grades-schema';
 import type { GradeSubject } from '../lib/grades-model';
@@ -13,7 +13,10 @@ import SubjectConfigForm from './grades-config';
 import { EvolutionChart } from './grades-charts';
 import {
   ConfirmButton,
+  FieldLabel,
   Modal,
+  parseCriteria,
+  testSummary,
   POLICY_TEXT,
   Pager,
   ProvisionalTag,
@@ -55,7 +58,12 @@ function latestTermWithNotes(subject: GradeSubject): Term {
 }
 
 function modeText(subject: GradeSubject): string {
-  const { mode, termWeights } = subject.config;
+  const { mode, termWeights, method } = subject.config;
+  const how = method === 'criterios' ? 'Por criterios. ' : '';
+  return how + finalText(mode, termWeights);
+}
+
+function finalText(mode: GradeSubject['config']['mode'], termWeights: readonly number[]): string {
   if (mode === 'continua') return 'Evaluación continua: todas las notas del curso juntas.';
   const equal = termWeights.every(weight => weight === termWeights[0]);
   return equal
@@ -150,6 +158,39 @@ function CategoryMeans({ means, label }: { means: GradeSubject['score']['courseC
   );
 }
 
+const CRITERIA_SHOWN = 8;
+
+/** Por criterios: la nota de cada criterio (los primeros; el resto, en una ventana). */
+function CriteriaMeans({ criteria, label }: { criteria: CriterionScore[]; label?: string }) {
+  const [all, setAll] = useState(false);
+  if (!criteria.length) {
+    return <p className="grades-hint criteria-empty">{label ? `${label}: sin criterios con nota.` : 'Aún no hay criterios con nota en este trimestre.'}</p>;
+  }
+  const item = (criterion: CriterionScore) => (
+    <div className="criterion-mean" key={criterion.id} title={plural(criterion.count, 'prueba', 'pruebas')}>
+      <span>{criterion.id}</span>
+      <strong>{formatGrade(criterion.mean)}</strong>
+    </div>
+  );
+  return (
+    <div className="criteria-means" aria-label={label ?? 'Nota de cada criterio'}>
+      {label && <span className="category-means-label">{label}</span>}
+      {criteria.slice(0, CRITERIA_SHOWN).map(item)}
+      {criteria.length > CRITERIA_SHOWN && (
+        <button type="button" className="text-button" onClick={() => setAll(true)}>
+          Ver los {criteria.length}
+        </button>
+      )}
+      {all && (
+        <Modal title="Nota de cada criterio" onClose={() => setAll(false)}>
+          <div className="criteria-grid">{criteria.map(item)}</div>
+          <p className="grades-hint">Cada criterio es la media de las pruebas donde sale. La nota es la media de todos, con el mismo peso.</p>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
 function NotesTab({
   subject,
   busy,
@@ -175,6 +216,19 @@ function NotesTab({
   const perPage = fit ? fitCount(listSize.height, ROW_HEIGHT, ROW_GAP) : 8;
   const { page, pages, setPage, start, end } = usePages(notes.length, perPage);
   const categoryName = (id: string) => config.categories.find(category => category.id === id)?.name ?? 'Sin categoría';
+  const byCriteria = config.method === 'criterios';
+
+  /** Debajo del título: de qué prueba es y cómo cuenta. */
+  function detail(item: GradeItem): string {
+    const test = config.tests.find(candidate => candidate.id === item.test);
+    if (test?.special === 'subida') return `Subida: ${(item.criteria.length ? item.criteria : test.criteria).join(', ')}`;
+    if (test?.special === 'lectura') return 'Lectura: bonus';
+    if (test?.special === 'no_cuenta') return 'No cuenta';
+    if (!byCriteria) return categoryName(item.category);
+    if (test) return test.name === item.title ? plural(test.criteria.length, 'criterio', 'criterios') : test.name;
+    if (item.criteria.length) return `Criterios: ${item.criteria.join(', ')}`;
+    return 'Sin prueba: no cuenta';
+  }
 
   return (
     <div className="grade-tab">
@@ -202,6 +256,7 @@ function NotesTab({
         </strong>
         {current.value !== null && current.provisional && <ProvisionalTag />}
         <TargetText value={current.value} target={config.termTarget} />
+        {current.bonus > 0 && <span className="grades-hint">Con +{formatGrade(current.bonus)} de lectura.</span>}
         {current.retake !== null && (
           <span className="grades-hint">
             Con recuperación: tenías {formatGrade(current.beforeRetake)} y sacaste {formatGrade(current.retake)}.
@@ -210,8 +265,13 @@ function NotesTab({
         )}
       </div>
 
-      <CategoryMeans means={current.categories} />
-      {config.mode === 'continua' && <CategoryMeans means={score.courseCategories} label="Todo el curso" />}
+      {byCriteria ? <CriteriaMeans key={term} criteria={current.criteria} /> : <CategoryMeans means={current.categories} />}
+      {config.mode === 'continua' &&
+        (byCriteria ? (
+          <CriteriaMeans criteria={score.courseCriteria} label="Todo el curso" />
+        ) : (
+          <CategoryMeans means={score.courseCategories} label="Todo el curso" />
+        ))}
 
       <div className="grade-list-area" ref={listRef}>
         {notes.length ? (
@@ -221,8 +281,8 @@ function NotesTab({
                 <div className="grade-row-text">
                   <strong>{item.title}</strong>
                   <small>
-                    {categoryName(item.category)} · {formatDate(item.date)}
-                    {item.weight !== 1 && ` · peso ${formatNumber(item.weight)}`}
+                    {detail(item)} · {formatDate(item.date)}
+                    {!byCriteria && item.weight !== 1 && ` · peso ${formatNumber(item.weight)}`}
                     {item.entryId && ' · de la Agenda'}
                   </small>
                 </div>
@@ -282,6 +342,21 @@ export function NoteDialog(props: {
   );
 }
 
+const INFO = {
+  category: 'Cada categoría pesa su porcentaje en la nota del trimestre.',
+  weight: 'El peso compara con las demás notas de su categoría: con peso 2, cuenta el doble.',
+  date: 'La fecha no cambia la media; el trimestre, sí.',
+  test: 'Sus criterios vienen de Configurar → Pruebas (o de la plantilla de tu clase).',
+};
+
+/** Pruebas que se pueden elegir en un trimestre (las de ese trimestre y las de cualquiera). */
+const testsOfTerm = (tests: readonly TestDef[], term: number) => tests.filter(test => test.term === 0 || test.term === term);
+
+/** Temas que puede subir una subida: los de las pruebas de ese trimestre y los suyos. */
+export function subidaOptions(tests: readonly TestDef[], test: TestDef, term: number): string[] {
+  return [...new Set([...test.criteria, ...testsOfTerm(tests, term).filter(other => other.special === '').flatMap(other => other.criteria)])];
+}
+
 function NoteForm({
   subject,
   item,
@@ -299,9 +374,12 @@ function NoteForm({
   mutate: Mutate;
   onClose: () => void;
 }) {
-  const categories = subject.config.categories;
+  const { config } = subject;
+  const categories = config.categories;
+  const byCriteria = config.method === 'criterios';
   const knownCategory = item && categories.some(category => category.id === item.category);
   const startTerm = item?.term ?? prefill?.term ?? term ?? termForDate(todayIso());
+  const knownTest = item?.test && config.tests.some(test => test.id === item.test) ? item.test : '';
   const [id, setId] = useState(() => item?.id ?? crypto.randomUUID());
   const [title, setTitle] = useState(item?.title ?? prefill?.title ?? '');
   const [category, setCategory] = useState(knownCategory ? item!.category : (mainCategory(categories) ?? categories[0]).id);
@@ -309,14 +387,32 @@ function NoteForm({
   const [date, setDate] = useState(item?.date ?? prefill?.date ?? todayIso());
   const [mark, setMark] = useState(item ? decimalText(item.mark) : '');
   const [weight, setWeight] = useState(item ? decimalText(item.weight) : '1');
+  const [testId, setTestId] = useState(knownTest);
+  const [topics, setTopics] = useState<string[]>(item?.criteria ?? []);
+  const [criteriaText, setCriteriaText] = useState(!knownTest ? (item?.criteria ?? []).join(', ') : '');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const titleInput = useRef<HTMLInputElement>(null);
+  const ids = { category: useId(), test: useId(), date: useId(), weight: useId() };
   const entryId = item?.entryId ?? prefill?.entryId ?? '';
+
+  const termTests = testsOfTerm(config.tests, noteTerm);
+  const test = config.tests.find(candidate => candidate.id === testId);
+  const subida = test?.special === 'subida' ? subidaOptions(config.tests, test, noteTerm) : null;
+
+  function chooseTest(value: string) {
+    const next = config.tests.find(candidate => candidate.id === value);
+    // El título se rellena con el nombre de la prueba si estaba vacío o era el de la anterior.
+    if (next && (!title.trim() || title === test?.name)) setTitle(next.name);
+    if (next?.category && categories.some(option => option.id === next.category)) setCategory(next.category);
+    setTopics([]);
+    setTestId(value);
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setNotice('');
+    if (subida && !topics.length) return setError('Elige qué temas sube esta prueba.');
     const result = gradeItemSchema.safeParse({
       id,
       subject: subject.id,
@@ -327,6 +423,8 @@ function NoteForm({
       date,
       mark: parseDecimal(mark),
       weight: weight.trim() ? parseDecimal(weight) : undefined,
+      test: testId,
+      criteria: subida ? topics : !test && byCriteria ? parseCriteria(criteriaText) : [],
       entryId,
     });
     if (!result.success) return setError(result.error.issues[0].message);
@@ -338,6 +436,9 @@ function NoteForm({
     setId(crypto.randomUUID());
     setTitle('');
     setMark('');
+    setTestId('');
+    setTopics([]);
+    setCriteriaText('');
     setNotice(`Nota guardada en el ${TERM_NAMES[noteTerm as Term]}. Puedes añadir otra.`);
     titleInput.current?.focus();
   }
@@ -353,16 +454,32 @@ function NoteForm({
           Nota (0 a 10)
           <input inputMode="decimal" placeholder="Ej.: 7,5" autoFocus={!!prefill} value={mark} onChange={event => setMark(event.target.value)} />
         </label>
-        <label>
-          Categoría
-          <select value={category} onChange={event => setCategory(event.target.value)}>
-            {categories.map(option => (
-              <option key={option.id} value={option.id}>
-                {option.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        {config.tests.length > 0 && (
+          <div className="field">
+            <FieldLabel text="Prueba" info={INFO.test} htmlFor={ids.test} />
+            <select id={ids.test} value={testId} onChange={event => chooseTest(event.target.value)}>
+              <option value="">{byCriteria ? 'Elige la prueba' : 'Ninguna'}</option>
+              {termTests.map(option => (
+                <option key={option.id} value={option.id}>
+                  {option.name}
+                </option>
+              ))}
+              {test && !termTests.includes(test) && <option value={test.id}>{test.name}</option>}
+            </select>
+          </div>
+        )}
+        {!byCriteria && (
+          <div className="field">
+            <FieldLabel text="Categoría" info={INFO.category} htmlFor={ids.category} />
+            <select id={ids.category} value={category} onChange={event => setCategory(event.target.value)}>
+              {categories.map(option => (
+                <option key={option.id} value={option.id}>
+                  {option.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         <label>
           Trimestre
           <select value={noteTerm} onChange={event => setNoteTerm(Number(event.target.value))}>
@@ -373,19 +490,52 @@ function NoteForm({
             ))}
           </select>
         </label>
-        <label>
-          Fecha
-          <input type="date" value={date} onChange={event => setDate(event.target.value)} />
-        </label>
-        <label>
-          Peso en su categoría
-          <input inputMode="decimal" value={weight} onChange={event => setWeight(event.target.value)} />
-        </label>
+        <div className="field">
+          <FieldLabel text="Fecha" info={INFO.date} htmlFor={ids.date} />
+          <input id={ids.date} type="date" value={date} onChange={event => setDate(event.target.value)} />
+        </div>
       </div>
-      <p className="grades-hint">
-        Dos notas con peso 1 cuentan igual. Una con peso 2 cuenta el doble.
-        {entryId && ' Esta nota queda enlazada con el examen de tu Agenda.'}
-      </p>
+
+      {subida ? (
+        <fieldset className="topic-checks">
+          <legend>Temas que sube</legend>
+          {subida.length ? (
+            subida.map(topic => (
+              <label key={topic} className="check-chip">
+                <input
+                  type="checkbox"
+                  checked={topics.includes(topic)}
+                  onChange={event => setTopics(list => (event.target.checked ? [...list, topic] : list.filter(other => other !== topic)))}
+                />
+                {topic}
+              </label>
+            ))
+          ) : (
+            <p className="grades-hint">Esta prueba no tiene temas. Añádelos en Configurar → Pruebas.</p>
+          )}
+        </fieldset>
+      ) : test ? (
+        <p className="grades-hint">{testSummary(test)}</p>
+      ) : (
+        byCriteria && (
+          <label>
+            Criterios (si no eliges prueba)
+            <input value={criteriaText} placeholder="Ej.: 4.1, 4.2, 5.1" maxLength={400} onChange={event => setCriteriaText(event.target.value)} />
+            <small className="grades-hint">Sin prueba ni criterios, esta nota no cuenta.</small>
+          </label>
+        )
+      )}
+
+      {!byCriteria && (
+        <details className="grade-advanced" open={weight.trim() !== '1' && weight.trim() !== ''}>
+          <summary>Opciones avanzadas</summary>
+          <div className="field">
+            <FieldLabel text="Peso en su categoría" info={INFO.weight} htmlFor={ids.weight} />
+            <input id={ids.weight} inputMode="decimal" value={weight} onChange={event => setWeight(event.target.value)} />
+          </div>
+        </details>
+      )}
+      {entryId && <p className="grades-hint">Esta nota queda enlazada con el examen de tu Agenda.</p>}
       {error && (
         <p className="grades-error" role="alert">
           {error}
@@ -417,9 +567,15 @@ function NeededSimulator({ subject, initialTerm }: { subject: GradeSubject; init
   const [category, setCategory] = useState(main.id);
   const [weight, setWeight] = useState('1');
 
+  const [testId, setTestId] = useState('');
+  const byCriteria = config.method === 'criterios';
+  // Por criterios: el próximo examen es una de las pruebas del trimestre (con criterios).
+  const tests = byCriteria ? testsOfTerm(config.tests, term).filter(test => test.special === '' && test.criteria.length) : [];
+  const chosen = tests.find(test => test.id === testId) ?? tests[0];
+
   const parsed = parseDecimal(weight);
-  const validWeight = parsed !== null && !Number.isNaN(parsed) && parsed > 0 && parsed <= 100;
-  const next = { term, category, weight: validWeight ? parsed : 1 };
+  const validWeight = byCriteria || (parsed !== null && !Number.isNaN(parsed) && parsed > 0 && parsed <= 100);
+  const next = byCriteria ? { term, category: main.id, weight: 1, test: chosen?.id } : { term, category, weight: validWeight ? (parsed as number) : 1 };
   const termGoal = config.termTarget ?? 5;
   const courseGoal = config.courseTarget ?? 5;
 
@@ -437,26 +593,46 @@ function NeededSimulator({ subject, initialTerm }: { subject: GradeSubject; init
             ))}
           </div>
         </div>
-        <label>
-          Categoría
-          <select value={category} onChange={event => setCategory(event.target.value)}>
-            {config.categories.map(option => (
-              <option key={option.id} value={option.id}>
-                {option.name} ({formatNumber(option.percent)} %)
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Peso del examen
-          <input inputMode="decimal" value={weight} onChange={event => setWeight(event.target.value)} />
-        </label>
+        {byCriteria ? (
+          tests.length > 0 && (
+            <label>
+              Prueba
+              <select value={chosen?.id ?? ''} onChange={event => setTestId(event.target.value)}>
+                {tests.map(option => (
+                  <option key={option.id} value={option.id}>
+                    {option.name} ({plural(option.criteria.length, 'criterio', 'criterios')})
+                  </option>
+                ))}
+              </select>
+            </label>
+          )
+        ) : (
+          <>
+            <label>
+              Categoría
+              <select value={category} onChange={event => setCategory(event.target.value)}>
+                {config.categories.map(option => (
+                  <option key={option.id} value={option.id}>
+                    {option.name} ({formatNumber(option.percent)} %)
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Peso del examen
+              <input inputMode="decimal" value={weight} onChange={event => setWeight(event.target.value)} />
+            </label>
+          </>
+        )}
       </div>
       {!validWeight && (
         <p className="grades-error" role="alert">
           El peso tiene que ser un número mayor que 0. Mientras, se calcula con peso 1.
         </p>
       )}
+      {byCriteria && !chosen ? (
+        <p className="grades-hint">Añade las pruebas del {TERM_NAMES[term]} con sus criterios en Configurar → Pruebas para calcularlo.</p>
+      ) : (
       <div className="simulator-results">
         <NeededCard
           title={config.termTarget !== null ? `Objetivo del ${TERM_NAMES[term]}` : `Aprobar el ${TERM_NAMES[term]}`}
@@ -469,6 +645,7 @@ function NeededSimulator({ subject, initialTerm }: { subject: GradeSubject; init
           result={neededForCourse(config, subject.items, next, courseGoal)}
         />
       </div>
+      )}
       {(config.termTarget === null || config.courseTarget === null) && (
         <p className="grades-hint">Si no tienes objetivo, se calcula para llegar al 5. Puedes poner tus objetivos en Configurar.</p>
       )}

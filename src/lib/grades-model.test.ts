@@ -10,7 +10,7 @@ const religion = 'propia-22222222-2222-4222-8222-222222222222';
 let counter = 0;
 const nota = (subject: string, term: number, mark: number): GradeItem => ({
   id: `00000000-0000-4000-8000-${String(++counter).padStart(12, '0')}`,
-  subject, kind: 'nota', term, category: 'general', title: 'Examen', date: '2026-10-01', mark, weight: 1, entryId: '',
+  subject, kind: 'nota', term, category: 'general', title: 'Examen', date: '2026-10-01', mark, weight: 1, test: '', criteria: [], entryId: '',
 });
 
 const data: GradesData = {

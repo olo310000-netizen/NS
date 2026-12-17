@@ -146,3 +146,35 @@ test('POST de otro origen: no', async () => {
   );
   assert.equal(response.status, 403);
 });
+
+test('plantillas de clase: listar, crear, cambiar (sube la versión) y borrar', async () => {
+  const { deps, profe, ana } = await setup();
+  const list = async () => ((await (await handleAdmin(get('?plantillas'), profe.id, deps)).json()) as any).templates;
+  assert.deepEqual(
+    (await list()).map((t: { code: string; version: number }) => [t.code, t.version]),
+    [['2BA', 1]],
+  );
+  // Un alumno no puede.
+  assert.equal((await handleAdmin(post({ action: 'template_save', code: 'X1', data: {} }), ana.id, deps)).status, 403);
+
+  const data = { name: 'Clase X', subjects: [{ subject: 'fisica', config: { categories: [{ id: 'general', name: 'General', percent: 100 }] } }] };
+  const created: any = await (await handleAdmin(post({ action: 'template_save', code: 'x1', data }), profe.id, deps)).json();
+  assert.deepEqual(created, { code: 'X1', version: 1 });
+  const changed = { ...data, note: 'Con nota' };
+  assert.equal(((await (await handleAdmin(post({ action: 'template_save', code: 'X1', data: changed }), profe.id, deps)).json()) as any).version, 2);
+
+  // Los errores de la plantilla se explican.
+  const bad = await handleAdmin(
+    post({ action: 'template_save', code: 'X2', data: { name: 'Mal', subjects: [{ subject: 'fisica', config: { categories: [{ id: 'a', name: 'A', percent: 50 }] } }] } }),
+    profe.id,
+    deps,
+  );
+  assert.equal(bad.status, 400);
+  assert.match(((await bad.json()) as { error: string }).error, /suman 50/);
+
+  assert.equal((await handleAdmin(post({ action: 'template_delete', code: 'X1' }), profe.id, deps)).status, 200);
+  assert.deepEqual(
+    (await list()).map((t: { code: string }) => t.code),
+    ['2BA'],
+  );
+});

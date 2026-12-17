@@ -3507,7 +3507,7 @@ var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
-function isRecursive(inst, stack, resolve) {
+function isRecursive(inst, stack, resolve2) {
   const cached2 = recursive.get(inst);
   if (cached2 !== void 0)
     return cached2 ? PROVEN : NONE;
@@ -3517,7 +3517,7 @@ function isRecursive(inst, stack, resolve) {
   let result = NONE;
   const check = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve);
+      const answer = isRecursive(child, stack, resolve2);
       if (answer > result)
         result = answer;
     }
@@ -3528,7 +3528,7 @@ function isRecursive(inst, stack, resolve) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve2) : NONE;
       if (child > answer)
         answer = child;
     }
@@ -3592,7 +3592,7 @@ function isRecursive(inst, stack, resolve) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve ? inst._zod.innerType : void 0);
+      const inner = def._cachedInner ?? (resolve2 ? inst._zod.innerType : void 0);
       merge2(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
@@ -3669,14 +3669,14 @@ var memo = {
     var _a3;
     (_a3 = inst._zod).deferred ?? (_a3.deferred = []);
     inst._zod.deferred.push(() => {
-      const base = inst._zod.parse;
+      const base2 = inst._zod.parse;
       const wrapped = (payload, ctx) => {
         if (ctx.direction !== "backward" && isBackEdge(ctx, payload.value))
           throw new $ZodCyclicError();
-        return base(payload, ctx);
+        return base2(payload, ctx);
       };
       inst._zod.parse = wrapped;
-      if (inst._zod.run === base)
+      if (inst._zod.run === base2)
         inst._zod.run = wrapped;
     });
   },
@@ -3688,15 +3688,15 @@ var memo = {
     let lastBucket;
     (_a3 = inst._zod).deferred ?? (_a3.deferred = []);
     inst._zod.deferred.push(() => {
-      const base = inst._zod.parse;
+      const base2 = inst._zod.parse;
       const wrapped = (payload, ctx) => {
         if (isRecursiveInst === void 0) {
           const walked = isRecursive(inst, /* @__PURE__ */ new Set(), false);
           if (walked === NONE) {
-            inst._zod.parse = base;
+            inst._zod.parse = base2;
             if (inst._zod.run === wrapped)
-              inst._zod.run = base;
-            return base(payload, ctx);
+              inst._zod.run = base2;
+            return base2(payload, ctx);
           }
           if (walked === PROVEN || rechecked)
             isRecursiveInst = true;
@@ -3705,7 +3705,7 @@ var memo = {
         }
         const input = payload.value;
         if (!isRef(input))
-          return base(payload, ctx);
+          return base2(payload, ctx);
         let state = ctx[STATE];
         if (!state) {
           state = { buckets: /* @__PURE__ */ new WeakMap(), backEdges: void 0 };
@@ -3734,7 +3734,7 @@ var memo = {
         }
         handoff = bucket;
         const depth = open.length;
-        const result = base(payload, ctx);
+        const result = base2(payload, ctx);
         handoff = void 0;
         const entry = open.length > depth ? open.pop() : void 0;
         if (result instanceof Promise) {
@@ -3749,7 +3749,7 @@ var memo = {
         return result;
       };
       inst._zod.parse = wrapped;
-      if (inst._zod.run === base)
+      if (inst._zod.run === base2)
         inst._zod.run = wrapped;
     });
   }
@@ -6966,26 +6966,84 @@ function latest(entries) {
   return found;
 }
 var notesOf = (entries) => entries.filter((entry) => entry.kind === "nota");
+function resolve(rules, entry) {
+  const def = entry.test ? rules.tests?.find((test2) => test2.id === entry.test) : void 0;
+  return {
+    ...entry,
+    test: entry.test ?? "",
+    // Los criterios propios de la nota mandan (la subida elige sus temas); si no, los de su prueba.
+    criteria: [...new Set(entry.criteria?.length ? entry.criteria : def?.criteria ?? [])],
+    special: def?.special ?? entry.special ?? "",
+    averageWith: def?.averageWith ?? ""
+  };
+}
+var mean = (values) => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+function combineCriteria(notes) {
+  const tests = notes.filter((note) => note.special === "" && note.criteria.length);
+  const values = /* @__PURE__ */ new Map();
+  const order = [];
+  const add = (criterion, value) => {
+    if (!values.has(criterion)) {
+      values.set(criterion, []);
+      order.push(criterion);
+    }
+    values.get(criterion).push(value);
+  };
+  for (const note of tests) {
+    for (const criterion of note.criteria) {
+      if (note.averageWith) {
+        const joined = tests.some((other) => other !== note && other.test === note.averageWith && other.criteria.includes(criterion));
+        if (joined) continue;
+        add(criterion, note.mark);
+        continue;
+      }
+      const partners = tests.filter((other) => other.averageWith && other.averageWith === note.test && other !== note && other.criteria.includes(criterion));
+      add(criterion, mean([note.mark, ...partners.map((other) => other.mark)]));
+    }
+  }
+  const grades = new Map(order.map((criterion) => [criterion, mean(values.get(criterion))]));
+  const counts = new Map(order.map((criterion) => [criterion, values.get(criterion).length]));
+  const raises = notes.filter((note) => note.special === "subida" && note.criteria.length).sort((a, b) => a.date.localeCompare(b.date));
+  for (const raise of raises) {
+    const before = mean(raise.criteria.flatMap((criterion) => grades.has(criterion) ? [grades.get(criterion)] : []));
+    if (before !== null && raise.mark < before) continue;
+    for (const criterion of raise.criteria) {
+      if (!grades.has(criterion)) {
+        order.push(criterion);
+        counts.set(criterion, 0);
+      }
+      grades.set(criterion, raise.mark);
+    }
+  }
+  const criteria = order.map((id3) => ({ id: id3, mean: grades.get(id3) ?? null, count: counts.get(id3) ?? 0 }));
+  return { criteria, value: mean(criteria.flatMap((c) => c.mean === null ? [] : [c.mean])) };
+}
+var readingBonus = (notes) => notes.filter((note) => note.special === "lectura" && note.mark >= 5).reduce((sum, note) => sum + note.mark / 10, 0);
+function combineNotes(rules, notes) {
+  const resolved = notes.map((note) => resolve(rules, note));
+  if (rules.method === "criterios") {
+    const combined = combineCriteria(resolved);
+    const scores = rules.categories.map((category) => ({ category, mean: null, count: 0 }));
+    return { scores, criteria: combined.criteria, value: combined.value, provisional: false, resolved };
+  }
+  const counted = resolved.filter((note) => note.special === "" || note.special === "subida");
+  return { ...combineCategories(rules.categories, counted), criteria: [], resolved };
+}
 function termScore(rules, entries, term) {
   const notes = notesOf(entries).filter((entry) => entry.term === term);
-  const combined = combineCategories(rules.categories, notes);
+  const combined = combineNotes(rules, notes);
+  const bonus = combined.value === null ? 0 : readingBonus(combined.resolved);
+  const value = combined.value === null ? null : bonus > 0 ? Math.min(10, combined.value + bonus) : combined.value;
   const retakeEntry = latest(entries.filter((entry) => entry.kind === "recuperacion_trimestre" && entry.term === term));
+  const base2 = { term, categories: combined.scores, criteria: combined.criteria, bonus: value === null ? 0 : value - combined.value };
   if (!retakeEntry) {
-    return {
-      term,
-      categories: combined.scores,
-      value: combined.value,
-      provisional: combined.provisional,
-      beforeRetake: combined.value,
-      retake: null
-    };
+    return { ...base2, value, provisional: combined.provisional, beforeRetake: value, retake: null };
   }
   return {
-    term,
-    categories: combined.scores,
-    value: applyRetake(rules.retakePolicy, combined.value, retakeEntry.mark),
+    ...base2,
+    value: applyRetake(rules.retakePolicy, value, retakeEntry.mark),
     provisional: false,
-    beforeRetake: combined.value,
+    beforeRetake: value,
     retake: retakeEntry.mark
   };
 }
@@ -7009,22 +7067,22 @@ function finalFromTerms(rules, terms) {
 }
 function subjectScore(rules, entries) {
   const terms = TERMS.map((term) => termScore(rules, entries, term));
-  const course = combineCategories(rules.categories, notesOf(entries));
-  let base;
+  const course = combineNotes(rules, notesOf(entries));
+  let base2;
   if (rules.mode === "continua") {
     const missingTerm = TERMS.some((term) => !notesOf(entries).some((entry) => entry.term === term));
-    base = { value: course.value, provisional: course.value !== null && (course.provisional || missingTerm) };
+    base2 = { value: course.value, provisional: course.value !== null && (course.provisional || missingTerm) };
   } else {
-    base = finalFromTerms(rules, terms);
+    base2 = finalFromTerms(rules, terms);
   }
   const retakeEntry = latest(entries.filter((entry) => entry.kind === "recuperacion_final"));
   const final = retakeEntry ? {
-    value: applyRetake(rules.retakePolicy, base.value, retakeEntry.mark),
+    value: applyRetake(rules.retakePolicy, base2.value, retakeEntry.mark),
     provisional: false,
-    beforeRetake: base.value,
+    beforeRetake: base2.value,
     retake: retakeEntry.mark
-  } : { ...base, beforeRetake: base.value, retake: null };
-  return { terms, courseCategories: course.scores, final, hasMarks: entries.length > 0 };
+  } : { ...base2, beforeRetake: base2.value, retake: null };
+  return { terms, courseCategories: course.scores, courseCriteria: course.criteria, final, hasMarks: entries.length > 0 };
 }
 
 // src/lib/pau-scenario.ts
@@ -7055,6 +7113,9 @@ var CUSTOM_SUBJECT_PREFIX = "propia-";
 var MAX_GRADE_ITEMS = 500;
 var MAX_CUSTOM_SUBJECTS = 30;
 var MAX_CATEGORIES = 10;
+var MAX_TESTS = 60;
+var MAX_CRITERIA = 40;
+var TEMPLATE_CODE = /^[A-Z0-9][A-Z0-9-]{1,15}$/;
 var FIRST_YEAR_KEY = "grades_first_year";
 var DISMISSED_KEY = "grades_dismissed";
 var MAX_DISMISSED = 300;
@@ -7063,6 +7124,7 @@ var pauSubjects = subjectIds.filter((id3) => id3 !== "general");
 var isPauSubject = (id3) => pauSubjects.includes(id3);
 var isFirstYearSubject = (id3) => firstYearSubjectIds.includes(id3);
 var isCustomSubject = (id3) => id3.startsWith(CUSTOM_SUBJECT_PREFIX) && UUID.test(id3.slice(CUSTOM_SUBJECT_PREFIX.length));
+var newCustomSubjectId = () => CUSTOM_SUBJECT_PREFIX + crypto.randomUUID();
 var es = (message) => ({ error: message });
 var hasTwoDecimals = (value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
 var isRealDate = (value) => {
@@ -7081,6 +7143,27 @@ var categorySchema = object(
   },
   es("Revisa las categor\xEDas.")
 );
+var criterionSchema = string2(es("Criterio no v\xE1lido.")).trim().min(1, "Hay un criterio vac\xEDo.").max(20, "Cada criterio puede tener como mucho 20 letras.");
+var criteriaList = array(criterionSchema, es("Revisa los criterios.")).max(MAX_CRITERIA, `Una prueba puede tener como mucho ${MAX_CRITERIA} criterios.`).default([]).transform((list4) => [...new Set(list4)]);
+var testSchema = object(
+  {
+    id: string2(es("Prueba no v\xE1lida.")).regex(/^[\w-]{1,40}$/, "Prueba no v\xE1lida."),
+    name: string2(es("Ponle nombre a cada prueba.")).trim().min(1, "Ponle nombre a cada prueba.").max(80, "El nombre de una prueba puede tener como mucho 80 letras."),
+    term: number2(es("Trimestre no v\xE1lido.")).int("Trimestre no v\xE1lido.").min(0, "Trimestre no v\xE1lido.").max(3, "Trimestre no v\xE1lido.").default(0),
+    category: string2(es("Categor\xEDa no v\xE1lida.")).max(40, "Categor\xEDa no v\xE1lida.").default(""),
+    criteria: criteriaList,
+    special: _enum(["", "subida", "lectura", "no_cuenta"], es("Tipo de prueba no v\xE1lido.")).default(""),
+    averageWith: string2(es("Prueba no v\xE1lida.")).max(40, "Prueba no v\xE1lida.").default("")
+  },
+  es("Revisa las pruebas.")
+);
+var templateRefSchema = object(
+  {
+    code: string2(es("Plantilla no v\xE1lida.")).regex(TEMPLATE_CODE, "Plantilla no v\xE1lida."),
+    version: number2(es("Plantilla no v\xE1lida.")).int("Plantilla no v\xE1lida.").min(1, "Plantilla no v\xE1lida.")
+  },
+  es("Plantilla no v\xE1lida.")
+);
 var termWeight = number2(es("Escribe el peso de cada trimestre.")).min(0, "El peso de un trimestre no puede ser negativo.").max(100, "El peso de un trimestre puede ser como mucho 100.").refine(hasTwoDecimals, "Los pesos pueden tener como mucho dos decimales.");
 var subjectConfigSchema = object(
   {
@@ -7094,7 +7177,13 @@ var subjectConfigSchema = object(
     /** Solo en las asignaturas propias: de qué curso son (las de antes, de 2.º). */
     course: union([literal(1), literal(2)], es("Elige el curso de la asignatura.")).default(2),
     termTarget: gradeNumber("Objetivo del trimestre").nullable().default(null),
-    courseTarget: gradeNumber("Objetivo del curso").nullable().default(null)
+    courseTarget: gradeNumber("Objetivo del curso").nullable().default(null),
+    /** Por categorías (porcentajes) o por criterios de evaluación. */
+    method: _enum(["categorias", "criterios"], es("Elige c\xF3mo te eval\xFAan.")).default("categorias"),
+    /** Pruebas de la asignatura (con sus criterios); las notas pueden ir de una de ellas. */
+    tests: array(testSchema, es("Revisa las pruebas.")).max(MAX_TESTS, `Puedes tener como mucho ${MAX_TESTS} pruebas.`).default([]),
+    /** Plantilla de clase de la que viene (para avisar si cambia). */
+    template: templateRefSchema.nullable().default(null)
   },
   es("Faltan los datos de la asignatura.")
 ).superRefine((config2, ctx) => {
@@ -7113,6 +7202,18 @@ var subjectConfigSchema = object(
   if (!config2.termWeights.some((weight2) => weight2 > 0)) {
     ctx.addIssue({ code: "custom", path: ["termWeights"], message: "Al menos un trimestre tiene que tener peso." });
   }
+  const testIds = config2.tests.map((test2) => test2.id);
+  if (new Set(testIds).size !== testIds.length) {
+    ctx.addIssue({ code: "custom", path: ["tests"], message: "Prueba repetida." });
+  }
+  for (const test2 of config2.tests) {
+    if (test2.averageWith && (test2.averageWith === test2.id || !testIds.includes(test2.averageWith))) {
+      ctx.addIssue({ code: "custom", path: ["tests"], message: `\xAB${test2.name}\xBB hace media con una prueba que no existe.` });
+    }
+    if (test2.category && !ids.includes(test2.category)) {
+      ctx.addIssue({ code: "custom", path: ["tests"], message: `\xAB${test2.name}\xBB es de una categor\xEDa que no existe.` });
+    }
+  }
 });
 var gradeItemSchema = object(
   {
@@ -7125,6 +7226,10 @@ var gradeItemSchema = object(
     date: string2(es("Escribe la fecha.")).regex(/^\d{4}-\d{2}-\d{2}$/, "Escribe una fecha v\xE1lida.").refine(isRealDate, "Escribe una fecha v\xE1lida."),
     mark: gradeNumber("La nota"),
     weight: number2(es("El peso tiene que ser un n\xFAmero.")).gt(0, "El peso tiene que ser mayor que 0.").max(100, "El peso puede ser como mucho 100.").refine(hasTwoDecimals, "El peso puede tener como mucho dos decimales.").default(1),
+    /** Prueba de la configuración de la asignatura (vacío: ninguna). */
+    test: string2(es("Prueba no v\xE1lida.")).max(40, "Prueba no v\xE1lida.").default(""),
+    /** Criterios propios de la nota (la subida por tema: los temas que sube). Si no, los de su prueba. */
+    criteria: criteriaList,
     /** Examen de la Agenda al que pertenece la nota. Vacío: no está enlazada. */
     entryId: string2(es("Examen de la Agenda no v\xE1lido.")).max(180, "Examen de la Agenda no v\xE1lido.").nullable().default("").transform((value) => value ?? "")
   },
@@ -7139,7 +7244,7 @@ var gradeItemSchema = object(
   if (item.kind === "nota" && !item.category) {
     ctx.addIssue({ code: "custom", path: ["category"], message: "Elige una categor\xEDa." });
   }
-}).transform((item) => item.kind === "nota" ? item : { ...item, category: "", weight: 1 });
+}).transform((item) => item.kind === "nota" ? item : { ...item, category: "", weight: 1, test: "", criteria: [] });
 var firstYearSchema = object(
   {
     mean: gradeNumber("La media de 1.\xBA").nullable().default(null),
@@ -7162,7 +7267,10 @@ function defaultSubjectConfig(name = "", course = 2) {
     termWeights: [1, 1, 1],
     retakePolicy: "la_mas_alta",
     termTarget: null,
-    courseTarget: null
+    courseTarget: null,
+    method: "categorias",
+    tests: [],
+    template: null
   };
 }
 function parseJson(text4) {
@@ -7213,6 +7321,138 @@ function describeRow(row2) {
   return id3 ? "id " + id3 : "sin id";
 }
 
+// src/lib/class-templates.ts
+var MAX_TEMPLATE_SUBJECTS = 20;
+var MAX_TEMPLATE_CHARS = 28e3;
+var es2 = (message) => ({ error: message });
+var templateCodeSchema = string2(es2("Escribe el c\xF3digo de la plantilla.")).trim().toUpperCase().regex(TEMPLATE_CODE, "El c\xF3digo tiene de 2 a 16 letras o n\xFAmeros, sin espacios (por ejemplo, 2BA).");
+var templateSubjectSchema = object(
+  {
+    /** Id de la asignatura (de la PAU o de 1.º); vacío en las asignaturas propias (van por nombre). */
+    subject: string2(es2("Asignatura no v\xE1lida.")).max(60, "Asignatura no v\xE1lida.").default(""),
+    config: subjectConfigSchema
+  },
+  es2("Revisa las asignaturas de la plantilla.")
+).superRefine((value, ctx) => {
+  if (value.subject && !isPauSubject(value.subject) && !isFirstYearSubject(value.subject)) {
+    ctx.addIssue({ code: "custom", path: ["subject"], message: `La asignatura \xAB${value.subject}\xBB no existe.` });
+  }
+  if (!value.subject && !value.config.name) {
+    ctx.addIssue({ code: "custom", path: ["config", "name"], message: "Ponle nombre a cada asignatura propia." });
+  }
+}).transform((value) => ({
+  subject: value.subject,
+  config: { ...value.config, name: value.subject ? "" : value.config.name, termTarget: null, courseTarget: null, template: null }
+}));
+var templateDataSchema = object(
+  {
+    name: string2(es2("Ponle nombre a la plantilla.")).trim().min(1, "Ponle nombre a la plantilla.").max(80, "El nombre puede tener como mucho 80 letras."),
+    note: string2(es2("Nota no v\xE1lida.")).trim().max(300, "La nota puede tener como mucho 300 letras.").default(""),
+    subjects: array(templateSubjectSchema, es2("Revisa las asignaturas de la plantilla.")).min(1, "A\xF1ade al menos una asignatura.").max(MAX_TEMPLATE_SUBJECTS, `Como mucho ${MAX_TEMPLATE_SUBJECTS} asignaturas.`)
+  },
+  es2("Faltan los datos de la plantilla.")
+).superRefine((data, ctx) => {
+  const keys = data.subjects.map((entry) => entry.subject || `propia:${entry.config.course}:${norm(entry.config.name)}`);
+  if (new Set(keys).size !== keys.length) ctx.addIssue({ code: "custom", path: ["subjects"], message: "Hay una asignatura repetida." });
+});
+var norm = (text4) => text4.trim().toLocaleLowerCase("es-ES");
+var templateSubjectName = (entry) => entry.subject ? subjects[entry.subject] ?? entry.subject : entry.config.name;
+function parseJson2(text4) {
+  if (typeof text4 !== "string") return void 0;
+  try {
+    return JSON.parse(text4);
+  } catch {
+    return void 0;
+  }
+}
+function toTemplate(row2) {
+  const parsed2 = templateDataSchema.safeParse(parseJson2(row2.data));
+  if (!parsed2.success) {
+    console.warn(`Plantillas: la plantilla ${row2.code} tiene datos incorrectos.`);
+    return null;
+  }
+  return { code: row2.code, name: row2.name, version: row2.version, updatedAt: row2.updated_at, data: parsed2.data };
+}
+async function readTemplate(db2, code) {
+  const row2 = await db2.prepare("SELECT code, name, data, version, updated_at FROM class_templates WHERE code = ?").bind(code).first();
+  return row2 ? toTemplate(row2) : null;
+}
+async function listTemplates(db2) {
+  const rows = await db2.prepare(
+    `SELECT code, name, data, version, updated_at,
+        (SELECT COUNT(DISTINCT user_id) FROM subject_grading
+          WHERE json_valid(config) AND json_extract(config, '$.template.code') = class_templates.code) AS users
+       FROM class_templates ORDER BY code`
+  ).all();
+  return rows.results.flatMap((row2) => {
+    const template = toTemplate(row2);
+    return template ? [{ ...template, users: row2.users }] : [];
+  });
+}
+async function saveTemplate(db2, code, data, now = /* @__PURE__ */ new Date()) {
+  const text4 = JSON.stringify(data);
+  if (text4.length > MAX_TEMPLATE_CHARS) throw new RangeError("La plantilla es demasiado grande.");
+  const row2 = await db2.prepare(
+    `INSERT INTO class_templates (code, name, data, version, updated_at) VALUES (?, ?, ?, 1, ?)
+       ON CONFLICT(code) DO UPDATE SET name = excluded.name, data = excluded.data,
+         version = class_templates.version + (class_templates.data <> excluded.data),
+         updated_at = excluded.updated_at
+       RETURNING version`
+  ).bind(code, data.name, text4, now.toISOString()).first();
+  return { code, version: row2?.version ?? 1 };
+}
+async function deleteTemplate(db2, code) {
+  const result = await db2.prepare("DELETE FROM class_templates WHERE code = ?").bind(code).run();
+  return (result.meta.changes ?? 0) > 0;
+}
+function matchTarget(entry, configs) {
+  if (entry.subject) return entry.subject;
+  const name = norm(entry.config.name);
+  const found = Object.entries(configs).find(([id3, config2]) => isCustomSubject(id3) && config2.course === entry.config.course && norm(config2.name) === name);
+  return found?.[0] ?? "";
+}
+function mainCategory(config2) {
+  return [...config2.categories].sort((a, b) => b.percent - a.percent)[0].id;
+}
+function templatePreview(template, configs, notes) {
+  return template.data.subjects.map((entry, index) => {
+    const target = matchTarget(entry, configs);
+    const current = target ? configs[target] : void 0;
+    const config2 = entry.config;
+    const categoryIds = new Set(config2.categories.map((category) => category.id));
+    const testIds = new Set(config2.tests.map((test2) => test2.id));
+    const mine = target ? notes.filter((note) => note.subject === target) : [];
+    const graded = mine.filter((note) => note.kind === "nota");
+    const unlinked = mine.filter((note) => note.test && !testIds.has(note.test)).length;
+    return {
+      index,
+      target,
+      name: templateSubjectName(entry),
+      custom: !entry.subject,
+      course: config2.course,
+      method: config2.method,
+      categories: config2.categories.map((category) => ({ name: category.name, percent: category.percent })),
+      tests: config2.tests.length,
+      exists: !!current,
+      linked: current?.template?.code === template.code,
+      upToDate: current?.template?.code === template.code && current.template.version >= template.version,
+      notes: graded.length,
+      moved: graded.filter((note) => !categoryIds.has(note.category)).length,
+      unlinked,
+      withoutTest: config2.method === "criterios" ? graded.filter((note) => (!note.test || !testIds.has(note.test)) && !note.criteria.length).length : 0
+    };
+  });
+}
+function appliedConfig(template, entry, current) {
+  return {
+    ...entry.config,
+    name: entry.subject ? "" : entry.config.name,
+    termTarget: current?.termTarget ?? null,
+    courseTarget: current?.courseTarget ?? null,
+    template: { code: template.code, version: template.version }
+  };
+}
+
 // src/lib/grades-store.ts
 var GradesError = class extends Error {
 };
@@ -7222,27 +7462,44 @@ var GRADES_ACTIONS = [
   "grades_save_subject",
   "grades_delete_subject",
   "grades_first_year",
-  "grades_dismiss_alert"
+  "grades_dismiss_alert",
+  "grades_template_get",
+  "grades_apply_template"
 ];
 var isGradesAction = (action) => GRADES_ACTIONS.includes(action);
 var uuidSchema = string2({ error: "Nota no v\xE1lida." }).regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, "Nota no v\xE1lida.");
 var subjectSchema = string2({ error: "Falta la asignatura." }).min(1, "Falta la asignatura.").max(60, "Asignatura no v\xE1lida.");
+function parseJson3(text4) {
+  if (typeof text4 !== "string") return void 0;
+  try {
+    return JSON.parse(text4);
+  } catch {
+    return void 0;
+  }
+}
+var withCriteria = (rows) => rows.map((row2) => ({ ...row2, criteria: parseJson3(row2.criteria) ?? [] }));
 async function readGrades(db2, userId) {
-  const [items, configs, settings2] = await Promise.all([
+  const [items, configs, settings2, templates] = await Promise.all([
     db2.prepare(
-      `SELECT id, subject, kind, term, category, title, date, mark, weight, entry_id AS entryId
+      `SELECT id, subject, kind, term, category, title, date, mark, weight, test, criteria, entry_id AS entryId
          FROM grade_items WHERE user_id = ? ORDER BY date, updated_at`
     ).bind(userId).all(),
     db2.prepare("SELECT subject, config FROM subject_grading WHERE user_id = ?").bind(userId).all(),
-    db2.prepare("SELECT key, value FROM settings WHERE user_id = ? AND key IN (?, ?)").bind(userId, FIRST_YEAR_KEY, DISMISSED_KEY).all()
+    db2.prepare("SELECT key, value FROM settings WHERE user_id = ? AND key IN (?, ?)").bind(userId, FIRST_YEAR_KEY, DISMISSED_KEY).all(),
+    // Versión actual de las plantillas de clase que usa (para avisar si han cambiado).
+    db2.prepare(
+      `SELECT code, name, version FROM class_templates WHERE code IN
+          (SELECT DISTINCT json_extract(config, '$.template.code') FROM subject_grading WHERE user_id = ? AND json_valid(config))`
+    ).bind(userId).all()
   ]);
   const setting = (key) => settings2.results.find((row2) => row2.key === key)?.value ?? null;
-  return parseStoredGrades({
-    items: items.results,
+  const data = parseStoredGrades({
+    items: withCriteria(items.results),
     configs: configs.results,
     firstYear: setting(FIRST_YEAR_KEY),
     dismissed: setting(DISMISSED_KEY)
   });
+  return { ...data, templates: Object.fromEntries(templates.results.map((row2) => [row2.code, { name: row2.name, version: row2.version }])) };
 }
 async function gradesAction(db2, userId, body) {
   switch (body.action) {
@@ -7258,6 +7515,10 @@ async function gradesAction(db2, userId, body) {
       return saveFirstYear(db2, userId, body.value);
     case "grades_dismiss_alert":
       return dismissAlert(db2, userId, body.key);
+    case "grades_template_get":
+      return previewTemplate(db2, userId, body.code);
+    case "grades_apply_template":
+      return applyTemplate(db2, userId, body.code, body.subjects);
     default:
       throw new GradesError("Acci\xF3n no admitida.");
   }
@@ -7274,6 +7535,11 @@ async function saveItem(db2, userId, input) {
   if (!config2) throw new GradesError("Esa asignatura ya no est\xE1 en tus notas.");
   if (item.kind === "nota" && !config2.categories.some((category) => category.id === item.category)) {
     throw new GradesError("Esa categor\xEDa ya no existe en la asignatura. Elige otra.");
+  }
+  const test2 = item.test ? config2.tests.find((candidate) => candidate.id === item.test) : void 0;
+  if (item.test && !test2) throw new GradesError("Esa prueba ya no existe en la asignatura. Elige otra.");
+  if (test2?.special === "subida" && !item.criteria.length && !test2.criteria.length) {
+    throw new GradesError("Elige qu\xE9 temas sube esta prueba.");
   }
   const counts = await db2.prepare(
     `SELECT
@@ -7297,12 +7563,13 @@ async function saveItem(db2, userId, input) {
     throw new GradesError("Ese examen ya tiene nota. Ed\xEDtala en Notas.");
   }
   await db2.prepare(
-    `INSERT INTO grade_items (user_id, id, subject, kind, term, category, title, date, mark, weight, entry_id, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO grade_items (user_id, id, subject, kind, term, category, title, date, mark, weight, test, criteria, entry_id, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(user_id, id) DO UPDATE SET
          subject = excluded.subject, kind = excluded.kind, term = excluded.term,
          category = excluded.category, title = excluded.title, date = excluded.date,
-         mark = excluded.mark, weight = excluded.weight, entry_id = excluded.entry_id,
+         mark = excluded.mark, weight = excluded.weight, test = excluded.test,
+         criteria = excluded.criteria, entry_id = excluded.entry_id,
          updated_at = excluded.updated_at`
   ).bind(
     userId,
@@ -7315,6 +7582,8 @@ async function saveItem(db2, userId, input) {
     item.date,
     item.mark,
     item.weight,
+    item.test,
+    JSON.stringify(item.criteria),
     item.entryId,
     (/* @__PURE__ */ new Date()).toISOString()
   ).run();
@@ -7348,11 +7617,93 @@ async function saveSubject(db2, userId, subjectInput, configInput) {
   if (used.results.some((row2) => !kept.has(row2.category))) {
     throw new GradesError("No puedes quitar una categor\xEDa que ya tiene notas. P\xE1salas antes a otra categor\xEDa o b\xF3rralas.");
   }
-  await db2.prepare(
-    `INSERT INTO subject_grading (user_id, subject, config, updated_at) VALUES (?, ?, ?, ?)
-       ON CONFLICT(user_id, subject) DO UPDATE SET config = excluded.config, updated_at = excluded.updated_at`
-  ).bind(userId, subject2, JSON.stringify(config2), (/* @__PURE__ */ new Date()).toISOString()).run();
+  await db2.batch([
+    db2.prepare(
+      `INSERT INTO subject_grading (user_id, subject, config, updated_at) VALUES (?, ?, ?, ?)
+         ON CONFLICT(user_id, subject) DO UPDATE SET config = excluded.config, updated_at = excluded.updated_at`
+    ).bind(userId, subject2, JSON.stringify(config2), (/* @__PURE__ */ new Date()).toISOString()),
+    // Las notas de una prueba que ya no está se quedan, sin prueba.
+    unlinkTests(db2, userId, subject2, config2)
+  ]);
   return { saved: true };
+}
+var unlinkTests = (db2, userId, subject2, config2) => db2.prepare(
+  `UPDATE grade_items SET test = '' WHERE user_id = ? AND subject = ? AND test <> ''
+        AND test NOT IN (SELECT value FROM json_each(?))`
+).bind(userId, subject2, JSON.stringify(config2.tests.map((test2) => test2.id)));
+async function userConfigs(db2, userId) {
+  const rows = await db2.prepare("SELECT subject, config FROM subject_grading WHERE user_id = ?").bind(userId).all();
+  const configs = {};
+  for (const row2 of rows.results) {
+    const config2 = parseStoredConfig(row2.subject, row2.config);
+    if (config2) configs[row2.subject] = config2;
+  }
+  return configs;
+}
+async function loadTemplate(db2, input) {
+  const code = templateCodeSchema.parse(input);
+  const template = await readTemplate(db2, code);
+  if (!template) throw new GradesError("No hay ninguna plantilla con ese c\xF3digo. Rev\xEDsalo con quien te lo ha dado.");
+  return template;
+}
+async function previewTemplate(db2, userId, codeInput) {
+  const [template, configs, notes] = await Promise.all([
+    loadTemplate(db2, codeInput),
+    userConfigs(db2, userId),
+    db2.prepare("SELECT subject, kind, category, test, criteria FROM grade_items WHERE user_id = ?").bind(userId).all()
+  ]);
+  const rows = notes.results.map((row2) => ({ ...row2, criteria: parseJson3(row2.criteria) ?? [] }));
+  return {
+    code: template.code,
+    name: template.name,
+    note: template.data.note,
+    version: template.version,
+    subjects: templatePreview(template, configs, rows)
+  };
+}
+async function applyTemplate(db2, userId, codeInput, subjectsInput) {
+  const chosen = array(number2({ error: "Asignatura no v\xE1lida." }).int("Asignatura no v\xE1lida.").min(0, "Asignatura no v\xE1lida."), { error: "Elige las asignaturas." }).max(MAX_TEMPLATE_SUBJECTS, "Asignatura no v\xE1lida.").optional().parse(subjectsInput);
+  const [template, configs] = await Promise.all([loadTemplate(db2, codeInput), userConfigs(db2, userId)]);
+  const entries = template.data.subjects;
+  const indices = [
+    ...new Set(chosen ?? entries.flatMap((entry, index) => configs[matchTarget(entry, configs)]?.template?.code === template.code ? [index] : []))
+  ];
+  if (!indices.length) throw new GradesError("Elige al menos una asignatura.");
+  if (indices.some((index) => index >= entries.length)) throw new GradesError("Esa asignatura ya no est\xE1 en la plantilla. Vuelve a abrirla.");
+  const customs = Object.keys(configs).filter(isCustomSubject).length;
+  const created = indices.filter((index) => !matchTarget(entries[index], configs)).length;
+  if (created && customs + created > MAX_CUSTOM_SUBJECTS) {
+    throw new GradesError(`Puedes tener como mucho ${MAX_CUSTOM_SUBJECTS} asignaturas propias.`);
+  }
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const statements = [];
+  const targets = [];
+  for (const index of indices) {
+    const entry = entries[index];
+    const target = matchTarget(entry, configs) || newCustomSubjectId();
+    const config2 = appliedConfig(template, entry, configs[target]);
+    targets.push(target);
+    statements.push(
+      db2.prepare(
+        `INSERT INTO subject_grading (user_id, subject, config, updated_at) VALUES (?, ?, ?, ?)
+           ON CONFLICT(user_id, subject) DO UPDATE SET config = excluded.config, updated_at = excluded.updated_at`
+      ).bind(userId, target, JSON.stringify(config2), now),
+      db2.prepare(
+        `UPDATE grade_items SET
+             category = CASE WHEN kind = 'nota' AND category NOT IN (SELECT value FROM json_each(?1)) THEN ?2 ELSE category END,
+             test = CASE WHEN test <> '' AND test NOT IN (SELECT value FROM json_each(?3)) THEN '' ELSE test END
+           WHERE user_id = ?4 AND subject = ?5`
+      ).bind(
+        JSON.stringify(config2.categories.map((category) => category.id)),
+        mainCategory(config2),
+        JSON.stringify(config2.tests.map((test2) => test2.id)),
+        userId,
+        target
+      )
+    );
+  }
+  await db2.batch(statements);
+  return { applied: indices.length, subjects: targets, version: template.version };
 }
 async function deleteSubject(db2, userId, input) {
   const subject2 = subjectSchema.parse(input);
@@ -8502,7 +8853,7 @@ async function subscribePush(db2, userId, input, now, vapid2, fetcher) {
   if (!vapid2) throw new UserError(MESSAGES2.disabled);
   const subscription = parseSubscription(input);
   const owner = await db2.prepare("SELECT user_id FROM push_subscriptions WHERE endpoint=?").bind(subscription.endpoint).first("user_id");
-  let test = false;
+  let test2 = false;
   if (owner !== userId) {
     const message = { title: "Notificaciones activadas", body: "Te avisaremos aqu\xED de tus ex\xE1menes y tareas.", tag: "activadas", url: "/" };
     const result = await sendPush(subscription, message, vapid2, now, { ttl: PUSH_LIMITS.testTtlSeconds, fetcher });
@@ -8510,7 +8861,7 @@ async function subscribePush(db2, userId, input, now, vapid2, fetcher) {
       await db2.prepare("DELETE FROM push_subscriptions WHERE endpoint=?").bind(subscription.endpoint).run();
       throw new UserError(MESSAGES2.rejected);
     }
-    test = result.ok;
+    test2 = result.ok;
   }
   await db2.batch([
     db2.prepare(
@@ -8524,7 +8875,7 @@ async function subscribePush(db2, userId, input, now, vapid2, fetcher) {
          (SELECT endpoint FROM push_subscriptions WHERE user_id=? ORDER BY created_at DESC, endpoint DESC LIMIT ?)`
     ).bind(userId, userId, PUSH_LIMITS.maxDevices)
   ]);
-  return { devices: await deviceCount(db2, userId), test };
+  return { devices: await deviceCount(db2, userId), test: test2 };
 }
 async function unsubscribePush(db2, userId, endpoint) {
   const value = string2().max(1e3).parse(endpoint);
@@ -8920,9 +9271,158 @@ async function POST(req, userId) {
 }
 
 // schema.sql
-var schema_default = "CREATE TABLE IF NOT EXISTS `entries` (\n	`id` text NOT NULL,\n	`user_id` text NOT NULL,\n	`title` text NOT NULL,\n	`subject` text NOT NULL,\n	`date` text NOT NULL,\n	`start` text DEFAULT '' NOT NULL,\n	`end` text DEFAULT '' NOT NULL,\n	`end_date` text DEFAULT '' NOT NULL,\n	`notes` text DEFAULT '' NOT NULL,\n	`kind` text DEFAULT 'study' NOT NULL,\n	`status` text DEFAULT 'pending' NOT NULL,\n	`source` text DEFAULT 'web' NOT NULL,\n	`external_id` text DEFAULT '' NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `progress` (\n	`user_id` text NOT NULL,\n	`id` text NOT NULL,\n	`status` text NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `settings` (\n	`user_id` text NOT NULL,\n	`key` text NOT NULL,\n	`value` text NOT NULL,\n	PRIMARY KEY(`user_id`, `key`)\n);\nCREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, account TEXT NOT NULL, expires INTEGER NOT NULL);\nCREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);\n-- Notas: cada nota o recuperaci\xF3n es una fila. kind: nota, recuperacion_trimestre o\n-- recuperacion_final (esta con term = 0). entry_id enlaza la nota con un examen de la\n-- Agenda (id de entries); vac\xEDo si no est\xE1 enlazada. Al borrar el examen, la nota se\n-- queda y solo se vac\xEDa entry_id.\nCREATE TABLE IF NOT EXISTS grade_items (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	kind TEXT DEFAULT 'nota' NOT NULL,\n	term INTEGER NOT NULL,\n	category TEXT DEFAULT '' NOT NULL,\n	title TEXT NOT NULL,\n	date TEXT NOT NULL,\n	mark REAL NOT NULL,\n	weight REAL DEFAULT 1 NOT NULL,\n	entry_id TEXT DEFAULT '' NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\n-- Notas: configuraci\xF3n de cada asignatura (categor\xEDas, modo, recuperaciones,\n-- objetivos) en JSON validado con zod. Las asignaturas propias (id \"propia-<uuid>\")\n-- existen porque tienen fila aqu\xED.\nCREATE TABLE IF NOT EXISTS subject_grading (\n	user_id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	config TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, subject)\n);\n-- Migraciones que no se pueden repetir (ALTER\u2026): el Worker apunta aqu\xED las que ya ha\n-- aplicado. Ver src/lib/migrations.ts. Este archivo solo puede tener CREATE \u2026 IF NOT EXISTS.\nCREATE TABLE IF NOT EXISTS migrations (\n	id TEXT PRIMARY KEY,\n	applied_at TEXT NOT NULL\n);\n-- IA: uso por d\xEDa (UTC, como el contador de neuronas de Workers AI). Una fila por alumno\n-- y d\xEDa; la fila con user_id '*' es el total del d\xEDa. neurons es una estimaci\xF3n.\n-- La migraci\xF3n 2026-12-ia-fotos a\xF1ade photos (fotos del d\xEDa, con su propio cupo).\nCREATE TABLE IF NOT EXISTS ai_usage (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	messages INTEGER DEFAULT 0 NOT NULL,\n	neurons REAL DEFAULT 0 NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- IA: conversaciones del apartado Pregunta y sus mensajes (role: user o assistant).\n-- La migraci\xF3n 2026-12-ia-tarjetas (src/lib/migrations.ts) a\xF1ade ai_conversations.exercise\n-- (tarjeta del ejercicio, en JSON) y ai_messages.cards (tarjetas de la respuesta, en JSON).\nCREATE TABLE IF NOT EXISTS ai_conversations (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	title TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE TABLE IF NOT EXISTS ai_messages (\n	user_id TEXT NOT NULL,\n	conversation_id TEXT NOT NULL,\n	seq INTEGER NOT NULL,\n	role TEXT NOT NULL,\n	content TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, conversation_id, seq)\n);\n-- Calendario: enlace iCal personal y secreto de cada alumno (/ical/<token>.ics) con sus\n-- ex\xE1menes y tareas. Al regenerarlo cambia el token y el anterior deja de funcionar.\nCREATE TABLE IF NOT EXISTS calendar_feeds (\n	user_id TEXT PRIMARY KEY,\n	token TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE UNIQUE INDEX IF NOT EXISTS calendar_feeds_token ON calendar_feeds(token);\n-- Calendario: \xABDirecci\xF3n secreta en formato iCal\xBB del Google Calendar del alumno, cifrada\n-- (AES-GCM; clave en el secreto CALENDAR_KEY). El cron la revisa cada 30 minutos e importa\n-- los eventos a entries (source 'google', external_id = UID). status: ok o error.\nCREATE TABLE IF NOT EXISTS calendar_imports (\n	user_id TEXT PRIMARY KEY,\n	url TEXT NOT NULL,\n	status TEXT DEFAULT 'ok' NOT NULL,\n	error TEXT DEFAULT '' NOT NULL,\n	events INTEGER DEFAULT 0 NOT NULL,\n	synced_at TEXT DEFAULT '' NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS entries_source ON entries(user_id, source);\n-- Notificaciones Web Push: una fila por navegador o dispositivo en el que el alumno las ha\n-- activado (endpoint y claves de la suscripci\xF3n). Se borran si el servicio dice que caduc\xF3.\nCREATE TABLE IF NOT EXISTS push_subscriptions (\n	endpoint TEXT PRIMARY KEY,\n	user_id TEXT NOT NULL,\n	p256dh TEXT NOT NULL,\n	auth TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS push_subscriptions_user ON push_subscriptions(user_id);\n-- Notificaciones ya enviadas (para no repetir): kind exam, tasks, weekly o streak; ref es el d\xEDa al\n-- que se refiere. Se borran a las dos semanas. Lo que elige el alumno va en settings (notifications).\nCREATE TABLE IF NOT EXISTS push_sent (\n	user_id TEXT NOT NULL,\n	kind TEXT NOT NULL,\n	ref TEXT NOT NULL,\n	sent_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, kind, ref)\n);\n-- Modo concentraci\xF3n: cada bloque de estudio completado (src/lib/focus-store.ts). day es el\n-- d\xEDa en hora de Madrid en que acab\xF3; minutes, los minutos de estudio (sin pausas ni descanso).\nCREATE TABLE IF NOT EXISTS focus_sessions (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	minutes INTEGER NOT NULL,\n	started_at TEXT NOT NULL,\n	ended_at TEXT NOT NULL,\n	day TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE INDEX IF NOT EXISTS focus_sessions_day ON focus_sessions(user_id, day);\n-- Racha: d\xEDas (hora de Madrid) en que el alumno ha hecho algo que cuenta: una sesi\xF3n de\n-- concentraci\xF3n completa, marcar un ejercicio como hecho o completar una tarea (src/lib/streak.ts).\nCREATE TABLE IF NOT EXISTS activity_days (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	first_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- Transcripci\xF3n de los ejercicios de la Biblioteca con la API de Gemini (src/lib/ai/transcribe-store.ts).\n-- No son datos de alumnos. Una fila por ejercicio. status: pendiente, hecho, dudoso o error (de la\n-- mejor transcripci\xF3n que hay; en_curso solo en filas antiguas); queue, el orden (asignatura y\n-- Biblioteca); images, las rutas en JSON; night, el d\xEDa del \xFAltimo intento; note, por qu\xE9 es\n-- dudosa o el error. La migraci\xF3n 2026-12-transcripcion-gemini a\xF1ade: stage (lo que falta:\n-- primera, segunda, pdf, revision o fin), exam, pdf y label (asignaturas que van por el PDF del\n-- examen), lease (apartada hasta esa hora mientras se transcribe), text y model (primera\n-- transcripci\xF3n), text2 y model2 (segunda, para comparar), agreement (parecido entre las dos,\n-- 0-1), review y review_model (la de 3.8 Flash para lo dudoso y Dibujo) y tokens (gastados).\nCREATE TABLE IF NOT EXISTS exercise_transcriptions (\n	exercise_id TEXT PRIMARY KEY,\n	subject TEXT NOT NULL,\n	queue INTEGER NOT NULL,\n	images TEXT NOT NULL,\n	status TEXT NOT NULL,\n	text TEXT,\n	model TEXT,\n	neurons REAL DEFAULT 0 NOT NULL,\n	attempts INTEGER DEFAULT 0 NOT NULL,\n	night TEXT,\n	note TEXT,\n	updated_at TEXT\n);\nCREATE INDEX IF NOT EXISTS exercise_transcriptions_queue ON exercise_transcriptions(status, queue);\n-- Asignaturas ya en la cola: exercises es el n\xFAmero de ejercicios de index.json al prepararla.\nCREATE TABLE IF NOT EXISTS transcription_subjects (\n	subject TEXT PRIMARY KEY,\n	exercises INTEGER NOT NULL,\n	candidates INTEGER NOT NULL,\n	prepared_at TEXT NOT NULL\n);\n-- Cupos de la API de Gemini por modelo (clave de GEMINI.models): period 'd:AAAA-MM-DD' (d\xEDa de\n-- Google, el de California) o 'm:AAAA-MM-DDTHH:MM' (minuto en UTC; se borran a los 10 minutos).\nCREATE TABLE IF NOT EXISTS gemini_quota (\n	model TEXT NOT NULL,\n	period TEXT NOT NULL,\n	requests INTEGER DEFAULT 0 NOT NULL,\n	tokens INTEGER DEFAULT 0 NOT NULL,\n	PRIMARY KEY(period, model)\n);\n-- Modelos de Gemini: model, el id de la API que se usa (comprobado con la lista de modelos de la\n-- clave; null si no est\xE1); blocked_until, hasta cu\xE1ndo espera tras un 429; tokens_per_item, tokens\n-- medidos por ejercicio; items y requests, lo hecho desde siempre.\nCREATE TABLE IF NOT EXISTS gemini_models (\n	key TEXT PRIMARY KEY,\n	model TEXT,\n	checked_at TEXT,\n	blocked_until TEXT,\n	last_error TEXT,\n	last_ok TEXT,\n	tokens_per_item REAL,\n	items INTEGER DEFAULT 0 NOT NULL,\n	requests INTEGER DEFAULT 0 NOT NULL\n);\n-- Ajustes de toda la app que se cambian desde /admin sin tocar c\xF3digo (no son de ning\xFAn\n-- alumno). ai_limits: l\xEDmites de la IA (JSON; ver src/lib/ai/limits.ts).\nCREATE TABLE IF NOT EXISTS app_settings (\n	key TEXT PRIMARY KEY,\n	value TEXT NOT NULL,\n	updated_at TEXT NOT NULL\n);\n-- Cuentas (src/lib/accounts.ts). id es el que usan todas las tablas (user_id): en las de\n-- Google, el \xABsub\xBB de Google de siempre; en las de correo y contrase\xF1a, \xABu-\u2026\xBB. email en\n-- min\xFAsculas. method: google, password o google,password. password: PBKDF2\n-- (pbkdf2-sha256$iteraciones$sal$resumen), vac\xEDo si solo entra con Google.\nCREATE TABLE IF NOT EXISTS users (\n	id TEXT PRIMARY KEY,\n	email TEXT NOT NULL,\n	name TEXT DEFAULT '' NOT NULL,\n	method TEXT NOT NULL,\n	google_sub TEXT,\n	password TEXT DEFAULT '' NOT NULL,\n	email_verified INTEGER DEFAULT 0 NOT NULL,\n	disabled INTEGER DEFAULT 0 NOT NULL,\n	created_at TEXT NOT NULL,\n	last_seen TEXT NOT NULL\n);\nCREATE UNIQUE INDEX IF NOT EXISTS users_email ON users(email);\nCREATE UNIQUE INDEX IF NOT EXISTS users_google ON users(google_sub);\nCREATE INDEX IF NOT EXISTS users_created ON users(created_at);\n-- Enlaces de un solo uso (verificar el correo y restablecer la contrase\xF1a). Solo se guarda\n-- el resumen SHA-256 del enlace. purpose: verify o reset. expires en milisegundos.\nCREATE TABLE IF NOT EXISTS auth_tokens (\n	digest TEXT PRIMARY KEY,\n	user_id TEXT NOT NULL,\n	purpose TEXT NOT NULL,\n	expires INTEGER NOT NULL\n);\n-- Intentos fallidos de entrar y altas, por correo y por IP (l\xEDmite de intentos). No son de\n-- ning\xFAn alumno: la clave es \xABcorreo:\u2026\xBB, \xABip:\u2026\xBB o \xABregistro:\u2026\xBB.\nCREATE TABLE IF NOT EXISTS auth_attempts (\n	key TEXT PRIMARY KEY,\n	count INTEGER NOT NULL,\n	window_start INTEGER NOT NULL\n);\n-- Plan de estudio: cada plan (objetivo, asignatura, temas, fecha del examen y tiempo al d\xEDa).\n-- Sus sesiones son filas de entries con id \xABestudio-<id del plan>-<n>\xBB.\nCREATE TABLE IF NOT EXISTS study_plans (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	goal TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	topics TEXT DEFAULT '[]' NOT NULL,\n	exam_date TEXT NOT NULL,\n	minutes_per_day INTEGER NOT NULL,\n	start TEXT DEFAULT '17:00' NOT NULL,\n	rest_days TEXT DEFAULT '[]' NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY (user_id, id)\n);\n-- Simulacros: ejercicios (reales: id de la Biblioteca; generados: el texto, con su soluci\xF3n),\n-- respuestas, correcci\xF3n de cada ejercicio (JSON por posici\xF3n) y nota sobre 10 al terminar.\n-- origin: real o ia. status: abierto o corregido.\nCREATE TABLE IF NOT EXISTS simulacros (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	plan_id TEXT DEFAULT '' NOT NULL,\n	subject TEXT NOT NULL,\n	topics TEXT DEFAULT '[]' NOT NULL,\n	origin TEXT NOT NULL,\n	level INTEGER,\n	minutes INTEGER NOT NULL,\n	exercises TEXT NOT NULL,\n	results TEXT DEFAULT '{}' NOT NULL,\n	status TEXT DEFAULT 'abierto' NOT NULL,\n	score REAL,\n	seconds INTEGER,\n	created_at TEXT NOT NULL,\n	finished_at TEXT,\n	PRIMARY KEY (user_id, id)\n);\nCREATE INDEX IF NOT EXISTS simulacros_created ON simulacros(user_id, created_at);\n";
+var schema_default = "CREATE TABLE IF NOT EXISTS `entries` (\n	`id` text NOT NULL,\n	`user_id` text NOT NULL,\n	`title` text NOT NULL,\n	`subject` text NOT NULL,\n	`date` text NOT NULL,\n	`start` text DEFAULT '' NOT NULL,\n	`end` text DEFAULT '' NOT NULL,\n	`end_date` text DEFAULT '' NOT NULL,\n	`notes` text DEFAULT '' NOT NULL,\n	`kind` text DEFAULT 'study' NOT NULL,\n	`status` text DEFAULT 'pending' NOT NULL,\n	`source` text DEFAULT 'web' NOT NULL,\n	`external_id` text DEFAULT '' NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `progress` (\n	`user_id` text NOT NULL,\n	`id` text NOT NULL,\n	`status` text NOT NULL,\n	`updated_at` text NOT NULL,\n	PRIMARY KEY(`user_id`, `id`)\n);\n--> statement-breakpoint\nCREATE TABLE IF NOT EXISTS `settings` (\n	`user_id` text NOT NULL,\n	`key` text NOT NULL,\n	`value` text NOT NULL,\n	PRIMARY KEY(`user_id`, `key`)\n);\nCREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, account TEXT NOT NULL, expires INTEGER NOT NULL);\nCREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);\n-- Notas: cada nota o recuperaci\xF3n es una fila. kind: nota, recuperacion_trimestre o\n-- recuperacion_final (esta con term = 0). entry_id enlaza la nota con un examen de la\n-- Agenda (id de entries); vac\xEDo si no est\xE1 enlazada. Al borrar el examen, la nota se\n-- queda y solo se vac\xEDa entry_id.\nCREATE TABLE IF NOT EXISTS grade_items (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	kind TEXT DEFAULT 'nota' NOT NULL,\n	term INTEGER NOT NULL,\n	category TEXT DEFAULT '' NOT NULL,\n	title TEXT NOT NULL,\n	date TEXT NOT NULL,\n	mark REAL NOT NULL,\n	weight REAL DEFAULT 1 NOT NULL,\n	entry_id TEXT DEFAULT '' NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\n-- Notas: configuraci\xF3n de cada asignatura (categor\xEDas, modo, recuperaciones,\n-- objetivos) en JSON validado con zod. Las asignaturas propias (id \"propia-<uuid>\")\n-- existen porque tienen fila aqu\xED.\nCREATE TABLE IF NOT EXISTS subject_grading (\n	user_id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	config TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, subject)\n);\n-- Migraciones que no se pueden repetir (ALTER\u2026): el Worker apunta aqu\xED las que ya ha\n-- aplicado. Ver src/lib/migrations.ts. Este archivo solo puede tener CREATE \u2026 IF NOT EXISTS.\nCREATE TABLE IF NOT EXISTS migrations (\n	id TEXT PRIMARY KEY,\n	applied_at TEXT NOT NULL\n);\n-- IA: uso por d\xEDa (UTC, como el contador de neuronas de Workers AI). Una fila por alumno\n-- y d\xEDa; la fila con user_id '*' es el total del d\xEDa. neurons es una estimaci\xF3n.\n-- La migraci\xF3n 2026-12-ia-fotos a\xF1ade photos (fotos del d\xEDa, con su propio cupo).\nCREATE TABLE IF NOT EXISTS ai_usage (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	messages INTEGER DEFAULT 0 NOT NULL,\n	neurons REAL DEFAULT 0 NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- IA: conversaciones del apartado Pregunta y sus mensajes (role: user o assistant).\n-- La migraci\xF3n 2026-12-ia-tarjetas (src/lib/migrations.ts) a\xF1ade ai_conversations.exercise\n-- (tarjeta del ejercicio, en JSON) y ai_messages.cards (tarjetas de la respuesta, en JSON).\nCREATE TABLE IF NOT EXISTS ai_conversations (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	title TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	updated_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE TABLE IF NOT EXISTS ai_messages (\n	user_id TEXT NOT NULL,\n	conversation_id TEXT NOT NULL,\n	seq INTEGER NOT NULL,\n	role TEXT NOT NULL,\n	content TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, conversation_id, seq)\n);\n-- Calendario: enlace iCal personal y secreto de cada alumno (/ical/<token>.ics) con sus\n-- ex\xE1menes y tareas. Al regenerarlo cambia el token y el anterior deja de funcionar.\nCREATE TABLE IF NOT EXISTS calendar_feeds (\n	user_id TEXT PRIMARY KEY,\n	token TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE UNIQUE INDEX IF NOT EXISTS calendar_feeds_token ON calendar_feeds(token);\n-- Calendario: \xABDirecci\xF3n secreta en formato iCal\xBB del Google Calendar del alumno, cifrada\n-- (AES-GCM; clave en el secreto CALENDAR_KEY). El cron la revisa cada 30 minutos e importa\n-- los eventos a entries (source 'google', external_id = UID). status: ok o error.\nCREATE TABLE IF NOT EXISTS calendar_imports (\n	user_id TEXT PRIMARY KEY,\n	url TEXT NOT NULL,\n	status TEXT DEFAULT 'ok' NOT NULL,\n	error TEXT DEFAULT '' NOT NULL,\n	events INTEGER DEFAULT 0 NOT NULL,\n	synced_at TEXT DEFAULT '' NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS entries_source ON entries(user_id, source);\n-- Notificaciones Web Push: una fila por navegador o dispositivo en el que el alumno las ha\n-- activado (endpoint y claves de la suscripci\xF3n). Se borran si el servicio dice que caduc\xF3.\nCREATE TABLE IF NOT EXISTS push_subscriptions (\n	endpoint TEXT PRIMARY KEY,\n	user_id TEXT NOT NULL,\n	p256dh TEXT NOT NULL,\n	auth TEXT NOT NULL,\n	created_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS push_subscriptions_user ON push_subscriptions(user_id);\n-- Notificaciones ya enviadas (para no repetir): kind exam, tasks, weekly o streak; ref es el d\xEDa al\n-- que se refiere. Se borran a las dos semanas. Lo que elige el alumno va en settings (notifications).\nCREATE TABLE IF NOT EXISTS push_sent (\n	user_id TEXT NOT NULL,\n	kind TEXT NOT NULL,\n	ref TEXT NOT NULL,\n	sent_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, kind, ref)\n);\n-- Modo concentraci\xF3n: cada bloque de estudio completado (src/lib/focus-store.ts). day es el\n-- d\xEDa en hora de Madrid en que acab\xF3; minutes, los minutos de estudio (sin pausas ni descanso).\nCREATE TABLE IF NOT EXISTS focus_sessions (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	minutes INTEGER NOT NULL,\n	started_at TEXT NOT NULL,\n	ended_at TEXT NOT NULL,\n	day TEXT NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, id)\n);\nCREATE INDEX IF NOT EXISTS focus_sessions_day ON focus_sessions(user_id, day);\n-- Racha: d\xEDas (hora de Madrid) en que el alumno ha hecho algo que cuenta: una sesi\xF3n de\n-- concentraci\xF3n completa, marcar un ejercicio como hecho o completar una tarea (src/lib/streak.ts).\nCREATE TABLE IF NOT EXISTS activity_days (\n	user_id TEXT NOT NULL,\n	day TEXT NOT NULL,\n	first_at TEXT NOT NULL,\n	PRIMARY KEY(user_id, day)\n);\n-- Transcripci\xF3n de los ejercicios de la Biblioteca con la API de Gemini (src/lib/ai/transcribe-store.ts).\n-- No son datos de alumnos. Una fila por ejercicio. status: pendiente, hecho, dudoso o error (de la\n-- mejor transcripci\xF3n que hay; en_curso solo en filas antiguas); queue, el orden (asignatura y\n-- Biblioteca); images, las rutas en JSON; night, el d\xEDa del \xFAltimo intento; note, por qu\xE9 es\n-- dudosa o el error. La migraci\xF3n 2026-12-transcripcion-gemini a\xF1ade: stage (lo que falta:\n-- primera, segunda, pdf, revision o fin), exam, pdf y label (asignaturas que van por el PDF del\n-- examen), lease (apartada hasta esa hora mientras se transcribe), text y model (primera\n-- transcripci\xF3n), text2 y model2 (segunda, para comparar), agreement (parecido entre las dos,\n-- 0-1), review y review_model (la de 3.8 Flash para lo dudoso y Dibujo) y tokens (gastados).\nCREATE TABLE IF NOT EXISTS exercise_transcriptions (\n	exercise_id TEXT PRIMARY KEY,\n	subject TEXT NOT NULL,\n	queue INTEGER NOT NULL,\n	images TEXT NOT NULL,\n	status TEXT NOT NULL,\n	text TEXT,\n	model TEXT,\n	neurons REAL DEFAULT 0 NOT NULL,\n	attempts INTEGER DEFAULT 0 NOT NULL,\n	night TEXT,\n	note TEXT,\n	updated_at TEXT\n);\nCREATE INDEX IF NOT EXISTS exercise_transcriptions_queue ON exercise_transcriptions(status, queue);\n-- Asignaturas ya en la cola: exercises es el n\xFAmero de ejercicios de index.json al prepararla.\nCREATE TABLE IF NOT EXISTS transcription_subjects (\n	subject TEXT PRIMARY KEY,\n	exercises INTEGER NOT NULL,\n	candidates INTEGER NOT NULL,\n	prepared_at TEXT NOT NULL\n);\n-- Cupos de la API de Gemini por modelo (clave de GEMINI.models): period 'd:AAAA-MM-DD' (d\xEDa de\n-- Google, el de California) o 'm:AAAA-MM-DDTHH:MM' (minuto en UTC; se borran a los 10 minutos).\nCREATE TABLE IF NOT EXISTS gemini_quota (\n	model TEXT NOT NULL,\n	period TEXT NOT NULL,\n	requests INTEGER DEFAULT 0 NOT NULL,\n	tokens INTEGER DEFAULT 0 NOT NULL,\n	PRIMARY KEY(period, model)\n);\n-- Modelos de Gemini: model, el id de la API que se usa (comprobado con la lista de modelos de la\n-- clave; null si no est\xE1); blocked_until, hasta cu\xE1ndo espera tras un 429; tokens_per_item, tokens\n-- medidos por ejercicio; items y requests, lo hecho desde siempre.\nCREATE TABLE IF NOT EXISTS gemini_models (\n	key TEXT PRIMARY KEY,\n	model TEXT,\n	checked_at TEXT,\n	blocked_until TEXT,\n	last_error TEXT,\n	last_ok TEXT,\n	tokens_per_item REAL,\n	items INTEGER DEFAULT 0 NOT NULL,\n	requests INTEGER DEFAULT 0 NOT NULL\n);\n-- Ajustes de toda la app que se cambian desde /admin sin tocar c\xF3digo (no son de ning\xFAn\n-- alumno). ai_limits: l\xEDmites de la IA (JSON; ver src/lib/ai/limits.ts).\nCREATE TABLE IF NOT EXISTS app_settings (\n	key TEXT PRIMARY KEY,\n	value TEXT NOT NULL,\n	updated_at TEXT NOT NULL\n);\n-- Plantillas de clase de Notas (src/lib/class-templates.ts): las crea el administrador en\n-- /admin con un c\xF3digo (2BA\u2026). Solo configuraci\xF3n (categor\xEDas, criterios y pruebas), nunca\n-- notas: no son datos de ning\xFAn alumno. version sube cuando cambian los datos.\nCREATE TABLE IF NOT EXISTS class_templates (\n	code TEXT PRIMARY KEY,\n	name TEXT NOT NULL,\n	data TEXT NOT NULL,\n	version INTEGER DEFAULT 1 NOT NULL,\n	updated_at TEXT NOT NULL\n);\n-- Cuentas (src/lib/accounts.ts). id es el que usan todas las tablas (user_id): en las de\n-- Google, el \xABsub\xBB de Google de siempre; en las de correo y contrase\xF1a, \xABu-\u2026\xBB. email en\n-- min\xFAsculas. method: google, password o google,password. password: PBKDF2\n-- (pbkdf2-sha256$iteraciones$sal$resumen), vac\xEDo si solo entra con Google.\nCREATE TABLE IF NOT EXISTS users (\n	id TEXT PRIMARY KEY,\n	email TEXT NOT NULL,\n	name TEXT DEFAULT '' NOT NULL,\n	method TEXT NOT NULL,\n	google_sub TEXT,\n	password TEXT DEFAULT '' NOT NULL,\n	email_verified INTEGER DEFAULT 0 NOT NULL,\n	disabled INTEGER DEFAULT 0 NOT NULL,\n	created_at TEXT NOT NULL,\n	last_seen TEXT NOT NULL\n);\nCREATE UNIQUE INDEX IF NOT EXISTS users_email ON users(email);\nCREATE UNIQUE INDEX IF NOT EXISTS users_google ON users(google_sub);\nCREATE INDEX IF NOT EXISTS users_created ON users(created_at);\n-- Enlaces de un solo uso (verificar el correo y restablecer la contrase\xF1a). Solo se guarda\n-- el resumen SHA-256 del enlace. purpose: verify o reset. expires en milisegundos.\nCREATE TABLE IF NOT EXISTS auth_tokens (\n	digest TEXT PRIMARY KEY,\n	user_id TEXT NOT NULL,\n	purpose TEXT NOT NULL,\n	expires INTEGER NOT NULL\n);\n-- Intentos fallidos de entrar y altas, por correo y por IP (l\xEDmite de intentos). No son de\n-- ning\xFAn alumno: la clave es \xABcorreo:\u2026\xBB, \xABip:\u2026\xBB o \xABregistro:\u2026\xBB.\nCREATE TABLE IF NOT EXISTS auth_attempts (\n	key TEXT PRIMARY KEY,\n	count INTEGER NOT NULL,\n	window_start INTEGER NOT NULL\n);\n-- Plan de estudio: cada plan (objetivo, asignatura, temas, fecha del examen y tiempo al d\xEDa).\n-- Sus sesiones son filas de entries con id \xABestudio-<id del plan>-<n>\xBB.\nCREATE TABLE IF NOT EXISTS study_plans (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	goal TEXT NOT NULL,\n	subject TEXT NOT NULL,\n	topics TEXT DEFAULT '[]' NOT NULL,\n	exam_date TEXT NOT NULL,\n	minutes_per_day INTEGER NOT NULL,\n	start TEXT DEFAULT '17:00' NOT NULL,\n	rest_days TEXT DEFAULT '[]' NOT NULL,\n	created_at TEXT NOT NULL,\n	PRIMARY KEY (user_id, id)\n);\n-- Simulacros: ejercicios (reales: id de la Biblioteca; generados: el texto, con su soluci\xF3n),\n-- respuestas, correcci\xF3n de cada ejercicio (JSON por posici\xF3n) y nota sobre 10 al terminar.\n-- origin: real o ia. status: abierto o corregido.\nCREATE TABLE IF NOT EXISTS simulacros (\n	user_id TEXT NOT NULL,\n	id TEXT NOT NULL,\n	plan_id TEXT DEFAULT '' NOT NULL,\n	subject TEXT NOT NULL,\n	topics TEXT DEFAULT '[]' NOT NULL,\n	origin TEXT NOT NULL,\n	level INTEGER,\n	minutes INTEGER NOT NULL,\n	exercises TEXT NOT NULL,\n	results TEXT DEFAULT '{}' NOT NULL,\n	status TEXT DEFAULT 'abierto' NOT NULL,\n	score REAL,\n	seconds INTEGER,\n	created_at TEXT NOT NULL,\n	finished_at TEXT,\n	PRIMARY KEY (user_id, id)\n);\nCREATE INDEX IF NOT EXISTS simulacros_created ON simulacros(user_id, created_at);\n";
+
+// src/lib/class-template-2ba.ts
+var test = (id3, name, criteria, extra = {}) => ({
+  id: id3,
+  name,
+  term: extra.term ?? 1,
+  category: extra.category ?? "",
+  criteria,
+  special: extra.special ?? "",
+  averageWith: extra.averageWith ?? ""
+});
+var base = {
+  countsForMean: true,
+  mode: "trimestres",
+  termWeights: [1, 1, 1],
+  retakePolicy: "la_mas_alta",
+  termTarget: null,
+  courseTarget: null,
+  template: null
+};
+var general = [{ id: "general", name: "General", percent: 100 }];
+var byCriteria = (tests) => ({ ...base, name: "", course: 2, method: "criterios", categories: general, tests });
+var byCategories = (categories, tests, name = "") => ({
+  ...base,
+  name,
+  course: 2,
+  method: "categorias",
+  categories,
+  tests
+});
+var TEMPLATE_2BA = {
+  name: "2.\xBA Bach A",
+  note: "Nota final del curso: media de los tres trimestres (a revisar).",
+  subjects: [
+    {
+      subject: "lengua",
+      config: byCriteria([
+        test("comentario-1", "1.\xAA prueba (comentario gimnasio)", ["4.1", "4.2", "5.1", "5.2", "7.1", "7.2", "8.1", "9.1", "9.2", "9.3", "10.1"]),
+        test("exposicion-oral", "Exposici\xF3n oral", ["3.1", "3.2", "6.1", "6.2", "8.1", "8.2"])
+      ])
+    },
+    {
+      subject: "filosofia",
+      config: byCriteria([
+        test("examen-1", "Examen 1", ["2.2", "3.1", "5.1", "6.1"]),
+        test("examen-2", "Examen 2", ["1.1", "2.1", "3.1", "3.2"]),
+        test("disertacion-platon", "Disertaci\xF3n Plat\xF3n", ["2.1", "7.1"]),
+        test("control-platon", "Plat\xF3n control", ["3.1"]),
+        test("tareas", "Tareas", ["2.2"]),
+        test("lectura", "Lectura", [], { special: "lectura" })
+      ])
+    },
+    {
+      subject: "tecnologia",
+      config: byCriteria([
+        test("examen-1", "Examen 1 (ensayo)", ["2.1", "3.1", "4.1", "5.1"]),
+        test("recuperacion-examen-1", "Recuperaci\xF3n examen 1", ["2.1", "3.1", "4.1", "5.1"], { averageWith: "examen-1" }),
+        test("examen-2", "Examen 2 (neum\xE1tica)", ["4.3", "2.1", "3.1", "4.1", "5.1"]),
+        test("recuperacion-examen-2", "Recuperaci\xF3n examen 2", ["4.3"], { averageWith: "examen-2" }),
+        test("examen-3", "Examen 3 (hidr\xE1ulica)", ["4.3"]),
+        test("recuperacion-hidraulica", "Recuperaci\xF3n hidr\xE1ulica", ["4.3"], { averageWith: "examen-3" }),
+        test("practica-ensayo", "Pr\xE1ctica de ensayo", ["1.2"]),
+        test("trabajo", "Trabajo", [], { special: "no_cuenta" })
+      ])
+    },
+    {
+      subject: "matematicas",
+      config: byCriteria([
+        test("examen-tema-1", "Examen tema 1", ["Tema 1"]),
+        test("examen-tema-2", "Examen tema 2", ["Tema 2"]),
+        test("examen-tema-3", "Examen tema 3", ["Tema 3"]),
+        test("subida", "Subida por tema", [], { special: "subida", term: 0 })
+      ])
+    },
+    {
+      subject: "ingles",
+      config: byCategories(
+        [
+          { id: "writing", name: "Writing", percent: 30 },
+          { id: "reading", name: "Reading", percent: 30 },
+          { id: "use-of-english", name: "Use of English", percent: 30 },
+          { id: "clase", name: "Clase", percent: 10 }
+        ],
+        [
+          test("examen-1-writing", "Examen 1 \xB7 Writing", [], { category: "writing" }),
+          test("examen-1-reading", "Examen 1 \xB7 Reading", [], { category: "reading" }),
+          test("examen-1-use", "Examen 1 \xB7 Use of English", [], { category: "use-of-english" }),
+          test("examen-2-writing", "Examen 2 \xB7 Writing", [], { category: "writing" }),
+          test("examen-2-reading", "Examen 2 \xB7 Reading", [], { category: "reading" }),
+          test("examen-2-use", "Examen 2 \xB7 Use of English", [], { category: "use-of-english" }),
+          test("listening", "Listening", [], { category: "clase" }),
+          test("control-verbos", "Control de verbos", [], { category: "clase" }),
+          test("control-vocabulario", "Control de vocabulario", [], { category: "clase" }),
+          test("trabajo-clase", "Trabajo en clase", [], { category: "clase" })
+        ]
+      )
+    },
+    {
+      subject: "fisica",
+      config: byCategories(
+        [
+          { id: "parcial-1", name: "Parcial 1", percent: 10 },
+          { id: "parcial-2", name: "Parcial 2", percent: 10 },
+          { id: "parcial-3", name: "Parcial 3", percent: 10 },
+          { id: "tareas", name: "Tareas", percent: 10 },
+          { id: "trimestral", name: "Trimestral", percent: 60 }
+        ],
+        [
+          test("parcial-1", "Parcial 1", [], { category: "parcial-1" }),
+          test("parcial-2", "Parcial 2", [], { category: "parcial-2" }),
+          test("parcial-3", "Parcial 3", [], { category: "parcial-3" }),
+          test("tareas", "Tareas", [], { category: "tareas" }),
+          test("trimestral", "Trimestral", [], { category: "trimestral" })
+        ]
+      )
+    },
+    {
+      subject: "historia",
+      config: byCategories(
+        [
+          { id: "examenes", name: "Ex\xE1menes", percent: 90 },
+          { id: "tareas", name: "Tareas", percent: 10 }
+        ],
+        [
+          test("examen-1", "Examen 1", [], { category: "examenes" }),
+          test("examen-2", "Examen 2", [], { category: "examenes" }),
+          test("examen-3", "Examen 3", [], { category: "examenes" }),
+          test("tareas", "Tareas", [], { category: "tareas" })
+        ]
+      )
+    },
+    {
+      subject: "",
+      config: byCategories(
+        [
+          { id: "entrega-1", name: "Entrega 1", percent: 70 },
+          { id: "entrega-2", name: "Entrega 2", percent: 30 }
+        ],
+        [test("entrega-1", "Entrega 1", [], { category: "entrega-1" }), test("entrega-2", "Entrega 2", [], { category: "entrega-2" })],
+        "Laboratorio de Qu\xEDmica"
+      )
+    },
+    {
+      subject: "",
+      config: byCategories(general, [], "Educaci\xF3n F\xEDsica")
+    }
+  ]
+};
 
 // src/lib/migrations.ts
+var sqlText = (text4) => `'${text4.replace(/'/g, "''")}'`;
 var MIGRATIONS = [
   {
     // Profesor IA: tarjetas de ejercicios de cada respuesta y el ejercicio de la conversación («Seguir en el chat»).
@@ -9008,6 +9508,24 @@ var MIGRATIONS = [
     // Plan de estudio: lo que especifica el alumno en texto libre («solo integrales indefinidas»).
     id: "2026-12-plan-texto-libre",
     statements: ["ALTER TABLE study_plans ADD COLUMN notes TEXT DEFAULT '' NOT NULL"]
+  },
+  {
+    // Notas por criterios: cada nota puede ser de una prueba de la configuración (test) y
+    // llevar sus propios criterios (la subida por tema: los temas que sube), en JSON.
+    id: "2026-12-notas-pruebas",
+    statements: [
+      "ALTER TABLE grade_items ADD COLUMN test TEXT DEFAULT '' NOT NULL",
+      "ALTER TABLE grade_items ADD COLUMN criteria TEXT DEFAULT '[]' NOT NULL"
+    ]
+  },
+  {
+    // Primera plantilla de clase (2BA). Si ya existe, no se toca: se cambia desde /admin.
+    id: "2026-12-plantilla-2ba",
+    statements: [
+      `INSERT OR IGNORE INTO class_templates (code, name, data, version, updated_at) VALUES ('2BA', ${sqlText(TEMPLATE_2BA.name)}, ${sqlText(
+        JSON.stringify(TEMPLATE_2BA)
+      )}, 1, '2026-12-17T00:00:00.000Z')`
+    ]
   }
 ];
 function schemaStatements(sql) {
@@ -9277,7 +9795,7 @@ async function listConversations(db2, userId) {
   const rows = await db2.prepare("SELECT id, title, updated_at AS updatedAt FROM ai_conversations WHERE user_id = ? ORDER BY updated_at DESC, created_at DESC").bind(userId).all();
   return rows.results;
 }
-function parseJson2(text4) {
+function parseJson4(text4) {
   if (!text4) return void 0;
   try {
     return JSON.parse(text4);
@@ -9286,7 +9804,7 @@ function parseJson2(text4) {
   }
 }
 var turnOf = ({ role, content, cards }) => {
-  const list4 = parseJson2(cards);
+  const list4 = parseJson4(cards);
   return list4?.length ? { role, content, cards: list4 } : { role, content };
 };
 async function messages(db2, userId, id3) {
@@ -9297,7 +9815,7 @@ var withoutSeq = ({ seq: _, ...turn2 }) => turn2;
 async function readConversation(db2, userId, id3) {
   const conversation = await db2.prepare("SELECT id, title, exercise FROM ai_conversations WHERE user_id = ? AND id = ?").bind(userId, id3).first();
   if (!conversation) return null;
-  const exercise2 = parseJson2(conversation.exercise);
+  const exercise2 = parseJson4(conversation.exercise);
   return { id: conversation.id, title: conversation.title, ...exercise2 ? { exercise: exercise2 } : {}, messages: (await messages(db2, userId, id3)).map(withoutSeq) };
 }
 function titleOf(message) {
@@ -9321,7 +9839,7 @@ async function startTurn(db2, userId, conversationId, message, now = /* @__PURE_
     const existing = await db2.prepare("SELECT title, exercise FROM ai_conversations WHERE user_id = ? AND id = ?").bind(userId, id3).first();
     if (!existing) throw new ChatError("Esa conversaci\xF3n ya no existe.");
     title = existing.title;
-    exercise2 = parseJson2(existing.exercise);
+    exercise2 = parseJson4(existing.exercise);
     history = await messages(db2, userId, id3);
     if (history.length + 2 > limits.messagesPerConversation) throw new ChatError("Esta conversaci\xF3n ya es muy larga. Empieza otra.");
   } else {
@@ -10862,12 +11380,12 @@ function fakeProvider({ delayMs = 0 } = {}) {
   return {
     name: "fake",
     async transcribe(request) {
-      if (delayMs) await new Promise((resolve) => setTimeout(resolve, delayMs * 20));
+      if (delayMs) await new Promise((resolve2) => setTimeout(resolve2, delayMs * 20));
       return fakeTranscribe(request);
     },
     async complete(request) {
       if (textOf(lastQuestion(request.messages)).includes("#fallo")) throw new Error("Fallo de prueba");
-      if (delayMs) await new Promise((resolve) => setTimeout(resolve, delayMs * 4));
+      if (delayMs) await new Promise((resolve2) => setTimeout(resolve2, delayMs * 4));
       const answer = fakeAnswer(request);
       const prompt = Math.ceil(request.messages.map(textOf).join("").length / 4) + 280 * imageCount(request.messages);
       return { text: answer, usage: { promptTokens: prompt, completionTokens: Math.ceil(answer.length / 4) }, cut: false };
@@ -10880,7 +11398,7 @@ function fakeProvider({ delayMs = 0 } = {}) {
       const pending = question2 === request.messages.at(-1);
       const call2 = request.tools?.length && pending ? fakeToolCall(last) : null;
       if (call2) {
-        if (delayMs) await new Promise((resolve) => setTimeout(resolve, delayMs * 8));
+        if (delayMs) await new Promise((resolve2) => setTimeout(resolve2, delayMs * 8));
         yield { type: "tool_call", call: { id: "call_" + crypto.randomUUID().slice(0, 8), ...call2 } };
         yield { type: "usage", usage: { promptTokens: Math.ceil(prompt / 4), completionTokens: 20 } };
         return;
@@ -10888,7 +11406,7 @@ function fakeProvider({ delayMs = 0 } = {}) {
       const answer = fakeAnswer(request);
       const pieces = answer.match(/\S+\s*|\s+/g) ?? [];
       for (let i = 0; i < pieces.length; i += 3) {
-        if (delayMs) await new Promise((resolve) => setTimeout(resolve, delayMs));
+        if (delayMs) await new Promise((resolve2) => setTimeout(resolve2, delayMs));
         yield { type: "text", text: pieces.slice(i, i + 3).join("") };
       }
       yield { type: "usage", usage: { promptTokens: Math.ceil(prompt / 4), completionTokens: Math.ceil(answer.length / 4) } };
@@ -11260,12 +11778,12 @@ var TOOL_DEFS = [
     ["id"]
   )
 ];
-var norm = (text4) => text4.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+var norm2 = (text4) => text4.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 function subjectOf2(value) {
-  const text4 = norm(value);
+  const text4 = norm2(value);
   if (!text4) return null;
   if (PAU_SUBJECTS.includes(text4)) return text4;
-  return PAU_SUBJECTS.find((id3) => norm(subjects[id3]) === text4) ?? PAU_SUBJECTS.find((id3) => norm(subjects[id3]).startsWith(text4)) ?? null;
+  return PAU_SUBJECTS.find((id3) => norm2(subjects[id3]) === text4) ?? PAU_SUBJECTS.find((id3) => norm2(subjects[id3]).startsWith(text4)) ?? null;
 }
 var optional2 = (schema) => preprocess((value) => value === null || value === "" ? void 0 : value, schema.optional());
 var subjectArg = string2({ error: (issue2) => issue2.input === void 0 ? "Falta la asignatura." : "La asignatura tiene que ser un texto." }).transform((value, ctx) => {
@@ -11342,7 +11860,7 @@ function brief(exercise2, progress, statementChars = 300) {
   };
 }
 var STOP = /* @__PURE__ */ new Set(["del", "las", "los", "una", "unos", "unas", "con", "por", "para", "sobre", "tema", "temas", "ejercicio", "ejercicios", "pau", "examen", "que"]);
-var words = (text4) => norm(text4).split(/[^a-z0-9ñ]+/).filter((word) => word.length >= 3 && !STOP.has(word));
+var words = (text4) => norm2(text4).split(/[^a-z0-9ñ]+/).filter((word) => word.length >= 3 && !STOP.has(word));
 function sameWord(a, b) {
   const n = Math.min(a.length, b.length, 6);
   return n >= 4 ? a.slice(0, n) === b.slice(0, n) : a === b;
@@ -12972,7 +13490,7 @@ function partsFor(subjectId, count4, topics) {
 async function createSimulacro(body, userId, deps, now) {
   if (await countSimulacros(deps.db, userId) >= STUDY.simulacrosPerStudent) throw new StudyError(TEXT2.tooManySimulacros);
   const planId = body.planId && await readPlan(deps.db, userId, body.planId) ? body.planId : "";
-  const base = { id: crypto.randomUUID(), planId, subject: body.subject, topics: body.topics, minutes: body.minutes, createdAt: now.toISOString() };
+  const base2 = { id: crypto.randomUUID(), planId, subject: body.subject, topics: body.topics, minutes: body.minutes, createdAt: now.toISOString() };
   const empty = { results: {}, status: "abierto", score: null, seconds: null, finishedAt: null };
   if (body.origin === "real") {
     const structure = courseOf(body.subject) === 2 ? examStructure(body.subject) : null;
@@ -12987,7 +13505,7 @@ async function createSimulacro(body, userId, deps, now) {
     const types = typesFromNotes(body.subject, body.topics, body.notes);
     const picked = pickExercises({ structure, exercises: exercises2, exams: data.exams, topics: body.topics, types, count: body.count, done, used, seed: seed() });
     if (!picked.length) throw new StudyError(types.length ? TEXT2.noTypes : TEXT2.noExercises, 422);
-    const simulacro2 = { ...base, ...empty, origin: "real", level: null, exercises: picked.map((p) => ({ kind: "real", ...p })) };
+    const simulacro2 = { ...base2, ...empty, origin: "real", level: null, exercises: picked.map((p) => ({ kind: "real", ...p })) };
     await insertSimulacro(deps.db, userId, simulacro2);
     return reply3({ simulacro: simulacroView(simulacro2) });
   }
@@ -13020,7 +13538,7 @@ async function createSimulacro(body, userId, deps, now) {
   }
   await settle2(deps.db, userId, reservation, answer.neurons);
   const exercises = generated.map((e) => ({ kind: "ia", ...e }));
-  const simulacro = { ...base, ...empty, origin: "ia", level: body.level, exercises };
+  const simulacro = { ...base2, ...empty, origin: "ia", level: body.level, exercises };
   await insertSimulacro(deps.db, userId, simulacro);
   return reply3({ simulacro: simulacroView(simulacro), remaining: reservation.remaining });
 }
@@ -13155,9 +13673,9 @@ function pdfCandidates(data) {
   const pdfs = new Map(data.exams.filter((exam) => extension2(exam.pdf) === "pdf" && exam.pdf.startsWith("/")).map((exam) => [exam.id, exam.pdf.split("#")[0]]));
   const seen = /* @__PURE__ */ new Map();
   return data.exercises.filter((exercise2) => pdfs.has(exercise2.examId)).map((exercise2) => {
-    const base = exerciseLabel(exercise2);
+    const base2 = exerciseLabel(exercise2);
     const key = `${exercise2.examId}
-${base}`;
+${base2}`;
     const count4 = (seen.get(key) ?? 0) + 1;
     seen.set(key, count4);
     return {
@@ -13165,7 +13683,7 @@ ${base}`;
       images: exercise2.images.filter(isReadableImage),
       exam: exercise2.examId,
       pdf: pdfs.get(exercise2.examId),
-      label: count4 > 1 ? `${base} (el ${count4}.\xBA que se llama as\xED en el examen)` : base
+      label: count4 > 1 ? `${base2} (el ${count4}.\xBA que se llama as\xED en el examen)` : base2
     };
   });
 }
@@ -13532,13 +14050,13 @@ async function prepareNextSubject(db2, assets, now) {
   const data = await file.json();
   const byPdf = PDF_SUBJECTS.includes(subject2);
   const items = byPdf ? pdfCandidates(data) : transcribeCandidates(data);
-  const base = ALL_TRANSCRIBE_SUBJECTS.indexOf(subject2) * 1e5;
+  const base2 = ALL_TRANSCRIBE_SUBJECTS.indexOf(subject2) * 1e5;
   await db2.batch([
     db2.prepare(
       `INSERT OR IGNORE INTO exercise_transcriptions (exercise_id, subject, queue, images, status, attempts, neurons, stage, exam, pdf, label)
          SELECT json_extract(value, '$.id'), ?, ? + key, json_extract(value, '$.images'), 'pendiente', 0, 0, ?,
            json_extract(value, '$.exam'), json_extract(value, '$.pdf'), json_extract(value, '$.label') FROM json_each(?)`
-    ).bind(subject2, base, byPdf ? "pdf" : "primera", JSON.stringify(items)),
+    ).bind(subject2, base2, byPdf ? "pdf" : "primera", JSON.stringify(items)),
     db2.prepare(
       `INSERT INTO transcription_subjects (subject, exercises, candidates, prepared_at) VALUES (?, ?, ?, ?)
          ON CONFLICT(subject) DO UPDATE SET exercises = excluded.exercises, candidates = excluded.candidates, prepared_at = excluded.prepared_at, types_ready = 0`
@@ -14772,8 +15290,11 @@ var actionBody = discriminatedUnion("action", [
   object({ action: literal("disable"), id: id2, disabled: boolean2() }).strict(),
   object({ action: literal("delete"), id: id2, confirm: string2().max(200) }).strict(),
   object({ action: literal("reset_link"), id: id2 }).strict(),
-  object({ action: literal("limits"), limits: editableLimits }).strict()
+  object({ action: literal("limits"), limits: editableLimits }).strict(),
+  object({ action: literal("template_save"), code: string2().max(40), data: unknown() }).strict(),
+  object({ action: literal("template_delete"), code: string2().max(40) }).strict()
 ]);
+var firstIssue = (error2) => error2.issues[0]?.message ?? ADMIN_TEXT.invalid;
 async function handleAdmin(req, account, deps) {
   const now = deps.now?.() ?? /* @__PURE__ */ new Date();
   const adminEmails = typeof deps.env.ADMIN_EMAILS === "string" ? deps.env.ADMIN_EMAILS : "";
@@ -14783,10 +15304,13 @@ async function handleAdmin(req, account, deps) {
   if (!isAdmin(me, adminEmails) || me?.disabled) return reply5({ error: ADMIN_TEXT.forbidden }, 403);
   const url = new URL(req.url);
   try {
-    if (req.method === "GET") return reply5(url.searchParams.has("lista") ? await userList(deps.db, url, now) : await overview(deps.db, deps.env, now));
+    if (req.method === "GET") {
+      if (url.searchParams.has("plantillas")) return reply5({ templates: await listTemplates(deps.db) });
+      return reply5(url.searchParams.has("lista") ? await userList(deps.db, url, now) : await overview(deps.db, deps.env, now));
+    }
     if (req.method !== "POST") return new Response(null, { status: 405 });
     if (req.headers.get("origin") !== url.origin) return reply5({ error: "Origen no autorizado" }, 403);
-    const raw = await readBody(req, 4e3);
+    const raw = await readBody(req, MAX_TEMPLATE_CHARS + 2e3);
     if (raw === null) return reply5({ error: ADMIN_TEXT.invalid }, 413);
     let data;
     try {
@@ -14797,6 +15321,15 @@ async function handleAdmin(req, account, deps) {
     const parsed2 = actionBody.safeParse(data);
     if (!parsed2.success) return reply5({ error: ADMIN_TEXT.invalid }, 400);
     const body = parsed2.data;
+    if (body.action === "template_save" || body.action === "template_delete") {
+      const code = templateCodeSchema.safeParse(body.code);
+      if (!code.success) return reply5({ error: firstIssue(code.error) }, 400);
+      if (body.action === "template_delete") return reply5({ deleted: await deleteTemplate(deps.db, code.data) });
+      const data2 = templateDataSchema.safeParse(body.data);
+      if (!data2.success) return reply5({ error: firstIssue(data2.error) }, 400);
+      if (JSON.stringify(data2.data).length > MAX_TEMPLATE_CHARS) return reply5({ error: "La plantilla es demasiado grande." }, 413);
+      return reply5(await saveTemplate(deps.db, code.data, data2.data, now));
+    }
     if (body.action === "limits") {
       const limits = await saveLimits(deps.db, body.limits, now);
       return reply5({

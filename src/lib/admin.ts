@@ -10,6 +10,9 @@
  *   delete      borrar una cuenta y todo lo suyo (hay que escribir su correo)
  *   reset_link  enlace de un solo uso para que el alumno elija contraseña nueva (24 h)
  *   limits      límites de la IA (preguntas, fotos y tope de la app), sin tocar código
+ *   template_save    crear o cambiar una plantilla de clase de Notas (sube su versión)
+ *   template_delete  borrar una plantilla de clase (quien la importó conserva su configuración)
+ * GET /api/admin?plantillas  plantillas de clase, con cuántos alumnos las usan.
  * Sin dependencias de cloudflare:workers: se prueba con node:test.
  */
 import * as z from './zod-es.ts';
@@ -18,6 +21,7 @@ import { createToken, isAdmin, readUser, TOKEN_HOURS } from './accounts.ts';
 import { DEFAULT_LIMITS, editableLimits, readLimits, saveLimits, utcDay } from './ai/limits.ts';
 import { transcriptionProgress } from './ai/transcribe-store.ts';
 import { deleteUserData } from './my-data.ts';
+import { MAX_TEMPLATE_CHARS, deleteTemplate, listTemplates, saveTemplate, templateCodeSchema, templateDataSchema } from './class-templates.ts';
 import { missingSecrets, missingText, secretsStatus } from './secrets.ts';
 
 export type AdminDeps = { db: D1Database; now?: () => Date; env: Record<string, unknown> };
@@ -176,7 +180,12 @@ const actionBody = z.discriminatedUnion('action', [
   z.object({ action: z.literal('delete'), id, confirm: z.string().max(200) }).strict(),
   z.object({ action: z.literal('reset_link'), id }).strict(),
   z.object({ action: z.literal('limits'), limits: editableLimits }).strict(),
+  z.object({ action: z.literal('template_save'), code: z.string().max(40), data: z.unknown() }).strict(),
+  z.object({ action: z.literal('template_delete'), code: z.string().max(40) }).strict(),
 ]);
+
+/** El primer error de una plantilla, para enseñarlo tal cual. */
+const firstIssue = (error: z.ZodError) => error.issues[0]?.message ?? ADMIN_TEXT.invalid;
 
 export async function handleAdmin(req: Request, account: string, deps: AdminDeps): Promise<Response> {
   const now = deps.now?.() ?? new Date();
@@ -187,10 +196,14 @@ export async function handleAdmin(req: Request, account: string, deps: AdminDeps
   if (!isAdmin(me, adminEmails) || me?.disabled) return reply({ error: ADMIN_TEXT.forbidden }, 403);
   const url = new URL(req.url);
   try {
-    if (req.method === 'GET') return reply(url.searchParams.has('lista') ? await userList(deps.db, url, now) : await overview(deps.db, deps.env, now));
+    if (req.method === 'GET') {
+      if (url.searchParams.has('plantillas')) return reply({ templates: await listTemplates(deps.db) });
+      return reply(url.searchParams.has('lista') ? await userList(deps.db, url, now) : await overview(deps.db, deps.env, now));
+    }
     if (req.method !== 'POST') return new Response(null, { status: 405 });
     if (req.headers.get('origin') !== url.origin) return reply({ error: 'Origen no autorizado' }, 403);
-    const raw = await readBody(req, 4000);
+    // Las plantillas de clase son lo más grande que llega aquí.
+    const raw = await readBody(req, MAX_TEMPLATE_CHARS + 2000);
     if (raw === null) return reply({ error: ADMIN_TEXT.invalid }, 413);
     let data: unknown;
     try {
@@ -201,6 +214,15 @@ export async function handleAdmin(req: Request, account: string, deps: AdminDeps
     const parsed = actionBody.safeParse(data);
     if (!parsed.success) return reply({ error: ADMIN_TEXT.invalid }, 400);
     const body = parsed.data;
+    if (body.action === 'template_save' || body.action === 'template_delete') {
+      const code = templateCodeSchema.safeParse(body.code);
+      if (!code.success) return reply({ error: firstIssue(code.error) }, 400);
+      if (body.action === 'template_delete') return reply({ deleted: await deleteTemplate(deps.db, code.data) });
+      const data = templateDataSchema.safeParse(body.data);
+      if (!data.success) return reply({ error: firstIssue(data.error) }, 400);
+      if (JSON.stringify(data.data).length > MAX_TEMPLATE_CHARS) return reply({ error: 'La plantilla es demasiado grande.' }, 413);
+      return reply(await saveTemplate(deps.db, code.data, data.data, now));
+    }
     if (body.action === 'limits') {
       const limits = await saveLimits(deps.db, body.limits, now);
       return reply({
