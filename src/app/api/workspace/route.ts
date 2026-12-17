@@ -41,7 +41,7 @@ export async function POST(req:Request,userId:string){const u=userId ? {userId} 
  // Calendario: enlace iCal personal e importación de Google Calendar (src/lib/calendar.ts).
  if(body.action==="calendar_feed")return reply({token:await ensureFeed(db(),u.userId,new Date(),body.regenerate===true)});
  if(body.action==="calendar_connect")return reply(await connectGoogle(db(),u.userId,z.string().max(1000).parse(body.url),calendarKey(),download,new Date()));
- if(body.action==="calendar_sync")return reply(await manualSync(db(),u.userId,calendarKey(),download,new Date()));
+ if(body.action==="calendar_sync")return reply(await manualSync(db(),u.userId,calendarKey(),download,new Date(),undefined,body.force===true));
  if(body.action==="calendar_disconnect"){await disconnectGoogle(db(),u.userId);return reply(await calendarStatus(db(),u.userId,!!calendarKey()));}
  // Notificaciones: activar o desactivar en un dispositivo y qué recibir (src/lib/notifications.ts).
  if(body.action==="push_subscribe"){if(typeof body.replaces==="string")await unsubscribePush(db(),u.userId,body.replaces);return reply(await subscribePush(db(),u.userId,body.subscription,new Date(),vapid(),push));}

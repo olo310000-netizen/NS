@@ -7,12 +7,15 @@
  *   Calendar. Se guarda cifrada (calendar_imports) y el cron la revisa cada 30 minutos:
  *   crea, cambia y borra los eventos importados (entries con source 'google') para que
  *   coincidan con Google, de 30 días atrás a 6 meses adelante. Lo de la app nunca se toca.
+ * - Protección: si Google devuelve el calendario vacío o con muchos menos eventos de golpe,
+ *   no se borra nada (lo nuevo y lo cambiado sí entra) y Ajustes lo avisa (estado 'aviso',
+ *   `held` = los que se han quedado). Se quitan solo si el alumno lo pide (force).
  *
  * Recibe la base de datos y fetch como parámetros (los tests usan una D1 en memoria).
  */
 import { shiftDay } from './agenda-move.ts';
 import { buildIcs, type FeedEntry } from './ical-export.ts';
-import { expandEvents, parseIcs, type ImportedEntry } from './ical-parse.ts';
+import { expandEvents, parseIcs } from './ical-parse.ts';
 import { readBody, UserError } from './http.ts';
 import { openBox, randomToken, sealBox } from './secret-box.ts';
 import { subjects } from './subjects.ts';
@@ -34,6 +37,11 @@ export const CALENDAR_LIMITS = {
   syncEveryMinutes: 28,
   /** Espera mínima entre dos «Sincronizar ahora». */
   manualSeconds: 60,
+  /**
+   * Si de golpe desaparecen al menos estos eventos, y más de la mitad de los importados, no se
+   * borran: puede ser un fallo de Google. Si Google no devuelve ninguno, tampoco.
+   */
+  dropMin: 5,
   /** El enlace iCal lleva lo de los últimos 90 días en adelante, como mucho 2000 bloques. */
   feedPastDays: 90,
   feedMax: 2000,
@@ -55,7 +63,16 @@ export type CalendarStatus = {
   feed: string | null;
   /** false si falta el secreto CALENDAR_KEY. */
   importEnabled: boolean;
-  google: { status: 'ok' | 'error'; error: string; events: number; syncedAt: string } | null;
+  google: {
+    /** 'aviso': se ha importado, pero hay algo que mirar (el mensaje va en error). */
+    status: 'ok' | 'error' | 'aviso';
+    error: string;
+    /** Eventos de Google en la agenda. */
+    events: number;
+    /** De esos, los que Google ya no devuelve y se han quedado por si era un fallo. */
+    held: number;
+    syncedAt: string;
+  } | null;
 };
 
 const MESSAGES = {
@@ -70,6 +87,13 @@ const MESSAGES = {
   notConnected: 'No tienes ningún Google Calendar conectado.',
   reconnect: 'No se ha podido leer la dirección guardada. Desconecta y vuelve a conectar tu Google Calendar.',
   failed: 'No se ha podido importar tu calendario. Se volverá a intentar en un rato.',
+  empty:
+    'Google ha devuelto este calendario sin ningún evento. Comprueba que has pegado la «Dirección secreta en formato iCal» del calendario donde están tus eventos (Configuración → ese calendario → Integrar el calendario).',
+  publicEmpty:
+    'Google ha devuelto tu calendario vacío: has pegado la dirección pública y tu calendario no es público. Desconecta y pega la «Dirección secreta en formato iCal» (Configuración → tu calendario → Integrar el calendario).',
+  outside: 'Tu Google Calendar tiene eventos, pero ninguno entre hace 30 días y dentro de 6 meses.',
+  drop: (incoming: number, before: number) => `Google ha devuelto muchos menos eventos que antes (${incoming} de ${before}).`,
+  kept: 'Por si es un fallo de Google, no se ha quitado ninguno de tu agenda.',
 };
 
 // ---------- Enlace iCal personal ----------
@@ -179,12 +203,70 @@ const UPSERT = `INSERT INTO entries (user_id,id,title,subject,date,start,end,end
     notes=excluded.notes,external_id=excluded.external_id,updated_at=excluded.updated_at
   WHERE entries.source='google'`;
 
+/** Cómo se importa: sincronizar (cron o «Sincronizar ahora»), conectar o quitar lo retenido. */
+export type ImportMode = 'sync' | 'connect' | 'force';
+
+export type ImportCounts = {
+  /** Eventos (VEVENT) que trae el archivo de Google, en cualquier fecha. */
+  found: number;
+  /** Eventos que se importan (dentro de las fechas). */
+  incoming: number;
+  /** Eventos de Google que había en la agenda antes. */
+  before: number;
+  /** De esos, los que ya no vienen. */
+  gone: number;
+};
+
 /**
- * Deja los eventos importados del alumno iguales a `entries`, en una sola transacción.
+ * Qué hacer con lo que ya no viene de Google (puro). Se queda (hold) si Google no devuelve
+ * ninguno o, al sincronizar, si desaparecen de golpe muchos (dropMin y más de la mitad).
+ * Al conectar otro calendario se sustituye, salvo que venga vacío. Con force, nunca se queda.
+ */
+export function importOutcome(
+  counts: ImportCounts,
+  mode: ImportMode,
+  publicUrl: boolean,
+  limits: CalendarLimits = CALENDAR_LIMITS,
+): { hold: boolean; status: 'ok' | 'aviso'; message: string } {
+  const { found, incoming, before, gone } = counts;
+  const hold =
+    mode !== 'force' && gone > 0 && (incoming === 0 || (mode === 'sync' && gone >= limits.dropMin && gone > before / 2));
+  const reason = found === 0 ? (publicUrl ? MESSAGES.publicEmpty : MESSAGES.empty) : incoming === 0 ? MESSAGES.outside : hold ? MESSAGES.drop(incoming, before) : '';
+  const message = [reason, hold ? MESSAGES.kept : ''].filter(Boolean).join(' ');
+  return { hold, status: message ? 'aviso' : 'ok', message };
+}
+
+/** La dirección pública (no la secreta): si el calendario no es público, Google la da vacía. */
+const isPublicUrl = (url: string) => /\/public\/basic\.ics$/.test(url);
+
+/**
+ * Importa lo que ha devuelto Google en una sola transacción: crea y cambia los eventos y borra
+ * los que ya no vienen, salvo que parezca un fallo de Google (importOutcome).
  * `before` va al principio del lote (p. ej., guardar la dirección al conectar).
  */
-async function applyImport(db: D1Database, userId: string, entries: ImportedEntry[], now: Date, before: D1PreparedStatement[] = []) {
+async function applyImport(
+  db: D1Database,
+  userId: string,
+  text: string,
+  url: string,
+  mode: ImportMode,
+  now: Date,
+  limits: CalendarLimits,
+  before: D1PreparedStatement[] = [],
+) {
+  const events = parseIcs(text);
+  const entries = expandEvents(events, importWindow(now, limits), limits.maxEvents);
+  // Los VEVENT del archivo tal cual: si son más que los entendidos (events), algo no se ha leído.
+  const found = text.match(/^BEGIN:VEVENT\s*$/gim)?.length ?? 0;
   const rows = await Promise.all(entries.map(async entry => ({ id: await entryId(entry.externalId), ...entry })));
+  const ids = JSON.stringify(rows.map(row => row.id));
+  const current = await db
+    .prepare("SELECT COUNT(*) AS n, COALESCE(SUM(id NOT IN (SELECT value FROM json_each(?2))),0) AS gone FROM entries WHERE user_id=?1 AND source='google'")
+    .bind(userId, ids)
+    .first<{ n: number; gone: number }>();
+  const counts: ImportCounts = { found, incoming: rows.length, before: current?.n ?? 0, gone: current?.gone ?? 0 };
+  const outcome = importOutcome(counts, mode, isPublicUrl(url), limits);
+  const held = outcome.hold ? counts.gone : 0;
   const stamp = now.toISOString();
   const statements = [...before];
   // En trozos, para no mandar un parámetro enorme a D1.
@@ -202,20 +284,23 @@ async function applyImport(db: D1Database, userId: string, entries: ImportedEntr
     size += length;
   }
   flush();
+  if (!outcome.hold)
+    statements.push(db.prepare("DELETE FROM entries WHERE user_id=?1 AND source='google' AND id NOT IN (SELECT value FROM json_each(?2))").bind(userId, ids));
   statements.push(
     db
-      .prepare("DELETE FROM entries WHERE user_id=?1 AND source='google' AND id NOT IN (SELECT value FROM json_each(?2))")
-      .bind(userId, JSON.stringify(rows.map(row => row.id))),
-    db.prepare("UPDATE calendar_imports SET status='ok',error='',events=?,synced_at=? WHERE user_id=?").bind(rows.length, stamp, userId),
+      .prepare('UPDATE calendar_imports SET status=?,error=?,events=?,held=?,synced_at=? WHERE user_id=?')
+      .bind(outcome.status, outcome.message, rows.length + held, held, stamp, userId),
   );
   await db.batch(statements);
+  // Para investigar en los registros del Worker: solo números, nunca la dirección ni el alumno.
+  console.log('calendario', JSON.stringify({ mode, ...counts, held, status: outcome.status, parsed: events.length }));
 }
 
 export async function calendarStatus(db: D1Database, userId: string, importEnabled: boolean): Promise<CalendarStatus> {
   const [feed, google] = await Promise.all([
     db.prepare('SELECT token FROM calendar_feeds WHERE user_id=?').bind(userId).first<string>('token'),
     db
-      .prepare('SELECT status,error,events,synced_at AS syncedAt FROM calendar_imports WHERE user_id=?')
+      .prepare('SELECT status,error,events,held,synced_at AS syncedAt FROM calendar_imports WHERE user_id=?')
       .bind(userId)
       .first<NonNullable<CalendarStatus['google']>>(),
   ]);
@@ -235,9 +320,8 @@ export async function connectGoogle(
   if (!key) throw new UserError(MESSAGES.disabled);
   const url = checkGoogleUrl(rawUrl);
   const text = await downloadCalendar(url, fetcher, limits);
-  const entries = expandEvents(parseIcs(text), importWindow(now, limits), limits.maxEvents);
   const sealed = await sealBox(url, key, userId);
-  await applyImport(db, userId, entries, now, [
+  await applyImport(db, userId, text, url, 'connect', now, limits, [
     db
       .prepare(
         "INSERT INTO calendar_imports (user_id,url,status,error,events,synced_at,created_at) VALUES (?,?,'ok','',0,'',?) ON CONFLICT(user_id) DO UPDATE SET url=excluded.url,created_at=excluded.created_at",
@@ -248,7 +332,16 @@ export async function connectGoogle(
 }
 
 /** Revisa el Google Calendar de un alumno. Si falla, se queda lo importado y se apunta el error. */
-async function syncUser(db: D1Database, userId: string, sealed: string, key: string, fetcher: Fetcher, now: Date, limits: CalendarLimits): Promise<boolean> {
+async function syncUser(
+  db: D1Database,
+  userId: string,
+  sealed: string,
+  key: string,
+  fetcher: Fetcher,
+  now: Date,
+  limits: CalendarLimits,
+  mode: ImportMode = 'sync',
+): Promise<boolean> {
   let message = MESSAGES.failed;
   try {
     let url: string;
@@ -258,7 +351,7 @@ async function syncUser(db: D1Database, userId: string, sealed: string, key: str
       throw new UserError(MESSAGES.reconnect);
     }
     const text = await downloadCalendar(url, fetcher, limits);
-    await applyImport(db, userId, expandEvents(parseIcs(text), importWindow(now, limits), limits.maxEvents), now);
+    await applyImport(db, userId, text, url, mode, now, limits);
     return true;
   } catch (error) {
     if (error instanceof UserError) message = error.message;
@@ -268,7 +361,10 @@ async function syncUser(db: D1Database, userId: string, sealed: string, key: str
   return false;
 }
 
-/** «Sincronizar ahora». */
+/**
+ * «Sincronizar ahora». Con force («Quitar los que ya no están»), borra también lo que Google ya
+ * no devuelve; si hay eventos retenidos, sin esperar el minuto (es una sola vez: después ya no quedan).
+ */
 export async function manualSync(
   db: D1Database,
   userId: string,
@@ -276,15 +372,17 @@ export async function manualSync(
   fetcher: Fetcher,
   now: Date,
   limits: CalendarLimits = CALENDAR_LIMITS,
+  force = false,
 ): Promise<CalendarStatus> {
   if (!key) throw new UserError(MESSAGES.disabled);
   const row = await db
-    .prepare('SELECT url,synced_at AS syncedAt FROM calendar_imports WHERE user_id=?')
+    .prepare('SELECT url,held,synced_at AS syncedAt FROM calendar_imports WHERE user_id=?')
     .bind(userId)
-    .first<{ url: string; syncedAt: string }>();
+    .first<{ url: string; held: number; syncedAt: string }>();
   if (!row) throw new UserError(MESSAGES.notConnected);
-  if (row.syncedAt && now.getTime() - Date.parse(row.syncedAt) < limits.manualSeconds * 1000) throw new UserError(MESSAGES.tooSoon);
-  await syncUser(db, userId, row.url, key, fetcher, now, limits);
+  const waiting = row.syncedAt && now.getTime() - Date.parse(row.syncedAt) < limits.manualSeconds * 1000;
+  if (waiting && !(force && row.held > 0)) throw new UserError(MESSAGES.tooSoon);
+  await syncUser(db, userId, row.url, key, fetcher, now, limits, force ? 'force' : 'sync');
   return calendarStatus(db, userId, true);
 }
 

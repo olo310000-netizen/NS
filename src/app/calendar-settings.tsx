@@ -2,7 +2,8 @@
 // Ajustes → Calendario (ver src/lib/calendar.ts):
 // - Tu agenda en Google Calendar: enlace iCal personal con tus exámenes y tareas.
 // - Google Calendar en tu agenda: la «Dirección secreta en formato iCal» de tu Google
-//   Calendar; se revisa sola cada 30 minutos.
+//   Calendar; se revisa sola cada 30 minutos. Si Google la devuelve vacía o con muchos menos
+//   eventos de golpe, no se borra nada y sale el aviso (con «Quitar los que ya no están»).
 import { useState, type FormEvent } from 'react';
 import { Check, Copy, RefreshCw } from 'lucide-react';
 import type { CalendarStatus } from '../lib/calendar';
@@ -110,12 +111,22 @@ export default function CalendarSettings({ status, signedIn, onReload }: { statu
             <p className={'settings-status' + (google.status === 'error' ? ' error' : '')} role="status">
               {google.status === 'error' ? google.error : `Sincronizado ${syncedText(google.syncedAt)} · ${plural(google.events, 'evento', 'eventos')}`}
             </p>
+            {google.status === 'aviso' && google.error && <p className="settings-status warning">{google.error}</p>}
             <p className="settings-hint">Se revisa solo cada 30 minutos. Los eventos de Google se cambian en Google.</p>
             <div className="settings-actions">
               <button type="button" className="small with-icon" disabled={busy} onClick={() => run({ action: 'calendar_sync' }, setGoogleError)}>
                 <RefreshCw size={14} className={busy ? 'spin' : undefined} />
                 Sincronizar ahora
               </button>
+              {google.held > 0 && (
+                <ConfirmButton
+                  label="Quitar los que ya no están"
+                  question={`Se quitarán de tu agenda ${plural(google.held, 'evento', 'eventos')} que Google ya no tiene.`}
+                  confirmLabel="Sí, quitarlos"
+                  disabled={busy}
+                  onConfirm={() => run({ action: 'calendar_sync', force: true }, setGoogleError)}
+                />
+              )}
               <ConfirmButton
                 label="Desconectar"
                 question="Se quitarán de tu agenda los eventos de Google."

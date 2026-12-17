@@ -8421,6 +8421,11 @@ var CALENDAR_LIMITS = {
   syncEveryMinutes: 28,
   /** Espera mínima entre dos «Sincronizar ahora». */
   manualSeconds: 60,
+  /**
+   * Si de golpe desaparecen al menos estos eventos, y más de la mitad de los importados, no se
+   * borran: puede ser un fallo de Google. Si Google no devuelve ninguno, tampoco.
+   */
+  dropMin: 5,
   /** El enlace iCal lleva lo de los últimos 90 días en adelante, como mucho 2000 bloques. */
   feedPastDays: 90,
   feedMax: 2e3
@@ -8439,7 +8444,12 @@ var MESSAGES = {
   tooSoon: "Acabas de sincronizar. Espera un minuto.",
   notConnected: "No tienes ning\xFAn Google Calendar conectado.",
   reconnect: "No se ha podido leer la direcci\xF3n guardada. Desconecta y vuelve a conectar tu Google Calendar.",
-  failed: "No se ha podido importar tu calendario. Se volver\xE1 a intentar en un rato."
+  failed: "No se ha podido importar tu calendario. Se volver\xE1 a intentar en un rato.",
+  empty: "Google ha devuelto este calendario sin ning\xFAn evento. Comprueba que has pegado la \xABDirecci\xF3n secreta en formato iCal\xBB del calendario donde est\xE1n tus eventos (Configuraci\xF3n \u2192 ese calendario \u2192 Integrar el calendario).",
+  publicEmpty: "Google ha devuelto tu calendario vac\xEDo: has pegado la direcci\xF3n p\xFAblica y tu calendario no es p\xFAblico. Desconecta y pega la \xABDirecci\xF3n secreta en formato iCal\xBB (Configuraci\xF3n \u2192 tu calendario \u2192 Integrar el calendario).",
+  outside: "Tu Google Calendar tiene eventos, pero ninguno entre hace 30 d\xEDas y dentro de 6 meses.",
+  drop: (incoming, before) => `Google ha devuelto muchos menos eventos que antes (${incoming} de ${before}).`,
+  kept: "Por si es un fallo de Google, no se ha quitado ninguno de tu agenda."
 };
 async function ensureFeed(db2, userId, now, regenerate = false) {
   if (!regenerate) {
@@ -8519,8 +8529,24 @@ var UPSERT = `INSERT INTO entries (user_id,id,title,subject,date,start,end,end_d
   ON CONFLICT(user_id,id) DO UPDATE SET title=excluded.title,date=excluded.date,start=excluded.start,end=excluded.end,end_date=excluded.end_date,
     notes=excluded.notes,external_id=excluded.external_id,updated_at=excluded.updated_at
   WHERE entries.source='google'`;
-async function applyImport(db2, userId, entries, now, before = []) {
+function importOutcome(counts, mode, publicUrl, limits = CALENDAR_LIMITS) {
+  const { found, incoming, before, gone } = counts;
+  const hold = mode !== "force" && gone > 0 && (incoming === 0 || mode === "sync" && gone >= limits.dropMin && gone > before / 2);
+  const reason = found === 0 ? publicUrl ? MESSAGES.publicEmpty : MESSAGES.empty : incoming === 0 ? MESSAGES.outside : hold ? MESSAGES.drop(incoming, before) : "";
+  const message = [reason, hold ? MESSAGES.kept : ""].filter(Boolean).join(" ");
+  return { hold, status: message ? "aviso" : "ok", message };
+}
+var isPublicUrl = (url) => /\/public\/basic\.ics$/.test(url);
+async function applyImport(db2, userId, text4, url, mode, now, limits, before = []) {
+  const events = parseIcs(text4);
+  const entries = expandEvents(events, importWindow(now, limits), limits.maxEvents);
+  const found = text4.match(/^BEGIN:VEVENT\s*$/gim)?.length ?? 0;
   const rows = await Promise.all(entries.map(async (entry) => ({ id: await entryId(entry.externalId), ...entry })));
+  const ids = JSON.stringify(rows.map((row2) => row2.id));
+  const current = await db2.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(id NOT IN (SELECT value FROM json_each(?2))),0) AS gone FROM entries WHERE user_id=?1 AND source='google'").bind(userId, ids).first();
+  const counts = { found, incoming: rows.length, before: current?.n ?? 0, gone: current?.gone ?? 0 };
+  const outcome = importOutcome(counts, mode, isPublicUrl(url), limits);
+  const held = outcome.hold ? counts.gone : 0;
   const stamp2 = now.toISOString();
   const statements = [...before];
   let chunk = [];
@@ -8537,16 +8563,18 @@ async function applyImport(db2, userId, entries, now, before = []) {
     size += length;
   }
   flush();
+  if (!outcome.hold)
+    statements.push(db2.prepare("DELETE FROM entries WHERE user_id=?1 AND source='google' AND id NOT IN (SELECT value FROM json_each(?2))").bind(userId, ids));
   statements.push(
-    db2.prepare("DELETE FROM entries WHERE user_id=?1 AND source='google' AND id NOT IN (SELECT value FROM json_each(?2))").bind(userId, JSON.stringify(rows.map((row2) => row2.id))),
-    db2.prepare("UPDATE calendar_imports SET status='ok',error='',events=?,synced_at=? WHERE user_id=?").bind(rows.length, stamp2, userId)
+    db2.prepare("UPDATE calendar_imports SET status=?,error=?,events=?,held=?,synced_at=? WHERE user_id=?").bind(outcome.status, outcome.message, rows.length + held, held, stamp2, userId)
   );
   await db2.batch(statements);
+  console.log("calendario", JSON.stringify({ mode, ...counts, held, status: outcome.status, parsed: events.length }));
 }
 async function calendarStatus(db2, userId, importEnabled) {
   const [feed, google] = await Promise.all([
     db2.prepare("SELECT token FROM calendar_feeds WHERE user_id=?").bind(userId).first("token"),
-    db2.prepare("SELECT status,error,events,synced_at AS syncedAt FROM calendar_imports WHERE user_id=?").bind(userId).first()
+    db2.prepare("SELECT status,error,events,held,synced_at AS syncedAt FROM calendar_imports WHERE user_id=?").bind(userId).first()
   ]);
   return { feed: feed ?? null, importEnabled, google: google ?? null };
 }
@@ -8554,16 +8582,15 @@ async function connectGoogle(db2, userId, rawUrl, key, fetcher, now, limits = CA
   if (!key) throw new UserError(MESSAGES.disabled);
   const url = checkGoogleUrl(rawUrl);
   const text4 = await downloadCalendar(url, fetcher, limits);
-  const entries = expandEvents(parseIcs(text4), importWindow(now, limits), limits.maxEvents);
   const sealed = await sealBox(url, key, userId);
-  await applyImport(db2, userId, entries, now, [
+  await applyImport(db2, userId, text4, url, "connect", now, limits, [
     db2.prepare(
       "INSERT INTO calendar_imports (user_id,url,status,error,events,synced_at,created_at) VALUES (?,?,'ok','',0,'',?) ON CONFLICT(user_id) DO UPDATE SET url=excluded.url,created_at=excluded.created_at"
     ).bind(userId, sealed, now.toISOString())
   ]);
   return calendarStatus(db2, userId, true);
 }
-async function syncUser(db2, userId, sealed, key, fetcher, now, limits) {
+async function syncUser(db2, userId, sealed, key, fetcher, now, limits, mode = "sync") {
   let message = MESSAGES.failed;
   try {
     let url;
@@ -8573,7 +8600,7 @@ async function syncUser(db2, userId, sealed, key, fetcher, now, limits) {
       throw new UserError(MESSAGES.reconnect);
     }
     const text4 = await downloadCalendar(url, fetcher, limits);
-    await applyImport(db2, userId, expandEvents(parseIcs(text4), importWindow(now, limits), limits.maxEvents), now);
+    await applyImport(db2, userId, text4, url, mode, now, limits);
     return true;
   } catch (error2) {
     if (error2 instanceof UserError) message = error2.message;
@@ -8582,12 +8609,13 @@ async function syncUser(db2, userId, sealed, key, fetcher, now, limits) {
   await db2.prepare("UPDATE calendar_imports SET status='error',error=?,synced_at=? WHERE user_id=?").bind(message, now.toISOString(), userId).run();
   return false;
 }
-async function manualSync(db2, userId, key, fetcher, now, limits = CALENDAR_LIMITS) {
+async function manualSync(db2, userId, key, fetcher, now, limits = CALENDAR_LIMITS, force = false) {
   if (!key) throw new UserError(MESSAGES.disabled);
-  const row2 = await db2.prepare("SELECT url,synced_at AS syncedAt FROM calendar_imports WHERE user_id=?").bind(userId).first();
+  const row2 = await db2.prepare("SELECT url,held,synced_at AS syncedAt FROM calendar_imports WHERE user_id=?").bind(userId).first();
   if (!row2) throw new UserError(MESSAGES.notConnected);
-  if (row2.syncedAt && now.getTime() - Date.parse(row2.syncedAt) < limits.manualSeconds * 1e3) throw new UserError(MESSAGES.tooSoon);
-  await syncUser(db2, userId, row2.url, key, fetcher, now, limits);
+  const waiting = row2.syncedAt && now.getTime() - Date.parse(row2.syncedAt) < limits.manualSeconds * 1e3;
+  if (waiting && !(force && row2.held > 0)) throw new UserError(MESSAGES.tooSoon);
+  await syncUser(db2, userId, row2.url, key, fetcher, now, limits, force ? "force" : "sync");
   return calendarStatus(db2, userId, true);
 }
 async function disconnectGoogle(db2, userId) {
@@ -9065,7 +9093,7 @@ async function exportUserData(db2, userId, now) {
     rows("SELECT * FROM ai_messages WHERE user_id=? ORDER BY conversation_id,seq"),
     rows("SELECT * FROM ai_usage WHERE user_id=? ORDER BY day"),
     rows("SELECT created_at FROM calendar_feeds WHERE user_id=?"),
-    rows("SELECT status,error,events,synced_at,created_at FROM calendar_imports WHERE user_id=?"),
+    rows("SELECT status,error,events,held,synced_at,created_at FROM calendar_imports WHERE user_id=?"),
     rows("SELECT endpoint,created_at FROM push_subscriptions WHERE user_id=? ORDER BY created_at"),
     rows("SELECT kind,ref,sent_at FROM push_sent WHERE user_id=? ORDER BY sent_at"),
     rows("SELECT id,subject,minutes,started_at,ended_at,day FROM focus_sessions WHERE user_id=? ORDER BY started_at"),
@@ -9230,7 +9258,7 @@ async function POST(req, userId) {
     if (body.action === "save") return reply({ id: await saveEntry(u.userId, body.entry) });
     if (body.action === "calendar_feed") return reply({ token: await ensureFeed(db(), u.userId, /* @__PURE__ */ new Date(), body.regenerate === true) });
     if (body.action === "calendar_connect") return reply(await connectGoogle(db(), u.userId, string2().max(1e3).parse(body.url), calendarKey(), download, /* @__PURE__ */ new Date()));
-    if (body.action === "calendar_sync") return reply(await manualSync(db(), u.userId, calendarKey(), download, /* @__PURE__ */ new Date()));
+    if (body.action === "calendar_sync") return reply(await manualSync(db(), u.userId, calendarKey(), download, /* @__PURE__ */ new Date(), void 0, body.force === true));
     if (body.action === "calendar_disconnect") {
       await disconnectGoogle(db(), u.userId);
       return reply(await calendarStatus(db(), u.userId, !!calendarKey()));
@@ -9526,6 +9554,12 @@ var MIGRATIONS = [
         JSON.stringify(TEMPLATE_2BA)
       )}, 1, '2026-12-17T00:00:00.000Z')`
     ]
+  },
+  {
+    // Calendario: eventos de Google que se han quedado en la agenda aunque Google ya no los
+    // devuelve (calendario vacío o con muchos menos de golpe): se quitan solo si el alumno lo pide.
+    id: "2026-12-calendario-aviso",
+    statements: ["ALTER TABLE calendar_imports ADD COLUMN held INTEGER DEFAULT 0 NOT NULL"]
   }
 ];
 function schemaStatements(sql) {

@@ -63,7 +63,7 @@ export async function exportUserData(db: D1Database, userId: string, now: Date):
       rows('SELECT * FROM ai_messages WHERE user_id=? ORDER BY conversation_id,seq'),
       rows('SELECT * FROM ai_usage WHERE user_id=? ORDER BY day'),
       rows('SELECT created_at FROM calendar_feeds WHERE user_id=?'),
-      rows('SELECT status,error,events,synced_at,created_at FROM calendar_imports WHERE user_id=?'),
+      rows('SELECT status,error,events,held,synced_at,created_at FROM calendar_imports WHERE user_id=?'),
       rows('SELECT endpoint,created_at FROM push_subscriptions WHERE user_id=? ORDER BY created_at'),
       rows('SELECT kind,ref,sent_at FROM push_sent WHERE user_id=? ORDER BY sent_at'),
       rows('SELECT id,subject,minutes,started_at,ended_at,day FROM focus_sessions WHERE user_id=? ORDER BY started_at'),

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   CALENDAR_LIMITS,
   calendarStatus,
@@ -17,6 +18,10 @@ import { schemaSql, testDb } from './test-d1.ts';
 
 const KEY = Buffer.alloc(32, 3).toString('base64');
 const URL_A = 'https://calendar.google.com/calendar/ical/ana%40gmail.com/private-0123456789abcdef/basic.ics';
+const URL_PUBLIC = 'https://calendar.google.com/calendar/ical/ana%40gmail.com/public/basic.ics';
+// Cada sincronización deja una línea en el registro del Worker: aquí se guardan para comprobarlas.
+const logged: string[] = [];
+console.log = (...args: unknown[]) => void logged.push(args.map(String).join(' '));
 const NOW = new Date('2026-12-14T10:00:00Z');
 const later = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
 
@@ -208,4 +213,106 @@ test('desconectar borra la dirección y lo importado, y nada más', async () => 
   );
   assert.equal((await calendarStatus(d, 'ana', true)).google, null);
   assert.equal((await rows(d, 'luis')).length, 1);
+});
+
+// ---------- Protección: Google devuelve el calendario vacío o con muchos menos eventos ----------
+
+const many = (count: number, from = 0) => Array.from({ length: count }, (_, i) => ev('e' + (from + i), '202612' + String(18 + (i % 10)), 'Evento ' + (from + i)));
+
+test('si Google devuelve el calendario vacío, no se borra nada y se avisa', async () => {
+  const d = await db();
+  await connectGoogle(d, 'ana', URL_A, KEY, serve(cal(ev('a1', '20261218', 'Cumpleaños'), ev('a2', '20261220', 'Cena'))), NOW);
+  assert.deepEqual(await syncDueCalendars(d, KEY, serve(cal()), later(31)), { synced: 1, failed: 0 });
+  assert.deepEqual(
+    (await rows(d)).map(r => r.title),
+    ['Cumpleaños', 'Cena'],
+  );
+  const google = (await calendarStatus(d, 'ana', true)).google!;
+  assert.equal(google.status, 'aviso');
+  assert.equal(google.held, 2);
+  assert.equal(google.events, 2);
+  assert.match(google.error, /sin ningún evento/);
+  assert.match(google.error, /Dirección secreta en formato iCal/);
+  assert.match(google.error, /no se ha quitado ninguno/);
+});
+
+test('con muchos menos eventos de golpe, no se borra nada, pero lo nuevo y lo cambiado sí entra', async () => {
+  const d = await db();
+  await connectGoogle(d, 'ana', URL_A, KEY, serve(cal(...many(12))), NOW);
+  await syncDueCalendars(d, KEY, serve(cal(ev('e0', '20261218', 'Evento 0 (cambiado)'), ev('e1', '20261219', 'Evento 1'), ev('nuevo', '20261230', 'Nuevo'))), later(31));
+  const list = await rows(d);
+  assert.equal(list.length, 13);
+  assert.ok(list.some(r => r.title === 'Evento 0 (cambiado)'));
+  assert.ok(list.some(r => r.title === 'Nuevo'));
+  const google = (await calendarStatus(d, 'ana', true)).google!;
+  assert.equal(google.status, 'aviso');
+  assert.equal(google.held, 10);
+  assert.equal(google.events, 13);
+  assert.match(google.error, /muchos menos eventos que antes \(3 de 12\)/);
+});
+
+test('lo que se va poco a poco se borra como siempre', async () => {
+  const d = await db();
+  await connectGoogle(d, 'ana', URL_A, KEY, serve(cal(...many(12))), NOW);
+  await syncDueCalendars(d, KEY, serve(cal(...many(8))), later(31));
+  assert.equal((await rows(d)).length, 8);
+  const google = (await calendarStatus(d, 'ana', true)).google!;
+  assert.deepEqual([google.status, google.error, google.held, google.events], ['ok', '', 0, 8]);
+});
+
+test('«Quitar los que ya no están» vuelve a mirar Google y borra sin esperar el minuto', async () => {
+  const d = await db();
+  await connectGoogle(d, 'ana', URL_A, KEY, serve(cal(...many(12))), NOW);
+  await syncDueCalendars(d, KEY, serve(cal(...many(2))), later(31));
+  assert.equal((await rows(d)).length, 12);
+  await assert.rejects(manualSync(d, 'ana', KEY, serve(cal(...many(2))), later(31.2)), /Espera un minuto/);
+  const status = await manualSync(d, 'ana', KEY, serve(cal(...many(2))), later(31.2), CALENDAR_LIMITS, true);
+  assert.deepEqual([status.google?.status, status.google?.held, status.google?.events], ['ok', 0, 2]);
+  assert.equal((await rows(d)).length, 2);
+  // Sin nada retenido, vuelve a esperar el minuto.
+  await assert.rejects(manualSync(d, 'ana', KEY, serve(cal()), later(31.4), CALENDAR_LIMITS, true), /Espera un minuto/);
+});
+
+test('conectar otro calendario lo sustituye, salvo que venga vacío', async () => {
+  const d = await db();
+  await connectGoogle(d, 'ana', URL_A, KEY, serve(cal(...many(12))), NOW);
+  let status = await connectGoogle(d, 'ana', URL_A, KEY, serve(cal(...many(3, 100))), later(5));
+  assert.deepEqual([status.google?.status, status.google?.held, status.google?.events], ['ok', 0, 3]);
+  status = await connectGoogle(d, 'ana', URL_A, KEY, serve(cal()), later(10));
+  assert.deepEqual([status.google?.status, status.google?.held, status.google?.events], ['aviso', 3, 3]);
+  assert.equal((await rows(d)).length, 3);
+});
+
+test('la dirección pública de un calendario que no es público llega vacía: el aviso lo dice', async () => {
+  const d = await db();
+  const status = await connectGoogle(d, 'ana', URL_PUBLIC, KEY, serve(cal()), NOW);
+  assert.equal(status.google?.status, 'aviso');
+  assert.equal(status.google?.held, 0);
+  assert.match(status.google!.error, /dirección pública/);
+  assert.match(status.google!.error, /Dirección secreta en formato iCal/);
+});
+
+test('si hay eventos pero ninguno en las fechas que se importan, también se avisa', async () => {
+  const d = await db();
+  const status = await connectGoogle(d, 'ana', URL_A, KEY, serve(cal(ev('old', '20250101', 'Viejo'))), NOW);
+  assert.equal(status.google?.status, 'aviso');
+  assert.match(status.google!.error, /ninguno entre hace 30 días y dentro de 6 meses/);
+});
+
+test('cada sincronización deja en el registro solo números, nunca la dirección ni el alumno', async () => {
+  const d = await db();
+  logged.length = 0;
+  await connectGoogle(d, 'ana', URL_A, KEY, serve(cal(ev('a1', '20261218', 'Cumpleaños'), ev('old', '20250101', 'Viejo'))), NOW);
+  await syncDueCalendars(d, KEY, serve(cal()), later(31));
+  const lines = logged.filter(line => line.startsWith('calendario'));
+  assert.equal(lines.length, 2);
+  assert.match(lines[0], /"found":2,"incoming":1,"before":0,"gone":0,"held":0,"status":"ok"/);
+  assert.match(lines[1], /"found":0,"incoming":0,"before":1,"gone":1,"held":1,"status":"aviso"/);
+  assert.match(lines[0], /"parsed":2/);
+  for (const line of lines) assert.doesNotMatch(line, /ana|google\.com|Cumpleaños/);
+});
+
+test('los registros del Worker están activados, para poder investigar la próxima vez', () => {
+  const wrangler = JSON.parse(readFileSync(new URL('../../wrangler.json', import.meta.url), 'utf8'));
+  assert.equal(wrangler.observability?.enabled, true);
 });

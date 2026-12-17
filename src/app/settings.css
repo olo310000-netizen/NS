@@ -117,6 +117,15 @@
 .settings-status.error {
   color: var(--danger-ink);
 }
+.settings-status.warning {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--warn-line);
+  border-radius: 10px;
+  background: var(--warn-faint);
+  color: var(--warn-ink);
+  line-height: 1.4;
+}
 .settings-status[role='alert'] {
   margin-top: 10px;
 }

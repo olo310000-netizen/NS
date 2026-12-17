@@ -121,6 +121,12 @@ export const MIGRATIONS: readonly Migration[] = [
       )}, 1, '2026-12-17T00:00:00.000Z')`,
     ],
   },
+  {
+    // Calendario: eventos de Google que se han quedado en la agenda aunque Google ya no los
+    // devuelve (calendario vacío o con muchos menos de golpe): se quitan solo si el alumno lo pide.
+    id: '2026-12-calendario-aviso',
+    statements: ['ALTER TABLE calendar_imports ADD COLUMN held INTEGER DEFAULT 0 NOT NULL'],
+  },
 ];
 
 /** Las sentencias de schema.sql, sin comentarios. */
