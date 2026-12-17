@@ -189,21 +189,23 @@ export function classifyTranscription(text: string, cut: boolean, minChars: numb
   return { status: 'hecho' };
 }
 
-/** Solo letras y números, sin acentos, sin las descripciones de figuras (cada modelo las cuenta a su manera) ni los comandos de LaTeX. */
-function comparable(text: string): string {
-  return withoutInstructions(cleanTranscription(text))
-    .replace(/\[\s*FIGURA\s*:[^\]]*\]/gi, ' ')
+/**
+ * Solo letras y números, sin acentos, sin las descripciones de figuras (cada modelo las cuenta a su
+ * manera, y una que se cortó a medias tampoco cuenta) ni los comandos de LaTeX.
+ */
+function comparable(text: string, instructions: boolean): string {
+  const clean = cleanTranscription(text);
+  return (instructions ? clean : withoutInstructions(clean))
+    .replace(/\[\s*FIGURA\s*:[^\]]*(\]|$)/gi, ' ')
     .replace(/\\[a-zA-Z]+/g, ' ')
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, '');
 }
 
-/** Cuánto se parecen dos transcripciones, de 0 a 1 (coeficiente de Dice con pares de caracteres). */
-export function similarity(a: string, b: string): number {
-  const x = comparable(a);
-  const y = comparable(b);
+/** Coeficiente de Dice con pares de caracteres. */
+function dice(x: string, y: string): number {
   if (!x && !y) return 1;
   if (x.length < 2 || y.length < 2) return x === y ? 1 : 0;
   const pairs = new Map<string, number>();
@@ -223,11 +225,23 @@ export function similarity(a: string, b: string): number {
   return (2 * shared) / (x.length - 1 + (y.length - 1));
 }
 
+/**
+ * Cuánto se parecen dos transcripciones, de 0 a 1. Se comparan con y sin las instrucciones del
+ * examen y vale la mejor: un modelo las pega al ejercicio y otro las separa o no las copia.
+ */
+export function similarity(a: string, b: string): number {
+  return Math.max(dice(comparable(a, false), comparable(b, false)), dice(comparable(a, true), comparable(b, true)));
+}
+
 export type SecondVerdict = { status: 'hecho' | 'dudoso'; note: string | null; agreement: number | null };
+
+const SHORT = 'muy corta';
+const score = (a: string, b: string) => Math.round(similarity(a, b) * 1000) / 1000;
 
 /**
  * Tras la segunda transcripción: dudoso si solo hay una, si no se parecen lo bastante o si
- * alguna es dudosa; si no, hecho.
+ * alguna es dudosa; si no, hecho. «Muy corta» no cuenta si las dos coinciden: en Arte hay
+ * preguntas de una línea («2. Francisco de Goya.»).
  */
 export function compareTranscriptions(
   first: { text: string | null; status: string; note: string | null },
@@ -236,9 +250,31 @@ export function compareTranscriptions(
 ): SecondVerdict {
   const verdict = classifyTranscription(second, false);
   if (!first.text) return { status: 'dudoso', note: verdict.note ?? 'solo hay una transcripción', agreement: null };
-  const score = Math.round(similarity(first.text, second) * 1000) / 1000;
-  if (score < agreement) return { status: 'dudoso', note: `las dos transcripciones no coinciden (${Math.round(score * 100)} %)`, agreement: score };
-  if (first.status === 'dudoso') return { status: 'dudoso', note: first.note, agreement: score };
-  if (verdict.status === 'dudoso') return { status: 'dudoso', note: `en la segunda: ${verdict.note}`, agreement: score };
-  return { status: 'hecho', note: null, agreement: score };
+  const value = score(first.text, second);
+  if (value < agreement) return { status: 'dudoso', note: `las dos transcripciones no coinciden (${Math.round(value * 100)} %)`, agreement: value };
+  if (first.status === 'dudoso' && first.note !== SHORT) return { status: 'dudoso', note: first.note, agreement: value };
+  if (verdict.status === 'dudoso' && verdict.note !== SHORT) return { status: 'dudoso', note: `en la segunda: ${verdict.note}`, agreement: value };
+  return { status: 'hecho', note: null, agreement: value };
+}
+
+/**
+ * Una transcripción de la revisión frente a las que ya había (`others`). La de Gemma o
+ * Flash-Lite vale si está bien y coincide con alguna (si no, sigue dudosa); la del último modelo
+ * (`trusted`, 3.8 Flash) vale si está bien. Una «muy corta» vale si coincide con otra.
+ */
+export function judgeReview(
+  text: string,
+  cut: boolean,
+  others: string[],
+  options: { agreement: number; minChars: number; trusted?: boolean },
+): SecondVerdict {
+  const verdict = classifyTranscription(text, cut, options.minChars);
+  const best = others.length ? Math.max(...others.map(other => score(text, other))) : null;
+  const agrees = best !== null && best >= options.agreement;
+  if (verdict.status === 'hecho') {
+    if (options.trusted || agrees) return { status: 'hecho', note: null, agreement: best };
+    return { status: 'dudoso', note: best === null ? 'solo hay una transcripción' : `no coincide con las anteriores (${Math.round(best * 100)} %)`, agreement: best };
+  }
+  if (verdict.note === SHORT && agrees) return { status: 'hecho', note: null, agreement: best };
+  return { status: 'dudoso', note: verdict.note ?? null, agreement: best };
 }

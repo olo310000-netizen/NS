@@ -34,6 +34,8 @@ type GeminiModel = {
 type Transcription = {
   total: Counts;
   etapas: Record<Stage, number>;
+  /** De los que están en la revisión, los que esperan al último modelo. */
+  revision_final: number;
   asignaturas: (Counts & { asignatura: string; nombre: string; desde: 'imagen' | 'pdf'; preparada: boolean })[];
   modelos: GeminiModel[];
   estimacion: { horas_que_faltan: number | null; revisiones_previstas: number; dudosos_por_ciento: number };
@@ -565,11 +567,13 @@ function SecretsPanel({ secrets }: { secrets: Secret[] }) {
   );
 }
 
-const STAGES: { id: Stage; label: string }[] = [
-  { id: 'primera', label: 'Primera' },
-  { id: 'segunda', label: 'Segunda' },
-  { id: 'pdf', label: 'PDF' },
-  { id: 'revision', label: 'Revisión' },
+/** Etapas que se enseñan: la revisión, partida entre los que revisan dudosos y el último modelo. */
+const STAGES: { label: string; count: (t: Transcription) => number }[] = [
+  { label: 'Primera', count: t => t.etapas.primera },
+  { label: 'Segunda', count: t => t.etapas.segunda },
+  { label: 'PDF', count: t => t.etapas.pdf },
+  { label: 'Revisión', count: t => t.etapas.revision - t.revision_final },
+  { label: 'Revisión final', count: t => t.revision_final },
 ];
 const MODEL_STATE: Record<GeminiModel['estado'], { label: string; tone: string }> = {
   listo: { label: 'Listo', tone: 'set' },
@@ -604,8 +608,8 @@ function TranscriptionPanel({ t }: { t: Transcription }) {
         </p>
         <p className="admin-facts">
           {STAGES.map(stage => (
-            <span key={stage.id}>
-              {stage.label}: {number(t.etapas[stage.id])}
+            <span key={stage.label}>
+              {stage.label}: {number(stage.count(t))}
             </span>
           ))}
         </p>

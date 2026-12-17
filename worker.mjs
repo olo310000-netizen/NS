@@ -6947,13 +6947,13 @@ function combineCategories(categories, notes) {
   let sum = 0;
   let percents = 0;
   let missing = false;
-  for (const score of scores) {
-    if (score.mean === null) {
+  for (const score2 of scores) {
+    if (score2.mean === null) {
       missing = true;
       continue;
     }
-    sum += score.category.percent * score.mean;
-    percents += score.category.percent;
+    sum += score2.category.percent * score2.mean;
+    percents += score2.category.percent;
   }
   const value = percents > 0 ? sum / percents : null;
   return { scores, value, provisional: value !== null && missing };
@@ -6993,15 +6993,15 @@ function finalFromTerms(rules, terms) {
   let sum = 0;
   let weights = 0;
   let provisional = false;
-  terms.forEach((score, index) => {
+  terms.forEach((score2, index) => {
     const weight2 = rules.termWeights[index];
     if (weight2 <= 0) return;
-    if (score.value === null) {
+    if (score2.value === null) {
       provisional = true;
       return;
     }
-    if (score.provisional) provisional = true;
-    sum += weight2 * score.value;
+    if (score2.provisional) provisional = true;
+    sum += weight2 * score2.value;
     weights += weight2;
   });
   const value = weights > 0 ? sum / weights : null;
@@ -8961,6 +8961,27 @@ var MIGRATIONS = [
       // Para que el repaso de cada minuto (los que se han quedado sin intentos) no lea toda la tabla.
       "CREATE INDEX IF NOT EXISTS exercise_transcriptions_sweep ON exercise_transcriptions(stage, attempts)"
     ]
+  },
+  {
+    // Revisión repartida: Gemma 4 31B y los Flash-Lite hacen otra transcripción de los dudosos
+    // (text3, o text2 si falta) y 3.8 Flash solo Dibujo y lo que siga sin resolver. tried: los
+    // modelos que ya han fallado con ese ejercicio en la revisión (',lite31,gemma31,').
+    id: "2026-12-revision-repartida",
+    statements: [
+      "ALTER TABLE exercise_transcriptions ADD COLUMN text3 TEXT",
+      "ALTER TABLE exercise_transcriptions ADD COLUMN model3 TEXT",
+      "ALTER TABLE exercise_transcriptions ADD COLUMN agreement3 REAL",
+      "ALTER TABLE exercise_transcriptions ADD COLUMN tried TEXT DEFAULT '' NOT NULL",
+      // «Muy corta», pero dos transcripciones iguales: está bien (en Arte, «2. Francisco de Goya.»).
+      `UPDATE exercise_transcriptions SET status = 'hecho', note = NULL,
+         stage = CASE WHEN stage = 'revision' AND subject <> 'dibujo' THEN 'fin' ELSE stage END
+       WHERE status = 'dudoso' AND note = 'muy corta'
+         AND ((text IS NOT NULL AND trim(text) = trim(text2)) OR (review IS NOT NULL AND (trim(review) = trim(text) OR trim(review) = trim(text2))))`,
+      // Lo que acabó dudoso o con error sin que nadie lo revisara (el servicio falló) vuelve a la revisión.
+      "UPDATE exercise_transcriptions SET stage = 'revision', attempts = 0, lease = NULL WHERE stage = 'fin' AND status IN ('dudoso', 'error') AND review IS NULL AND images <> '[]'",
+      // Los intentos de la revisión vuelven a empezar con el reparto nuevo.
+      "UPDATE exercise_transcriptions SET attempts = 0 WHERE stage = 'revision'"
+    ]
   }
 ];
 function schemaStatements(sql) {
@@ -9119,20 +9140,32 @@ var GEMINI = {
       rpm: 30,
       tpm: 16e3,
       rpd: 14400,
-      stages: ["primera"],
+      // También revisa: Gemma no bloquea por recitación (Flash-Lite sí, con textos de examen que están en internet).
+      stages: ["primera", "revision"],
       batch: 1,
       perRun: 6,
       maxOutput: 2e3
     },
-    gemma31: { name: "Gemma 4 31B", ids: ["gemma-4-31b-it"], rpm: 30, tpm: 16e3, rpd: 14400, stages: ["primera"], batch: 1, perRun: 6, maxOutput: 2e3 },
-    // Flash-Lite: pocas peticiones al día (500), así que varios ejercicios en cada una.
+    // Gemma 4 31B también revisa los dudosos (otra transcripción para comparar).
+    gemma31: {
+      name: "Gemma 4 31B",
+      ids: ["gemma-4-31b-it"],
+      rpm: 30,
+      tpm: 16e3,
+      rpd: 14400,
+      stages: ["primera", "revision"],
+      batch: 1,
+      perRun: 6,
+      maxOutput: 2e3
+    },
+    // Flash-Lite: pocas peticiones al día (500), así que varios ejercicios en cada una. También revisan los dudosos.
     lite31: {
       name: "Gemini 3.1 Flash-Lite",
       ids: ["gemini-3.1-flash-lite", "gemini-3.1-flash-lite-preview"],
       rpm: 15,
       tpm: 25e4,
       rpd: 500,
-      stages: ["pdf", "segunda"],
+      stages: ["pdf", "segunda", "revision"],
       batch: 6,
       perRun: 2,
       maxOutput: 24e3,
@@ -9144,13 +9177,13 @@ var GEMINI = {
       rpm: 15,
       tpm: 25e4,
       rpd: 500,
-      stages: ["segunda", "pdf"],
+      stages: ["segunda", "pdf", "revision"],
       batch: 6,
       perRun: 2,
       maxOutput: 24e3,
       thinking: "low"
     },
-    // 3.8 Flash: el mejor, pero solo 20 peticiones al día: lo dudoso y Dibujo, 8 por petición.
+    // 3.8 Flash: el mejor, pero solo 20 peticiones al día: Dibujo y lo que los demás no resuelven, 12 por petición.
     // Su límite de tokens por minuto no está en la lista de la clave: se supone el de los Flash.
     flash38: {
       name: "Gemini 3.8 Flash",
@@ -9158,8 +9191,8 @@ var GEMINI = {
       rpm: 5,
       tpm: 25e4,
       rpd: 20,
-      stages: ["revision"],
-      batch: 8,
+      stages: ["final"],
+      batch: 12,
       perRun: 1,
       maxOutput: 32e3,
       thinking: "low"
@@ -9175,7 +9208,10 @@ var GEMINI = {
   tokensPerPdf: 8e3,
   /** Por debajo de este parecido (0-1) entre las dos transcripciones, el ejercicio queda dudoso. */
   agreement: 0.8,
-  /** Intentos por etapa (los 429 no cuentan: se reintentan cuando el modelo vuelve a tener cupo). */
+  /**
+   * Intentos por etapa (los 429 no cuentan: se reintentan cuando el modelo vuelve a tener cupo). En la
+   * revisión, otros tantos para los que revisan los dudosos y otros tantos para el último modelo.
+   */
   attempts: 3,
   /** Minutos que un ejercicio queda apartado mientras se transcribe; después se puede volver a coger. */
   leaseMinutes: 10,
@@ -10377,8 +10413,8 @@ function normalizeCorrection(output2, points) {
   const item = output2;
   const raw = typeof item.nota === "number" ? item.nota : typeof item.nota === "string" ? Number(item.nota.replace(",", ".")) : NaN;
   if (!Number.isFinite(raw)) return null;
-  const score = Math.round(Math.min(Math.max(raw, 0), points) * 10) / 10;
-  return { score, good: cleanText(item.bien, 1200), wrong: cleanText(item.falla, 1500), tip: cleanText(item.consejo, 600) };
+  const score2 = Math.round(Math.min(Math.max(raw, 0), points) * 10) / 10;
+  return { score: score2, good: cleanText(item.bien, 1200), wrong: cleanText(item.falla, 1500), tip: cleanText(item.consejo, 600) };
 }
 
 // src/lib/ai/fake.ts
@@ -11093,11 +11129,11 @@ async function myProgress(args, ctx) {
   if (grades) {
     const items = grades.items.filter((item) => item.subject === subject2);
     const config2 = grades.configs[subject2] ?? defaultSubjectConfig();
-    const score = subjectScore(config2, items);
-    const value = score.final.value;
+    const score2 = subjectScore(config2, items);
+    const value = score2.final.value;
     notes = {
       media: value === null ? null : Math.round(value * 100) / 100,
-      provisional: score.final.provisional,
+      provisional: score2.final.provisional,
       objetivo: config2.courseTarget,
       notas: items.slice(-8).map((item) => ({ titulo: item.title, nota: item.mark, fecha: item.date, trimestre: item.term, tipo: item.kind }))
     };
@@ -12030,10 +12066,10 @@ function pickExam(options) {
     }
     if (parts.length < Math.ceil(options.structure.parts.length / 2)) continue;
     if (options.topics.length && !list4.some((exercise2) => matchesTopics(exercise2, options.topics))) continue;
-    const score = (options.structure.parts.length - parts.length) * 100 + parts.reduce((sum, { exercise: exercise2 }) => sum + rank(exercise2, options), 0) + (exam.variant === "modelo" ? 1 : 0) + next();
-    if (score < chosenScore) {
+    const score2 = (options.structure.parts.length - parts.length) * 100 + parts.reduce((sum, { exercise: exercise2 }) => sum + rank(exercise2, options), 0) + (exam.variant === "modelo" ? 1 : 0) + next();
+    if (score2 < chosenScore) {
       chosen = parts;
-      chosenScore = score;
+      chosenScore = score2;
     }
   }
   const points = scaled(chosen);
@@ -12220,8 +12256,8 @@ async function saveResult(db2, userId, id3, index, result) {
   const done = await db2.prepare("UPDATE simulacros SET results=json_set(results,?,json(?)) WHERE user_id=? AND id=? AND status='abierto' AND json_extract(results,?) IS NULL").bind(path, JSON.stringify(result), userId, id3, path).run();
   return done.meta.changes > 0;
 }
-async function finishSimulacro(db2, userId, id3, results, score, seconds2, now) {
-  const done = await db2.prepare("UPDATE simulacros SET results=?,score=?,seconds=?,status='corregido',finished_at=? WHERE user_id=? AND id=? AND status='abierto'").bind(JSON.stringify(results), score, seconds2, now.toISOString(), userId, id3).run();
+async function finishSimulacro(db2, userId, id3, results, score2, seconds2, now) {
+  const done = await db2.prepare("UPDATE simulacros SET results=?,score=?,seconds=?,status='corregido',finished_at=? WHERE user_id=? AND id=? AND status='abierto'").bind(JSON.stringify(results), score2, seconds2, now.toISOString(), userId, id3).run();
   return done.meta.changes > 0;
 }
 async function deleteSimulacro(db2, userId, id3) {
@@ -12594,15 +12630,15 @@ async function finish(body, userId, deps, now) {
   const blank = { score: 0, good: "", wrong: "Sin respuesta.", tip: "", answer: "", photo: false };
   const results = {};
   simulacro.exercises.forEach((_, i) => results[String(i)] = simulacro.results[String(i)] ?? blank);
-  const score = totalScore(simulacro.exercises.map((e, i) => ({ score: results[String(i)].score, points: e.points })));
-  if (!await finishSimulacro(deps.db, userId, body.id, results, score, body.seconds, now)) throw new StudyError(TEXT2.closed, 409);
+  const score2 = totalScore(simulacro.exercises.map((e, i) => ({ score: results[String(i)].score, points: e.points })));
+  if (!await finishSimulacro(deps.db, userId, body.id, results, score2, body.seconds, now)) throw new StudyError(TEXT2.closed, 409);
   const answered = simulacro.exercises.flatMap((e, i) => e.kind === "real" && (results[String(i)].answer || results[String(i)].photo) ? [e.id] : []);
   const statements = answered.map(
     (id3) => deps.db.prepare("INSERT INTO progress (user_id,id,status,updated_at) VALUES (?,?,'done',?) ON CONFLICT(user_id,id) DO NOTHING").bind(userId, id3, now.toISOString())
   );
   if (Object.values(results).some((r) => r.answer || r.photo)) statements.push(activityStatement(deps.db, userId, activityDay(now.getTime()), now));
   if (statements.length) await deps.db.batch(statements);
-  return reply3({ simulacro: { ...simulacro, results, score, seconds: body.seconds, status: "corregido", finishedAt: now.toISOString() } });
+  return reply3({ simulacro: { ...simulacro, results, score: score2, seconds: body.seconds, status: "corregido", finishedAt: now.toISOString() } });
 }
 
 // src/lib/ai/transcribe.ts
@@ -12726,12 +12762,11 @@ function classifyTranscription(text4, cut, minChars = GEMINI.minChars) {
   if (!/\p{L}{3}/u.test(body)) return { status: "dudoso", note: "no parece un ejercicio" };
   return { status: "hecho" };
 }
-function comparable(text4) {
-  return withoutInstructions(cleanTranscription(text4)).replace(/\[\s*FIGURA\s*:[^\]]*\]/gi, " ").replace(/\\[a-zA-Z]+/g, " ").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\p{L}\p{N}]+/gu, "");
+function comparable(text4, instructions) {
+  const clean = cleanTranscription(text4);
+  return (instructions ? clean : withoutInstructions(clean)).replace(/\[\s*FIGURA\s*:[^\]]*(\]|$)/gi, " ").replace(/\\[a-zA-Z]+/g, " ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, "");
 }
-function similarity(a, b) {
-  const x = comparable(a);
-  const y = comparable(b);
+function dice(x, y) {
   if (!x && !y) return 1;
   if (x.length < 2 || y.length < 2) return x === y ? 1 : 0;
   const pairs = /* @__PURE__ */ new Map();
@@ -12750,14 +12785,30 @@ function similarity(a, b) {
   }
   return 2 * shared / (x.length - 1 + (y.length - 1));
 }
+function similarity(a, b) {
+  return Math.max(dice(comparable(a, false), comparable(b, false)), dice(comparable(a, true), comparable(b, true)));
+}
+var SHORT = "muy corta";
+var score = (a, b) => Math.round(similarity(a, b) * 1e3) / 1e3;
 function compareTranscriptions(first, second, agreement = GEMINI.agreement) {
   const verdict = classifyTranscription(second, false);
   if (!first.text) return { status: "dudoso", note: verdict.note ?? "solo hay una transcripci\xF3n", agreement: null };
-  const score = Math.round(similarity(first.text, second) * 1e3) / 1e3;
-  if (score < agreement) return { status: "dudoso", note: `las dos transcripciones no coinciden (${Math.round(score * 100)} %)`, agreement: score };
-  if (first.status === "dudoso") return { status: "dudoso", note: first.note, agreement: score };
-  if (verdict.status === "dudoso") return { status: "dudoso", note: `en la segunda: ${verdict.note}`, agreement: score };
-  return { status: "hecho", note: null, agreement: score };
+  const value = score(first.text, second);
+  if (value < agreement) return { status: "dudoso", note: `las dos transcripciones no coinciden (${Math.round(value * 100)} %)`, agreement: value };
+  if (first.status === "dudoso" && first.note !== SHORT) return { status: "dudoso", note: first.note, agreement: value };
+  if (verdict.status === "dudoso" && verdict.note !== SHORT) return { status: "dudoso", note: `en la segunda: ${verdict.note}`, agreement: value };
+  return { status: "hecho", note: null, agreement: value };
+}
+function judgeReview(text4, cut, others, options) {
+  const verdict = classifyTranscription(text4, cut, options.minChars);
+  const best2 = others.length ? Math.max(...others.map((other) => score(text4, other))) : null;
+  const agrees = best2 !== null && best2 >= options.agreement;
+  if (verdict.status === "hecho") {
+    if (options.trusted || agrees) return { status: "hecho", note: null, agreement: best2 };
+    return { status: "dudoso", note: best2 === null ? "solo hay una transcripci\xF3n" : `no coincide con las anteriores (${Math.round(best2 * 100)} %)`, agreement: best2 };
+  }
+  if (verdict.note === SHORT && agrees) return { status: "hecho", note: null, agreement: best2 };
+  return { status: "dudoso", note: verdict.note ?? null, agreement: best2 };
 }
 
 // src/lib/ai/gemini.ts
@@ -12901,6 +12952,7 @@ function nextPacificMidnight(ms) {
 var PLAN_ORDER = ["flash38", "lite31", "lite35", "gemma26", "gemma31"];
 var STAGES = ["primera", "segunda", "pdf", "revision"];
 var MINUTE = 6e4;
+var BEST_TEXT = "COALESCE(review, text3, text2, text)";
 var iso = (ms) => new Date(ms).toISOString();
 var minuteKey = (ms) => "m:" + iso(ms).slice(0, 16);
 var dayKey = (ms) => "d:" + pacificDay(ms);
@@ -12972,22 +13024,37 @@ async function prepareNextSubject(db2, assets, now) {
   ]);
   return subject2;
 }
-var RETURNING = "RETURNING exercise_id AS id, subject, images, exam, pdf, label, text, status, note, queue";
+var RETURNING = "RETURNING exercise_id AS id, subject, images, exam, pdf, label, text, model, text2, model2, text3, status, note, queue";
 var FREE = "(lease IS NULL OR lease < ?)";
-async function claim2(db2, stage, limit, now, cfg) {
+function eligible(stage, worker, cfg) {
+  if (stage === "revision") {
+    return {
+      where: `stage = 'revision' AND subject <> 'dibujo' AND model3 IS NULL AND attempts < ? AND instr(tried, ?) = 0
+        AND COALESCE(model, '') <> ? AND COALESCE(model2, '') <> ?`,
+      binds: [cfg.attempts, `,${worker.key},`, worker.id, worker.id]
+    };
+  }
+  if (stage === "final") return { where: FINAL, binds: [cfg.attempts * 2, cfg.attempts, worker.helpers] };
+  return { where: "stage = ? AND attempts < ?", binds: [stage, cfg.attempts] };
+}
+var FINAL = `stage = 'revision' AND attempts < ? AND (subject = 'dibujo' OR model3 IS NOT NULL OR attempts >= ? OR NOT EXISTS (
+  SELECT 1 FROM json_each(?) AS helper WHERE instr(tried, ',' || json_extract(helper.value, '$.key') || ',') = 0
+    AND COALESCE(model, '') <> json_extract(helper.value, '$.id') AND COALESCE(model2, '') <> json_extract(helper.value, '$.id')))`;
+async function claim2(db2, stage, limit, now, cfg, worker) {
   const at = now.toISOString();
   const lease = iso(now.getTime() + cfg.leaseMinutes * MINUTE);
   const day3 = pacificDay(now.getTime());
   const group = stage === "pdf" ? "exam" : "subject";
+  const { where, binds } = eligible(stage, worker, cfg);
   const { results } = await db2.prepare(
     `UPDATE exercise_transcriptions SET lease = ?, attempts = attempts + 1, night = ?, updated_at = ?
        WHERE exercise_id IN (
          SELECT exercise_id FROM exercise_transcriptions
-         WHERE stage = ? AND ${FREE} AND attempts < ? AND ${group} = (
-           SELECT ${group} FROM exercise_transcriptions WHERE stage = ? AND ${FREE} AND attempts < ? ORDER BY queue LIMIT 1)
+         WHERE ${where} AND ${FREE} AND ${group} = (
+           SELECT ${group} FROM exercise_transcriptions WHERE ${where} AND ${FREE} ORDER BY queue LIMIT 1)
          ORDER BY queue LIMIT ?)
        ${RETURNING}`
-  ).bind(lease, day3, at, stage, at, cfg.attempts, stage, at, cfg.attempts, limit).all();
+  ).bind(lease, day3, at, ...binds, at, ...binds, at, limit).all();
   return results.sort((a, b) => a.queue - b.queue);
 }
 var idList = (rows) => JSON.stringify(rows.map((row2) => row2.id));
@@ -12996,10 +13063,12 @@ function release(db2, rows, now) {
     "UPDATE exercise_transcriptions SET lease = NULL, attempts = MAX(0, attempts - 1), updated_at = ? WHERE exercise_id IN (SELECT value FROM json_each(?))"
   ).bind(now.toISOString(), idList(rows));
 }
-function fail(db2, rows, note, tokens, now) {
+function fail(db2, rows, note, tokens, now, tried = null) {
   return db2.prepare(
-    "UPDATE exercise_transcriptions SET lease = NULL, note = ?, tokens = tokens + ?, updated_at = ? WHERE exercise_id IN (SELECT value FROM json_each(?))"
-  ).bind(note.slice(0, 300), Math.round(tokens / Math.max(1, rows.length)), now.toISOString(), idList(rows));
+    `UPDATE exercise_transcriptions SET lease = NULL, note = ?, tokens = tokens + ?, updated_at = ?,
+         tried = CASE WHEN ? IS NULL OR instr(tried, ',' || ? || ',') > 0 THEN tried WHEN tried = '' THEN ',' || ? || ',' ELSE tried || ? || ',' END
+       WHERE exercise_id IN (SELECT value FROM json_each(?))`
+  ).bind(note.slice(0, 300), Math.round(tokens / Math.max(1, rows.length)), now.toISOString(), tried, tried, tried, tried, idList(rows));
 }
 async function sweep(db2, now, cfg) {
   const at = now.toISOString();
@@ -13016,7 +13085,7 @@ async function sweep(db2, now, cfg) {
       `UPDATE exercise_transcriptions SET stage = CASE WHEN images <> '[]' THEN 'primera' ELSE 'fin' END,
            status = CASE WHEN images <> '[]' OR text IS NOT NULL THEN status ELSE 'error' END, ${reset} WHERE stage = 'pdf' AND ${done}`
     ).bind(at, cfg.attempts, at),
-    db2.prepare(`UPDATE exercise_transcriptions SET stage = 'fin', ${reset} WHERE stage = 'revision' AND ${done}`).bind(at, cfg.attempts, at),
+    db2.prepare(`UPDATE exercise_transcriptions SET stage = 'fin', ${reset} WHERE stage = 'revision' AND ${done}`).bind(at, cfg.attempts * 2, at),
     db2.prepare("DELETE FROM gemini_quota WHERE (period >= 'm:' AND period < ?) OR (period >= 'd:' AND period < ?)").bind(minuteKey(now.getTime() - 10 * MINUTE), dayKey(now.getTime() - 40 * 24 * 60 * MINUTE))
   ]);
 }
@@ -13117,20 +13186,36 @@ function saved(db2, job, row2, text4, cut, tokens, now, cfg) {
       statement: db2.prepare(`UPDATE exercise_transcriptions SET text2 = ?, model2 = ?, agreement = ?, status = ?, note = ?, stage = ?, ${common}`).bind(text4, job.model, verdict2.agreement, verdict2.status, verdict2.note, next2, tokens, at, row2.id)
     };
   }
-  const verdict = classifyTranscription(text4, cut, cfg.minChars);
-  const note = verdict.note ?? null;
+  const options = { agreement: cfg.agreement, minChars: cfg.minChars };
   if (job.stage === "revision") {
+    const second = row2.text2 === null;
+    const others = (second ? [row2.text] : [row2.text, row2.text2]).filter((value) => !!value);
+    const verdict2 = judgeReview(text4, cut, others, options);
+    const [textColumn, modelColumn, agreementColumn] = second ? ["text2", "model2", "agreement"] : ["text3", "model3", "agreement3"];
     return {
-      status: verdict.status,
-      statement: db2.prepare(`UPDATE exercise_transcriptions SET review = ?, review_model = ?, status = ?, note = ?, stage = 'fin', ${common}`).bind(text4, job.model, verdict.status, note, tokens, at, row2.id)
+      status: verdict2.status,
+      statement: db2.prepare(
+        `UPDATE exercise_transcriptions SET ${textColumn} = ?, ${modelColumn} = ?, ${agreementColumn} = ?, status = ?, note = ?, stage = ?, ${common}`
+      ).bind(text4, job.model, verdict2.agreement, verdict2.status, verdict2.note, verdict2.status === "hecho" ? "fin" : "revision", tokens, at, row2.id)
     };
   }
+  if (job.stage === "final") {
+    const others = [row2.text, row2.text2, row2.text3].filter((value) => !!value);
+    const verdict2 = judgeReview(text4, cut, others, { ...options, trusted: true });
+    return {
+      status: verdict2.status,
+      statement: db2.prepare(`UPDATE exercise_transcriptions SET review = ?, review_model = ?, status = ?, note = ?, stage = 'fin', ${common}`).bind(text4, job.model, verdict2.status, verdict2.note, tokens, at, row2.id)
+    };
+  }
+  const verdict = classifyTranscription(text4, cut, cfg.minChars);
+  const note = verdict.note ?? null;
   const next = job.stage === "primera" ? "segunda" : verdict.status === "dudoso" && row2.images !== "[]" ? "revision" : "fin";
   return {
     status: verdict.status,
     statement: db2.prepare(`UPDATE exercise_transcriptions SET text = ?, model = ?, status = ?, note = ?, stage = ?, ${common}`).bind(text4, job.model, verdict.status, note, next, tokens, at, row2.id)
   };
 }
+var reviewing = (job) => job.stage === "revision" || job.stage === "final";
 var STOPPING = /* @__PURE__ */ new Set(["minuto", "dia", "clave"]);
 async function runJob(deps, cfg, job, summary, stopped) {
   const { db: db2, now } = deps;
@@ -13162,7 +13247,10 @@ async function runJob(deps, cfg, job, summary, stopped) {
       statements.push(statement);
       summary[status]++;
     });
-    if (missing.length) statements.push(fail(db2, missing, found ? "No ven\xEDa en la respuesta." : "La respuesta no tra\xEDa las marcas de los ejercicios.", 0, now));
+    if (missing.length) {
+      const note = found ? "No ven\xEDa en la respuesta." : "La respuesta no tra\xEDa las marcas de los ejercicios.";
+      statements.push(fail(db2, missing, note, 0, now, reviewing(job) ? job.key : null));
+    }
     summary.error += missing.length;
     statements.push(
       db2.prepare(
@@ -13184,8 +13272,9 @@ async function runJob(deps, cfg, job, summary, stopped) {
     const tokens = gemini?.tokens ?? 0;
     if (back) summary.esperan += job.rows.length;
     else summary.error += job.rows.length;
+    const other = reviewing(job) && (kind === "respuesta" || kind === "peticion") ? job.key : null;
     return [
-      back ? release(db2, job.rows, now) : fail(db2, job.rows, message, tokens, now),
+      back ? release(db2, job.rows, now) : fail(db2, job.rows, message, tokens, now, other),
       ...spend(db2, job.key, job.periods, 0, tokens - job.estimate),
       db2.prepare("UPDATE gemini_models SET last_error = ?, blocked_until = COALESCE(?, blocked_until) WHERE key = ?").bind(message, wait ? iso(wait) : null, job.key)
     ];
@@ -13219,6 +13308,10 @@ async function writeAll(db2, groups) {
     }
   }
 }
+function helperList(cfg, models) {
+  const keys = Object.keys(cfg.models).filter((key) => cfg.models[key].stages.includes("revision") && models.get(key)?.model);
+  return JSON.stringify(keys.map((key) => ({ key, id: models.get(key).model })));
+}
 var PENDING = "SELECT EXISTS(SELECT 1 FROM exercise_transcriptions WHERE stage IN ('primera', 'segunda', 'pdf', 'revision')) AS n";
 async function runTranscription(deps) {
   const { db: db2, now } = deps;
@@ -13238,6 +13331,7 @@ async function runTranscription(deps) {
   const unused = [];
   let room = cfg.maxBytesPerRun;
   let claims = 0;
+  const helpers = helperList(cfg, models);
   plan: for (const key of PLAN_ORDER) {
     const config2 = cfg.models[key];
     const row2 = models.get(key);
@@ -13254,7 +13348,7 @@ async function runTranscription(deps) {
         const want = stage === "pdf" ? tokens >= cfg.tokensPerPdf ? 30 : 0 : Math.min(requests * config2.batch, Math.floor(tokens / perItem));
         if (want <= 0) continue plan;
         claims++;
-        const rows = await claim2(db2, stage, want, now, cfg);
+        const rows = await claim2(db2, stage, want, now, cfg, { key, id: row2.model, helpers });
         if (!rows.length) break;
         const chunks = stage === "pdf" ? [rows] : Array.from({ length: Math.ceil(rows.length / config2.batch) }, (_, i) => rows.slice(i * config2.batch, (i + 1) * config2.batch));
         for (let i = 0; i < chunks.length; i++) {
@@ -13315,7 +13409,7 @@ function hoursFor(requests, perMinute, perDay, usedToday, now) {
 }
 async function transcriptionProgress(db2, now = /* @__PURE__ */ new Date(), cfg = GEMINI) {
   const at = now.toISOString();
-  const [bySubject, prepared, byStage, models, quota, history, firsts, seconds2, reviews, seen] = await Promise.all([
+  const [bySubject, prepared, byStage, models, quota, history, firsts, seconds2, thirds, reviews, seen, checked] = await Promise.all([
     db2.prepare(
       `SELECT subject, COUNT(*) AS ejercicios, SUM(status = 'hecho') AS hechos, SUM(status = 'dudoso') AS dudosos,
           SUM(status = 'error') AS errores, SUM(stage <> 'fin') AS pendientes, SUM(lease IS NOT NULL AND lease >= ?) AS en_curso,
@@ -13331,13 +13425,19 @@ async function transcriptionProgress(db2, now = /* @__PURE__ */ new Date(), cfg 
     ).all(),
     db2.prepare("SELECT model, COUNT(*) AS n FROM exercise_transcriptions WHERE text IS NOT NULL GROUP BY model").all(),
     db2.prepare("SELECT model2 AS model, COUNT(*) AS n FROM exercise_transcriptions WHERE text2 IS NOT NULL GROUP BY model2").all(),
+    db2.prepare("SELECT model3 AS model, COUNT(*) AS n FROM exercise_transcriptions WHERE text3 IS NOT NULL GROUP BY model3").all(),
     db2.prepare("SELECT review_model AS model, COUNT(*) AS n FROM exercise_transcriptions WHERE review IS NOT NULL GROUP BY review_model").all(),
     // Cuántos de los ya comparados (o sacados del PDF) han quedado dudosos, sin contar Dibujo (que se revisa siempre).
     db2.prepare(
       `SELECT COUNT(*) AS vistos, SUM(review IS NOT NULL OR stage = 'revision' OR status IN ('dudoso', 'error')) AS dudosos FROM exercise_transcriptions
          WHERE subject <> 'dibujo' AND (text2 IS NOT NULL OR (pdf IS NOT NULL AND text IS NOT NULL))`
-    ).first()
+    ).first(),
+    // De los que ya tienen la tercera, cuántos han seguido sin resolver (al último modelo).
+    db2.prepare("SELECT COUNT(*) AS n, SUM(stage = 'revision' OR review IS NOT NULL) AS sin FROM exercise_transcriptions WHERE text3 IS NOT NULL").first()
   ]);
+  const waitingFinal = Number(
+    await db2.prepare(`SELECT COUNT(*) AS n FROM exercise_transcriptions WHERE ${FINAL}`).bind(cfg.attempts * 2, cfg.attempts, helperList(cfg, models)).first("n") ?? 0
+  );
   const empty = () => Object.fromEntries(COUNT_KEYS.map((key) => [key, 0]));
   const rows = new Map(bySubject.results.map((row2) => [row2.subject, row2]));
   const ready2 = new Set(prepared.results.map((row2) => row2.subject));
@@ -13359,7 +13459,7 @@ async function transcriptionProgress(db2, now = /* @__PURE__ */ new Date(), cfg 
   const etapas = Object.fromEntries([...STAGES, "fin"].map((name) => [name, Number(stage(name).n)]));
   const used = new Map(quota.results.map((row2) => [row2.model, row2]));
   const done = /* @__PURE__ */ new Map();
-  for (const list4 of [firsts, seconds2, reviews]) for (const row2 of list4.results) done.set(row2.model, (done.get(row2.model) ?? 0) + row2.n);
+  for (const list4 of [firsts, seconds2, thirds, reviews]) for (const row2 of list4.results) done.set(row2.model, (done.get(row2.model) ?? 0) + row2.n);
   const keys = Object.keys(cfg.models);
   const modelos = keys.map((key) => {
     const config2 = cfg.models[key];
@@ -13378,30 +13478,37 @@ async function transcriptionProgress(db2, now = /* @__PURE__ */ new Date(), cfg 
       ultimo_error: row2?.last_error ?? null
     };
   });
-  const hoursOf = (requests, group) => {
-    const speeds = group.map((key) => speed(cfg, key, models.get(key)));
+  const hoursOf = (units, group, perRequest = () => 1) => {
+    const speeds = group.map((key) => {
+      const value = speed(cfg, key, models.get(key));
+      return { perMinute: value.perMinute * perRequest(key), perDay: value.perDay * perRequest(key) };
+    });
     const sum = (pick3) => speeds.reduce((total2, value) => total2 + pick3(value), 0);
-    const today2 = group.reduce((total2, key) => total2 + (models.get(key)?.model ? used.get(key)?.requests ?? 0 : 0), 0);
+    const today2 = group.reduce((total2, key) => total2 + (models.get(key)?.model ? (used.get(key)?.requests ?? 0) * perRequest(key) : 0), 0);
     return hoursFor(
-      requests,
+      units,
       sum((value) => value.perMinute),
       sum((value) => value.perDay),
       today2,
       now
     );
   };
+  const doing = (stage2) => keys.filter((key) => cfg.models[key].stages.includes(stage2));
+  const batchOf = (key) => cfg.models[key].batch;
   const first = stage("primera");
   const second = stage("segunda");
   const pdf = stage("pdf");
   const review = stage("revision");
   const dudosoRate = seen?.vistos ? Number(seen.dudosos ?? 0) / seen.vistos : 0.15;
   const coming = first.n + second.n + pdf.n - first.dibujo - second.dibujo;
-  const expectedReview = Math.round(review.n + first.dibujo + second.dibujo + dudosoRate * coming);
-  const batchOf = (key) => cfg.models[key].batch;
+  const helping = Math.max(0, review.n - waitingFinal) + Math.round(dudosoRate * coming);
+  const unresolvedRate = checked && checked.n >= 20 ? Number(checked.sin ?? 0) / checked.n : 0.3;
+  const expectedFinal = Math.round(waitingFinal + first.dibujo + second.dibujo + unresolvedRate * helping);
   const porEtapa = {
-    primera: hoursOf(first.n, ["gemma26", "gemma31"]),
+    primera: hoursOf(first.n, doing("primera")),
     segunda_y_pdf: hoursOf(Math.ceil((first.n + second.n) / batchOf("lite35")) + pdf.examenes, ["lite31", "lite35"]),
-    revision: hoursOf(Math.ceil(expectedReview / batchOf("flash38")), ["flash38"])
+    revision: hoursOf(helping, doing("revision"), batchOf),
+    revision_final: hoursOf(expectedFinal, doing("final"), batchOf)
   };
   const values = Object.values(porEtapa);
   return {
@@ -13409,13 +13516,16 @@ async function transcriptionProgress(db2, now = /* @__PURE__ */ new Date(), cfg 
     asignaturas_preparadas: ready2.size,
     total,
     etapas,
+    /** De los que están en la revisión, los que esperan al último modelo (Dibujo y lo que sigue sin resolver). */
+    revision_final: waitingFinal,
     asignaturas,
     modelos,
     dias: history.results,
     estimacion: {
       horas_que_faltan: values.some((value) => value === null) ? null : Math.max(0, ...values),
       por_etapa_en_horas: porEtapa,
-      revisiones_previstas: expectedReview,
+      /** Ejercicios que se calcula que acabarán en el último modelo. */
+      revisiones_previstas: expectedFinal,
       dudosos_por_ciento: Math.round(dudosoRate * 100)
     }
   };
@@ -13425,8 +13535,9 @@ async function transcriptionExport(db2, now, only) {
   const parts = await Promise.all(
     list4.map(
       (subject2) => db2.prepare(
-        `SELECT json_group_array(json_object('id', exercise_id, 'estado', status, 'etapa', stage, 'texto', COALESCE(review, text, text2),
+        `SELECT json_group_array(json_object('id', exercise_id, 'estado', status, 'etapa', stage, 'texto', ${BEST_TEXT},
              'primera', json_object('texto', text, 'modelo', model), 'segunda', json_object('texto', text2, 'modelo', model2, 'parecido', agreement),
+             'tercera', json_object('texto', text3, 'modelo', model3, 'parecido', agreement3),
              'revision', json_object('texto', review, 'modelo', review_model), 'examen', exam, 'nombre', label,
              'tokens', tokens, 'neuronas', ROUND(neurons, 2), 'intentos', attempts, 'nota', note, 'fecha', updated_at)) AS data
            FROM (SELECT * FROM exercise_transcriptions WHERE subject = ? ORDER BY queue)`

@@ -4,9 +4,14 @@
  *   asignatura (la lee de web/pau-data). Si cambia el número de ejercicios de una asignatura
  *   (index.json), se vuelve a preparar y entran solo los nuevos.
  * - Etapas (columna stage): primera (Gemma 4 26B y 31B, desde la imagen, uno por petición) →
- *   segunda (los Flash-Lite, otra transcripción para comparar, varios por petición) → revision
- *   (3.8 Flash: lo dudoso y Dibujo) → fin. Las asignaturas de PDF van por examen: pdf
- *   (Flash-Lite, todos los ejercicios del examen en una petición) → revision si es dudoso → fin.
+ *   segunda (los Flash-Lite, otra transcripción para comparar, varios por petición) → revision → fin.
+ *   Las asignaturas de PDF van por examen: pdf (Flash-Lite, todos los ejercicios del examen en una
+ *   petición) → revision si es dudoso → fin.
+ * - Revisión, en dos pasos: Gemma 4 31B y los Flash-Lite hacen otra transcripción de cada dudoso
+ *   (nunca un modelo que ya lo ha transcrito ni uno que ya ha fallado con él: columna tried) y vale
+ *   si coincide con alguna de las anteriores; va al primer hueco libre (text2 y, si no, text3).
+ *   3.8 Flash (el trabajo final) hace Dibujo y lo que sigue sin resolver.
+ * - La transcripción buena (BEST_TEXT): la revisión, si no la tercera, si no la segunda y si no la primera.
  * - Pasada del cron (runTranscription), cada minuto y a cualquier hora: mira qué modelos tiene la
  *   clave, reparte el trabajo sin pasar de sus cupos por minuto y por día (con margen) y manda las
  *   peticiones a la vez. Un 429 no cuenta como intento: el modelo espera lo que diga la API (o
@@ -16,7 +21,7 @@
 import type { PauIndex, PauSubjectData } from '../pau-model.ts';
 import { pauSubjectFile } from '../pau-model.ts';
 import { subjects } from '../subjects.ts';
-import { GEMINI, type GeminiModelKey, type TranscribeStage } from './config.ts';
+import { GEMINI, type GeminiModelKey, type TranscribeStage, type WorkStage } from './config.ts';
 import type { AssetFetcher } from './exercise.ts';
 import { GeminiError, geminiGenerate, listGeminiModels, nextPacificMidnight, pacificDay, resolveModel, type GeminiFetch, type GeminiPart } from './gemini.ts';
 import {
@@ -27,6 +32,7 @@ import {
   cleanTranscription,
   compareTranscriptions,
   imageParts,
+  judgeReview,
   parseBatch,
   pdfCandidates,
   pdfParts,
@@ -52,6 +58,9 @@ export type TranscribeDeps = {
 const PLAN_ORDER: GeminiModelKey[] = ['flash38', 'lite31', 'lite35', 'gemma26', 'gemma31'];
 const STAGES: TranscribeStage[] = ['primera', 'segunda', 'pdf', 'revision'];
 const MINUTE = 60_000;
+
+/** La transcripción que vale de cada ejercicio (en SQL): la más reciente que se ha comprobado. */
+export const BEST_TEXT = 'COALESCE(review, text3, text2, text)';
 
 const iso = (ms: number) => new Date(ms).toISOString();
 const minuteKey = (ms: number) => 'm:' + iso(ms).slice(0, 16);
@@ -169,34 +178,64 @@ type Row = {
   pdf: string | null;
   label: string | null;
   text: string | null;
+  model: string | null;
+  text2: string | null;
+  model2: string | null;
+  text3: string | null;
   status: string;
   note: string | null;
   queue: number;
 };
 
-const RETURNING = 'RETURNING exercise_id AS id, subject, images, exam, pdf, label, text, status, note, queue';
+const RETURNING = 'RETURNING exercise_id AS id, subject, images, exam, pdf, label, text, model, text2, model2, text3, status, note, queue';
 const FREE = '(lease IS NULL OR lease < ?)';
 
+/** Quién coge trabajo: el modelo (clave e id de la API) y los que revisan dudosos (JSON [{key, id}]). */
+type Worker = { key: GeminiModelKey; id: string; helpers: string };
+
 /**
- * Coge trabajo de una etapa: hasta `limit` ejercicios de la misma asignatura (en pdf, los de un
- * examen), por orden. Quedan apartados leaseMinutes y gastan un intento.
+ * Qué ejercicios puede coger un modelo en cada trabajo. En revision (otra transcripción de un
+ * dudoso): ni Dibujo, ni los que ya tienen la tercera, ni los que ese modelo ya ha transcrito o
+ * con los que ha fallado. En final (3.8 Flash): Dibujo, los que siguen dudosos con la tercera, los
+ * que han fallado `attempts` veces y los que ya no puede hacer ninguno de los que revisan.
  */
-async function claim(db: D1Database, stage: TranscribeStage, limit: number, now: Date, cfg: TranscribeConfig): Promise<Row[]> {
+function eligible(stage: WorkStage, worker: Worker, cfg: TranscribeConfig): { where: string; binds: unknown[] } {
+  if (stage === 'revision') {
+    return {
+      where: `stage = 'revision' AND subject <> 'dibujo' AND model3 IS NULL AND attempts < ? AND instr(tried, ?) = 0
+        AND COALESCE(model, '') <> ? AND COALESCE(model2, '') <> ?`,
+      binds: [cfg.attempts, `,${worker.key},`, worker.id, worker.id],
+    };
+  }
+  if (stage === 'final') return { where: FINAL, binds: [cfg.attempts * 2, cfg.attempts, worker.helpers] };
+  return { where: 'stage = ? AND attempts < ?', binds: [stage, cfg.attempts] };
+}
+
+const FINAL = `stage = 'revision' AND attempts < ? AND (subject = 'dibujo' OR model3 IS NOT NULL OR attempts >= ? OR NOT EXISTS (
+  SELECT 1 FROM json_each(?) AS helper WHERE instr(tried, ',' || json_extract(helper.value, '$.key') || ',') = 0
+    AND COALESCE(model, '') <> json_extract(helper.value, '$.id') AND COALESCE(model2, '') <> json_extract(helper.value, '$.id')))`;
+
+/**
+ * Coge trabajo: hasta `limit` ejercicios de la misma asignatura (en pdf, los de un examen), por
+ * orden. Quedan apartados leaseMinutes y gastan un intento.
+ */
+async function claim(db: D1Database, stage: WorkStage, limit: number, now: Date, cfg: TranscribeConfig, worker: Worker): Promise<Row[]> {
   const at = now.toISOString();
   const lease = iso(now.getTime() + cfg.leaseMinutes * MINUTE);
   const day = pacificDay(now.getTime());
   const group = stage === 'pdf' ? 'exam' : 'subject';
+  const { where, binds } = eligible(stage, worker, cfg);
   const { results } = await db
     .prepare(
       `UPDATE exercise_transcriptions SET lease = ?, attempts = attempts + 1, night = ?, updated_at = ?
        WHERE exercise_id IN (
          SELECT exercise_id FROM exercise_transcriptions
-         WHERE stage = ? AND ${FREE} AND attempts < ? AND ${group} = (
-           SELECT ${group} FROM exercise_transcriptions WHERE stage = ? AND ${FREE} AND attempts < ? ORDER BY queue LIMIT 1)
+         WHERE ${where} AND ${FREE} AND ${group} = (
+           SELECT ${group} FROM exercise_transcriptions WHERE ${where} AND ${FREE} ORDER BY queue LIMIT 1)
          ORDER BY queue LIMIT ?)
        ${RETURNING}`,
     )
-    .bind(lease, day, at, stage, at, cfg.attempts, stage, at, cfg.attempts, limit)
+    .bind(lease, day, at, ...binds, at, ...binds, at, limit)
     .all<Row>();
   return results.sort((a, b) => a.queue - b.queue);
 }
@@ -212,19 +251,25 @@ function release(db: D1Database, rows: Row[], now: Date) {
     .bind(now.toISOString(), idList(rows));
 }
 
-/** Intento fallido: vuelven a la cola con el motivo (cuando se acaban los intentos, sweep los pasa de etapa). */
-function fail(db: D1Database, rows: Row[], note: string, tokens: number, now: Date) {
+/**
+ * Intento fallido: vuelven a la cola con el motivo (cuando se acaban los intentos, sweep los pasa de
+ * etapa). Con `tried`, ese modelo no vuelve a intentarlo con estos ejercicios en la revisión.
+ */
+function fail(db: D1Database, rows: Row[], note: string, tokens: number, now: Date, tried: GeminiModelKey | null = null) {
   return db
     .prepare(
-      'UPDATE exercise_transcriptions SET lease = NULL, note = ?, tokens = tokens + ?, updated_at = ? WHERE exercise_id IN (SELECT value FROM json_each(?))',
+      `UPDATE exercise_transcriptions SET lease = NULL, note = ?, tokens = tokens + ?, updated_at = ?,
+         tried = CASE WHEN ? IS NULL OR instr(tried, ',' || ? || ',') > 0 THEN tried WHEN tried = '' THEN ',' || ? || ',' ELSE tried || ? || ',' END
+       WHERE exercise_id IN (SELECT value FROM json_each(?))`,
     )
-    .bind(note.slice(0, 300), Math.round(tokens / Math.max(1, rows.length)), now.toISOString(), idList(rows));
+    .bind(note.slice(0, 300), Math.round(tokens / Math.max(1, rows.length)), now.toISOString(), tried, tried, tried, tried, idList(rows));
 }
 
 /**
  * Los que se han quedado sin intentos en una etapa pasan a la siguiente: sin primera, a la segunda
  * (como error si no hay texto); sin segunda, a la revisión si no está bien o es Dibujo; sin PDF, a la
- * primera desde sus imágenes (si las tiene); sin revisión, se quedan como estaban. De paso, borra
+ * primera desde sus imágenes (si las tiene); sin revisión (también el último modelo ha fallado sus
+ * intentos), se quedan como estaban. De paso, borra
  * los cupos viejos (minutos de hace más de 10 y días de hace más de 40).
  */
 async function sweep(db: D1Database, now: Date, cfg: TranscribeConfig): Promise<void> {
@@ -248,7 +293,7 @@ async function sweep(db: D1Database, now: Date, cfg: TranscribeConfig): Promise<
            status = CASE WHEN images <> '[]' OR text IS NOT NULL THEN status ELSE 'error' END, ${reset} WHERE stage = 'pdf' AND ${done}`,
       )
       .bind(at, cfg.attempts, at),
-    db.prepare(`UPDATE exercise_transcriptions SET stage = 'fin', ${reset} WHERE stage = 'revision' AND ${done}`).bind(at, cfg.attempts, at),
+    db.prepare(`UPDATE exercise_transcriptions SET stage = 'fin', ${reset} WHERE stage = 'revision' AND ${done}`).bind(at, cfg.attempts * 2, at),
     db
       .prepare("DELETE FROM gemini_quota WHERE (period >= 'm:' AND period < ?) OR (period >= 'd:' AND period < ?)")
       .bind(minuteKey(now.getTime() - 10 * MINUTE), dayKey(now.getTime() - 40 * 24 * 60 * MINUTE)),
@@ -284,7 +329,7 @@ function spend(db: D1Database, key: string, periods: { minute: string; day: stri
 type Job = {
   key: GeminiModelKey;
   model: string;
-  stage: TranscribeStage;
+  stage: WorkStage;
   rows: Row[];
   parts: GeminiPart[];
   estimate: number;
@@ -318,7 +363,7 @@ type Loaded = { parts: GeminiPart[] | null; bytes: number; rows: Row[]; left: Ro
 async function load(
   deps: TranscribeDeps,
   cfg: TranscribeConfig,
-  stage: TranscribeStage,
+  stage: WorkStage,
   rows: Row[],
   room: number,
   after: D1PreparedStatement[],
@@ -416,16 +461,35 @@ function saved(db: D1Database, job: Job, row: Row, text: string, cut: boolean, t
         .bind(text, job.model, verdict.agreement, verdict.status, verdict.note, next, tokens, at, row.id),
     };
   }
-  const verdict = classifyTranscription(text, cut, cfg.minChars);
-  const note = verdict.note ?? null;
+  const options = { agreement: cfg.agreement, minChars: cfg.minChars };
   if (job.stage === 'revision') {
+    // Otra transcripción de un dudoso: al primer hueco (la segunda si falta, si no la tercera). Si
+    // coincide con alguna de las anteriores, hecho; si no, sigue en la revisión.
+    const second = row.text2 === null;
+    const others = (second ? [row.text] : [row.text, row.text2]).filter((value): value is string => !!value);
+    const verdict = judgeReview(text, cut, others, options);
+    const [textColumn, modelColumn, agreementColumn] = second ? ['text2', 'model2', 'agreement'] : ['text3', 'model3', 'agreement3'];
+    return {
+      status: verdict.status,
+      statement: db
+        .prepare(
+          `UPDATE exercise_transcriptions SET ${textColumn} = ?, ${modelColumn} = ?, ${agreementColumn} = ?, status = ?, note = ?, stage = ?, ${common}`,
+        )
+        .bind(text, job.model, verdict.agreement, verdict.status, verdict.note, verdict.status === 'hecho' ? 'fin' : 'revision', tokens, at, row.id),
+    };
+  }
+  if (job.stage === 'final') {
+    const others = [row.text, row.text2, row.text3].filter((value): value is string => !!value);
+    const verdict = judgeReview(text, cut, others, { ...options, trusted: true });
     return {
       status: verdict.status,
       statement: db
         .prepare(`UPDATE exercise_transcriptions SET review = ?, review_model = ?, status = ?, note = ?, stage = 'fin', ${common}`)
-        .bind(text, job.model, verdict.status, note, tokens, at, row.id),
+        .bind(text, job.model, verdict.status, verdict.note, tokens, at, row.id),
     };
   }
+  const verdict = classifyTranscription(text, cut, cfg.minChars);
+  const note = verdict.note ?? null;
   // primera, o pdf: lo dudoso del PDF va a la revisión si tiene imágenes.
   const next = job.stage === 'primera' ? 'segunda' : verdict.status === 'dudoso' && row.images !== '[]' ? 'revision' : 'fin';
   return {
@@ -435,6 +499,8 @@ function saved(db: D1Database, job: Job, row: Row, text: string, cut: boolean, t
       .bind(text, job.model, verdict.status, note, next, tokens, at, row.id),
   };
 }
+
+const reviewing = (job: Job) => job.stage === 'revision' || job.stage === 'final';
 
 /** Errores tras los que el modelo no sigue en esta pasada (los ejercicios vuelven a la cola sin gastar intento). */
 const STOPPING = new Set(['minuto', 'dia', 'clave']);
@@ -480,7 +546,10 @@ async function runJob(
       statements.push(statement);
       summary[status]++;
     });
-    if (missing.length) statements.push(fail(db, missing, found ? 'No venía en la respuesta.' : 'La respuesta no traía las marcas de los ejercicios.', 0, now));
+    if (missing.length) {
+      const note = found ? 'No venía en la respuesta.' : 'La respuesta no traía las marcas de los ejercicios.';
+      statements.push(fail(db, missing, note, 0, now, reviewing(job) ? job.key : null));
+    }
     summary.error += missing.length;
     statements.push(
       db
@@ -509,8 +578,10 @@ async function runJob(
     const tokens = gemini?.tokens ?? 0;
     if (back) summary.esperan += job.rows.length;
     else summary.error += job.rows.length;
+    // En la revisión, si la petición no vale para este modelo (bloqueada, no la acepta), lo intenta otro.
+    const other = reviewing(job) && (kind === 'respuesta' || kind === 'peticion') ? job.key : null;
     return [
-      back ? release(db, job.rows, now) : fail(db, job.rows, message, tokens, now),
+      back ? release(db, job.rows, now) : fail(db, job.rows, message, tokens, now, other),
       ...spend(db, job.key, job.periods, 0, tokens - job.estimate),
       db
         .prepare('UPDATE gemini_models SET last_error = ?, blocked_until = COALESCE(?, blocked_until) WHERE key = ?')
@@ -551,6 +622,12 @@ async function writeAll(db: D1Database, groups: D1PreparedStatement[][]): Promis
   }
 }
 
+/** Los modelos que revisan dudosos y tienen id en la API, para el filtro del trabajo final (JSON). */
+function helperList(cfg: TranscribeConfig, models: Map<string, ModelRow>): string {
+  const keys = (Object.keys(cfg.models) as GeminiModelKey[]).filter(key => cfg.models[key].stages.includes('revision') && models.get(key)?.model);
+  return JSON.stringify(keys.map(key => ({ key, id: models.get(key)!.model })));
+}
+
 const PENDING = "SELECT EXISTS(SELECT 1 FROM exercise_transcriptions WHERE stage IN ('primera', 'segunda', 'pdf', 'revision')) AS n";
 
 /**
@@ -576,6 +653,7 @@ export async function runTranscription(deps: TranscribeDeps): Promise<RunSummary
   const unused: Row[] = [];
   let room = cfg.maxBytesPerRun;
   let claims = 0;
+  const helpers = helperList(cfg, models);
   plan: for (const key of PLAN_ORDER) {
     const config = cfg.models[key];
     const row = models.get(key);
@@ -593,7 +671,7 @@ export async function runTranscription(deps: TranscribeDeps): Promise<RunSummary
         const want = stage === 'pdf' ? (tokens >= cfg.tokensPerPdf ? 30 : 0) : Math.min(requests * config.batch, Math.floor(tokens / perItem));
         if (want <= 0) continue plan;
         claims++;
-        const rows = await claim(db, stage, want, now, cfg);
+        const rows = await claim(db, stage, want, now, cfg, { key, id: row.model, helpers });
         if (!rows.length) break;
         const chunks =
           stage === 'pdf'
@@ -617,7 +695,7 @@ export async function runTranscription(deps: TranscribeDeps): Promise<RunSummary
       }
     }
   }
-  function job(key: GeminiModelKey, model: string, stage: TranscribeStage, loaded: Loaded, perItem: number): Job {
+  function job(key: GeminiModelKey, model: string, stage: WorkStage, loaded: Loaded, perItem: number): Job {
     const estimate = stage === 'pdf' ? Math.max(cfg.tokensPerPdf, loaded.rows.length * perItem) : loaded.rows.length * perItem;
     return { key, model, stage, rows: loaded.rows, parts: loaded.parts!, estimate, periods };
   }
@@ -683,7 +761,7 @@ export function hoursFor(requests: number, perMinute: number, perDay: number, us
 /** Progreso por asignatura, por etapa y por modelo, cupos de hoy y cuánto falta. */
 export async function transcriptionProgress(db: D1Database, now: Date = new Date(), cfg: TranscribeConfig = GEMINI) {
   const at = now.toISOString();
-  const [bySubject, prepared, byStage, models, quota, history, firsts, seconds, reviews, seen] = await Promise.all([
+  const [bySubject, prepared, byStage, models, quota, history, firsts, seconds, thirds, reviews, seen, checked] = await Promise.all([
     db
       .prepare(
         `SELECT subject, COUNT(*) AS ejercicios, SUM(status = 'hecho') AS hechos, SUM(status = 'dudoso') AS dudosos,
@@ -709,6 +787,9 @@ export async function transcriptionProgress(db: D1Database, now: Date = new Date
       .prepare('SELECT model2 AS model, COUNT(*) AS n FROM exercise_transcriptions WHERE text2 IS NOT NULL GROUP BY model2')
       .all<{ model: string; n: number }>(),
     db
+      .prepare('SELECT model3 AS model, COUNT(*) AS n FROM exercise_transcriptions WHERE text3 IS NOT NULL GROUP BY model3')
+      .all<{ model: string; n: number }>(),
+    db
       .prepare('SELECT review_model AS model, COUNT(*) AS n FROM exercise_transcriptions WHERE review IS NOT NULL GROUP BY review_model')
       .all<{ model: string; n: number }>(),
     // Cuántos de los ya comparados (o sacados del PDF) han quedado dudosos, sin contar Dibujo (que se revisa siempre).
@@ -718,7 +799,17 @@ export async function transcriptionProgress(db: D1Database, now: Date = new Date
          WHERE subject <> 'dibujo' AND (text2 IS NOT NULL OR (pdf IS NOT NULL AND text IS NOT NULL))`,
       )
       .first<{ vistos: number; dudosos: number | null }>(),
+    // De los que ya tienen la tercera, cuántos han seguido sin resolver (al último modelo).
+    db
+      .prepare("SELECT COUNT(*) AS n, SUM(stage = 'revision' OR review IS NOT NULL) AS sin FROM exercise_transcriptions WHERE text3 IS NOT NULL")
+      .first<{ n: number; sin: number | null }>(),
   ]);
+  const waitingFinal = Number(
+    (await db
+      .prepare(`SELECT COUNT(*) AS n FROM exercise_transcriptions WHERE ${FINAL}`)
+      .bind(cfg.attempts * 2, cfg.attempts, helperList(cfg, models))
+      .first<number>('n')) ?? 0,
+  );
   const empty = (): Counts => Object.fromEntries(COUNT_KEYS.map(key => [key, 0])) as Counts;
   const rows = new Map(bySubject.results.map(row => [row.subject, row]));
   const ready = new Set(prepared.results.map(row => row.subject));
@@ -740,7 +831,7 @@ export async function transcriptionProgress(db: D1Database, now: Date = new Date
   const etapas = Object.fromEntries([...STAGES, 'fin'].map(name => [name, Number(stage(name).n)])) as Record<TranscribeStage | 'fin', number>;
   const used = new Map(quota.results.map(row => [row.model, row]));
   const done = new Map<string, number>();
-  for (const list of [firsts, seconds, reviews]) for (const row of list.results) done.set(row.model, (done.get(row.model) ?? 0) + row.n);
+  for (const list of [firsts, seconds, thirds, reviews]) for (const row of list.results) done.set(row.model, (done.get(row.model) ?? 0) + row.n);
   const keys = Object.keys(cfg.models) as GeminiModelKey[];
   const modelos = keys.map(key => {
     const config = cfg.models[key];
@@ -761,30 +852,39 @@ export async function transcriptionProgress(db: D1Database, now: Date = new Date
   });
 
   // Cuánto falta. Las etapas van a la vez (cada una con sus modelos), así que manda la más lenta.
-  const hoursOf = (requests: number, group: GeminiModelKey[]) => {
-    const speeds = group.map(key => speed(cfg, key, models.get(key)));
+  // units: peticiones, o ejercicios si perRequest da los de cada petición (el lote de cada modelo).
+  const hoursOf = (units: number, group: GeminiModelKey[], perRequest: (key: GeminiModelKey) => number = () => 1) => {
+    const speeds = group.map(key => {
+      const value = speed(cfg, key, models.get(key));
+      return { perMinute: value.perMinute * perRequest(key), perDay: value.perDay * perRequest(key) };
+    });
     const sum = (pick: (value: { perMinute: number; perDay: number }) => number) => speeds.reduce((total, value) => total + pick(value), 0);
-    const today = group.reduce((total, key) => total + (models.get(key)?.model ? (used.get(key)?.requests ?? 0) : 0), 0);
+    const today = group.reduce((total, key) => total + (models.get(key)?.model ? (used.get(key)?.requests ?? 0) * perRequest(key) : 0), 0);
     return hoursFor(
-      requests,
+      units,
       sum(value => value.perMinute),
       sum(value => value.perDay),
       today,
       now,
     );
   };
+  const doing = (stage: WorkStage) => keys.filter(key => cfg.models[key].stages.includes(stage));
+  const batchOf = (key: GeminiModelKey) => cfg.models[key].batch;
   const first = stage('primera');
   const second = stage('segunda');
   const pdf = stage('pdf');
   const review = stage('revision');
   const dudosoRate = seen?.vistos ? Number(seen.dudosos ?? 0) / seen.vistos : 0.15;
   const coming = first.n + second.n + pdf.n - first.dibujo - second.dibujo;
-  const expectedReview = Math.round(review.n + first.dibujo + second.dibujo + dudosoRate * coming);
-  const batchOf = (key: GeminiModelKey) => cfg.models[key].batch;
+  // Los que revisan dudosos: los que hay más los que llegarán. Una parte sigue sin resolver y va al último modelo.
+  const helping = Math.max(0, review.n - waitingFinal) + Math.round(dudosoRate * coming);
+  const unresolvedRate = checked && checked.n >= 20 ? Number(checked.sin ?? 0) / checked.n : 0.3;
+  const expectedFinal = Math.round(waitingFinal + first.dibujo + second.dibujo + unresolvedRate * helping);
   const porEtapa = {
-    primera: hoursOf(first.n, ['gemma26', 'gemma31']),
+    primera: hoursOf(first.n, doing('primera')),
     segunda_y_pdf: hoursOf(Math.ceil((first.n + second.n) / batchOf('lite35')) + pdf.examenes, ['lite31', 'lite35']),
-    revision: hoursOf(Math.ceil(expectedReview / batchOf('flash38')), ['flash38']),
+    revision: hoursOf(helping, doing('revision'), batchOf),
+    revision_final: hoursOf(expectedFinal, doing('final'), batchOf),
   };
   const values = Object.values(porEtapa);
   return {
@@ -792,13 +892,16 @@ export async function transcriptionProgress(db: D1Database, now: Date = new Date
     asignaturas_preparadas: ready.size,
     total,
     etapas,
+    /** De los que están en la revisión, los que esperan al último modelo (Dibujo y lo que sigue sin resolver). */
+    revision_final: waitingFinal,
     asignaturas,
     modelos,
     dias: history.results,
     estimacion: {
       horas_que_faltan: values.some(value => value === null) ? null : Math.max(0, ...(values as number[])),
       por_etapa_en_horas: porEtapa,
-      revisiones_previstas: expectedReview,
+      /** Ejercicios que se calcula que acabarán en el último modelo. */
+      revisiones_previstas: expectedFinal,
       dudosos_por_ciento: Math.round(dudosoRate * 100),
     },
   };
@@ -807,7 +910,7 @@ export async function transcriptionProgress(db: D1Database, now: Date = new Date
 /**
  * Todo en un JSON, por asignatura y en orden. SQLite arma el JSON de cada asignatura (un solo
  * texto por consulta): así el Worker apenas gasta CPU aunque haya miles de filas. texto es la
- * mejor que hay (la revisión, la primera o la segunda, en ese orden).
+ * que vale (BEST_TEXT: la revisión, la tercera, la segunda o la primera, en ese orden).
  */
 export async function transcriptionExport(db: D1Database, now: Date, only?: string): Promise<string> {
   const list = only ? ALL_TRANSCRIBE_SUBJECTS.filter(subject => subject === only) : ALL_TRANSCRIBE_SUBJECTS;
@@ -815,8 +918,9 @@ export async function transcriptionExport(db: D1Database, now: Date, only?: stri
     list.map(subject =>
       db
         .prepare(
-          `SELECT json_group_array(json_object('id', exercise_id, 'estado', status, 'etapa', stage, 'texto', COALESCE(review, text, text2),
+          `SELECT json_group_array(json_object('id', exercise_id, 'estado', status, 'etapa', stage, 'texto', ${BEST_TEXT},
              'primera', json_object('texto', text, 'modelo', model), 'segunda', json_object('texto', text2, 'modelo', model2, 'parecido', agreement),
+             'tercera', json_object('texto', text3, 'modelo', model3, 'parecido', agreement3),
              'revision', json_object('texto', review, 'modelo', review_model), 'examen', exam, 'nombre', label,
              'tokens', tokens, 'neuronas', ROUND(neurons, 2), 'intentos', attempts, 'nota', note, 'fecha', updated_at)) AS data
            FROM (SELECT * FROM exercise_transcriptions WHERE subject = ? ORDER BY queue)`,

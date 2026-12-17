@@ -17,6 +17,7 @@ import {
   compareTranscriptions,
   exerciseLabel,
   imageParts,
+  judgeReview,
   mark,
   parseBatch,
   pdfCandidates,
@@ -197,15 +198,26 @@ test('parecido: sin contar figuras, comandos de LaTeX, acentos, mayúsculas ni i
   assert.ok(similarity(EXERCISE, OTHER) < 0.5);
 });
 
+test('parecido: las instrucciones pegadas al ejercicio y una figura que se cortó a medias no lo bajan', () => {
+  const instructions = 'INSTRUCCIONES: a) Duración: 1 hora y 30 minutos.\nb) Este examen consta de tres bloques.';
+  // Uno separa las instrucciones con una línea en blanco y el otro no: antes salía 0.
+  assert.ok(similarity(instructions + '\n\n' + EXERCISE, instructions + '\n' + EXERCISE) > 0.95);
+  // Una deja la descripción de la figura sin cerrar (se cortó) y la otra la cierra.
+  const figure = EXERCISE + '\n\n[FIGURA: Mapa de España con las regiones biogeográficas y sus subprovincias';
+  assert.ok(similarity(figure, EXERCISE + '\n\n[FIGURA: Mapa de España, con la leyenda a la izquierda y una escala.]') > 0.95);
+  // Lo que de verdad falta sí lo baja.
+  assert.ok(similarity(EXERCISE, EXERCISE.slice(0, 30)) < 0.8);
+});
+
 test('comparar las dos transcripciones', () => {
   const first = { text: EXERCISE, status: 'hecho', note: null };
   assert.deepEqual(compareTranscriptions(first, EXERCISE, 0.8), { status: 'hecho', note: null, agreement: 1 });
   const apart = compareTranscriptions(first, OTHER, 0.8);
   assert.equal(apart.status, 'dudoso');
   assert.match(apart.note!, /^las dos transcripciones no coinciden \(\d+ %\)$/);
-  assert.deepEqual(compareTranscriptions({ ...first, status: 'dudoso', note: 'muy corta' }, EXERCISE, 0.8), {
+  assert.deepEqual(compareTranscriptions({ ...first, status: 'dudoso', note: 'tiene partes ilegibles' }, EXERCISE, 0.8), {
     status: 'dudoso',
-    note: 'muy corta',
+    note: 'tiene partes ilegibles',
     agreement: 1,
   });
   assert.equal(compareTranscriptions(first, EXERCISE + ' [ILEGIBLE]', 0.8).note, 'en la segunda: tiene partes ilegibles');
@@ -214,6 +226,31 @@ test('comparar las dos transcripciones', () => {
     note: 'solo hay una transcripción',
     agreement: null,
   });
+});
+
+test('comparar: una muy corta que las dos copian igual está bien (en Arte, «2. Francisco de Goya.»)', () => {
+  const short = '2. Francisco de Goya.';
+  assert.deepEqual(compareTranscriptions({ text: short, status: 'dudoso', note: 'muy corta' }, short, 0.8), { status: 'hecho', note: null, agreement: 1 });
+  assert.equal(compareTranscriptions({ text: short, status: 'dudoso', note: 'muy corta' }, '3. La escultura neoclásica. Canova.', 0.8).status, 'dudoso');
+});
+
+test('revisión: la de Gemma o Flash-Lite vale si coincide con alguna de las anteriores; la del último modelo, siempre que esté bien', () => {
+  const options = { agreement: 0.8, minChars: 40 };
+  // Coincide con la segunda aunque la primera esté mal.
+  assert.deepEqual(judgeReview(EXERCISE, false, ['[NO ESTÁ]', EXERCISE], options), { status: 'hecho', note: null, agreement: 1 });
+  // No hay con qué comparar: hace falta otra.
+  assert.deepEqual(judgeReview(EXERCISE, false, [], options), { status: 'dudoso', note: 'solo hay una transcripción', agreement: null });
+  const apart = judgeReview(EXERCISE, false, [OTHER], options);
+  assert.equal(apart.status, 'dudoso');
+  assert.match(apart.note!, /^no coincide con las anteriores \(\d+ %\)$/);
+  // Si la nueva es dudosa, no vale aunque coincida.
+  assert.equal(judgeReview(EXERCISE + ' [ILEGIBLE]', false, [EXERCISE], options).note, 'tiene partes ilegibles');
+  assert.equal(judgeReview(EXERCISE, true, [EXERCISE], options).note, 'se cortó: es más larga de lo que cabe');
+  // Muy corta, pero igual que otra: vale.
+  assert.equal(judgeReview('2. Francisco de Goya.', false, ['2. Francisco de Goya.'], options).status, 'hecho');
+  // El último modelo (3.8 Flash) no necesita que coincida.
+  assert.deepEqual(judgeReview(EXERCISE, false, [OTHER], { ...options, trusted: true }).status, 'hecho');
+  assert.equal(judgeReview('2. Goya.', false, [], { ...options, trusted: true }).note, 'muy corta');
 });
 
 test('base64: igual que el de Node', () => {
@@ -379,7 +416,8 @@ const rows = async (d: D1Database) =>
   (
     await d
       .prepare(
-        'SELECT exercise_id AS id, subject, stage, status, attempts, text, model, text2, model2, agreement, review, review_model, note, lease, tokens FROM exercise_transcriptions ORDER BY queue',
+        `SELECT exercise_id AS id, subject, stage, status, attempts, text, model, text2, model2, agreement, text3, model3, agreement3, tried,
+           review, review_model, note, lease, tokens FROM exercise_transcriptions ORDER BY queue`,
       )
       .all<Record<string, any>>()
   ).results;
@@ -487,7 +525,7 @@ test('segunda: Flash-Lite vuelve a transcribir varios en una petición; si coinc
   assert.equal(after.get('l4')!.stage, 'fin');
 });
 
-test('revisión: 3.8 Flash repasa lo dudoso y todo Dibujo; su transcripción es la que vale', async () => {
+test('de principio a fin: el dudoso lo resuelve otro modelo que lo vuelve a transcribir; 3.8 Flash solo hace Dibujo', async () => {
   const d = await db();
   const gemini = fakeGemini({
     answer: (model, id) => {
@@ -496,30 +534,151 @@ test('revisión: 3.8 Flash repasa lo dudoso y todo Dibujo; su transcripción es 
     },
   });
   const assets = fakeAssets({ images: { lengua: ['l1', 'l2'], dibujo: ['d1'] } });
-  await run(d, assets, gemini); // primera de Lengua
-  await run(d, assets, gemini, minutes(1)); // segunda de Lengua y primera de Dibujo
-  await run(d, assets, gemini, minutes(2)); // revisión de l1 y segunda de Dibujo
-  await run(d, assets, gemini, minutes(3)); // revisión de Dibujo
+  for (let i = 0; i < 5; i++) await run(d, assets, gemini, minutes(i));
   const after = await byId(d);
-  assert.deepEqual(
-    [after.get('l1')!.stage, after.get('l1')!.status, after.get('l1')!.review, after.get('l1')!.review_model],
-    ['fin', 'hecho', 'Revisada: ' + EXERCISE, 'gemini-3.8-flash'],
-  );
-  assert.equal(after.get('l2')!.review, null, 'lo que está bien no se revisa');
-  assert.deepEqual(
-    [after.get('d1')!.stage, after.get('d1')!.text2 !== null, after.get('d1')!.review_model],
-    ['fin', true, 'gemini-3.8-flash'],
-    'Dibujo se revisa aunque coincidan',
-  );
+  const l1 = after.get('l1')!;
+  assert.deepEqual([l1.stage, l1.status, l1.review], ['fin', 'hecho', null]);
+  assert.equal(l1.text3, EXERCISE, 'la tercera, de otro modelo, coincide con la segunda');
+  assert.ok(![l1.model, l1.model2].includes(l1.model3), 'la hace un modelo que no lo había transcrito');
+  assert.equal(after.get('l2')!.text3, null, 'lo que está bien no se revisa');
+  assert.deepEqual([after.get('d1')!.stage, after.get('d1')!.review_model], ['fin', 'gemini-3.8-flash'], 'Dibujo se revisa aunque coincidan');
   const flash = gemini.calls.filter(call => call.model === 'gemini-3.8-flash');
   assert.deepEqual(
     flash.map(call => call.ids.join()),
-    ['l1', 'd1'],
+    ['d1'],
   );
-  assert.match(flash[1].body.contents[0].parts[0].text, /láminas de Dibujo Técnico/);
-  const data = JSON.parse(await transcriptionExport(d, NOW, 'lengua'));
-  assert.equal(data.asignaturas.lengua[0].texto, 'Revisada: ' + EXERCISE, 'la mejor que hay: la revisión');
-  assert.deepEqual(data.asignaturas.lengua[0].primera, { texto: EXERCISE + ' [ILEGIBLE]', modelo: 'gemma-4-26b-a4b-it' });
+  assert.match(flash[0].body.contents[0].parts[0].text, /láminas de Dibujo Técnico/);
+  const data = JSON.parse(await transcriptionExport(d, NOW));
+  assert.equal(data.asignaturas.dibujo[0].texto, 'Revisada: ' + EXERCISE, 'la mejor que hay: la revisión');
+  assert.equal(data.asignaturas.lengua[0].texto, EXERCISE, 'si no, la tercera');
+  assert.deepEqual(data.asignaturas.lengua[0].primera, { texto: EXERCISE + ' [ILEGIBLE]', modelo: l1.model });
+  assert.deepEqual(data.asignaturas.lengua[0].tercera, { texto: EXERCISE, modelo: l1.model3, parecido: 1 });
+});
+
+type Seed = {
+  id: string;
+  subject?: string;
+  status?: string;
+  text?: string | null;
+  model?: string | null;
+  text2?: string | null;
+  model2?: string | null;
+  attempts?: number;
+  tried?: string;
+  note?: string;
+};
+
+/** Ejercicios que ya están en la revisión (y sus asignaturas, ya en la cola: no se prepara nada). */
+async function inReview(list: Seed[]) {
+  const d = await db();
+  const ids: Record<string, string[]> = {};
+  for (const [i, row] of list.entries()) {
+    const subject = row.subject ?? 'lengua';
+    (ids[subject] ??= []).push(row.id);
+    await d
+      .prepare(
+        `INSERT INTO exercise_transcriptions (exercise_id, subject, queue, images, status, text, model, text2, model2, attempts, tried, note, stage)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'revision')`,
+      )
+      .bind(
+        row.id,
+        subject,
+        (subject === 'dibujo' ? 1000 : 0) + i,
+        JSON.stringify([`/pau-practice/${row.id}.webp`]),
+        row.status ?? 'dudoso',
+        row.text ?? null,
+        row.model ?? null,
+        row.text2 ?? null,
+        row.model2 ?? null,
+        row.attempts ?? 0,
+        row.tried ?? '',
+        row.note ?? null,
+      )
+      .run();
+  }
+  for (const [subject, list] of Object.entries(ids)) {
+    await d
+      .prepare("INSERT INTO transcription_subjects (subject, exercises, candidates, prepared_at) VALUES (?, ?, ?, 'x')")
+      .bind(subject, list.length + 1, list.length)
+      .run();
+  }
+  return { d, assets: fakeAssets({ images: ids }) };
+}
+
+const OTHER2 = 'Ejercicio 9 (1 punto)\nCalcula la derivada de la función logaritmo neperiano y estudia su monotonía en todo su dominio.';
+
+test('revisión repartida: Flash-Lite y Gemma hacen otra transcripción de los dudosos; 3.8 Flash, Dibujo y lo que sigue sin resolver', async () => {
+  const { d, assets } = await inReview([
+    // Solo hay una (la primera falló): la tercera, de otro modelo, coincide.
+    { id: 'r1', text2: EXERCISE, model2: ALL_MODELS.lite35, note: 'solo hay una transcripción' },
+    // Las dos no coinciden y la tercera tampoco: al último modelo.
+    { id: 'r3', text: EXERCISE, model: ALL_MODELS.gemma31, text2: OTHER, model2: ALL_MODELS.lite35, note: 'las dos transcripciones no coinciden (40 %)' },
+    { id: 'd1', subject: 'dibujo', status: 'hecho', text: EXERCISE, model: ALL_MODELS.gemma26, text2: EXERCISE, model2: ALL_MODELS.lite31 },
+  ]);
+  const gemini = fakeGemini({
+    answer: (model, id) => (model === ALL_MODELS.flash38 ? 'Revisada: ' + EXERCISE : id === 'r3' ? OTHER2 : EXERCISE),
+  });
+  const first = await run(d, assets, gemini);
+  assert.deepEqual(
+    gemini.calls.map(call => [call.model, call.ids.join()]),
+    [
+      [ALL_MODELS.flash38, 'd1'],
+      [ALL_MODELS.lite31, 'r1,r3'],
+    ],
+    '3.8 Flash solo coge Dibujo; los dudosos, un Flash-Lite que no los ha transcrito',
+  );
+  assert.deepEqual(first.porModelo, { flash38: 1, lite31: 1 });
+  let after = await byId(d);
+  assert.deepEqual(
+    [after.get('r1')!.stage, after.get('r1')!.status, after.get('r1')!.text3, after.get('r1')!.model3, after.get('r1')!.agreement3, after.get('r1')!.note],
+    ['fin', 'hecho', EXERCISE, ALL_MODELS.lite31, 1, null],
+  );
+  assert.deepEqual([after.get('r3')!.stage, after.get('r3')!.status, after.get('r3')!.model3], ['revision', 'dudoso', ALL_MODELS.lite31]);
+  assert.match(after.get('r3')!.note, /^no coincide con las anteriores/);
+  assert.deepEqual([after.get('d1')!.stage, after.get('d1')!.review, after.get('d1')!.review_model], ['fin', 'Revisada: ' + EXERCISE, ALL_MODELS.flash38]);
+
+  await run(d, assets, gemini, minutes(1));
+  assert.deepEqual(gemini.calls.at(-1)!.ids, ['r3'], 'lo que sigue sin resolver, al último modelo');
+  after = await byId(d);
+  assert.deepEqual([after.get('r3')!.stage, after.get('r3')!.status, after.get('r3')!.review_model], ['fin', 'hecho', ALL_MODELS.flash38]);
+});
+
+test('revisión: los errores los reintenta otro modelo; el que falla con un ejercicio no vuelve a cogerlo', async () => {
+  // Las dos transcripciones fallaron: hacen falta dos de otros modelos.
+  const { d, assets } = await inReview([{ id: 'r2', status: 'error', note: 'Respuesta bloqueada por recitación (texto con derechos de autor) (RECITATION).' }]);
+  const blocked = { status: 200, json: { candidates: [{ finishReason: 'RECITATION', content: { parts: [] } }], usageMetadata: { totalTokenCount: 10 } } };
+  const gemini = fakeGemini({ error: model => (model === ALL_MODELS.lite31 ? blocked : undefined) });
+  await run(d, assets, gemini);
+  let row = (await byId(d)).get('r2')!;
+  assert.deepEqual([row.stage, row.tried, row.attempts], ['revision', ',lite31,', 1]);
+  assert.match(row.note, /recitación/);
+  await run(d, assets, gemini, minutes(1));
+  row = (await byId(d)).get('r2')!;
+  assert.deepEqual([row.stage, row.text2, row.model2, row.note], ['revision', EXERCISE, ALL_MODELS.lite35, 'solo hay una transcripción'], 'primero, el hueco de la segunda');
+  await run(d, assets, gemini, minutes(2));
+  row = (await byId(d)).get('r2')!;
+  assert.deepEqual([row.stage, row.status, row.text3, row.model3], ['fin', 'hecho', EXERCISE, ALL_MODELS.gemma26]);
+  assert.deepEqual(
+    gemini.calls.map(call => call.model),
+    [ALL_MODELS.lite31, ALL_MODELS.lite35, ALL_MODELS.gemma26],
+  );
+});
+
+test('revisión: si ya no queda nadie que pueda revisarlo, va al último modelo; si también falla, se queda como estaba', async () => {
+  const { d, assets } = await inReview([
+    // Gemma 4 31B y 3.5 Flash-Lite ya lo transcribieron y 3.1 Flash-Lite y Gemma 4 26B fallaron con él.
+    { id: 'r4', text: EXERCISE, model: ALL_MODELS.gemma31, text2: OTHER, model2: ALL_MODELS.lite35, tried: ',lite31,gemma26,', attempts: 0 },
+    { id: 'r5', text2: EXERCISE, model2: ALL_MODELS.lite35, attempts: 5 },
+  ]);
+  const gemini = fakeGemini({ error: model => (model === ALL_MODELS.flash38 ? { status: 503 } : undefined) });
+  await run(d, assets, gemini);
+  assert.deepEqual(gemini.calls.find(call => call.model === ALL_MODELS.flash38)!.ids, ['r4', 'r5']);
+  assert.ok(!gemini.calls.some(call => call.model !== ALL_MODELS.flash38), 'nadie más');
+  // r5 ya ha gastado sus intentos (3 de los que revisan y 3 del último): a fin, como estaba.
+  await run(d, assets, gemini, minutes(5));
+  const after = await byId(d);
+  assert.deepEqual([after.get('r5')!.stage, after.get('r5')!.status], ['fin', 'dudoso']);
+  assert.equal(after.get('r4')!.stage, 'revision');
 });
 
 test('PDF: Flash-Lite transcribe un examen entero por petición; lo que no está va a la revisión si tiene imagen', async () => {
@@ -752,11 +911,13 @@ test('una pasada con todo en marcha no pasa de 30 consultas a D1 (el plan gratui
   const assets = fakeAssets({ images: { lengua: Array.from({ length: 100 }, (_, i) => `l${i}`), dibujo: ['d1', 'd2'] }, pdf: { fisica: { f: ['f1', 'f2'] } } });
   const gemini = fakeGemini({ answer: (model, id) => (model.includes('lite') && id.endsWith('3') ? OTHER : EXERCISE) });
   // Con la configuración de verdad: unas pasadas para que haya trabajo en todas las etapas.
-  for (let i = 0; i < 3; i++) await runTranscription({ db: d, assets, now: minutes(i), apiKey: 'k', fetch: gemini.fetch });
+  for (let i = 0; i < 5; i++) await runTranscription({ db: d, assets, now: minutes(i), apiKey: 'k', fetch: gemini.fetch });
+  // Y Dibujo ya en la revisión, para que también trabaje el último modelo.
+  await d.prepare("UPDATE exercise_transcriptions SET stage = 'revision', attempts = 0 WHERE subject = 'dibujo'").run();
   queries = 0;
-  const result = await runTranscription({ db: counted, assets, now: minutes(3), apiKey: 'k', fetch: gemini.fetch });
+  const result = await runTranscription({ db: counted, assets, now: minutes(5), apiKey: 'k', fetch: gemini.fetch });
   assert.ok(result.peticiones >= 10, `peticiones: ${result.peticiones}`);
-  assert.ok(result.porModelo.flash38 && result.porModelo.lite31 && result.porModelo.gemma31, JSON.stringify(result.porModelo));
+  assert.ok(result.porModelo.flash38 && result.porModelo.lite31 && result.porModelo.lite35 && result.porModelo.gemma31, JSON.stringify(result.porModelo));
   assert.ok(queries <= 30, `consultas: ${queries}`);
 });
 
@@ -794,7 +955,10 @@ test('migración: lo transcrito de noche con Workers AI se queda como primera y 
   await migrate(
     d,
     schemaSql(),
-    MIGRATIONS.filter(migration => migration.id !== '2026-12-transcripcion-gemini'),
+    MIGRATIONS.slice(
+      0,
+      MIGRATIONS.findIndex(migration => migration.id === '2026-12-transcripcion-gemini'),
+    ),
   );
   const insert = (id: string, status: string, text: string | null, attempts: number) =>
     d
@@ -831,6 +995,45 @@ test('migración: lo transcrito de noche con Workers AI se queda como primera y 
   assert.equal(after.get('l1')!.stage, 'fin');
   assert.equal(after.get('l1')!.text, EXERCISE);
   assert.equal(after.get('l2')!.stage, 'revision', 'la primera era dudosa');
+});
+
+test('migración de la revisión repartida: las cortas que coinciden, hechas; lo que acabó sin revisar, otra vez a la revisión', async () => {
+  const d = testDb();
+  await migrate(
+    d,
+    schemaSql(),
+    MIGRATIONS.slice(
+      0,
+      MIGRATIONS.findIndex(migration => migration.id === '2026-12-revision-repartida'),
+    ),
+  );
+  const insert = (id: string, stage: string, status: string, note: string | null, texts: [string | null, string | null, string | null], images = true, attempts = 0) =>
+    d
+      .prepare(
+        `INSERT INTO exercise_transcriptions (exercise_id, subject, queue, images, status, note, stage, text, text2, review, attempts)
+         VALUES (?, 'arte', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(id, Number(id.slice(1)), images ? '["/pau-practice/x.webp"]' : '[]', status, note, stage, ...texts, attempts)
+      .run();
+  const goya = '2. Francisco de Goya.';
+  await insert('a1', 'fin', 'dudoso', 'muy corta', [goya, goya, goya]);
+  await insert('a2', 'revision', 'dudoso', 'muy corta', [goya, goya + ' ', null]);
+  await insert('a3', 'fin', 'dudoso', 'La API de Gemini ha respondido 503', [EXERCISE, null, null]);
+  await insert('a4', 'fin', 'error', 'sin imagen', [null, null, null], false);
+  await insert('a5', 'fin', 'dudoso', 'tiene partes ilegibles', [EXERCISE, EXERCISE, EXERCISE + ' [ILEGIBLE]']);
+  await insert('a6', 'revision', 'dudoso', 'solo hay una transcripción', [null, EXERCISE, null], true, 2);
+  await migrate(d, schemaSql());
+  assert.deepEqual(
+    (await rows(d)).map(row => [row.id, row.stage, row.status, row.attempts, row.tried, row.text3]),
+    [
+      ['a1', 'fin', 'hecho', 0, '', null],
+      ['a2', 'fin', 'hecho', 0, '', null],
+      ['a3', 'revision', 'dudoso', 0, '', null],
+      ['a4', 'fin', 'error', 0, '', null],
+      ['a5', 'fin', 'dudoso', 0, '', null],
+      ['a6', 'revision', 'dudoso', 0, '', null],
+    ],
+  );
 });
 
 // ---------- Progreso, descarga y /api/transcripciones ----------
@@ -871,10 +1074,12 @@ test('progreso: asignaturas, etapas, modelos y cuánto falta', async () => {
     progress.dias.map(row => ({ ...row })),
     [{ dia: '2027-01-15', peticiones: 8, tokens: 10000 }],
   );
-  // Falta: la segunda de 3 (1 petición de Flash-Lite) y la revisión de l3 (1 de 3.8 Flash).
-  assert.equal(progress.estimacion.revisiones_previstas, 2, 'l3 y lo que se espera que salga dudoso de los 3 que faltan (1 de cada 4)');
+  // Falta: la segunda de 3 (1 petición de Flash-Lite) y otra transcripción de l3 y de lo que se
+  // espera que salga dudoso de los 3 que faltan (1 de cada 4): 2. De esos, 3 de cada 10 al último modelo.
+  assert.equal(progress.revision_final, 0, 'ninguno espera aún al último modelo');
+  assert.equal(progress.estimacion.revisiones_previstas, 1);
   assert.equal(progress.estimacion.dudosos_por_ciento, 25);
-  assert.deepEqual(Object.keys(progress.estimacion.por_etapa_en_horas), ['primera', 'segunda_y_pdf', 'revision']);
+  assert.deepEqual(Object.keys(progress.estimacion.por_etapa_en_horas), ['primera', 'segunda_y_pdf', 'revision', 'revision_final']);
   assert.equal(progress.estimacion.por_etapa_en_horas.primera, 0);
   assert.ok(progress.estimacion.horas_que_faltan! > 0 && progress.estimacion.horas_que_faltan! < 1, String(progress.estimacion.horas_que_faltan));
 });

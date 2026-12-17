@@ -51,6 +51,27 @@ export const MIGRATIONS: readonly Migration[] = [
       'CREATE INDEX IF NOT EXISTS exercise_transcriptions_sweep ON exercise_transcriptions(stage, attempts)',
     ],
   },
+  {
+    // Revisión repartida: Gemma 4 31B y los Flash-Lite hacen otra transcripción de los dudosos
+    // (text3, o text2 si falta) y 3.8 Flash solo Dibujo y lo que siga sin resolver. tried: los
+    // modelos que ya han fallado con ese ejercicio en la revisión (',lite31,gemma31,').
+    id: '2026-12-revision-repartida',
+    statements: [
+      'ALTER TABLE exercise_transcriptions ADD COLUMN text3 TEXT',
+      'ALTER TABLE exercise_transcriptions ADD COLUMN model3 TEXT',
+      'ALTER TABLE exercise_transcriptions ADD COLUMN agreement3 REAL',
+      "ALTER TABLE exercise_transcriptions ADD COLUMN tried TEXT DEFAULT '' NOT NULL",
+      // «Muy corta», pero dos transcripciones iguales: está bien (en Arte, «2. Francisco de Goya.»).
+      `UPDATE exercise_transcriptions SET status = 'hecho', note = NULL,
+         stage = CASE WHEN stage = 'revision' AND subject <> 'dibujo' THEN 'fin' ELSE stage END
+       WHERE status = 'dudoso' AND note = 'muy corta'
+         AND ((text IS NOT NULL AND trim(text) = trim(text2)) OR (review IS NOT NULL AND (trim(review) = trim(text) OR trim(review) = trim(text2))))`,
+      // Lo que acabó dudoso o con error sin que nadie lo revisara (el servicio falló) vuelve a la revisión.
+      "UPDATE exercise_transcriptions SET stage = 'revision', attempts = 0, lease = NULL WHERE stage = 'fin' AND status IN ('dudoso', 'error') AND review IS NULL AND images <> '[]'",
+      // Los intentos de la revisión vuelven a empezar con el reparto nuevo.
+      "UPDATE exercise_transcriptions SET attempts = 0 WHERE stage = 'revision'",
+    ],
+  },
 ];
 
 /** Las sentencias de schema.sql, sin comentarios. */

@@ -155,6 +155,12 @@ export const AI_LIMITS = {
 export type GeminiModelKey = 'gemma26' | 'gemma31' | 'lite31' | 'lite35' | 'flash38';
 /** primera: transcripción de la imagen; segunda: otra para comparar; pdf: el examen entero desde su PDF; revision: dudosos y Dibujo. */
 export type TranscribeStage = 'primera' | 'segunda' | 'pdf' | 'revision';
+/**
+ * Lo que hace cada modelo: las etapas, y en la revisión dos trabajos. revision: otra transcripción
+ * de un dudoso (no de Dibujo) hecha por un modelo que aún no lo ha transcrito, para comparar; final:
+ * Dibujo y lo que sigue sin resolver (lo hace el mejor modelo y su transcripción es la que vale).
+ */
+export type WorkStage = TranscribeStage | 'final';
 
 export type GeminiModel = {
   name: string;
@@ -164,7 +170,7 @@ export type GeminiModel = {
   tpm: number;
   rpd: number;
   /** Qué etapas hace, por orden de preferencia. */
-  stages: TranscribeStage[];
+  stages: WorkStage[];
   /** Ejercicios como mucho por petición (en la del PDF, los de un examen). */
   batch: number;
   /** Peticiones como mucho en cada pasada del cron (una por minuto). */
@@ -185,20 +191,32 @@ export const GEMINI = {
       rpm: 30,
       tpm: 16_000,
       rpd: 14_400,
-      stages: ['primera'],
+      // También revisa: Gemma no bloquea por recitación (Flash-Lite sí, con textos de examen que están en internet).
+      stages: ['primera', 'revision'],
       batch: 1,
       perRun: 6,
       maxOutput: 2000,
     },
-    gemma31: { name: 'Gemma 4 31B', ids: ['gemma-4-31b-it'], rpm: 30, tpm: 16_000, rpd: 14_400, stages: ['primera'], batch: 1, perRun: 6, maxOutput: 2000 },
-    // Flash-Lite: pocas peticiones al día (500), así que varios ejercicios en cada una.
+    // Gemma 4 31B también revisa los dudosos (otra transcripción para comparar).
+    gemma31: {
+      name: 'Gemma 4 31B',
+      ids: ['gemma-4-31b-it'],
+      rpm: 30,
+      tpm: 16_000,
+      rpd: 14_400,
+      stages: ['primera', 'revision'],
+      batch: 1,
+      perRun: 6,
+      maxOutput: 2000,
+    },
+    // Flash-Lite: pocas peticiones al día (500), así que varios ejercicios en cada una. También revisan los dudosos.
     lite31: {
       name: 'Gemini 3.1 Flash-Lite',
       ids: ['gemini-3.1-flash-lite', 'gemini-3.1-flash-lite-preview'],
       rpm: 15,
       tpm: 250_000,
       rpd: 500,
-      stages: ['pdf', 'segunda'],
+      stages: ['pdf', 'segunda', 'revision'],
       batch: 6,
       perRun: 2,
       maxOutput: 24_000,
@@ -210,13 +228,13 @@ export const GEMINI = {
       rpm: 15,
       tpm: 250_000,
       rpd: 500,
-      stages: ['segunda', 'pdf'],
+      stages: ['segunda', 'pdf', 'revision'],
       batch: 6,
       perRun: 2,
       maxOutput: 24_000,
       thinking: 'low',
     },
-    // 3.8 Flash: el mejor, pero solo 20 peticiones al día: lo dudoso y Dibujo, 8 por petición.
+    // 3.8 Flash: el mejor, pero solo 20 peticiones al día: Dibujo y lo que los demás no resuelven, 12 por petición.
     // Su límite de tokens por minuto no está en la lista de la clave: se supone el de los Flash.
     flash38: {
       name: 'Gemini 3.8 Flash',
@@ -224,8 +242,8 @@ export const GEMINI = {
       rpm: 5,
       tpm: 250_000,
       rpd: 20,
-      stages: ['revision'],
-      batch: 8,
+      stages: ['final'],
+      batch: 12,
       perRun: 1,
       maxOutput: 32_000,
       thinking: 'low',
@@ -241,7 +259,10 @@ export const GEMINI = {
   tokensPerPdf: 8000,
   /** Por debajo de este parecido (0-1) entre las dos transcripciones, el ejercicio queda dudoso. */
   agreement: 0.8,
-  /** Intentos por etapa (los 429 no cuentan: se reintentan cuando el modelo vuelve a tener cupo). */
+  /**
+   * Intentos por etapa (los 429 no cuentan: se reintentan cuando el modelo vuelve a tener cupo). En la
+   * revisión, otros tantos para los que revisan los dudosos y otros tantos para el último modelo.
+   */
   attempts: 3,
   /** Minutos que un ejercicio queda apartado mientras se transcribe; después se puede volver a coger. */
   leaseMinutes: 10,
